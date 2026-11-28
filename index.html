@@ -901,8 +901,25 @@ function sanitizeState(raw) {
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return sanitizeState(raw ? JSON.parse(raw) : null);
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      // Migration automatique depuis d'éventuelles clés précédentes dans localStorage
+      const candidateKeys = Object.keys(localStorage).filter(k =>
+        k !== STORAGE_KEY && (k.toLowerCase().includes('equi') || k.toLowerCase().includes('horse') || k.toLowerCase().includes('state'))
+      );
+      for (const k of candidateKeys) {
+        const val = localStorage.getItem(k);
+        if (val && val.length > 20) {
+          raw = val;
+          break;
+        }
+      }
+    }
+    const parsed = sanitizeState(raw ? JSON.parse(raw) : null);
+    if (raw) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+    }
+    return parsed;
   } catch (e) {
     return defaultState();
   }
