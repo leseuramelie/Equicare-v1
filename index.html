@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <!-- Version correctifs fiabilité : achats/prix conservés, aliments non supprimés, synchronisation sécurisée, visites stables, alertes mémoire -->
+  <!-- Version correctifs fiabilité 2 (données fictives retirées, nom PONY GEST, supabase-js figé) ; version 1 : achats/prix conservés, aliments non supprimés, synchronisation sécurisée, visites stables, alertes mémoire -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ÉquiCare — Gestion Chevaux</title>
+  <title>PONY GEST — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -793,7 +793,7 @@
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">ÉquiCare</div>
+        <div class="brand-title">PONY GEST</div>
         <div class="brand-sub" id="header-sub">Labarthe-sur-Lèze (31860)</div>
       </div>
     </div>
@@ -1145,7 +1145,7 @@
   <!-- Compte et synchronisation cloud -->
   <div class="modal-backdrop" id="cloud-auth-modal">
     <div class="modal-box">
-      <h3 style="margin-top:0;">Compte ÉquiCare</h3>
+      <h3 style="margin-top:0;">Compte PONY GEST</h3>
       <p class="auth-help">Connecte-toi pour retrouver tes données sur tes différents appareils. Tes données locales restent également sauvegardées sur cet appareil.</p>
       <div id="cloud-config-warning" class="cloud-banner hidden">La connexion Supabase n'est pas encore configurée. Ajoute l'URL et la clé publique de ton projet dans les paramètres du fichier HTML.</div>
       <div id="cloud-auth-form">
@@ -1251,7 +1251,7 @@
   <!-- Info Modal -->
   <div class="modal-backdrop" id="info-modal">
     <div class="modal-box">
-      <h3 style="margin-top:0;">À propos d'ÉquiCare</h3>
+      <h3 style="margin-top:0;">À propos de PONY GEST</h3>
       <p style="font-size:0.88rem;">
         <strong>Widget d'alertes contextuel & cliquable :</strong> reste masqué/vide si aucune alerte correspondant à l'onglet en cours n'est active.
       </p>
@@ -1268,7 +1268,7 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0"></script>
   <script>
     // CONFIGURATION SUPABASE : remplacer ces deux valeurs après création du projet.
     // La clé anon/publishable est destinée au navigateur ; la sécurité repose sur les règles RLS SQL.
@@ -1526,7 +1526,8 @@ const SUPABASE_TABLE = "equicare_user_data";
       const defaults = DEFAULT_STATE.healthVisits;
       const result = {};
       for (const h of horses) {
-        const horseDefault = defaults[h.id] || defaults.trotteur;
+        const horseDefault = defaults[h.id] || Object.fromEntries(Object.entries(defaults.trotteur).map(
+          ([k, v]) => [k, { ...structuredClone(v), visits: [], appointmentDate: "" }]));
         const horseRaw = (rawHealth && rawHealth[h.id]) || {};
         result[h.id] = {};
         const keys = Array.from(new Set([...PRACTITIONER_ORDER, ...Object.keys(horseDefault), ...Object.keys(horseRaw)]));
@@ -1579,7 +1580,7 @@ const SUPABASE_TABLE = "equicare_user_data";
                   kgPerBag: Number(p.kgPerBag || p.kg || defaultQty)
                 }))
                 .sort((a, b) => a.date.localeCompare(b.date))
-            : [{ date: todayISO(-10), bags: 1, kgPerBag: defaultQty }];
+            : [];
 
           const openedBags = Array.isArray(f.openedBags)
             ? [...f.openedBags]
@@ -1589,7 +1590,7 @@ const SUPABASE_TABLE = "equicare_user_data";
                   kgPerBag: Number(o.kgPerBag || defaultQty)
                 }))
                 .sort((a, b) => a.date.localeCompare(b.date))
-            : [{ date: purchases[purchases.length - 1].date, kgPerBag: defaultQty }];
+            : (purchases.length ? [{ date: purchases[purchases.length - 1].date, kgPerBag: defaultQty }] : []);
 
           return {
             ...f,
@@ -1797,7 +1798,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         succeeded = true;
         setCloudStatus("Données synchronisées", "online");
       } catch (error) {
-        console.error("Erreur de synchronisation ÉquiCare", error);
+        console.error("Erreur de synchronisation PONY GEST", error);
         setCloudStatus("Erreur de synchronisation : " + (error.message || "connexion"), "error");
         const msg = document.getElementById("cloud-auth-message");
         if (msg) msg.textContent = "Synchronisation impossible : " + (error.message || "vérifie ta connexion et la configuration Supabase.");
@@ -1841,7 +1842,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         cloudKnownUpdatedAt = null;
         allowCloudWrites();
         const saved = await syncStateToCloud();
-        if (!saved) throw new Error("La première sauvegarde cloud a échoué. Consulte le message affiché dans le compte ÉquiCare.");
+        if (!saved) throw new Error("La première sauvegarde cloud a échoué. Consulte le message affiché dans le compte PONY GEST.");
         setCloudStatus("Première sauvegarde cloud effectuée", "online");
         return;
       }
@@ -1865,7 +1866,7 @@ const SUPABASE_TABLE = "equicare_user_data";
 
       const when = data.updated_at ? new Date(data.updated_at).toLocaleString("fr-FR") : "date inconnue";
       const choice = prompt(
-        "Une sauvegarde ÉquiCare existe déjà en ligne (enregistrée le " + when + ").\n\n" +
+        "Une sauvegarde PONY GEST existe déjà en ligne (enregistrée le " + when + ").\n\n" +
         "Tape 1 pour charger la sauvegarde en ligne sur cet appareil (les données de cet appareil seront remplacées).\n" +
         "Tape 2 pour envoyer les données de cet appareil vers le cloud (elles remplaceront la sauvegarde en ligne).\n" +
         "Annule pour ne rien modifier : la synchronisation reste en pause jusqu'au prochain rechargement."
@@ -2005,7 +2006,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const consumedCount = Math.min(totalPurchasedBags, Math.max(0, openedUnitsTotal - (hasStock ? 1 : 0)));
       const closedBagsRemaining = Math.max(0, totalPurchasedBags - consumedCount - openedCount);
       const lastPurchase = purchases[purchases.length - 1];
-      const lastPurchaseDate = lastPurchase ? lastPurchase.date : todayISO(-10);
+      const lastPurchaseDate = lastPurchase ? lastPurchase.date : "";
       const lastOpen = openedBags[openedBags.length - 1];
       const lastOpenDate = lastOpen ? lastOpen.date : lastPurchaseDate;
       const openBagQty = lastOpen ? Number(lastOpen.kgPerBag || defaultQty) : defaultQty;
@@ -2033,7 +2034,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const hasEffectiveHistory = purchaseHistoryRate !== null;
       const avgRateInBaseUnit = hasEffectiveHistory ? purchaseHistoryRate : referenceRateInBaseUnit;
       const avgDaysPerContainer = avgRateInBaseUnit > 0 ? defaultQty / avgRateInBaseUnit : null;
-      const daysSinceOpen = Math.max(0, daysBetween(lastOpenDate, todayISO(0)) - 1);
+      const daysSinceOpen = lastOpenDate ? Math.max(0, daysBetween(lastOpenDate, todayISO(0)) - 1) : 0;
       const usedInCurrentQty = openedCount > 0 ? Math.min(openBagQty, daysSinceOpen * avgRateInBaseUnit) : 0;
       const currentOpenRemainingQty = openedCount > 0 ? Math.max(0, openBagQty - usedInCurrentQty) : 0;
       const closedStockQty = closedBagsRemaining * defaultQty;
@@ -2562,7 +2563,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       try {
         renderAlertsAndWeatherCore();
       } catch (error) {
-        console.error("Erreur pendant l’actualisation des alertes ÉquiCare", error);
+        console.error("Erreur pendant l’actualisation des alertes PONY GEST", error);
         const list = document.getElementById("all-alerts-list");
         if (list) {
           list.innerHTML = '<div class="muted" style="padding:12px 0">Certaines alertes n’ont pas pu être actualisées. Tu peux continuer à utiliser les autres onglets. Vérifie les informations renseignées puis réessaie.</div>';
@@ -2656,7 +2657,7 @@ const SUPABASE_TABLE = "equicare_user_data";
           <div class="item-card" id="food-card-${escapeAttr(food.id)}">
             <div class="item-top">
               <div style="display:flex;gap:10px;align-items:center">${food.productPhoto?((food.productPhotoType||'').includes('pdf')||String(food.productPhoto).startsWith('data:application/pdf')?`<a href="${food.productPhoto}" target="_blank" rel="noopener" title="Ouvrir le PDF" style="width:76px;height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;background:var(--surface,#f8fafc);border:1px solid var(--border,#ddd);text-decoration:none;color:inherit"><span style="font-size:30px">📕</span><small>PDF</small></a>`:`<img src="${food.productPhoto}" alt="Fiche produit ${escapeHtml(food.name)}" style="width:76px;height:88px;object-fit:contain;border-radius:8px;background:#fff">`):``}<div>
-                <div class="item-name">${escapeHtml(food.name)}${(food.unit === "round" || food.id === "foin" || /foin/i.test(food.name || "")) ? ` <button type="button" class="btn btn-outline btn-sm" aria-label="Information sur le foin" title="Informations sur les rounds de foin" onclick="alert('Le foin est acheté en rounds de 180 kg. ÉquiCare convertit automatiquement le nombre de rounds en kilogrammes dans les achats et le stock.')" style="display:inline-grid;place-items:center;width:23px;height:23px;padding:0;border-radius:50%;font-weight:700">i</button>` : ""}</div>
+                <div class="item-name">${escapeHtml(food.name)}${(food.unit === "round" || food.id === "foin" || /foin/i.test(food.name || "")) ? ` <button type="button" class="btn btn-outline btn-sm" aria-label="Information sur le foin" title="Informations sur les rounds de foin" onclick="alert('Le foin est acheté en rounds de 180 kg. PONY GEST convertit automatiquement le nombre de rounds en kilogrammes dans les achats et le stock.')" style="display:inline-grid;place-items:center;width:23px;height:23px;padding:0;border-radius:50%;font-weight:700">i</button>` : ""}</div>
                 ${food.productPhoto?`<div class="muted" style="font-size:.75rem">${escapeHtml(food.productPhotoName||'Document joint')}</div>`:''}
                 <div class="muted">Dernier achat : <strong>${formatDateFR(m.lastPurchaseDate)}</strong> • Dernier ${m.containerWord} ouvert : <strong>${formatDateFR(m.lastOpenDate)}</strong></div>
               </div></div>
@@ -3285,12 +3286,12 @@ const SUPABASE_TABLE = "equicare_user_data";
 
     async function uploadVisitDocuments(files,horseId,visitId){
       if(!files.length)return {documents:[]};
-      if(!supabaseClient||!cloudUser)return {error:"Connecte-toi à ton compte ÉquiCare avant d'ajouter des documents."};
+      if(!supabaseClient||!cloudUser)return {error:"Connecte-toi à ton compte PONY GEST avant d'ajouter des documents."};
       const docs=[];
       for(const file of files){const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=`${cloudUser.id}/${horseId}/${visitId}/${Date.now()}_${safe}`;const {error}=await supabaseClient.storage.from(SUPABASE_STORAGE_BUCKET).upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});if(error)return {error:"Envoi du document impossible : "+error.message};const {data}=supabaseClient.storage.from(SUPABASE_STORAGE_BUCKET).createSignedUrl(path,60*60*24*365);docs.push({name:file.name,path,url:data?.signedUrl||"",bucket:SUPABASE_STORAGE_BUCKET});}
       return {documents:docs};
     }
-    async function openVisitDocument(horseId,visitId,index){const vlist=Object.values(state.healthVisits?.shared||{}).flatMap(p=>p.visits||[]);const v=vlist.find(x=>x.id===visitId);const d=v?.documents?.[index];if(!d)return;if(!supabaseClient){alert("Connecte-toi à ÉquiCare pour ouvrir ce document.");return;}const {data,error}=await supabaseClient.storage.from(d.bucket||SUPABASE_STORAGE_BUCKET).createSignedUrl(d.path,300);if(error){alert("Impossible d'ouvrir le document : "+error.message);return;}window.open(data.signedUrl,"_blank","noopener");}
+    async function openVisitDocument(horseId,visitId,index){const vlist=Object.values(state.healthVisits?.shared||{}).flatMap(p=>p.visits||[]);const v=vlist.find(x=>x.id===visitId);const d=v?.documents?.[index];if(!d)return;if(!supabaseClient){alert("Connecte-toi à PONY GEST pour ouvrir ce document.");return;}const {data,error}=await supabaseClient.storage.from(d.bucket||SUPABASE_STORAGE_BUCKET).createSignedUrl(d.path,300);if(error){alert("Impossible d'ouvrir le document : "+error.message);return;}window.open(data.signedUrl,"_blank","noopener");}
     function renderVisitDocuments(){const el=document.getElementById("visit-documents-list");if(el)el.innerHTML=visitPendingDocuments.map((d,i)=>`<span class="document-chip">📎 ${escapeHtml(d.name)} <button type="button" onclick="removeVisitDocument(${i})">×</button></span>`).join("");}
     function removeVisitDocument(i){visitPendingDocuments.splice(i,1);renderVisitDocuments();}
     document.getElementById("btn-ai-visit-analysis")?.addEventListener("click",async()=>{const status=document.getElementById("visit-ai-status");if(!EQUICARE_AI_ENDPOINT){status.textContent="Service IA non configuré : il faudra déployer le Worker Cloudflare et renseigner son URL. Aucun document n'est envoyé.";return;}status.textContent="L'analyse IA sera activée après raccordement du service sécurisé.";});
@@ -3907,7 +3908,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `equicare-sauvegarde-${todayISO(0)}.json`;
+      a.download = `pony-gest-sauvegarde-${todayISO(0)}.json`;
       a.click();
       URL.revokeObjectURL(url);
     });
@@ -4195,7 +4196,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     switchTab=function(tabId,scroll=true){_switchTabShopping(tabId,scroll);if(tabId==='tab-shopping')renderShoppingList();};
     // Harmonise the foin reference as rounds; one round is 180 kg. Older quantities are converted where possible.
     const hay=state.foods.find(f=>f.id==='foin'||/foin/i.test(f.name||''));if(hay){hay.unit='round';hay.bagKg=180;hay.name=hay.name||'Foin de prairie';}
-    const hartog=state.foods.find(f=>f.id==='hartog'||/hartog/i.test(f.name||''));if(hartog)hartog.name='HARTOG HAYCOBS';
+    const hartog=state.foods.find(f=>f.id==='hartog'||/hartog/i.test(f.name||''));if(hartog&&!hartog.name)hartog.name='HARTOG HAYCOBS';
     // Keep labels on horse selectors tied to actual horse names, never generic horse numbers.
     document.querySelectorAll('input[placeholder*="cheval 1"],input[placeholder*="cheval 2"]').forEach((el,i)=>{el.placeholder=i===0?`Part ${state.horses[0]?.name||'Sacramento'} (%)`:`Part ${state.horses[1]?.name||'Bella'} (%)`;});
     renderShoppingList();
@@ -4214,7 +4215,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const panel=document.getElementById('pharma-ai-info-'+escapeAttr(id)); if(!panel)return;
       panel.classList.remove('hidden');
       if(!EQUICARE_AI_ENDPOINT){
-        panel.innerHTML='<strong>Informations non disponibles pour le moment.</strong><div style="margin-top:4px">Le service d’intelligence artificielle sécurisé n’est pas encore connecté à ÉquiCare. Le bouton est prêt, mais il faut raccorder le service pour obtenir une fiche fiable. Aucune indication médicale n’est inventée.</div>';
+        panel.innerHTML='<strong>Informations non disponibles pour le moment.</strong><div style="margin-top:4px">Le service d’intelligence artificielle sécurisé n’est pas encore connecté à PONY GEST. Le bouton est prêt, mais il faut raccorder le service pour obtenir une fiche fiable. Aucune indication médicale n’est inventée.</div>';
         return;
       }
       panel.textContent='Recherche des informations sur ce produit…';
