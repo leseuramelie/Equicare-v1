@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ÉquiCare — Gestion Chevaux</title>
+  <title>PONY GEST — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -436,7 +436,7 @@
     /* 4 sub-tabs inside Santé */
     .health-subnav {
       display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr)); /* mêmes styles d’origine, une colonne par onglet */
+      grid-template-columns: repeat(6, minmax(0, 1fr)); /* 6 sous-onglets visibles */
       gap: 6px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
@@ -751,7 +751,7 @@
     .budget-kpi .value{font-size:1.35rem;font-weight:800;margin-top:4px}
     .budget-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);font-size:.9rem}
     .budget-bar{height:8px;background:var(--surface-soft);border-radius:20px;overflow:hidden;margin-top:5px}
-    .budget-bar span{display:block;height:100%;background:var(--green);border-radius:20px}
+    .budget-bar span{display:block;height:100%;background:var(--ok);border-radius:20px}
     .document-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;background:var(--surface-soft);border:1px solid var(--border);border-radius:9px;margin:4px 4px 0 0;font-size:.82rem}
 
     .weight-history { display:flex; flex-direction:column; gap:6px; margin-top:10px; }
@@ -784,6 +784,23 @@
     .weather-alert.ok {background:#f0fdf4;border-color:#bbf7d0;color:#166534;}
     .contact-card .identity-layout {display:flex;align-items:flex-start;gap:14px;}
     .contact-card .identity-photo {width:104px;height:128px;flex:0 0 104px;object-fit:cover;border-radius:10px;border:1px solid var(--border);background:var(--surface-soft);}
+
+    /* Mes chevaux : cartes et fiche détaillée repliable */
+    .horses-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; margin-top:10px; }
+    .horse-summary-card { background:var(--surface-soft); border:1px solid var(--border); border-radius:16px; padding:14px; display:flex; align-items:center; gap:12px; cursor:pointer; text-align:left; width:100%; transition:transform .12s ease, border-color .12s ease; }
+    .horse-summary-card:hover { border-color:var(--primary); }
+    .horse-summary-card:active { transform:scale(.99); }
+    .horse-card-avatar { width:68px; height:68px; border-radius:14px; object-fit:cover; background:var(--surface); border:1px solid var(--border); flex-shrink:0; display:grid; place-items:center; font-size:1.8rem; }
+    .horse-detail-header { display:flex; align-items:center; gap:14px; background:var(--surface-soft); border:1px solid var(--border); border-radius:16px; padding:14px; margin-bottom:12px; flex-wrap:wrap; }
+    .horse-collapsible { border:1px solid var(--border); background:var(--surface-soft); border-radius:14px; margin-bottom:10px; overflow:hidden; }
+    .horse-collapsible > summary { list-style:none; cursor:pointer; padding:13px 14px; font-weight:800; font-size:.96rem; color:var(--primary); display:flex; align-items:center; justify-content:space-between; gap:8px; user-select:none; }
+    .horse-collapsible > summary::-webkit-details-marker { display:none; }
+    .horse-collapsible > summary::after { content:"＋"; display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%; border:1px solid var(--border); background:var(--surface); font-size:1rem; flex-shrink:0; }
+    .horse-collapsible[open] > summary::after { content:"−"; }
+    .horse-collapsible-body { padding:0 14px 14px; border-top:1px solid var(--border); padding-top:12px; }
+    .help-toggle-btn { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; border:1px solid var(--border); background:var(--surface); color:var(--primary); font-weight:800; font-size:.76rem; cursor:pointer; padding:0; flex-shrink:0; }
+    .inline-help-box { background:var(--info-light); color:#1e3a8a; border:1px solid #bfdbfe; border-radius:10px; padding:9px 11px; font-size:.8rem; margin:6px 0 8px; line-height:1.4; }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -792,7 +809,7 @@
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">ÉquiCare</div>
+        <div class="brand-title">PONY GEST</div>
         <div class="brand-sub" id="header-sub">Labarthe-sur-Lèze (31860)</div>
       </div>
     </div>
@@ -809,7 +826,9 @@
     <div id="smart-alert-widget" class="smart-widget" aria-live="polite"></div>
 
     <!-- TAB 1: MÉTÉO -->
-    <section id="tab-home" class="tab-panel">
+    <section id="tab-horses" class="tab-panel"></section>
+
+    <section id="tab-home" class="tab-panel hidden">
       <div class="card" id="weather-card">
         <div class="card-header">
           <h2 class="card-title">Météo & Conditions</h2>
@@ -1001,8 +1020,7 @@
           </div>
         </div>
         <div class="info-subnav" role="tablist" aria-label="Sections Informations">
-          <button class="info-subbtn active" data-info-sub="info-horses">🐴 Chevaux</button>
-          <button class="info-subbtn" data-info-sub="info-contacts">📞 Intervenants</button>
+          <button class="info-subbtn active" data-info-sub="info-contacts">📞 Intervenants</button>
           <button class="info-subbtn" data-info-sub="info-structure">🏡 Structure</button>
           <button class="info-subbtn" data-info-sub="info-alert-settings">⚙️ Seuils d'alerte</button>
         </div>
@@ -1110,7 +1128,11 @@
   </main>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="tab-home">
+    <button class="nav-btn active" data-tab="tab-horses">
+      <span class="nav-icon">🐴</span>
+      <span>Mes chevaux</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-home">
       <span class="nav-icon">🌦️</span>
       <span>Météo</span>
     </button>
@@ -1144,7 +1166,7 @@
   <!-- Compte et synchronisation cloud -->
   <div class="modal-backdrop" id="cloud-auth-modal">
     <div class="modal-box">
-      <h3 style="margin-top:0;">Compte ÉquiCare</h3>
+      <h3 style="margin-top:0;">Compte PONY GEST</h3>
       <p class="auth-help">Connecte-toi pour retrouver tes données sur tes différents appareils. Tes données locales restent également sauvegardées sur cet appareil.</p>
       <div id="cloud-config-warning" class="cloud-banner hidden">La connexion Supabase n'est pas encore configurée. Ajoute l'URL et la clé publique de ton projet dans les paramètres du fichier HTML.</div>
       <div id="cloud-auth-form">
@@ -1250,7 +1272,7 @@
   <!-- Info Modal -->
   <div class="modal-backdrop" id="info-modal">
     <div class="modal-box">
-      <h3 style="margin-top:0;">À propos d'ÉquiCare</h3>
+      <h3 style="margin-top:0;">À propos de PONY GEST</h3>
       <p style="font-size:0.88rem;">
         <strong>Widget d'alertes contextuel & cliquable :</strong> reste masqué/vide si aucune alerte correspondant à l'onglet en cours n'est active.
       </p>
@@ -1657,7 +1679,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     migrateSharedHealthVisits();
     state.protocols ||= [];
     let weatherData = null;
-    let activeTab = "tab-home";
+    let activeTab = "tab-horses";
     let activeHealthSubTab = "sub-providers";
     let activeDewormHorse = state.horses[0].id;
     let activeVaccineHorse = state.horses[0].id;
@@ -1716,7 +1738,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         succeeded = true;
         setCloudStatus("Données synchronisées", "online");
       } catch (error) {
-        console.error("Erreur de synchronisation ÉquiCare", error);
+        console.error("Erreur de synchronisation PONY GEST", error);
         setCloudStatus("Erreur de synchronisation : " + (error.message || "connexion"), "error");
         const msg = document.getElementById("cloud-auth-message");
         if (msg) msg.textContent = "Synchronisation impossible : " + (error.message || "vérifie ta connexion et la configuration Supabase.");
@@ -1734,6 +1756,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       renderAllCare();
       renderPharmacy();
       renderAlertsAndWeather();
+      if (activeTab === "tab-horses") renderHorsesTab();
       if (activeTab === "tab-info") renderInformation();
     }
 
@@ -1766,13 +1789,15 @@ const SUPABASE_TABLE = "equicare_user_data";
         return;
       }
 
+      const cloudDate = data.updated_at ? new Date(data.updated_at).toLocaleString("fr-FR") : "date inconnue";
       const choice = prompt(
-        "Une sauvegarde ÉquiCare existe déjà en ligne.\n\n" +
-        "Tape 1 pour charger la sauvegarde en ligne sur cet appareil.\n" +
-        "Tape 2 pour envoyer les données de cet appareil vers le cloud (elles remplaceront la sauvegarde en ligne).\n" +
+        "Une sauvegarde cloud existe déjà (dernière mise à jour : " + cloudDate + ").\n\n" +
+        "Tape 1 pour charger la sauvegarde en ligne sur cet appareil (une copie locale de secours sera conservée).\n" +
+        "Tape 2 pour envoyer les données de cet appareil vers le cloud.\n" +
         "Annule pour ne rien modifier pour le moment."
       );
       if (choice === "1") {
+        try { localStorage.setItem(STORAGE_KEY + "_backup_" + Date.now(), localStorage.getItem(STORAGE_KEY) || ""); } catch (e) {}
         state = normalizeImportedState(data.state);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         rerenderAfterCloudLoad();
@@ -1790,6 +1815,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       return {
         ...structuredClone(DEFAULT_STATE), ...incoming, horses,
         horseProfiles: incoming.horseProfiles || {},
+        structure: incoming.structure || {},
         practitionerContacts: incoming.practitionerContacts || {},
         weightRecords: incoming.weightRecords || {},
         activityRecords: incoming.activityRecords || {},
@@ -2121,42 +2147,6 @@ const SUPABASE_TABLE = "equicare_user_data";
       return reminders;
     }
 
-    function getUpcomingPractitionerReminders() {
-      const th = Number(state.config.visitAlertDays ?? 15);
-      const reminders = [];
-      for (const h of state.horses) {
-        const horseMap = (state.healthVisits && state.healthVisits[h.id]) || {};
-        for (const [key, prac] of Object.entries(horseMap)) {
-          const info = getPractitionerNextVisitInfo(prac);
-          const bookedDate = prac.appointmentDate || "";
-          const appointmentAlreadyBooked = bookedDate && signedDaysFromToday(bookedDate) >= 0;
-          if (info.daysLeft <= th && !appointmentAlreadyBooked) {
-            const shortPrac = shortPractitionerLabel(prac);
-            const shortHorse = shortHorseLabel(h.name);
-            const timingBrief = info.daysLeft < 0
-              ? `en retard de ${Math.abs(info.daysLeft)} j`
-              : (info.daysLeft === 0 ? `aujourd'hui` : `RDV dans ${info.daysLeft} j`);
-
-            reminders.push({
-              horseId: h.id,
-              horseName: h.name,
-              shortHorse,
-              practitionerKey: key,
-              practitionerLabel: prac.label,
-              shortPrac,
-              icon: prac.icon || "🧑‍⚕️",
-              nextDate: info.nextDate,
-              daysLeft: info.daysLeft,
-              intervalWeeks: info.intervalWeeks,
-              briefMessage: `${shortPrac} — ${shortHorse} : ${timingBrief}`,
-              metaMessage: `Prendre RDV • Prévu le ${formatDateFR(info.nextDate)} (toutes les ${info.intervalWeeks} sem.)`
-            });
-          }
-        }
-      }
-      return reminders.sort((a, b) => a.daysLeft - b.daysLeft);
-    }
-
     /* Direct navigation handlers on alert click */
     function goToWeatherAlert() {
       if (activeTab !== "tab-home") {
@@ -2458,7 +2448,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       try {
         renderAlertsAndWeatherCore();
       } catch (error) {
-        console.error("Erreur pendant l’actualisation des alertes ÉquiCare", error);
+        console.error("Erreur pendant l’actualisation des alertes PONY GEST", error);
         const list = document.getElementById("all-alerts-list");
         if (list) {
           list.innerHTML = '<div class="muted" style="padding:12px 0">Certaines alertes n’ont pas pu être actualisées. Tu peux continuer à utiliser les autres onglets. Vérifie les informations renseignées puis réessaie.</div>';
@@ -2552,7 +2542,7 @@ const SUPABASE_TABLE = "equicare_user_data";
           <div class="item-card" id="food-card-${escapeAttr(food.id)}">
             <div class="item-top">
               <div style="display:flex;gap:10px;align-items:center">${food.productPhoto?((food.productPhotoType||'').includes('pdf')||String(food.productPhoto).startsWith('data:application/pdf')?`<a href="${food.productPhoto}" target="_blank" rel="noopener" title="Ouvrir le PDF" style="width:76px;height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;background:var(--surface,#f8fafc);border:1px solid var(--border,#ddd);text-decoration:none;color:inherit"><span style="font-size:30px">📕</span><small>PDF</small></a>`:`<img src="${food.productPhoto}" alt="Fiche produit ${escapeHtml(food.name)}" style="width:76px;height:88px;object-fit:contain;border-radius:8px;background:#fff">`):``}<div>
-                <div class="item-name">${escapeHtml(food.name)}${(food.unit === "round" || food.id === "foin" || /foin/i.test(food.name || "")) ? ` <button type="button" class="btn btn-outline btn-sm" aria-label="Information sur le foin" title="Informations sur les rounds de foin" onclick="alert('Le foin est acheté en rounds de 180 kg. ÉquiCare convertit automatiquement le nombre de rounds en kilogrammes dans les achats et le stock.')" style="display:inline-grid;place-items:center;width:23px;height:23px;padding:0;border-radius:50%;font-weight:700">i</button>` : ""}</div>
+                <div class="item-name">${escapeHtml(food.name)}${(food.unit === "round" || food.id === "foin" || /foin/i.test(food.name || "")) ? ` <button type="button" class="btn btn-outline btn-sm" aria-label="Information sur le foin" title="Informations sur les rounds de foin" onclick="alert('Le foin est acheté en rounds de 180 kg. PONY GEST convertit automatiquement le nombre de rounds en kilogrammes dans les achats et le stock.')" style="display:inline-grid;place-items:center;width:23px;height:23px;padding:0;border-radius:50%;font-weight:700">i</button>` : ""}</div>
                 ${food.productPhoto?`<div class="muted" style="font-size:.75rem">${escapeHtml(food.productPhotoName||'Document joint')}</div>`:''}
                 <div class="muted">Dernier achat : <strong>${formatDateFR(m.lastPurchaseDate)}</strong> • Dernier ${m.containerWord} ouvert : <strong>${formatDateFR(m.lastOpenDate)}</strong></div>
               </div></div>
@@ -2645,10 +2635,11 @@ const SUPABASE_TABLE = "equicare_user_data";
     function openFoodRation(foodId) {
       const firstHorseWithFood = (state.horses || []).find(h => (state.horseProfiles?.[h.id]?.ration || []).some(line => line.foodId === foodId));
       if (firstHorseWithFood) activeInfoHorse = firstHorseWithFood.id;
-      activeInfoSub = "info-horses";
-      switchTab("tab-info", true);
-      switchInfoSub("info-horses");
-      renderHorseProfile();
+      horseViewMode = "detail";
+      switchTab("tab-horses", true);
+      renderHorsesTab();
+      const rationEl = document.getElementById("horse-ration-section");
+      if (rationEl) rationEl.open = true;
       scrollToAndHighlight("horse-ration-section");
     }
 
@@ -2664,6 +2655,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     }
 
     function deleteFood(foodId) {
+      if (!confirm("Supprimer définitivement cet aliment et son historique ?")) return;
       state.foods = state.foods.filter(f => f.id !== foodId);
       saveState();
       renderFoods();
@@ -3035,6 +3027,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     });
 
     function deleteHealthVisit(horseId, pracKey, visitId) {
+      if (!confirm("Supprimer définitivement cette venue de l'historique ?")) return;
       const prac = state.healthVisits?.shared?.[pracKey];
       if (!prac) return;
       prac.visits = (prac.visits || []).filter(v => v.id !== visitId);
@@ -3107,6 +3100,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     function editPharmaItem(id){const x=(state.pharmacy||[]).find(p=>p.id===id);if(!x)return;const name=prompt("Nom du produit",x.name);if(name===null)return;const qty=prompt("Quantité / format",x.qty||"");if(qty===null)return;const expiry=prompt("Date de péremption (AAAA-MM-JJ)",x.expiryDate);if(expiry===null)return;const purchaseDate=prompt("Date d'achat (AAAA-MM-JJ)",x.purchaseDate||todayISO(0));if(purchaseDate===null)return;const price=prompt("Prix payé (€)",x.price??0);if(price===null)return;x.name=name;x.qty=qty;x.expiryDate=expiry;x.purchaseDate=purchaseDate;x.price=Math.max(0,Number(price)||0);saveState();renderPharmacy();renderBudget();}
 
     function deletePharmaItem(id) {
+      if (!confirm("Supprimer définitivement ce produit de la pharmacie ?")) return;
       state.pharmacy = (state.pharmacy || []).filter(p => p.id !== id);
       saveState();
       renderPharmacy();
@@ -3176,8 +3170,6 @@ const SUPABASE_TABLE = "equicare_user_data";
       const cats=[...new Set(rows.map(r=>r.category))].map(c=>({name:c,total:rows.filter(r=>r.category===c).reduce((a,e)=>a+e.amount,0)})).sort((a,b)=>b.total-a.total);
       host.innerHTML=`<div class="budget-kpis"><div class="budget-kpi"><div class="muted">Total ${y}</div><div class="value">${total.toFixed(2)} €</div></div><div class="budget-kpi"><div class="muted">Moyenne mensuelle</div><div class="value">${months.toFixed(2)} €</div></div></div><h3>Répartition</h3>${cats.length?cats.map(c=>`<div style="margin:10px 0"><div class="budget-row"><span>${escapeHtml(c.name)}</span><strong>${c.total.toFixed(2)} €</strong></div><div class="budget-bar"><span style="width:${total?c.total/total*100:0}%"></span></div></div>`).join(""):'<div class="muted">Aucune dépense avec prix enregistré pour cette période.</div>'}<h3 style="margin-top:18px">Détail des dépenses</h3>${rows.sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<div class="budget-row"><span>${formatDateFR(r.date)} · ${escapeHtml(r.name)}<br><span class="muted">${escapeHtml(r.category)}</span></span><strong>${r.amount.toFixed(2)} €</strong></div>`).join("")}`;
     }
-    document.getElementById("budget-year")?.addEventListener("change",renderBudget);
-    document.getElementById("budget-horse")?.addEventListener("change",renderBudget);
 
     async function uploadVisitDocuments(files,horseId,visitId){
       if(!files.length)return {documents:[]};
@@ -3186,7 +3178,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       for(const file of files){const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=`${cloudUser.id}/${horseId}/${visitId}/${Date.now()}_${safe}`;const {error}=await supabaseClient.storage.from(SUPABASE_STORAGE_BUCKET).upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});if(error)return {error:"Envoi du document impossible : "+error.message};const {data}=supabaseClient.storage.from(SUPABASE_STORAGE_BUCKET).createSignedUrl(path,60*60*24*365);docs.push({name:file.name,path,url:data?.signedUrl||"",bucket:SUPABASE_STORAGE_BUCKET});}
       return {documents:docs};
     }
-    async function openVisitDocument(horseId,visitId,index){const vlist=Object.values(state.healthVisits?.shared||{}).flatMap(p=>p.visits||[]);const v=vlist.find(x=>x.id===visitId);const d=v?.documents?.[index];if(!d)return;if(!supabaseClient){alert("Connecte-toi à ÉquiCare pour ouvrir ce document.");return;}const {data,error}=await supabaseClient.storage.from(d.bucket||SUPABASE_STORAGE_BUCKET).createSignedUrl(d.path,300);if(error){alert("Impossible d'ouvrir le document : "+error.message);return;}window.open(data.signedUrl,"_blank","noopener");}
+    async function openVisitDocument(horseId,visitId,index){const vlist=Object.values(state.healthVisits?.shared||{}).flatMap(p=>p.visits||[]);const v=vlist.find(x=>x.id===visitId);const d=v?.documents?.[index];if(!d)return;if(!supabaseClient){alert("Connecte-toi à PONY GEST pour ouvrir ce document.");return;}const {data,error}=await supabaseClient.storage.from(d.bucket||SUPABASE_STORAGE_BUCKET).createSignedUrl(d.path,300);if(error){alert("Impossible d'ouvrir le document : "+error.message);return;}window.open(data.signedUrl,"_blank","noopener");}
     function renderVisitDocuments(){const el=document.getElementById("visit-documents-list");if(el)el.innerHTML=visitPendingDocuments.map((d,i)=>`<span class="document-chip">📎 ${escapeHtml(d.name)} <button type="button" onclick="removeVisitDocument(${i})">×</button></span>`).join("");}
     function removeVisitDocument(i){visitPendingDocuments.splice(i,1);renderVisitDocuments();}
     document.getElementById("btn-ai-visit-analysis")?.addEventListener("click",async()=>{const status=document.getElementById("visit-ai-status");if(!EQUICARE_AI_ENDPOINT){status.textContent="Service IA non configuré : il faudra déployer le Worker Cloudflare et renseigner son URL. Aucun document n'est envoyé.";return;}status.textContent="L'analyse IA sera activée après raccordement du service sécurisé.";});
@@ -3222,7 +3214,7 @@ const SUPABASE_TABLE = "equicare_user_data";
 
 
     // ---------- INFORMATIONS : profils, contacts et poids ----------
-    let activeInfoSub = "info-horses";
+    let activeInfoSub = "info-contacts";
     let activeInfoHorse = state.horses[0]?.id || "";
     let activeContactHorse = activeInfoHorse;
     let activeWeightHorse = activeInfoHorse;
@@ -3259,94 +3251,288 @@ const SUPABASE_TABLE = "equicare_user_data";
     function selectContactHorse(id) { activeContactHorse=id; renderContacts(); }
     function selectWeightHorse(id) { activeWeightHorse=id; renderWeight(); }
 
-    function showNutritionProfileHelp() {
-      alert("Le dernier poids enregistré est repris automatiquement. Ces critères servent à déterminer les besoins énergétiques et protéiques ; le niveau de travail s’apprécie sur l’ensemble de la semaine, pas sur une seule séance.\n\nRéférentiel indicatif : l’IFCE distingue notamment le travail léger (environ 1–3 h/semaine) et l’activité modérée à intense (environ 5 à 6–7 h/semaine). Les besoins dépendent aussi du format, de la race, de l’âge et du stade physiologique. La note d’état corporel aide à vérifier l’adéquation réelle de la ration.");
+    let horseViewMode = "list"; // "list" | "detail"
+
+    function calculateHorseAgeLabel(birthDateISO) {
+      if (!birthDateISO) return "";
+      const birth = new Date(birthDateISO + "T12:00:00");
+      if (isNaN(birth.getTime())) return "";
+      const now = new Date();
+      let years = now.getFullYear() - birth.getFullYear();
+      const m = now.getMonth() - birth.getMonth();
+      if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) years--;
+      if (years < 0) return "";
+      return years <= 1 ? `${years} an` : `${years} ans`;
+    }
+
+    function toggleInlineHelp(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("hidden");
+    }
+
+    function openHorseDetail(horseId) {
+      activeInfoHorse = horseId;
+      horseViewMode = "detail";
+      renderHorsesTab();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function backToHorsesList() {
+      horseViewMode = "list";
+      renderHorsesTab();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderHorsesTab() {
+      ensureHorseInfo();
+      const host = document.getElementById("tab-horses");
+      if (!host) return;
+
+      if (horseViewMode === "list") {
+        const cardsHtml = (state.horses || []).map(h => {
+          const d = state.horseProfiles[h.id] || {};
+          const ageLabel = calculateHorseAgeLabel(d.birthDate);
+          const subtitleParts = [d.breed, ageLabel, d.sex].filter(Boolean);
+          const avatarHtml = d.photoData
+            ? `<img class="horse-card-avatar" src="${d.photoData}" alt="Photo de ${escapeHtml(h.name)}">`
+            : `<div class="horse-card-avatar">🐴</div>`;
+          return `
+            <button type="button" class="horse-summary-card" onclick="openHorseDetail('${escapeAttr(h.id)}')">
+              ${avatarHtml}
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:800;font-size:1.02rem;color:var(--ink);">${escapeHtml(h.name)}</div>
+                ${d.callName ? `<div class="muted">Nom usuel : ${escapeHtml(d.callName)}</div>` : ""}
+                <div class="muted" style="margin-top:3px;">${subtitleParts.length ? escapeHtml(subtitleParts.join(" • ")) : "Appuyer pour ouvrir la fiche"}</div>
+              </div>
+              <span style="color:var(--primary);font-weight:800;">→</span>
+            </button>
+          `;
+        }).join("");
+
+        host.innerHTML = `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Mes chevaux</h2>
+                <div class="muted">Sélectionne un cheval pour consulter ou modifier sa fiche complète.</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openAddHorseForm()">+ Ajouter un cheval</button>
+            </div>
+            <div id="add-horse-editor" class="item-card hidden"></div>
+            <div class="horses-grid">
+              ${cardsHtml || '<div class="muted">Aucun cheval enregistré pour le moment.</div>'}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const h = state.horses.find(x => x.id === activeInfoHorse) || state.horses[0];
+      if (!h) {
+        horseViewMode = "list";
+        renderHorsesTab();
+        return;
+      }
+      activeInfoHorse = h.id;
+      const d = state.horseProfiles[h.id] || {};
+      const ageLabel = calculateHorseAgeLabel(d.birthDate);
+      const subtitleParts = [d.breed, ageLabel, d.sex].filter(Boolean);
+      const photo = d.photoData
+        ? `<img class="horse-photo" src="${d.photoData}" alt="Photo de ${escapeHtml(h.name)}">`
+        : `<div class="horse-photo profile-placeholder">🐴</div>`;
+
+      const weightRecords = [...(state.weightRecords[h.id] || [])].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      const lastWeightVal = weightRecords.length ? getEstimatedWeightRecord(weightRecords[0]) : null;
+      const lastWeightDisplay = lastWeightVal ? `${lastWeightVal.toFixed(1)} kg${weightRecords[0].date ? " (" + formatDateFR(weightRecords[0].date) + ")" : ""}` : "Aucune pesée enregistrée";
+
+      host.innerHTML = `
+        <div class="card">
+          <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="backToHorsesList()">← Retour à Mes chevaux</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="saveHorseProfile()">Enregistrer la fiche</button>
+          </div>
+
+          <div class="horse-detail-header">
+            ${photo}
+            <div style="flex:1;min-width:180px;">
+              <div style="font-size:1.18rem;font-weight:800;">${escapeHtml(h.name)}</div>
+              ${d.callName ? `<div class="muted">Nom usuel : ${escapeHtml(d.callName)}</div>` : ""}
+              <div class="muted" style="margin-top:2px;">${escapeHtml(subtitleParts.join(" • ") || "Fiche individuelle")}</div>
+              <label class="btn btn-secondary btn-sm" style="margin-top:8px;cursor:pointer;">📷 Photo du cheval<input id="horse-photo-input" type="file" accept="image/*" hidden></label>
+            </div>
+          </div>
+
+          <!-- Rubrique 1 : Identité & origines (fermée par défaut) -->
+          <details class="horse-collapsible">
+            <summary>🪪 Identité &amp; origines</summary>
+            <div class="horse-collapsible-body">
+              <div class="form-row">
+                <label class="info-field">Nom du cheval<input id="profile-name" value="${escapeHtml(h.name)}"></label>
+                <label class="info-field">Nom usuel<input id="profile-callname" value="${escapeHtml(d.callName || "")}" placeholder="Nom d'écurie"></label>
+              </div>
+              <div class="form-row">
+                <label class="info-field">Race<input id="profile-breed" value="${escapeHtml(d.breed || "")}" placeholder="Race"></label>
+                <label class="info-field">Sexe<select id="profile-sex"><option value="">Non renseigné</option><option ${d.sex==="Jument"?"selected":""}>Jument</option><option ${d.sex==="Hongre"?"selected":""}>Hongre</option><option ${d.sex==="Étalon"?"selected":""}>Étalon</option></select></label>
+                <label class="info-field">Date de naissance<input id="profile-birth" type="date" value="${escapeHtml(d.birthDate || "")}"></label>
+                <label class="info-field">Hauteur au garrot (cm)<input id="profile-height" type="number" min="50" max="250" step="0.5" value="${escapeHtml(d.heightAtWithers || "")}" placeholder="Ex. 160"></label>
+              </div>
+              <div class="form-row">
+                <label class="info-field">N° SIRE<input id="profile-sire" value="${escapeHtml(d.sireNumber || "")}" placeholder="Numéro SIRE"></label>
+                <label class="info-field">N° transpondeur<input id="profile-chip" value="${escapeHtml(d.chipNumber || "")}" placeholder="Puce électronique"></label>
+              </div>
+              <div class="form-row">
+                <label class="info-field">Père<input id="profile-sirefather" value="${escapeHtml(d.father || "")}"></label>
+                <label class="info-field">Mère<input id="profile-siremother" value="${escapeHtml(d.mother || "")}"></label>
+              </div>
+              <div class="form-row" style="margin-top:12px;">
+                <label class="btn btn-secondary btn-sm" style="cursor:pointer;">📖 Importer le livret SIRE<input id="sire-photo-input" type="file" accept="image/*" hidden></label>
+              </div>
+              <div class="sire-note">Photographie la page d'identification du livret SIRE pour préremplir ou archiver la fiche.</div>
+              <div id="sire-import-status" class="muted" style="margin-top:6px;"></div>
+            </div>
+          </details>
+
+          <!-- Rubrique 2 : Propriétaire (fermée par défaut) -->
+          <details class="horse-collapsible">
+            <summary>👤 Propriétaire</summary>
+            <div class="horse-collapsible-body">
+              <div class="form-row">
+                <label class="info-field">Nom / prénom du propriétaire<input id="profile-owner-name" value="${escapeHtml(d.ownerName || "")}" placeholder="Nom et prénom"></label>
+                <label class="info-field">Téléphone<input id="profile-owner-phone" type="tel" value="${escapeHtml(d.ownerPhone || "")}" placeholder="06…"></label>
+              </div>
+              <div class="form-row">
+                <label class="info-field">E-mail<input id="profile-owner-email" type="email" value="${escapeHtml(d.ownerEmail || "")}" placeholder="adresse@exemple.fr"></label>
+                <label class="info-field">Date d'acquisition<input id="profile-owner-since" type="date" value="${escapeHtml(d.ownerSince || "")}"></label>
+              </div>
+              <label class="info-field" style="margin-top:8px;">Adresse / remarques propriétaire<textarea id="profile-owner-notes" rows="2" placeholder="Adresse, coordonnées complémentaires, n° carte propriétaire…">${escapeHtml(d.ownerNotes || "")}</textarea></label>
+            </div>
+          </details>
+
+          <!-- Rubrique 3 : Profil nutritionnel (fermée par défaut, avec icônes d'aide inline) -->
+          <details class="horse-collapsible">
+            <summary>📊 Profil nutritionnel (critères IFCE)</summary>
+            <div class="horse-collapsible-body">
+              <div class="form-row">
+                <div class="info-field">
+                  <span style="display:flex;align-items:center;gap:6px;">Dernier poids estimé <button type="button" class="help-toggle-btn" onclick="toggleInlineHelp('help-nutri-weight')" title="Aide">?</button></span>
+                  <div id="help-nutri-weight" class="inline-help-box hidden">Le dernier poids estimé est repris automatiquement depuis l’onglet Santé &gt; Poids. Il sert de base au calcul des besoins énergétiques et protéiques.</div>
+                  <div class="form-row" style="margin-top:2px;">
+                    <input value="${escapeHtml(lastWeightDisplay)}" readonly style="flex:1;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="openHealthSub('sub-weight','${escapeAttr(h.id)}','weight-add-section')">Suivi poids ↗</button>
+                  </div>
+                </div>
+                <div class="info-field">
+                  <span style="display:flex;align-items:center;gap:6px;">Format du cheval <button type="button" class="help-toggle-btn" onclick="toggleInlineHelp('help-nutri-format')" title="Aide">?</button></span>
+                  <div id="help-nutri-format" class="inline-help-box hidden">Le format (poney, cheval de selle/sang, cheval de trait) module les besoins d’entretien à poids égal selon les tables INRAE / IFCE.</div>
+                  <select id="profile-format">
+                    <option value="" ${!d.format?"selected":""}>À préciser</option>
+                    <option value="poney" ${d.format==="poney"?"selected":""}>Poney / petit format</option>
+                    <option value="selle" ${d.format==="selle"?"selected":""}>Cheval de selle / sang</option>
+                    <option value="trait" ${d.format==="trait"?"selected":""}>Cheval de trait</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="info-field">
+                  <span style="display:flex;align-items:center;gap:6px;">Niveau d’activité hebdomadaire <button type="button" class="help-toggle-btn" onclick="toggleInlineHelp('help-nutri-activity')" title="Aide">?</button></span>
+                  <div id="help-nutri-activity" class="inline-help-box hidden">L’activité s’évalue sur la semaine entière : travail léger (1 à 3 h/sem.), léger à modéré (3 à 5 h/sem.), modéré à intense (5 à 7 h/sem.).</div>
+                  <select id="profile-activity">
+                    <option value="" ${!d.activityLevel?"selected":""}>À préciser</option>
+                    <option value="repos" ${d.activityLevel==="repos"?"selected":""}>Sans activité / entretien</option>
+                    <option value="light" ${d.activityLevel==="light"?"selected":""}>Travail léger (environ 1 à 3 h/semaine)</option>
+                    <option value="light-moderate" ${d.activityLevel==="light-moderate"?"selected":""}>Travail léger à modéré (environ 3 à 5 h/semaine)</option>
+                    <option value="moderate-intense" ${d.activityLevel==="moderate-intense"?"selected":""}>Travail modéré à intense (environ 5 à 7 h/semaine)</option>
+                    <option value="intense" ${d.activityLevel==="intense"?"selected":""}>Travail intense / compétition</option>
+                  </select>
+                </div>
+                <div class="info-field">
+                  <span style="display:flex;align-items:center;gap:6px;">Heures de travail / semaine <button type="button" class="help-toggle-btn" onclick="toggleInlineHelp('help-nutri-hours')" title="Aide">?</button></span>
+                  <div id="help-nutri-hours" class="inline-help-box hidden">Indique la moyenne hebdomadaire réelle (longe, travail à pied, balade, carrière) afin d’affiner l’estimation des besoins.</div>
+                  <input id="profile-weekly-hours" type="number" min="0" max="40" step="0.5" value="${escapeHtml(d.weeklyWorkHours ?? "")}" placeholder="Ex. 2,5">
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="info-field">
+                  <span style="display:flex;align-items:center;gap:6px;">État physiologique <button type="button" class="help-toggle-btn" onclick="toggleInlineHelp('help-nutri-physio')" title="Aide">?</button></span>
+                  <div id="help-nutri-physio" class="inline-help-box hidden">La croissance, la fin de gestation et la lactation augmentent fortement les besoins en énergie, protéines et minéraux.</div>
+                  <select id="profile-physiology">
+                    <option value="adult" ${(!d.physiologicalStage||d.physiologicalStage==="adult")?"selected":""}>Adulte à l’entretien</option>
+                    <option value="growth" ${d.physiologicalStage==="growth"?"selected":""}>En croissance</option>
+                    <option value="gestation" ${d.physiologicalStage==="gestation"?"selected":""}>Jument gestante</option>
+                    <option value="lactation" ${d.physiologicalStage==="lactation"?"selected":""}>Jument allaitante</option>
+                    <option value="stallion" ${d.physiologicalStage==="stallion"?"selected":""}>Étalon reproducteur</option>
+                  </select>
+                </div>
+                <label class="info-field">Mois de gestation / lactation<input id="profile-physio-month" type="number" min="1" max="11" value="${escapeHtml(d.physiologicalMonth ?? "")}" placeholder="Si concerné"></label>
+              </div>
+            </div>
+          </details>
+
+          <!-- Rubrique 4 : Ration quotidienne (fermée par défaut) -->
+          <details class="horse-collapsible" id="horse-ration-section">
+            <summary>🌾 Ration quotidienne</summary>
+            <div class="horse-collapsible-body">
+              <div class="muted">Ajoute les aliments distribués à ce cheval et indique la quantité moyenne par jour. La liste reprend automatiquement les aliments de l’onglet Aliments.</div>
+              <div id="horse-ration-editor"></div>
+              <div class="form-row">
+                <button class="btn btn-secondary btn-sm" type="button" onclick="addHorseRationLine()">+ Ajouter un aliment à la ration</button>
+                <button class="btn btn-primary btn-sm" type="button" onclick="saveHorseRation()">Enregistrer la ration</button>
+              </div>
+              <div id="horse-ration-summary" style="margin-top:10px"></div>
+            </div>
+          </details>
+
+          <!-- Rubrique 5 : Notes & particularités (fermée par défaut) -->
+          <details class="horse-collapsible">
+            <summary>📝 Notes &amp; particularités</summary>
+            <div class="horse-collapsible-body">
+              <label class="info-field">Notes générales<textarea id="profile-notes" rows="3" placeholder="Caractère, habitudes, allergies, matériel spécifique…">${escapeHtml(d.notes || "")}</textarea></label>
+            </div>
+          </details>
+
+          <div class="form-row" style="justify-content:flex-end;margin-top:12px;">
+            <button class="btn btn-primary" onclick="saveHorseProfile()">Enregistrer la fiche</button>
+          </div>
+        </div>
+      `;
+
+      renderHorseRationEditor();
+      document.getElementById("horse-photo-input")?.addEventListener("change", e => handleHorsePhoto(e.target.files[0]));
+      document.getElementById("sire-photo-input")?.addEventListener("change", e => importSirePhoto(e.target.files[0]));
     }
 
     function renderHorseProfile() {
-      ensureHorseInfo();
-      renderHorseTabs("info-horse-tabs", activeInfoHorse, "selectInfoHorse");
-      const h = state.horses.find(x => x.id === activeInfoHorse);
-      if (!h) return;
-      const d = state.horseProfiles[h.id] || {};
-      const photo = d.photoData ? `<img class="horse-photo" src="${d.photoData}" alt="Photo de ${escapeHtml(h.name)}">` : `<div class="horse-photo profile-placeholder">🐴</div>`;
-      document.getElementById("horse-profile-content").innerHTML = `
-        <div class="horse-profile">${photo}<div style="flex:1"><strong>${escapeHtml(h.name)}</strong><div class="muted">Fiche individuelle</div><label class="btn btn-secondary btn-sm" style="margin-top:7px;cursor:pointer">📷 Ajouter / modifier la photo<input id="horse-photo-input" type="file" accept="image/*" hidden></label></div></div>
-        <div class="form-row">
-          <label class="info-field">Nom du cheval<input id="profile-name" value="${escapeHtml(h.name)}"></label>
-          <label class="info-field">Nom usuel<input id="profile-callname" value="${escapeHtml(d.callName || "")}" placeholder="Nom d'écurie"></label>
-        </div>
-        <div class="form-row">
-          <label class="info-field">Hauteur au garrot (cm)<input id="profile-height" type="number" min="50" max="250" step="0.5" value="${escapeHtml(d.heightAtWithers || "")}" placeholder="Ex. 160"></label>
-          <label class="info-field">Race<input id="profile-breed" value="${escapeHtml(d.breed || "")}" placeholder="Race"></label>
-          <label class="info-field">Sexe<select id="profile-sex"><option value="">Non renseigné</option><option ${d.sex==="Jument"?"selected":""}>Jument</option><option ${d.sex==="Hongre"?"selected":""}>Hongre</option><option ${d.sex==="Étalon"?"selected":""}>Étalon</option></select></label>
-          <label class="info-field">Date de naissance<input id="profile-birth" type="date" value="${escapeHtml(d.birthDate || "")}"></label>
-        </div>
-        <div class="form-row">
-          <label class="info-field">N° SIRE<input id="profile-sire" value="${escapeHtml(d.sireNumber || "")}" placeholder="Numéro SIRE"></label>
-          <label class="info-field">N° transpondeur<input id="profile-chip" value="${escapeHtml(d.chipNumber || "")}" placeholder="Puce électronique"></label>
-        </div>
-        <div class="form-row">
-          <label class="info-field">Père<input id="profile-sirefather" value="${escapeHtml(d.father || "")}"></label>
-          <label class="info-field">Mère<input id="profile-siremother" value="${escapeHtml(d.mother || "")}"></label>
-        </div>
-        <div class="item-card" style="margin-top:12px">
-          <div class="item-name" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">Profil nutritionnel – critères IFCE <button type="button" class="btn btn-outline btn-sm" aria-label="Informations sur le profil nutritionnel" title="Informations" style="border-radius:50%;width:30px;height:30px;padding:0;min-width:30px" onclick="showNutritionProfileHelp()">i</button></div>
-          <div class="form-row" style="margin-top:8px">
-            <label class="info-field"><button type="button" class="btn btn-link" style="padding:0;text-align:left;font:inherit;color:inherit;text-decoration:underline" onclick="openHealthSub('sub-weight','${escapeAttr(h.id)}','weight-add-section')">Dernier poids estimé (kg)</button><input value="${(()=>{const rs=[...(state.weightRecords[h.id]||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||''));const w=rs.length?getEstimatedWeightRecord(rs[0]):null;return w?`${w.toFixed(1)} kg${rs[0].date?' – '+rs[0].date:''}`:'Aucune pesée';})()}" readonly></label>
-            <label class="info-field">Format<select id="profile-format"><option value="" ${!d.format?"selected":""}>À préciser</option><option value="poney" ${d.format==="poney"?"selected":""}>Poney / petit format</option><option value="selle" ${d.format==="selle"?"selected":""}>Cheval de selle / sang</option><option value="trait" ${d.format==="trait"?"selected":""}>Cheval de trait</option></select></label>
-          </div>
-          <div class="form-row">
-            <label class="info-field">Niveau d’activité hebdomadaire<select id="profile-activity"><option value="" ${!d.activityLevel?"selected":""}>À préciser</option><option value="repos" ${d.activityLevel==="repos"?"selected":""}>Sans activité / entretien</option><option value="light" ${d.activityLevel==="light"?"selected":""}>Travail léger (environ 1 à 3 h/semaine)</option><option value="light-moderate" ${d.activityLevel==="light-moderate"?"selected":""}>Travail léger à modéré (environ 3 à 5 h/semaine)</option><option value="moderate-intense" ${d.activityLevel==="moderate-intense"?"selected":""}>Travail modéré à intense (environ 5 à 7 h/semaine)</option><option value="intense" ${d.activityLevel==="intense"?"selected":""}>Travail intense / compétition</option></select></label>
-            <label class="info-field">Heures de travail / semaine<input id="profile-weekly-hours" type="number" min="0" max="40" step="0.5" value="${escapeHtml(d.weeklyWorkHours ?? "")}" placeholder="Ex. 2,5"></label>
-          </div>
-          <div class="form-row">
-            <label class="info-field">État physiologique<select id="profile-physiology"><option value="adult" ${(!d.physiologicalStage||d.physiologicalStage==="adult")?"selected":""}>Adulte à l’entretien</option><option value="growth" ${d.physiologicalStage==="growth"?"selected":""}>En croissance</option><option value="gestation" ${d.physiologicalStage==="gestation"?"selected":""}>Jument gestante</option><option value="lactation" ${d.physiologicalStage==="lactation"?"selected":""}>Jument allaitante</option><option value="stallion" ${d.physiologicalStage==="stallion"?"selected":""}>Étalon reproducteur</option></select></label>
-            <label class="info-field">Mois de gestation / lactation<input id="profile-physio-month" type="number" min="1" max="11" value="${escapeHtml(d.physiologicalMonth ?? "")}" placeholder="Si concerné"></label>
-          </div>
-
-        </div>
-        <div class="item-card" id="horse-ration-section" style="margin-top:12px">
-          <div class="item-name">Ration quotidienne</div>
-          <div class="muted">Ajoute les aliments distribués à ce cheval et indique la quantité moyenne par jour. La liste reprend automatiquement les aliments de l’onglet Aliments.</div>
-          <div id="horse-ration-editor"></div>
-          <div class="form-row"><button class="btn btn-secondary btn-sm" type="button" onclick="addHorseRationLine()">+ Ajouter un aliment à la ration</button><button class="btn btn-primary btn-sm" type="button" onclick="saveHorseRation()">Enregistrer la ration</button></div>
-          <div id="horse-ration-summary" style="margin-top:10px"></div>
-        </div>
-        <label class="info-field" style="margin-top:9px">Notes<textarea id="profile-notes" rows="3" placeholder="Particularités, informations utiles...">${escapeHtml(d.notes || "")}</textarea></label>
-        <div class="form-row">
-          <button class="btn btn-primary" onclick="saveHorseProfile()">Enregistrer la fiche</button>
-          <label class="btn btn-secondary" style="cursor:pointer">📖 Importer le livret SIRE<input id="sire-photo-input" type="file" accept="image/*" hidden></label>
-        </div>
-        <div class="sire-note">Photographie la page d'identification du livret. L'extraction automatique nécessite de configurer un service IA sécurisé (API côté serveur). Sans ce service, la photo pourra être sélectionnée mais les champs devront être saisis ou vérifiés manuellement.</div>
-        <div id="sire-import-status" class="muted" style="margin-top:7px"></div>
-      `;
-      renderHorseRationEditor();
-      document.getElementById("horse-photo-input").addEventListener("change", e => handleHorsePhoto(e.target.files[0]));
-      document.getElementById("sire-photo-input").addEventListener("change", e => importSirePhoto(e.target.files[0]));
+      renderHorsesTab();
     }
 
     function renderHorseRationEditor() {
-      const host=document.getElementById("horse-ration-editor");
-      if(!host)return;
-      const d=state.horseProfiles[activeInfoHorse]||{};
-      if(!Array.isArray(d.ration))d.ration=state.foods.map(f=>{const last=[...(f.purchases||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];const share=Number(last?.allocation?.[activeInfoHorse] ?? (state.horses.length>1?50:100));return {foodId:f.id,qty:Number(f.estimatedDailyKg||0)*share/100};}).filter(x=>x.qty>0);
-      host.innerHTML=d.ration.map((line,i)=>{
-        const food=state.foods.find(f=>f.id===line.foodId);
-        const options=state.foods.map(f=>`<option value="${escapeAttr(f.id)}" ${f.id===line.foodId?"selected":""}>${escapeHtml(f.name)}</option>`).join("");
-        const isOil=food&&isOilFood(food);
-        return `<div class="form-row" style="align-items:end;margin:8px 0"><label class="info-field" style="flex:2">Aliment<select id="ration-food-${i}" onchange="changeHorseRationFood(${i},this.value)"><option value="">Choisir un aliment</option>${options}</select></label><label class="info-field" style="flex:1">Quantité / jour (${isOil?"mL":"kg"})<input id="ration-qty-${i}" type="number" min="0" step="${isOil?"10":"0.05"}" value="${isOil?Number(line.qty||0)*1000:Number(line.qty||0)}" onchange="changeHorseRationQty(${i},this.value,${isOil?"true":"false"})"></label><button class="btn btn-outline btn-sm" type="button" onclick="removeHorseRationLine(${i})">×</button></div>`;
-      }).join("")||'<div class="muted">Aucun aliment dans cette ration pour le moment.</div>';
+      const host = document.getElementById("horse-ration-editor");
+      if (!host) return;
+      const d = state.horseProfiles[activeInfoHorse] || {};
+      if (!Array.isArray(d.ration)) d.ration = state.foods.map(f => {
+        const last = [...(f.purchases || [])].sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0];
+        const share = Number(last?.allocation?.[activeInfoHorse] ?? (state.horses.length > 1 ? 50 : 100));
+        return { foodId: f.id, qty: Number(f.estimatedDailyKg || 0) * share / 100 };
+      }).filter(x => x.qty > 0);
+      host.innerHTML = d.ration.map((line, i) => {
+        const food = state.foods.find(f => f.id === line.foodId);
+        const options = state.foods.map(f => `<option value="${escapeAttr(f.id)}" ${f.id === line.foodId ? "selected" : ""}>${escapeHtml(f.name)}</option>`).join("");
+        const isOil = food && isOilFood(food);
+        return `<div class="form-row" style="align-items:end;margin:8px 0"><label class="info-field" style="flex:2">Aliment<select id="ration-food-${i}" onchange="changeHorseRationFood(${i},this.value)"><option value="">Choisir un aliment</option>${options}</select></label><label class="info-field" style="flex:1">Quantité / jour (${isOil ? "mL" : "kg"})<input id="ration-qty-${i}" type="number" min="0" step="${isOil ? "10" : "0.05"}" value="${isOil ? Number(line.qty || 0) * 1000 : Number(line.qty || 0)}" onchange="changeHorseRationQty(${i},this.value,${isOil ? "true" : "false"})"></label><button class="btn btn-outline btn-sm" type="button" onclick="removeHorseRationLine(${i})">×</button></div>`;
+      }).join("") || '<div class="muted" style="margin-top:6px;">Aucun aliment dans cette ration pour le moment.</div>';
       renderHorseRationSummary();
     }
-    function addHorseRationLine(){const d=state.horseProfiles[activeInfoHorse]|| (state.horseProfiles[activeInfoHorse]={});d.ration=Array.isArray(d.ration)?d.ration:[];const f=state.foods.find(x=>!d.ration.some(r=>r.foodId===x.id))||state.foods[0];if(!f){alert("Ajoute d’abord un aliment dans l’onglet Aliments.");return;}d.ration.push({foodId:f.id,qty:0});renderHorseRationEditor();}
-    function changeHorseRationFood(i,id){const d=state.horseProfiles[activeInfoHorse];if(!d?.ration?.[i])return;d.ration[i].foodId=id;d.ration[i].qty=0;renderHorseRationEditor();}
-    function changeHorseRationQty(i,v,isOil){const d=state.horseProfiles[activeInfoHorse];if(!d?.ration?.[i])return;const n=Math.max(0,Number(v)||0);d.ration[i].qty=isOil?n/1000:n;renderHorseRationSummary();}
-    function removeHorseRationLine(i){const d=state.horseProfiles[activeInfoHorse];if(!d?.ration)return;d.ration.splice(i,1);renderHorseRationEditor();}
-    function calculateHorseRation(horseId){const d=state.horseProfiles[horseId]||{};let total=0,complete=true,details=[],used=0;for(const line of (d.ration||[])){const f=state.foods.find(x=>x.id===line.foodId);if(!f||!(Number(line.qty)>0))continue;const n=f.nutrition||{};const ufc=Number(n.ufcPerKgMS);const ms=Number(n.msPercent);let kgAsFed=Number(line.qty);if(isOilFood(f)){const density=Number(n.densityKgL);if(!density||!ufc||!ms){complete=false;details.push({name:f.name,missing:true});continue;}kgAsFed*=density;}if(!ufc||!ms){complete=false;details.push({name:f.name,missing:true});continue;}const contribution=kgAsFed*(ms/100)*ufc;total+=contribution;used++;details.push({name:f.name,ufc:contribution,qty:line.qty,ms,ufcKg:ufc});}if(!used)complete=false;return {total,complete,details};}
-    function renderHorseRationSummary(){const host=document.getElementById("horse-ration-summary");if(!host)return;const result=calculateHorseRation(activeInfoHorse);const d=state.horseProfiles[activeInfoHorse]||{};const target=Number(d.targetUfcPerDay)||0;const missing=result.details.filter(x=>x.missing).map(x=>x.name);let status='';if(target>0&&result.complete){const pct=(result.total-target)/target*100;const cls=Math.abs(pct)<=5?'badge-ok':Math.abs(pct)<=10?'badge-warn':'badge-danger';status=`<span class="badge ${cls}">${Math.abs(pct)<=5?'Dans la plage cible IFCE (±5 %)':Math.abs(pct)<=10?'Tolérance élargie IFCE (±10 %)':'Hors tolérance IFCE'}</span>`;}else{status='<span class="badge badge-warn">Objectif UFC à renseigner</span>';}host.innerHTML=`<div class="stats-grid"><div class="stat-mini"><div class="k">Apport énergétique calculé</div><div class="v">${result.total.toFixed(2)} UFC/j</div></div><div class="stat-mini"><div class="k">Objectif journalier</div><div class="v">${target?target.toFixed(2)+' UFC/j':'Non renseigné'}</div></div></div><div style="margin-top:8px">${status}</div>${missing.length?`<div class="muted" style="margin-top:6px">Valeurs nutritionnelles manquantes pour : ${escapeHtml(missing.join(', '))}. Complète la fiche produit dans l’onglet Aliments.</div>`:''}<label class="info-field" style="margin-top:8px">Besoin énergétique cible selon le profil IFCE (UFC/j)<input id="ration-target-ufc" type="number" min="0" step="0.1" value="${target||''}" placeholder="À reporter depuis le calcul IFCE" onchange="updateHorseUfcTarget(this.value)"></label><div class="muted">Le besoin dépend du poids, du format, de l’activité et de l’état physiologique. L’application calcule les apports à partir des aliments, mais ne fixe pas automatiquement le besoin sans ces paramètres complets.</div>`;}
-    function updateHorseUfcTarget(v){const d=state.horseProfiles[activeInfoHorse]||(state.horseProfiles[activeInfoHorse]={});d.targetUfcPerDay=Number(v)||null;renderHorseRationSummary();}
-    function saveHorseRation(){const d=state.horseProfiles[activeInfoHorse];if(!d)return;d.ration=(d.ration||[]).filter(x=>x.foodId&&Number(x.qty)>=0);saveState();renderHorseRationEditor();renderFoods();alert("Ration enregistrée pour ce cheval. Les consommations de référence des aliments ont été recalculées.");}
+
+    function addHorseRationLine() { const d = state.horseProfiles[activeInfoHorse] || (state.horseProfiles[activeInfoHorse] = {}); d.ration = Array.isArray(d.ration) ? d.ration : []; const f = state.foods.find(x => !d.ration.some(r => r.foodId === x.id)) || state.foods[0]; if (!f) { alert("Ajoute d’abord un aliment dans l’onglet Aliments."); return; } d.ration.push({ foodId: f.id, qty: 0 }); renderHorseRationEditor(); }
+    function changeHorseRationFood(i, id) { const d = state.horseProfiles[activeInfoHorse]; if (!d?.ration?.[i]) return; d.ration[i].foodId = id; d.ration[i].qty = 0; renderHorseRationEditor(); }
+    function changeHorseRationQty(i, v, isOil) { const d = state.horseProfiles[activeInfoHorse]; if (!d?.ration?.[i]) return; const n = Math.max(0, Number(v) || 0); d.ration[i].qty = isOil ? n / 1000 : n; renderHorseRationSummary(); }
+    function removeHorseRationLine(i) { const d = state.horseProfiles[activeInfoHorse]; if (!d?.ration) return; d.ration.splice(i, 1); renderHorseRationEditor(); }
+    function calculateHorseRation(horseId) { const d = state.horseProfiles[horseId] || {}; let total = 0, complete = true, details = [], used = 0; for (const line of (d.ration || [])) { const f = state.foods.find(x => x.id === line.foodId); if (!f || !(Number(line.qty) > 0)) continue; const n = f.nutrition || {}; const ufc = Number(n.ufcPerKgMS); const ms = Number(n.msPercent); let kgAsFed = Number(line.qty); if (isOilFood(f)) { const density = Number(n.densityKgL); if (!density || !ufc || !ms) { complete = false; details.push({ name: f.name, missing: true }); continue; } kgAsFed *= density; } if (!ufc || !ms) { complete = false; details.push({ name: f.name, missing: true }); continue; } const contribution = kgAsFed * (ms / 100) * ufc; total += contribution; used++; details.push({ name: f.name, ufc: contribution, qty: line.qty, ms, ufcKg: ufc }); } if (!used) complete = false; return { total, complete, details }; }
+    function renderHorseRationSummary() { const host = document.getElementById("horse-ration-summary"); if (!host) return; const result = calculateHorseRation(activeInfoHorse); const d = state.horseProfiles[activeInfoHorse] || {}; const target = Number(d.targetUfcPerDay) || 0; const missing = result.details.filter(x => x.missing).map(x => x.name); let status = ''; if (target > 0 && result.complete) { const pct = (result.total - target) / target * 100; const cls = Math.abs(pct) <= 5 ? 'badge-ok' : Math.abs(pct) <= 10 ? 'badge-warn' : 'badge-danger'; status = `<span class="badge ${cls}">${Math.abs(pct) <= 5 ? 'Dans la plage cible IFCE (±5 %)' : Math.abs(pct) <= 10 ? 'Tolérance élargie IFCE (±10 %)' : 'Hors tolérance IFCE'}</span>`; } else { status = '<span class="badge badge-warn">Objectif UFC à renseigner</span>'; } host.innerHTML = `<div class="stats-grid"><div class="stat-mini"><div class="k">Apport énergétique calculé</div><div class="v">${result.total.toFixed(2)} UFC/j</div></div><div class="stat-mini"><div class="k">Objectif journalier</div><div class="v">${target ? target.toFixed(2) + ' UFC/j' : 'Non renseigné'}</div></div></div><div style="margin-top:8px">${status}</div>${missing.length ? `<div class="muted" style="margin-top:6px">Valeurs nutritionnelles manquantes pour : ${escapeHtml(missing.join(', '))}. Complète la fiche produit dans l’onglet Aliments.</div>` : ''}<label class="info-field" style="margin-top:8px">Besoin énergétique cible selon le profil IFCE (UFC/j)<input id="ration-target-ufc" type="number" min="0" step="0.1" value="${target || ''}" placeholder="À reporter depuis le calcul IFCE" onchange="updateHorseUfcTarget(this.value)"></label><div class="muted">Le besoin dépend du poids, du format, de l’activité et de l’état physiologique. L’application calcule les apports à partir des aliments, mais ne fixe pas automatiquement le besoin sans ces paramètres complets.</div>`; }
+    function updateHorseUfcTarget(v) { const d = state.horseProfiles[activeInfoHorse] || (state.horseProfiles[activeInfoHorse] = {}); d.targetUfcPerDay = Number(v) || null; renderHorseRationSummary(); }
+    function saveHorseRation() { const d = state.horseProfiles[activeInfoHorse]; if (!d) return; d.ration = (d.ration || []).filter(x => x.foodId && Number(x.qty) >= 0); saveState(); renderHorseRationEditor(); renderFoods(); alert("Ration enregistrée pour ce cheval. Les consommations de référence des aliments ont été recalculées."); }
     function saveFoodNutrition(foodId){const f=state.foods.find(x=>x.id===foodId);if(!f)return;const ms=Number(document.getElementById(`food-ms-${foodId}`)?.value);const ufcRaw=document.getElementById(`food-ufc-${foodId}`)?.value;const densityRaw=document.getElementById(`food-density-${foodId}`)?.value;f.nutrition={...(f.nutrition||{}),msPercent:ms>0&&ms<=100?ms:null,ufcPerKgMS:ufcRaw===''?null:Number(ufcRaw),densityKgL:densityRaw===''?null:Number(densityRaw)};saveState();renderFoods();renderHorseProfile();alert("Informations nutritionnelles enregistrées.");}
 
     function saveHorseProfile() {
@@ -3359,11 +3545,13 @@ const SUPABASE_TABLE = "equicare_user_data";
         callName:val("profile-callname"), breed:val("profile-breed"), heightAtWithers:Number(val("profile-height"))||null, sex:val("profile-sex"),
         birthDate:val("profile-birth"), sireNumber:val("profile-sire"), chipNumber:val("profile-chip"),
         father:val("profile-sirefather"), mother:val("profile-siremother"), notes:val("profile-notes"),
+        ownerName:val("profile-owner-name"), ownerPhone:val("profile-owner-phone"),
+        ownerEmail:val("profile-owner-email"), ownerSince:val("profile-owner-since"), ownerNotes:val("profile-owner-notes"),
         format:val("profile-format"),
         activityLevel:val("profile-activity"), weeklyWorkHours:val("profile-weekly-hours")===""?null:Number(val("profile-weekly-hours")),
         physiologicalStage:val("profile-physiology"), physiologicalMonth:val("profile-physio-month")===""?null:Number(val("profile-physio-month"))
       };
-      saveState(); renderHorseProfile(); renderHealthVisits(); renderAllCare(); if(activeWeightHorse===h.id) renderWeight();
+      saveState(); renderHorsesTab(); renderHealthVisits(); renderAllCare(); if(activeWeightHorse===h.id) renderWeight();
     }
 
     function resizeImageFile(file, maxSide=1100, quality=.78) {
@@ -3544,8 +3732,8 @@ const SUPABASE_TABLE = "equicare_user_data";
       saveState();renderActivities();
     }
 
-    function deletePlannedActivity(id) { state.activityPlans[activeActivityHorse]=(state.activityPlans[activeActivityHorse]||[]).filter(x=>x.id!==id);state.activityRecords[activeActivityHorse]=(state.activityRecords[activeActivityHorse]||[]).filter(x=>x.sourcePlanId!==id);saveState();renderActivities(); }
-    function deleteActivityRecord(id) { state.activityRecords[activeActivityHorse]=(state.activityRecords[activeActivityHorse]||[]).filter(x=>x.id!==id);saveState();renderActivities(); }
+    function deletePlannedActivity(id) { if (!confirm("Supprimer cette séance du planning ?")) return; state.activityPlans[activeActivityHorse]=(state.activityPlans[activeActivityHorse]||[]).filter(x=>x.id!==id);state.activityRecords[activeActivityHorse]=(state.activityRecords[activeActivityHorse]||[]).filter(x=>x.sourcePlanId!==id);saveState();renderActivities(); }
+    function deleteActivityRecord(id) { if (!confirm("Supprimer cette activité de l'historique ?")) return; state.activityRecords[activeActivityHorse]=(state.activityRecords[activeActivityHorse]||[]).filter(x=>x.id!==id);saveState();renderActivities(); }
 
     async function generateActivityPlan() {
       const status=document.getElementById("activity-ai-status");
@@ -3606,6 +3794,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       saveState();renderWeight();
     }
     function deleteWeightRecord(id) {
+      if (!confirm("Supprimer définitivement cette pesée ?")) return;
       state.weightRecords[activeWeightHorse]=state.weightRecords[activeWeightHorse].filter(r=>r.id!==id);
       saveState();renderWeight();
     }
@@ -3634,7 +3823,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     function renderProtocolList(){const host=document.getElementById('protocol-list');if(!host)return;const filter=document.getElementById('protocol-horse-filter');if(filter){const val=filter.value||'all';filter.innerHTML='<option value="all">Tous les chevaux</option>'+state.horses.map(h=>`<option value="${escapeAttr(h.id)}">${escapeHtml(h.name)}</option>`).join('');filter.value=state.horses.some(h=>h.id===val)?val:'all';}const q=(document.getElementById('protocol-search')?.value||'').trim().toLocaleLowerCase('fr');const horseId=filter?.value||'all';const rows=state.protocols.filter(p=>(horseId==='all'||p.horseId===horseId)&&(!q||[p.problem,...(p.steps||[]).flatMap(st=>[st.product,st.comments])].join(' ').toLocaleLowerCase('fr').includes(q)));host.innerHTML=rows.map(p=>{const horse=state.horses.find(h=>h.id===p.horseId);return `<div class="item-card" style="margin:10px 0"><div class="form-row" style="justify-content:space-between;align-items:flex-start"><div><strong>${escapeHtml(p.problem)}</strong><div class="muted">${escapeHtml(horse?.name||'Cheval supprimé')}</div></div><div><button type="button" class="btn btn-outline btn-sm" onclick="openProtocolForm('${escapeAttr(p.id)}')">Modifier</button> <button type="button" class="btn btn-outline btn-sm" onclick="deleteProtocol('${escapeAttr(p.id)}')">Supprimer</button></div></div>${(p.steps||[]).map((st,i)=>`<div style="border-top:1px solid var(--border);padding-top:8px;margin-top:8px"><strong>Étape ${i+1} — ${escapeHtml(st.product||'Produit non renseigné')}</strong><div class="muted">${st.stock?'✓ En stock':'○ Non en stock'}</div>${st.comments?`<div style="white-space:pre-wrap">${escapeHtml(st.comments)}</div>`:''}</div>`).join('')}</div>`;}).join('')||'<div class="muted" style="padding:12px">Aucun protocole ne correspond à ta recherche.</div>';}
 
     function openAddHorseForm(){const host=document.getElementById('add-horse-editor');if(!host)return;host.classList.remove('hidden');host.innerHTML=`<strong>Ajouter un cheval</strong><div class="form-row" style="margin-top:8px"><label class="info-field">Nom du cheval<input id="new-horse-name" placeholder="Nom du cheval"></label><label class="info-field">Nom usuel (facultatif)<input id="new-horse-callname" placeholder="Nom d’écurie"></label></div><div class="form-row"><button type="button" class="btn btn-primary" onclick="createHorse()">Enregistrer le cheval</button><button type="button" class="btn btn-outline" onclick="document.getElementById('add-horse-editor').classList.add('hidden')">Annuler</button></div>`;}
-    function createHorse(){const name=document.getElementById('new-horse-name')?.value.trim();const callName=document.getElementById('new-horse-callname')?.value.trim()||'';if(!name){alert('Saisis le nom du cheval.');return;}const id='horse-'+Date.now();state.horses.push({id,name});state.horseProfiles[id]={callName};state.weightRecords[id]=[];state.practitionerContacts[id]=[];state.horseProfiles[id].ration=[];activeInfoHorse=id;activeWeightHorse=id;activeHealthHorse=id;activeActivityHorse=id;saveState();const host=document.getElementById('add-horse-editor');if(host)host.classList.add('hidden');renderHorseProfile();renderProtocolList();renderAllCare();renderHealthVisits();alert(`${name} a été ajouté à la liste des chevaux.`);}
+    function createHorse(){const name=document.getElementById('new-horse-name')?.value.trim();const callName=document.getElementById('new-horse-callname')?.value.trim()||'';if(!name){alert('Saisis le nom du cheval.');return;}const id='horse-'+Date.now();state.horses.push({id,name});state.horseProfiles[id]={callName};state.weightRecords[id]=[];state.practitionerContacts[id]=[];state.horseProfiles[id].ration=[];activeInfoHorse=id;activeWeightHorse=id;activeHealthHorse=id;activeActivityHorse=id;horseViewMode='detail';saveState();const host=document.getElementById('add-horse-editor');if(host)host.classList.add('hidden');renderHorsesTab();renderProtocolList();renderAllCare();renderHealthVisits();alert(`${name} a été ajouté à la liste des chevaux.`);}
 
     function toggleNecHelp(){document.getElementById('weight-nec-help')?.classList.toggle('hidden');}
 
@@ -3666,7 +3855,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     }
     function saveStructure(){
       const val=id=>document.getElementById(id)?.value??"";
-      state.structure={owner:val("structure-owner").trim(),ownerComment:val("structure-owner-comment"),address:val("structure-address").trim(),addressComment:val("structure-address-comment"),horseCountComment:val("structure-count-comment"),shelter:val("structure-shelter"),shelterComment:val("structure-shelter-comment"),bedding:val("structure-bedding"),beddingComment:val("structure-bedding-comment"),beddingFrequency:val("structure-bedding-frequency"),beddingFrequencyComment:val("structure-bedding-frequency-comment"),water:val("structure-water"),waterComment:val("structure-water-comment"),waterFrequency:val("structure-water-frequency").trim(),waterFrequencyComment:val("structure-water-frequency-comment")};
+      state.structure={...(state.structure||{}),owner:val("structure-owner").trim(),ownerComment:val("structure-owner-comment"),address:val("structure-address").trim(),addressComment:val("structure-address-comment"),horseCountComment:val("structure-count-comment"),shelter:val("structure-shelter"),shelterComment:val("structure-shelter-comment"),bedding:val("structure-bedding"),beddingComment:val("structure-bedding-comment"),beddingFrequency:val("structure-bedding-frequency"),beddingFrequencyComment:val("structure-bedding-frequency-comment"),water:val("structure-water"),waterComment:val("structure-water-comment"),waterFrequency:val("structure-water-frequency").trim(),waterFrequencyComment:val("structure-water-frequency-comment")};
       saveState();alert("Fiche structure enregistrée.");
     }
     function renderInformation() {
@@ -3685,6 +3874,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       });
       // Le calcul des alertes est différé : il ne doit jamais bloquer le démarrage.
       // Il ne s'exécute que lorsque l'utilisateur ouvre explicitement cet onglet.
+      if (tabId === "tab-horses") renderHorsesTab();
       if (tabId === "tab-alerts") renderAlertsAndWeather();
       if (tabId === "tab-info") renderInformation();
       if (tabId === "tab-activities") renderActivities();
@@ -3803,7 +3993,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `equicare-sauvegarde-${todayISO(0)}.json`;
+      a.download = `pony-gest-sauvegarde-${todayISO(0)}.json`;
       a.click();
       URL.revokeObjectURL(url);
     });
@@ -3841,6 +4031,13 @@ const SUPABASE_TABLE = "equicare_user_data";
     function escapeAttr(str) {
       return String(str || "").replace(/[^a-zA-Z0-9_-]/g, "_");
     }
+
+    window.addEventListener("error", (e) => {
+      console.error("Erreur JavaScript PONY GEST :", e.message, e.filename, e.lineno);
+    });
+    window.addEventListener("unhandledrejection", (e) => {
+      console.error("Promesse rejetée non gérée :", e.reason);
+    });
 
     // Aucun service worker n’est déployé dans ce dépôt : ne pas tenter de l’enregistrer.
 
@@ -3909,7 +4106,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     }
     function updateContactComments(id,value){const c=(state.practitionerContacts.shared||[]).find(x=>x.id===id);if(c){c.comments=value;saveState();}}
     async function updateContactPhoto(id,file){if(!file)return;const c=(state.practitionerContacts.shared||[]).find(x=>x.id===id);if(!c)return;c.photoData=await resizeImageFile(file,700,.72);saveState();renderContacts();}
-    function deletePractitionerContact(id){state.practitionerContacts.shared=(state.practitionerContacts.shared||[]).filter(c=>c.id!==id);saveState();renderContacts();}
+    function deletePractitionerContact(id){if(!confirm("Supprimer définitivement cet intervenant ?"))return;state.practitionerContacts.shared=(state.practitionerContacts.shared||[]).filter(c=>c.id!==id);saveState();renderContacts();}
     function prepareContactAppointment(id,mode){const c=(state.practitionerContacts.shared||[]).find(x=>x.id===id);if(!c)return;const message=(c.template||'Bonjour, je souhaiterais convenir d’un rendez-vous.').replaceAll('{cheval}','Sacramento ou Bella');if(mode==='sms'){if(!c.phone){alert('Ajoute un numéro de téléphone.');return;}location.href=`sms:${c.phone.replace(/\s/g,'')}?body=${encodeURIComponent(message)}`;}else{if(!c.email){alert('Ajoute une adresse e-mail.');return;}location.href=`mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(message)}`;}}
 
 
@@ -4074,7 +4271,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     state.shoppingList ||= [];
     function renderShoppingList(){const host=document.getElementById('shopping-list');if(!host)return;const stores=['Coopérative Kramer','Équitation','Agradi','Decathlon'];host.innerHTML=stores.map(store=>{const items=state.shoppingList.filter(x=>x.store===store);return `<div class="sub-section"><h3>${store}</h3>${items.map(x=>`<div class="weight-row"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" ${x.done?'checked':''} onchange="toggleShoppingItem('${x.id}',this.checked)"><span style="${x.done?'text-decoration:line-through;opacity:.6':''}">${escapeHtml(x.name)} ${x.qty?'— '+escapeHtml(x.qty):''}</span></label><button class="btn btn-outline btn-sm" onclick="deleteShoppingItem('${x.id}')">×</button></div>`).join('')||'<div class="muted">Aucun article.</div>'}</div>`;}).join('');}
     function toggleShoppingItem(id,done){const x=state.shoppingList.find(x=>x.id===id);if(x){x.done=done;saveState();renderShoppingList();}}
-    function deleteShoppingItem(id){state.shoppingList=state.shoppingList.filter(x=>x.id!==id);saveState();renderShoppingList();}
+    function deleteShoppingItem(id){if(!confirm("Supprimer cet article de la liste ?"))return;state.shoppingList=state.shoppingList.filter(x=>x.id!==id);saveState();renderShoppingList();}
     function addShoppingItem(){const name=(document.getElementById('shopping-item')?.value||'').trim();if(!name){alert('Saisis le nom de l’article à ajouter.');document.getElementById('shopping-item')?.focus();return;}state.shoppingList ||= [];state.shoppingList.push({id:'shop-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,store:document.getElementById('shopping-store')?.value||'Coopérative Kramer',qty:(document.getElementById('shopping-qty')?.value||'').trim(),done:false});const item=document.getElementById('shopping-item'),qty=document.getElementById('shopping-qty');if(item)item.value='';if(qty)qty.value='';saveState();renderShoppingList();}
     // Bind explicitly to the button (rather than relying on inline HTML handlers).
     document.getElementById('shopping-add')?.addEventListener('click',addShoppingItem);
@@ -4088,6 +4285,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     // Keep labels on horse selectors tied to actual horse names, never generic horse numbers.
     document.querySelectorAll('input[placeholder*="cheval 1"],input[placeholder*="cheval 2"]').forEach((el,i)=>{el.placeholder=i===0?`Part ${state.horses[0]?.name||'Sacramento'} (%)`:`Part ${state.horses[1]?.name||'Bella'} (%)`;});
     renderShoppingList();
+    renderHorsesTab();
     try{const savedTab=sessionStorage.getItem("equicare-reload-tab");if(savedTab&&document.getElementById(savedTab)){sessionStorage.removeItem("equicare-reload-tab");switchTab(savedTab,true);}}catch(e){}
     renderFoods();
     renderAllCare();
@@ -4103,7 +4301,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const panel=document.getElementById('pharma-ai-info-'+escapeAttr(id)); if(!panel)return;
       panel.classList.remove('hidden');
       if(!EQUICARE_AI_ENDPOINT){
-        panel.innerHTML='<strong>Informations non disponibles pour le moment.</strong><div style="margin-top:4px">Le service d’intelligence artificielle sécurisé n’est pas encore connecté à ÉquiCare. Le bouton est prêt, mais il faut raccorder le service pour obtenir une fiche fiable. Aucune indication médicale n’est inventée.</div>';
+        panel.innerHTML='<strong>Informations non disponibles pour le moment.</strong><div style="margin-top:4px">Le service d’intelligence artificielle sécurisé n’est pas encore connecté à PONY GEST. Le bouton est prêt, mais il faut raccorder le service pour obtenir une fiche fiable. Aucune indication médicale n’est inventée.</div>';
         return;
       }
       panel.textContent='Recherche des informations sur ce produit…';
