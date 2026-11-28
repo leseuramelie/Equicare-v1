@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+  <!-- Version correctifs fiabilité : achats/prix conservés, aliments non supprimés, synchronisation sécurisée, visites stables, alertes mémoire -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a2f" />
@@ -1558,9 +1559,9 @@ const SUPABASE_TABLE = "equicare_user_data";
     }
 
     function sanitizeFoods(foods) {
-      const forbidden = /mila\s*moka|mille-à-mouka|métabolik|metabolik|fibra\s*light/i;
+      // Aucun aliment de l'utilisateur n'est supprimé au chargement.
       return (foods || [])
-        .filter(f => f && !forbidden.test(f.name || ""))
+        .filter(f => f)
         .map(f => {
           const oil = /huile\s*de\s*lin/i.test(f.name || "") || f.unit === "L";
           const unit = oil ? "L" : "kg";
@@ -1572,6 +1573,7 @@ const SUPABASE_TABLE = "equicare_user_data";
           const purchases = Array.isArray(f.purchases) && f.purchases.length
             ? [...f.purchases]
                 .map(p => ({
+                  ...p,
                   date: p.date,
                   bags: Math.max(1, parseInt(p.bags || 1, 10)),
                   kgPerBag: Number(p.kgPerBag || p.kg || defaultQty)
@@ -1582,6 +1584,7 @@ const SUPABASE_TABLE = "equicare_user_data";
           const openedBags = Array.isArray(f.openedBags)
             ? [...f.openedBags]
                 .map(o => ({
+                  ...o,
                   date: o.date,
                   kgPerBag: Number(o.kgPerBag || defaultQty)
                 }))
@@ -1634,8 +1637,15 @@ const SUPABASE_TABLE = "equicare_user_data";
     // sans perdre les visites déjà enregistrées pour Sacramento ou Bella.
     function migrateSharedHealthVisits() {
       const source = state.healthVisits || {};
+      // Si la vue commune existe déjà, elle fait foi : on ne la reconstruit plus,
+      // sinon les visites modifiées ou supprimées reviendraient à leur ancienne version.
+      if (source.shared && typeof source.shared === "object" && Object.keys(source.shared).length) {
+        activeHealthHorse = "shared";
+        return;
+      }
       const shared = {};
-      Object.values(source).forEach(providerMap => {
+      Object.entries(source).forEach(([ownerKey, providerMap]) => {
+        if (ownerKey === "shared") return;
         Object.entries(providerMap || {}).forEach(([key, provider]) => {
           if (!provider) return;
           if (!shared[key]) shared[key] = { ...provider, visits: [] };
@@ -1673,6 +1683,58 @@ const SUPABASE_TABLE = "equicare_user_data";
     let cloudSaveInProgress = false;
     let cloudSaveQueued = false;
     let cloudHydrationDoneFor = null;
+    // Sécurité : l'envoi vers le cloud n'est autorisé qu'après vérification ou choix explicite.
+    let cloudWriteAllowed = false;
+    let cloudKnownUpdatedAt = null;
+    let cloudDirtyWhileBlocked = false;
+    let localSaveOK = true;
+    let localSaveWarned = false;
+    let localSizeWarned = false;
+    const LOCAL_WARN_CHARS = 3500000;
+    const LOCAL_LIMIT_CHARS = 4500000;
+
+    function cloudSyncedKey(uid) { return "equicare_cloud_synced_at_" + uid; }
+    function cloudTimesMatch(serverValue, knownValue) {
+      if (!serverValue && !knownValue) return true;
+      const a = new Date(serverValue).getTime(), b = new Date(knownValue).getTime();
+      return Number.isFinite(a) && Number.isFinite(b) && a === b;
+    }
+    function rememberCloudUpdatedAt(uid, value) {
+      cloudKnownUpdatedAt = value || null;
+      try { if (value) localStorage.setItem(cloudSyncedKey(uid), value); } catch (e) {}
+    }
+    function allowCloudWrites() {
+      cloudWriteAllowed = true;
+      if (cloudDirtyWhileBlocked) {
+        cloudDirtyWhileBlocked = false;
+        clearTimeout(cloudSaveTimer);
+        cloudSaveTimer = setTimeout(syncStateToCloud, 900);
+      }
+    }
+    function stateSizeChars() {
+      try { return JSON.stringify(state).length; } catch (e) { return 0; }
+    }
+    function canStoreMore(addedChars) {
+      return stateSizeChars() + Math.max(0, addedChars) <= LOCAL_LIMIT_CHARS;
+    }
+    function persistLocalState() {
+      try {
+        const json = JSON.stringify(state);
+        localStorage.setItem(STORAGE_KEY, json);
+        if (json.length > LOCAL_WARN_CHARS && !localSizeWarned) {
+          localSizeWarned = true;
+          setTimeout(() => alert("Attention : les données de l'application approchent de la limite de mémoire de cet appareil (" + (json.length / 1000000).toFixed(1) + " Mo sur environ 5 Mo). Évite d'ajouter de gros documents ou de grosses photos."), 0);
+        }
+        return true;
+      } catch (e) {
+        console.warn("Sauvegarde locale impossible", e);
+        if (!localSaveWarned) {
+          localSaveWarned = true;
+          setTimeout(() => alert("Attention : la sauvegarde sur cet appareil a échoué (mémoire de l'application pleine, probablement à cause de photos ou de PDF volumineux). Tes dernières modifications ne sont pas conservées sur cet appareil. N'ajoute pas d'autres documents. Si tu es connecté(e), vérifie la synchronisation cloud."), 0);
+        }
+        return false;
+      }
+    }
 
     function isSupabaseConfigured() {
       return SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("VOTRE-PROJET") &&
@@ -1689,30 +1751,49 @@ const SUPABASE_TABLE = "equicare_user_data";
 
     function saveState() {
       // Sauvegarde locale immédiate : l'application reste utilisable hors connexion.
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-      catch (e) { console.warn("Sauvegarde locale impossible", e); }
+      localSaveOK = persistLocalState();
       // Synchronisation cloud différée pour regrouper les modifications rapprochées.
       if (typeof renderBudget === "function" && document.getElementById("budget-content")) renderBudget();
       if (supabaseClient && cloudUser) {
-        clearTimeout(cloudSaveTimer);
-        cloudSaveTimer = setTimeout(syncStateToCloud, 900);
-        setCloudStatus("Modifications en attente de synchronisation", "");
+        if (cloudWriteAllowed) {
+          clearTimeout(cloudSaveTimer);
+          cloudSaveTimer = setTimeout(syncStateToCloud, 900);
+          setCloudStatus("Modifications en attente de synchronisation", "");
+        } else {
+          cloudDirtyWhileBlocked = true;
+          setCloudStatus("Synchronisation en pause : aucune donnée envoyée au cloud", "error");
+        }
       }
     }
 
     async function syncStateToCloud() {
       if (!supabaseClient || !cloudUser) return false;
+      if (!cloudWriteAllowed) return false;
       if (cloudSaveInProgress) { cloudSaveQueued = true; return false; }
       cloudSaveInProgress = true;
       let succeeded = false;
       try {
+        // Vérifier que la sauvegarde en ligne n'a pas été modifiée depuis un autre appareil.
+        const check = await supabaseClient.from(SUPABASE_TABLE)
+          .select("updated_at").eq("user_id", cloudUser.id).maybeSingle();
+        if (check.error) throw check.error;
+        if (check.data && !cloudTimesMatch(check.data.updated_at, cloudKnownUpdatedAt)) {
+          cloudWriteAllowed = false;
+          cloudDirtyWhileBlocked = true;
+          setCloudStatus("Synchronisation bloquée : sauvegarde en ligne plus récente", "error");
+          const m = document.getElementById("cloud-auth-message");
+          if (m) m.textContent = "La sauvegarde en ligne a été modifiée depuis un autre appareil. Rien n'a été écrasé. Recharge l'application pour choisir quelle version conserver.";
+          return false;
+        }
         const snapshot = JSON.parse(JSON.stringify(state));
-        const { error } = await supabaseClient.from(SUPABASE_TABLE).upsert({
+        const sentAt = new Date().toISOString();
+        const { data: saved, error } = await supabaseClient.from(SUPABASE_TABLE).upsert({
           user_id: cloudUser.id,
           state: snapshot,
-          updated_at: new Date().toISOString()
-        }, { onConflict: "user_id" });
+          updated_at: sentAt
+        }, { onConflict: "user_id" }).select("updated_at");
         if (error) throw error;
+        rememberCloudUpdatedAt(cloudUser.id, (saved && saved[0] && saved[0].updated_at) || sentAt);
         succeeded = true;
         setCloudStatus("Données synchronisées", "online");
       } catch (error) {
@@ -1740,6 +1821,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     async function loadCloudStateForUser(user) {
       if (!user || cloudHydrationDoneFor === user.id) return;
       cloudHydrationDoneFor = user.id;
+      cloudWriteAllowed = false;
       setCloudStatus("Chargement des données cloud…", "");
       const { data, error } = await supabaseClient.from(SUPABASE_TABLE)
         .select("state, updated_at").eq("user_id", user.id).maybeSingle();
@@ -1750,8 +1832,14 @@ const SUPABASE_TABLE = "equicare_user_data";
       }
 
       const localRaw = localStorage.getItem(STORAGE_KEY);
+      let knownStored = null;
+      try { knownStored = localStorage.getItem(cloudSyncedKey(user.id)); } catch (e) {}
+      cloudKnownUpdatedAt = knownStored;
+
       if (!data) {
-        // Première connexion : le contenu local est envoyé vers le compte.
+        // Première connexion : aucune sauvegarde en ligne, le contenu local est envoyé vers le compte.
+        cloudKnownUpdatedAt = null;
+        allowCloudWrites();
         const saved = await syncStateToCloud();
         if (!saved) throw new Error("La première sauvegarde cloud a échoué. Consulte le message affiché dans le compte ÉquiCare.");
         setCloudStatus("Première sauvegarde cloud effectuée", "online");
@@ -1760,27 +1848,42 @@ const SUPABASE_TABLE = "equicare_user_data";
 
       if (!localRaw) {
         state = normalizeImportedState(data.state);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        persistLocalState();
+        rememberCloudUpdatedAt(user.id, data.updated_at);
+        allowCloudWrites();
         rerenderAfterCloudLoad();
         setCloudStatus("Données chargées depuis le cloud", "online");
         return;
       }
 
+      if (knownStored && cloudTimesMatch(data.updated_at, knownStored)) {
+        // La sauvegarde en ligne n'a pas changé depuis la dernière synchronisation de cet appareil.
+        allowCloudWrites();
+        setCloudStatus("Données synchronisées", "online");
+        return;
+      }
+
+      const when = data.updated_at ? new Date(data.updated_at).toLocaleString("fr-FR") : "date inconnue";
       const choice = prompt(
-        "Une sauvegarde ÉquiCare existe déjà en ligne.\n\n" +
-        "Tape 1 pour charger la sauvegarde en ligne sur cet appareil.\n" +
+        "Une sauvegarde ÉquiCare existe déjà en ligne (enregistrée le " + when + ").\n\n" +
+        "Tape 1 pour charger la sauvegarde en ligne sur cet appareil (les données de cet appareil seront remplacées).\n" +
         "Tape 2 pour envoyer les données de cet appareil vers le cloud (elles remplaceront la sauvegarde en ligne).\n" +
-        "Annule pour ne rien modifier pour le moment."
+        "Annule pour ne rien modifier : la synchronisation reste en pause jusqu'au prochain rechargement."
       );
-      if (choice === "1") {
+      if (choice === "1" && confirm("Les données de cet appareil vont être remplacées par la sauvegarde en ligne du " + when + ". Continuer ?")) {
         state = normalizeImportedState(data.state);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        persistLocalState();
+        rememberCloudUpdatedAt(user.id, data.updated_at);
+        allowCloudWrites();
         rerenderAfterCloudLoad();
         setCloudStatus("Données cloud chargées", "online");
-      } else if (choice === "2") {
+      } else if (choice === "2" && confirm("La sauvegarde en ligne du " + when + " va être remplacée par les données de cet appareil. Continuer ?")) {
+        rememberCloudUpdatedAt(user.id, data.updated_at);
+        allowCloudWrites();
         await syncStateToCloud();
       } else {
-        setCloudStatus("Connecté — synchronisation en attente", "");
+        cloudWriteAllowed = false;
+        setCloudStatus("Connecté — synchronisation en pause (rien n'a été envoyé ni remplacé)", "error");
       }
     }
 
@@ -1851,6 +1954,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       supabaseClient.auth.onAuthStateChange(async (event, session) => {
         if (event === "SIGNED_OUT") {
           cloudUser = null; cloudHydrationDoneFor = null;
+          cloudWriteAllowed = false; cloudKnownUpdatedAt = null;
           setCloudStatus("Déconnecté — données locales conservées", "");
         } else if (session?.user && event === "SIGNED_IN") {
           cloudUser = session.user;
@@ -3817,6 +3921,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       msg.textContent = "Synchronisation en cours…";
       const succeeded = await syncStateToCloud();
       if (succeeded) msg.textContent = "Synchronisation réussie : les données ont été envoyées à Supabase.";
+      else if (!cloudWriteAllowed) msg.textContent = "Synchronisation en pause : rien n'a été envoyé. Recharge l'application pour choisir quelle sauvegarde conserver.";
       // En cas d'échec, conserver le message d'erreur précis affiché par syncStateToCloud().
     });
     document.getElementById("btn-cloud-logout").addEventListener("click", async () => {
@@ -3864,7 +3969,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       el.textContent=message;el.style.background=error?'#9b3028':'#1e3a2f';el.style.display='block';clearTimeout(window._equicareToastTimer);window._equicareToastTimer=setTimeout(()=>el.style.display='none',2600);
     }
     const _equicareSaveState = saveState;
-    saveState = function(){ _equicareSaveState(); equicareToast('Modification enregistrée sur cet appareil. Synchronisation cloud en cours si le compte est connecté.'); };
+    saveState = function(){ _equicareSaveState(); if(localSaveOK) equicareToast('Modification enregistrée sur cet appareil. Synchronisation cloud en cours si le compte est connecté.'); else equicareToast('Attention : sauvegarde sur cet appareil impossible (mémoire pleine).',true); };
     const _equicareSyncStateToCloud = syncStateToCloud;
     syncStateToCloud = async function(){ const ok=await _equicareSyncStateToCloud(); if(ok) equicareToast('Modification enregistrée et synchronisée avec Supabase.'); else if(supabaseClient&&cloudUser) equicareToast('La synchronisation a échoué : consulte le message de statut.',true); return ok; };
 
@@ -4060,13 +4165,19 @@ const SUPABASE_TABLE = "equicare_user_data";
       if(!isPdf&&!file.type.startsWith('image/')){alert('Choisis une image ou un fichier PDF.');return;}
       if(isPdf&&file.size>4*1024*1024){alert('Ce PDF dépasse 4 Mo. Choisis une version plus légère pour éviter de saturer le stockage de l’application et la synchronisation.');return;}
       try{
+        let data,type;
         if(isPdf){
-          const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Lecture impossible'));reader.readAsDataURL(file);});
-          f.productPhoto=data;f.productPhotoType='application/pdf';f.productPhotoName=file.name;
+          data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Lecture impossible'));reader.readAsDataURL(file);});
+          type='application/pdf';
         }else{
-          f.productPhoto=await resizeImageFile(file,1100,.78);f.productPhotoType='image/jpeg';f.productPhotoName=file.name;
+          data=await resizeImageFile(file,1100,.78);type='image/jpeg';
         }
-        saveState();renderFoods();alert('Document ajouté à la fiche produit.');
+        if(!canStoreMore(data.length-(f.productPhoto||'').length)){
+          alert('Ce document est trop volumineux pour la mémoire de l’application (environ '+(stateSizeChars()/1000000).toFixed(1)+' Mo déjà utilisés sur 5 Mo). Rien n’a été modifié. Choisis un PDF plus léger ou une photo.');
+          return;
+        }
+        f.productPhoto=data;f.productPhotoType=type;f.productPhotoName=file.name;
+        saveState();renderFoods();if(localSaveOK)alert('Document ajouté à la fiche produit.');
       }catch(e){alert('Impossible de lire ce fichier. Essaie avec un autre document.');}
     }
     function removeFoodProductPhoto(foodId){const f=state.foods.find(x=>x.id===foodId);if(!f)return;f.productPhoto=null;f.productPhotoType=null;f.productPhotoName=null;saveState();renderFoods();}
