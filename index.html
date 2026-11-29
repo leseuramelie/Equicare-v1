@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+  <!-- Version 4 : aliments (consommateurs, couleurs de stock, renommage), documents PDF, graphiques mensuels, pharmacie (recherche), budget (mois, période, comparaison, catégories) -->
   <!-- Version 3 : Mes chevaux, fiches repliables, propriétaire, intervenants (modes, répertoire), structure/ville/météo, alertes unifiées, garde-fou de navigation -->
   <!-- Version correctifs fiabilité 2 (données fictives retirées, nom PONY GEST, supabase-js figé) ; version 1 : achats/prix conservés, aliments non supprimés, synchronisation sécurisée, visites stables, alertes mémoire -->
   <meta charset="UTF-8" />
@@ -814,6 +815,32 @@
     .cfg-group{margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--surface-soft)}
     .cfg-group h4{margin:0 0 8px;color:var(--primary)}
     .cfg-group .form-row{margin:6px 0}
+
+    /* PONY GEST : aliments, documents, graphiques, budget */
+    .food-nav{display:flex;flex-direction:column;gap:6px;margin:10px 0 14px}
+    .food-nav-btn{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--border);border-left-width:6px;background:var(--surface);font:inherit;color:inherit;cursor:pointer;text-align:left}
+    .food-nav-btn.active{box-shadow:0 0 0 2px var(--primary) inset}
+    .food-nav-btn.tone-ok{border-left-color:var(--ok)}.food-nav-btn.tone-warn{border-left-color:#d97706}.food-nav-btn.tone-danger{border-left-color:var(--danger)}.food-nav-btn.tone-none{border-left-color:#9ca3af}
+    .food-nav-days{font-weight:700;font-size:.85rem;white-space:nowrap}
+    .tone-ok .food-nav-days{color:var(--ok)}.tone-warn .food-nav-days{color:#b45309}.tone-danger .food-nav-days{color:var(--danger)}.tone-none .food-nav-days{color:var(--muted)}
+    .tone-box-ok{background:var(--ok-light)!important}.tone-box-warn{background:#fff4e0!important}.tone-box-danger{background:var(--danger-light)!important}.tone-box-none{background:#f3f4f6!important}
+    .food-lastrow{display:flex;gap:12px;margin:6px 0}.food-lastrow>div{flex:1;display:flex;flex-direction:column}
+    .bag-banner>div{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+    .pencil-btn{border:0;background:transparent;cursor:pointer;margin-right:6px;font-size:1rem;color:var(--primary)}
+    .rename-box{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}.rename-box input{flex:1;min-width:140px}
+    .consumers-box{margin:10px 0;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-soft)}
+    .chk{display:inline-flex;align-items:center;gap:6px;margin:4px 12px 4px 0}
+    .notice-warn{margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--accent-light);color:#7c2d12;font-size:.88rem}
+    .alert-red{display:block;width:100%;margin:8px 0;padding:9px 12px;border:0;border-radius:10px;background:var(--danger-light);color:var(--danger);cursor:pointer;font:inherit;font-weight:600;text-align:left}
+    .ref-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+    .doc-thumb{width:76px;height:88px;min-width:76px;border-radius:8px;border:1px solid var(--border);background:var(--primary-light);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;padding:0}
+    .doc-thumb canvas{max-width:100%;max-height:100%}
+    .pg-doc-body canvas{max-width:100%;display:block;margin:8px auto;border:1px solid var(--border)}
+    .chart-row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.chart-row>span:first-child{min-width:110px}
+    .chart-bar{flex:1;min-width:80px;height:10px;border-radius:6px;background:var(--primary-light);overflow:hidden}.chart-bar>span{display:block;height:100%;background:var(--primary)}
+    .chart-bar.prev>span{background:#9bb8a8}.cmp-bars{flex:1;display:flex;flex-direction:column;gap:3px}
+    .pie-wrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.pie-leg{margin:3px 0}.pie-leg .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+    .cat-select{margin-top:4px;font-size:.8rem;max-width:100%}
 </style>
 </head>
 <body>
@@ -1058,7 +1085,7 @@
           <div class="sub-section">
             <h3 class="sub-section-title">Réglages des seuils d'alerte</h3>
             <p class="muted">Personnalise ici les seuils utilisés pour les alertes météo, les stocks, la pharmacie, les soins et les rendez-vous. Ces réglages ne sont plus affichés dans l'onglet Alertes &amp; Météo.</p>
-            <div class="cfg-group"><h4>Informations</h4><div class="muted">Aucun seuil pour le moment.</div></div><div class="cfg-group"><h4>Aliments</h4><div class="form-row"><label class="muted">Alerte stock ≤ <input type="number" id="cfg-stock-days" min="1" max="60" step="1" style="width:74px;" /> j</label></div></div><div class="cfg-group"><h4>Santé</h4><div class="form-row"><label class="muted">Vermifuge ≤ <input type="number" id="cfg-deworm-days" min="1" max="60" step="1" style="width:74px;" /> j</label><label class="muted">Vaccin ≤ <input type="number" id="cfg-vaccine-days" min="1" max="120" step="1" style="width:74px;" /> j</label><label class="muted">RDV intervenant ≤ <input type="number" id="cfg-visit-days" min="1" max="90" step="1" style="width:74px;" /> j</label></div></div><div class="cfg-group"><h4>Pharmacie</h4><div class="form-row"><label class="muted">Péremption pharma ≤ <input type="number" id="cfg-pharma-days" min="1" max="120" step="1" style="width:74px;" /> j</label></div></div><div class="cfg-group"><h4>Météo / Alertes</h4><div class="form-row"><label class="muted">Seuil journée 10h–21h : <input type="number" id="cfg-day-th" step="0.5" style="width:74px;" /> °C</label><label class="muted">Seuil nuit/matin 21h–10h : <input type="number" id="cfg-cold-th" step="0.5" style="width:74px;" /> °C</label><label class="muted">Seuil UV masque : <input type="number" id="cfg-uv-th" min="1" max="12" step="1" style="width:74px;" /> </label></div></div><div class="cfg-group"><h4>Budget</h4><div class="muted">Aucun seuil pour le moment.</div></div><div class="form-row"><button class="btn btn-primary btn-sm" id="btn-save-cfg">Enregistrer</button></div>
+            <div class="cfg-group"><h4>Informations</h4><div class="muted">Aucun seuil pour le moment.</div></div><div class="cfg-group"><h4>Aliments</h4><div class="form-row"><label class="muted">Stock rouge si < <input type="number" id="cfg-stock-days" min="1" max="60" step="1" style="width:74px;" /> j</label><label class="muted">Stock vert si > <input type="number" id="cfg-stock-green" min="2" max="120" step="1" style="width:74px;" /> j</label></div></div><div class="cfg-group"><h4>Santé</h4><div class="form-row"><label class="muted">Vermifuge ≤ <input type="number" id="cfg-deworm-days" min="1" max="60" step="1" style="width:74px;" /> j</label><label class="muted">Vaccin ≤ <input type="number" id="cfg-vaccine-days" min="1" max="120" step="1" style="width:74px;" /> j</label><label class="muted">RDV intervenant ≤ <input type="number" id="cfg-visit-days" min="1" max="90" step="1" style="width:74px;" /> j</label></div></div><div class="cfg-group"><h4>Pharmacie</h4><div class="form-row"><label class="muted">Péremption pharma ≤ <input type="number" id="cfg-pharma-days" min="1" max="120" step="1" style="width:74px;" /> j</label></div></div><div class="cfg-group"><h4>Météo / Alertes</h4><div class="form-row"><label class="muted">Seuil journée 10h–21h : <input type="number" id="cfg-day-th" step="0.5" style="width:74px;" /> °C</label><label class="muted">Seuil nuit/matin 21h–10h : <input type="number" id="cfg-cold-th" step="0.5" style="width:74px;" /> °C</label><label class="muted">Seuil UV masque : <input type="number" id="cfg-uv-th" min="1" max="12" step="1" style="width:74px;" /> </label></div></div><div class="cfg-group"><h4>Budget</h4><div class="muted">Aucun seuil pour le moment.</div></div><div class="form-row"><button class="btn btn-primary btn-sm" id="btn-save-cfg">Enregistrer</button></div>
           </div>
         </div>
       </div>
@@ -2058,7 +2085,8 @@ const SUPABASE_TABLE = "equicare_user_data";
         ? (oil ? `${Math.round(purchaseHistoryRate * 1000)} mL / j` : `${purchaseHistoryRate.toFixed(2)} kg / j`)
         : "Historique insuffisant (2 achats minimum)";
       const referenceDisplay = oil ? `${Math.round(referenceRateInBaseUnit * 1000)} mL / j` : `${referenceRateInBaseUnit.toFixed(2)} kg / j`;
-      const needsReorder = estimatedDaysLeft <= Number(state.config.stockAlertDays || 5) || remainingPct <= 20;
+      const consumptionConfigured = Array.isArray(food.consumers) && food.consumers.length > 0;
+      const needsReorder = (hasEffectiveHistory || consumptionConfigured) && (estimatedDaysLeft <= Number(state.config.stockAlertDays || 5) || remainingPct <= 20);
       return {
         oil, unitLabel, containerWord, containersWord, purchases, openedBags,
         totalPurchasedBags, totalPurchasedQty, openedCount, openedUnitsTotal,
@@ -2066,7 +2094,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         currentOpenRemainingQty, avgRateInBaseUnit, purchaseHistoryRate,
         hasEffectiveHistory, referenceRateInBaseUnit, referenceDisplay,
         avgDisplay, avgDaysPerContainer, intervalsCount, totalRemainingQty,
-        remainingPct, estimatedDaysLeft, needsReorder
+        remainingPct, estimatedDaysLeft, needsReorder, consumptionConfigured
       };
     }
 
@@ -3891,6 +3919,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       document.getElementById("cfg-cold-th").value = state.config.coldThreshold ?? 5;
       document.getElementById("cfg-uv-th").value = state.config.uvThreshold ?? 6;
       document.getElementById("cfg-stock-days").value = state.config.stockAlertDays ?? 5;
+      document.getElementById("cfg-stock-green").value = state.config.stockGreenDays ?? 15;
       document.getElementById("cfg-deworm-days").value = state.config.dewormAlertDays ?? 7;
       document.getElementById("cfg-vaccine-days").value = state.config.vaccineAlertDays ?? 30;
       document.getElementById("cfg-pharma-days").value = state.config.pharmaAlertDays ?? 30;
@@ -3902,6 +3931,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       state.config.coldThreshold = parseFloat(document.getElementById("cfg-cold-th").value);
       state.config.uvThreshold = parseFloat(document.getElementById("cfg-uv-th").value);
       state.config.stockAlertDays = parseInt(document.getElementById("cfg-stock-days").value, 10);
+      state.config.stockGreenDays = parseInt(document.getElementById("cfg-stock-green").value, 10) || 15;
       state.config.dewormAlertDays = parseInt(document.getElementById("cfg-deworm-days").value, 10);
       state.config.vaccineAlertDays = parseInt(document.getElementById("cfg-vaccine-days").value, 10);
       state.config.pharmaAlertDays = parseInt(document.getElementById("cfg-pharma-days").value, 10);
@@ -4624,6 +4654,392 @@ const SUPABASE_TABLE = "equicare_user_data";
       };
 
       pgInitTabs(); pgApplyGeo(); pgUpdateGeoBanners();
+    })();
+
+
+    /* ===================== PONY GEST : aliments, documents, graphiques, pharmacie, budget ===================== */
+    (function pgModule2(){
+      const $=id=>document.getElementById(id);
+      const MONTHS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+      PG.openFood=null; PG.chartMode={};
+
+      /* ---------- Seuils de stock (rouge / orange / vert) ---------- */
+      const cfgRed=()=>Number(state.config.stockAlertDays||5);
+      const cfgGreen=()=>Number(state.config.stockGreenDays||15);
+      function stockTone(days){ return days<cfgRed()?"danger":(days<=cfgGreen()?"warn":"ok"); }
+      window.pgStockTone=stockTone;
+      function foodTone(m){ return (!m.consumptionConfigured&&!m.hasEffectiveHistory)?"none":stockTone(m.estimatedDaysLeft); }
+      const isHay=f=>f.unit==="round"||f.id==="foin";
+
+      /* ---------- Consommation : uniquement les chevaux consommateurs ---------- */
+      getFoodDailyRationTotal=function(foodId){
+        const f=(state.foods||[]).find(x=>x.id===foodId);
+        if(!f||!Array.isArray(f.consumers)||!f.consumers.length) return 0;
+        return (state.horses||[]).filter(h=>f.consumers.includes(h.id)).reduce((sum,h)=>{
+          const p=(state.horseProfiles&&state.horseProfiles[h.id])||{}; const lines=Array.isArray(p.ration)?p.ration:[];
+          return sum+lines.filter(l=>l.foodId===foodId).reduce((a,l)=>a+Math.max(0,Number(l.qty)||0),0);
+        },0);
+      };
+      function usedInAnyRation(f){ return (state.horses||[]).some(h=>{ const p=(state.horseProfiles&&state.horseProfiles[h.id])||{}; return (Array.isArray(p.ration)?p.ration:[]).some(l=>l.foodId===f.id&&Number(l.qty)>0); }); }
+      function nutritionMissing(f){
+        const n=f.nutrition||{}, ufc=Number(n.ufcPerKgMS), ms=Number(n.msPercent);
+        if(isOilFood(f)) return !(Number(n.densityKgL)&&ufc&&ms);
+        return !(ufc&&ms);
+      }
+      function setConsumers(f,ids){ f.consumers=ids; saveState(); renderFoods(); if($("horse-ration-editor")) renderHorseRationEditor(); }
+
+      /* ---------- Documents joints (PDF / image) ---------- */
+      function dataUrlToBlobUrl(d){
+        const parts=String(d).split(","); const mime=(/data:([^;]+)/.exec(parts[0])||[])[1]||"application/octet-stream";
+        const bin=atob(parts[1]||""); const arr=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+        return URL.createObjectURL(new Blob([arr],{type:mime}));
+      }
+      let pdfJsPromise=null;
+      function loadPdfJs(){
+        if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+        if(pdfJsPromise) return pdfJsPromise;
+        pdfJsPromise=new Promise((resolve,reject)=>{
+          const sc=document.createElement("script"); sc.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+          sc.onload=()=>{ try{ window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; resolve(window.pdfjsLib); }catch(e){ reject(e); } };
+          sc.onerror=()=>{ pdfJsPromise=null; reject(new Error("pdf.js indisponible")); };
+          document.head.appendChild(sc);
+        });
+        return pdfJsPromise;
+      }
+      async function renderPdfInto(dataUrl,container,maxPages,width){
+        const lib=await loadPdfJs(); const bin=atob(dataUrl.split(",")[1]||""); const arr=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+        const pdf=await lib.getDocument({data:arr}).promise; const n=Math.min(pdf.numPages,maxPages||pdf.numPages);
+        for(let p=1;p<=n;p++){
+          const page=await pdf.getPage(p); const v0=page.getViewport({scale:1}); const scale=(width||600)/v0.width; const v=page.getViewport({scale});
+          const c=document.createElement("canvas"); c.width=v.width; c.height=v.height; container.appendChild(c);
+          await page.render({canvasContext:c.getContext("2d"),viewport:v}).promise;
+        }
+      }
+      const isPdfDoc=f=>(f.productPhotoType||"").includes("pdf")||String(f.productPhoto||"").startsWith("data:application/pdf");
+      window.pgOpenFoodDoc=function(id){
+        const f=(state.foods||[]).find(x=>x.id===id); if(!f||!f.productPhoto) return;
+        let m=$("pg-doc-modal");
+        if(!m){ m=document.createElement("div"); m.id="pg-doc-modal"; m.className="pg-modal"; document.body.appendChild(m); }
+        m.innerHTML='<div class="pg-modal-box" style="max-width:640px;max-height:90vh;overflow:auto"><div style="font-weight:800;margin-bottom:8px" id="pg-doc-title"></div><div class="form-row" style="margin-bottom:8px"><button type="button" class="btn btn-secondary btn-sm" id="pg-doc-open">Ouvrir dans un autre onglet</button><button type="button" class="btn btn-outline btn-sm" id="pg-doc-delete">Supprimer le document</button><button type="button" class="btn btn-primary btn-sm" id="pg-doc-close">Fermer</button></div><div id="pg-doc-body" class="pg-doc-body"></div></div>';
+        $("pg-doc-title").textContent=f.productPhotoName||"Document joint";
+        m.classList.add("open");
+        const body=$("pg-doc-body");
+        if(isPdfDoc(f)){
+          body.innerHTML='<div class="muted">Chargement de l’aperçu…</div>';
+          renderPdfInto(f.productPhoto,body,30,560).then(()=>{ const l=body.querySelector(".muted"); if(l) l.remove(); }).catch(()=>{ body.innerHTML='<div class="muted">Aperçu indisponible hors connexion. Utilise « Ouvrir dans un autre onglet ».</div>'; });
+        }else{ body.innerHTML='<img alt="Document joint" style="max-width:100%" src="'+f.productPhoto+'">'; }
+        $("pg-doc-close").onclick=()=>m.classList.remove("open");
+        $("pg-doc-open").onclick=()=>{ const u=dataUrlToBlobUrl(f.productPhoto); window.open(u,"_blank"); setTimeout(()=>URL.revokeObjectURL(u),60000); };
+        $("pg-doc-delete").onclick=()=>{ if(removeFoodProductPhoto(id)) m.classList.remove("open"); };
+      };
+      removeFoodProductPhoto=function(foodId){
+        const f=(state.foods||[]).find(x=>x.id===foodId); if(!f) return false;
+        if(!confirm("Supprimer ce document ?\n\nSeul le document est supprimé : la fiche aliment, les informations nutritionnelles, les achats, le stock, les rations et les historiques ne sont pas touchés.")) return false;
+        delete f.productPhoto; delete f.productPhotoType; delete f.productPhotoName;
+        saveState(); renderFoods(); return true;
+      };
+
+      /* ---------- Consommation mensuelle (ouvertures de sacs enregistrées) ---------- */
+      function consumptionSeries(f){
+        const by={}; (f.openedBags||[]).forEach(o=>{ if(!o||!o.date) return; const k=o.date.slice(0,7); by[k]=(by[k]||0)+Number(o.kgPerBag||f.bagKg||0); });
+        const keys=Object.keys(by).sort(); if(!keys.length) return {months:[],years:[]};
+        let [y,m]=keys[0].split("-").map(Number); const [ey,em]=todayISO(0).slice(0,7).split("-").map(Number); const months=[];
+        while(y<ey||(y===ey&&m<=em)){ const k=y+"-"+String(m).padStart(2,"0"); months.push({k,v:by[k]}); m++; if(m>12){ m=1; y++; } }
+        months.reverse();
+        const yrs={}; keys.forEach(k=>{ const yy=k.slice(0,4); yrs[yy]=(yrs[yy]||0)+by[k]; });
+        return {months,years:Object.keys(yrs).sort().reverse().map(yy=>({y:yy,v:yrs[yy]}))};
+      }
+      function chartNode(f,m){
+        const box=document.createElement("div"); const s=consumptionSeries(f); const unit=m.unitLabel; const mode=PG.chartMode[f.id]||"month";
+        const note='<div class="muted" style="margin:6px 0">Basé sur les ouvertures de sacs enregistrées (quantité mise en service). Aucune estimation à partir de la ration. Un mois sans ouverture enregistrée est signalé « pas de donnée » et n’est pas compté comme zéro.</div>';
+        let html='<div class="form-row"><button type="button" class="btn btn-sm '+(mode==="month"?"btn-primary":"btn-outline")+'" data-mode="month">Par mois</button><button type="button" class="btn btn-sm '+(mode==="year"?"btn-primary":"btn-outline")+'" data-mode="year">Par année</button></div>'+note;
+        if(!s.months.length) html+='<div class="muted">Aucune ouverture enregistrée pour le moment.</div>';
+        else if(mode==="month"){
+          const max=Math.max(...s.months.map(x=>x.v||0),1);
+          html+=s.months.map(x=>{ const [yy,mm]=x.k.split("-"); const label=MONTHS[Number(mm)-1]+" "+yy; return x.v===undefined?'<div class="chart-row"><span>'+label+'</span><span class="muted">pas de donnée</span></div>':'<div class="chart-row"><span>'+label+'</span><div class="chart-bar"><span style="width:'+Math.round(x.v/max*100)+'%"></span></div><strong>'+x.v.toFixed(1)+" "+unit+'</strong></div>'; }).join("");
+        }else{
+          const max=Math.max(...s.years.map(x=>x.v),1);
+          html+=s.years.map((x,i)=>{ const prev=s.years[i+1]; const evo=(prev&&Number(prev.y)===Number(x.y)-1&&prev.v>0)?' <span class="muted">('+((x.v-prev.v)/prev.v*100>=0?"+":"")+Math.round((x.v-prev.v)/prev.v*100)+" % vs "+prev.y+")</span>":""; return '<div class="chart-row"><span>'+x.y+'</span><div class="chart-bar"><span style="width:'+Math.round(x.v/max*100)+'%"></span></div><strong>'+x.v.toFixed(1)+" "+unit+'</strong>'+evo+'</div>'; }).join("");
+          html+='<div class="muted" style="margin-top:6px">Total annuel calculé uniquement sur les ouvertures enregistrées ; la comparaison n’apparaît que si l’année précédente a des données.</div>';
+        }
+        box.innerHTML=html;
+        box.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{ PG.chartMode[f.id]=b.dataset.mode; const det=b.closest("details"); PG.chartOpen=PG.chartOpen||{}; PG.chartOpen[f.id]=true; renderFoods(); }));
+        return box;
+      }
+
+      /* ---------- Fiche aliment : réorganisation ---------- */
+      function pgRenameFood(id,nameEl){
+        const f=state.foods.find(x=>x.id===id); if(!f) return;
+        if(nameEl.nextElementSibling&&nameEl.nextElementSibling.classList.contains("rename-box")) return;
+        const box=document.createElement("div"); box.className="rename-box";
+        box.innerHTML='<input type="text" maxlength="80" aria-label="Nouveau nom" value="'+escapeAttr(f.name)+'"><button type="button" class="btn btn-primary btn-sm" data-ok>Valider</button><button type="button" class="btn btn-outline btn-sm" data-cancel>Annuler</button>';
+        nameEl.style.display="none"; nameEl.insertAdjacentElement("afterend",box);
+        const inp=box.querySelector("input"); inp.focus(); inp.select();
+        const close=()=>{ box.remove(); nameEl.style.display=""; };
+        const ok=()=>{ const v=inp.value.trim(); if(!v){ alert("Le nom ne peut pas être vide."); return; } if(v!==f.name){ f.name=v; saveState(); } renderFoods(); if($("horse-ration-editor")) renderHorseRationEditor(); };
+        box.querySelector("[data-cancel]").onclick=close; box.querySelector("[data-ok]").onclick=ok;
+        inp.addEventListener("keydown",e=>{ if(e.key==="Enter") ok(); if(e.key==="Escape") close(); });
+      }
+      function consumersNode(f,m){
+        const box=document.createElement("div"); box.className="consumers-box";
+        const sel=Array.isArray(f.consumers)?f.consumers:[]; const all=state.horses.length>0&&state.horses.every(h=>sel.includes(h.id));
+        box.innerHTML='<div style="font-weight:700;margin-bottom:4px">Chevaux consommateurs</div><label class="chk"><input type="checkbox" data-all '+(all?"checked":"")+'> Tous les chevaux</label>'+state.horses.map(h=>'<label class="chk"><input type="checkbox" data-h="'+escapeAttr(h.id)+'" '+(sel.includes(h.id)?"checked":"")+'> '+escapeHtml(h.name)+'</label>').join("");
+        if(!m.consumptionConfigured){
+          const withRation=state.horses.filter(h=>{ const p=(state.horseProfiles&&state.horseProfiles[h.id])||{}; return (Array.isArray(p.ration)?p.ration:[]).some(l=>l.foodId===f.id&&Number(l.qty)>0); });
+          box.insertAdjacentHTML("beforeend",'<div class="notice-warn">Consommation non configurée : aucun cheval n’est rattaché à cet aliment, donc aucune consommation n’est supposée.'+(withRation.length?' <button type="button" class="dlink" data-from-rations>Reprendre les chevaux ayant une ration enregistrée ('+withRation.map(h=>escapeHtml(h.name)).join(", ")+')</button>':"")+'</div>');
+          const b=box.querySelector("[data-from-rations]"); if(b) b.addEventListener("click",()=>setConsumers(f,withRation.map(h=>h.id)));
+        }
+        box.querySelector("[data-all]").addEventListener("change",e=>setConsumers(f,e.target.checked?state.horses.map(h=>h.id):[]));
+        box.querySelectorAll("[data-h]").forEach(c=>c.addEventListener("change",()=>setConsumers(f,[...box.querySelectorAll("[data-h]:checked")].map(x=>x.dataset.h))));
+        return box;
+      }
+      function decorateCard(card,f){
+        const m=computeFoodMetrics(f), tone=foodTone(m), hay=isHay(f);
+        // Pastille d'état coloré
+        const badge=card.querySelector(".item-top .badge");
+        if(badge){ badge.className="badge "+(tone==="none"?"badge-warn":"badge-"+tone); if(tone==="none") badge.textContent="Non configuré"; }
+        // Crayon avant le nom
+        const nameEl=card.querySelector(".item-name");
+        if(nameEl){ const pen=document.createElement("button"); pen.type="button"; pen.className="pencil-btn"; pen.title="Renommer"; pen.setAttribute("aria-label","Renommer "+f.name); pen.textContent="✎"; nameEl.insertBefore(pen,nameEl.firstChild); pen.addEventListener("click",e=>{ e.stopPropagation(); pgRenameFood(f.id,nameEl); }); }
+        // Dernier achat / dernier sac côte à côte
+        const last=[...card.querySelectorAll(".muted")].find(x=>/Dernier achat/.test(x.textContent));
+        if(last){ last.className="food-lastrow"; last.innerHTML='<div><span class="muted">Dernier achat</span><strong>'+formatDateFR(m.lastPurchaseDate)+'</strong></div><div><span class="muted">Dernier '+m.containerWord+'</span><strong>'+formatDateFR(m.lastOpenDate)+'</strong></div>'; }
+        // Stock sur deux lignes + couleur
+        const stat=[...card.querySelectorAll(".stat-mini")].find(x=>/Jours de stock/.test(x.textContent));
+        if(stat){ const v=stat.querySelector(".v"); const units=m.closedBagsRemaining+m.openedCount; const lab=m.oil?"Bidons":(hay?"Rounds":"Sacs");
+          v.innerHTML='<div>'+(tone==="none"?"Consommation non configurée":m.estimatedDaysLeft+" jours")+'</div><div>'+lab+' restants : <strong>'+units+'</strong></div><div>Quantité restante : <strong>'+m.totalRemainingQty.toFixed(2)+" "+m.unitLabel+'</strong></div>';
+          stat.classList.add("tone-box-"+tone); }
+        // Consommation de référence : icône juste après le libellé ; commandes documents déplacées
+        const refBtn=[...card.querySelectorAll("button")].find(b=>/openFoodRation/.test(b.getAttribute("onclick")||""));
+        const row=refBtn?refBtn.closest(".form-row"):null; let docControls=[];
+        if(row){
+          const kids=[...row.children]; docControls=kids.filter(k=>k!==refBtn&&!/Information sur la consommation/.test(k.getAttribute("aria-label")||""));
+          row.className="ref-row"; row.removeAttribute("style"); row.innerHTML="";
+          row.insertAdjacentHTML("beforeend",'<span>Consommation de référence</span>');
+          const ib=document.createElement("button"); ib.type="button"; ib.className="info-i"; ib.textContent="i"; ib.setAttribute("aria-label","Information sur la consommation de référence");
+          ib.addEventListener("click",()=>alert("Total automatique des quantités quotidiennes renseignées dans les rations des chevaux consommateurs de cet aliment. Cette valeur n’est pas modifiable ici.")); row.appendChild(ib);
+          row.insertAdjacentHTML("beforeend",'<strong>'+(m.consumptionConfigured?m.referenceDisplay:"non configurée")+'</strong>');
+          const lk=document.createElement("button"); lk.type="button"; lk.className="dlink"; lk.textContent="Modifier dans les rations ↗"; lk.addEventListener("click",()=>openFoodRation(f.id)); row.appendChild(lk);
+        }
+        // Chevaux consommateurs
+        const bag=card.querySelector(".bag-banner"); const cons=consumersNode(f,m);
+        const stats=card.querySelector(".stats-grid"); (stats||card.firstElementChild).insertAdjacentElement("afterend",cons);
+        // Alerte rouge : informations nutritionnelles manquantes (cliquable)
+        const nut=[...card.querySelectorAll("details")].find(d=>/Informations nutritionnelles/.test((d.querySelector("summary")||{}).textContent||""));
+        if(nut&&nutritionMissing(f)&&usedInAnyRation(f)){
+          const al=document.createElement("button"); al.type="button"; al.className="alert-red"; al.textContent="⚠ Informations nutritionnelles manquantes — touche ici pour les compléter";
+          al.addEventListener("click",()=>{ nut.open=true; nut.scrollIntoView({behavior:"smooth",block:"center"}); }); cons.insertAdjacentElement("beforebegin",al);
+        }
+        // Informations nutritionnelles : importer / extraire / supprimer regroupés
+        if(nut&&docControls.length){
+          const wrap=document.createElement("div"); wrap.className="form-row"; wrap.style.margin="8px 0";
+          docControls.forEach(c=>{ if(/Retirer le document/.test(c.textContent)) c.textContent="Supprimer"; wrap.appendChild(c); });
+          const firstMuted=nut.querySelector(".muted"); (firstMuted||nut.querySelector("summary")).insertAdjacentElement("afterend",wrap);
+        }
+        // Document joint : aperçu et ouverture
+        const top=card.querySelector(".item-top");
+        if(top&&f.productPhoto){
+          const a=top.querySelector('a[href^="data:"]'), img=top.querySelector("img");
+          const holder=a||img;
+          if(holder){
+            const b=document.createElement("button"); b.type="button"; b.className="doc-thumb"; b.title="Ouvrir le document"; b.setAttribute("aria-label","Ouvrir le document joint");
+            if(isPdfDoc(f)){ b.innerHTML='<span class="doc-ico">📄</span><span class="doc-name">PDF</span>'; renderPdfInto(f.productPhoto,b,1,72).then(()=>{ const ic=b.querySelector(".doc-ico"); if(ic) ic.remove(); const nm=b.querySelector(".doc-name"); if(nm) nm.remove(); }).catch(()=>{}); }
+            else b.innerHTML='<img alt="" src="'+f.productPhoto+'" style="width:100%;height:100%;object-fit:cover;border-radius:8px">';
+            b.addEventListener("click",()=>pgOpenFoodDoc(f.id)); holder.replaceWith(b);
+          }
+        }
+        // Consommation mensuelle (facultative)
+        if(f.monthlyChart){
+          const det=document.createElement("details"); det.className="pg-sec"; if(PG.chartOpen&&PG.chartOpen[f.id]) det.open=true;
+          det.innerHTML='<summary>Consommation mensuelle</summary><div class="pg-sec-body"></div>'; det.querySelector(".pg-sec-body").appendChild(chartNode(f,m));
+          det.addEventListener("toggle",()=>{ PG.chartOpen=PG.chartOpen||{}; PG.chartOpen[f.id]=det.open; }); card.appendChild(det);
+        }else{
+          const lab=document.createElement("label"); lab.className="chk"; lab.style.marginTop="10px"; lab.innerHTML='<input type="checkbox"> Activer le suivi graphique de consommation mensuelle';
+          lab.querySelector("input").addEventListener("change",e=>{ if(e.target.checked){ f.monthlyChart=true; PG.chartOpen=PG.chartOpen||{}; PG.chartOpen[f.id]=true; saveState(); renderFoods(); } }); card.appendChild(lab);
+        }
+      }
+      function applyFoodVisibility(){
+        document.querySelectorAll("#foods-quick-nav .food-nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.food===PG.openFood));
+        (state.foods||[]).forEach(f=>{ const c=$("food-card-"+f.id); if(c) c.classList.toggle("hidden",PG.openFood!==f.id); });
+      }
+      function toggleFood(id){ PG.openFood=PG.openFood===id?null:id; applyFoodVisibility(); const c=$("food-card-"+id); if(PG.openFood&&c) c.scrollIntoView({behavior:"smooth",block:"nearest"}); }
+      const _renderFoods=renderFoods;
+      renderFoods=function(){
+        _renderFoods();
+        try{
+          const nav=$("foods-quick-nav"); if(!nav) return;
+          nav.className="food-nav"; nav.removeAttribute("style");
+          const foods=state.foods||[]; if(PG.openFood&&!foods.some(f=>f.id===PG.openFood)) PG.openFood=null;
+          nav.innerHTML=foods.map(f=>{ const m=computeFoodMetrics(f), t=foodTone(m); return '<button type="button" class="food-nav-btn tone-'+t+'" data-food="'+escapeAttr(f.id)+'"><span>'+escapeHtml(f.name)+'</span><span class="food-nav-days">'+(t==="none"?"à configurer":m.estimatedDaysLeft+" j")+'</span></button>'; }).join("");
+          nav.querySelectorAll(".food-nav-btn").forEach(b=>b.addEventListener("click",()=>toggleFood(b.dataset.food)));
+          foods.forEach(f=>{ const c=$("food-card-"+f.id); if(c) decorateCard(c,f); });
+          applyFoodVisibility();
+        }catch(e){ console.error("Aliments",e); }
+      };
+      window.pgGoFood=function(id,openNutri){
+        PG.openFood=id; switchTab("tab-foods"); applyFoodVisibility();
+        setTimeout(()=>{ const c=$("food-card-"+id); if(!c) return; c.scrollIntoView({behavior:"smooth",block:"start"}); if(openNutri){ const d=[...c.querySelectorAll("details")].find(x=>/Informations nutritionnelles/.test((x.querySelector("summary")||{}).textContent||"")); if(d) d.open=true; } },80);
+      };
+      const _sth=scrollToAndHighlight;
+      scrollToAndHighlight=function(id){ if(typeof id==="string"&&id.indexOf("food-card-")===0){ PG.openFood=id.slice(10); applyFoodVisibility(); } return _sth.apply(this,arguments); };
+
+      /* ---------- Formulaire d'ajout : consommateurs et suivi mensuel ---------- */
+      function refreshFoodForm(){
+        const extra=$("new-food-extra"); if(!extra) return;
+        extra.innerHTML='<div style="font-weight:700;margin-bottom:4px">Chevaux consommateurs</div><label class="chk"><input type="checkbox" id="new-food-all"> Tous les chevaux</label>'+state.horses.map(h=>'<label class="chk"><input type="checkbox" data-nh="'+escapeAttr(h.id)+'"> '+escapeHtml(h.name)+'</label>').join("")+'<div style="margin-top:6px"><label class="chk"><input type="checkbox" id="new-food-monthly"> Activer le suivi graphique de consommation mensuelle</label></div>';
+        extra.querySelector("#new-food-all").addEventListener("change",e=>extra.querySelectorAll("[data-nh]").forEach(c=>{ c.checked=e.target.checked; }));
+        const h=state.horses; const s1=$("new-food-share-1"), s2=$("new-food-share-2");
+        if(s1&&h[0]) s1.placeholder="Part "+h[0].name+" (%)"; if(s2&&h[1]) s2.placeholder="Part "+h[1].name+" (%)";
+      }
+      (function initFoodForm(){
+        const btn=$("btn-create-food"); if(!btn) return;
+        const extra=document.createElement("div"); extra.id="new-food-extra"; extra.className="consumers-box"; btn.closest(".form-row").insertAdjacentElement("beforebegin",extra);
+        document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("#btn-create-food")) PG.foodsBefore=new Set((state.foods||[]).map(f=>f.id)); },true);
+        btn.addEventListener("click",()=>{
+          const before=PG.foodsBefore||new Set(); const nf=(state.foods||[]).find(f=>!before.has(f.id)); if(!nf) return;
+          const ids=[...extra.querySelectorAll("[data-nh]:checked")].map(x=>x.dataset.nh); if(ids.length) nf.consumers=ids;
+          const mo=extra.querySelector("#new-food-monthly"); if(mo&&mo.checked) nf.monthlyChart=true;
+          saveState(); renderFoods(); if($("horse-ration-editor")) renderHorseRationEditor(); refreshFoodForm();
+        });
+        const tg=$("btn-toggle-add-food"); if(tg) tg.addEventListener("click",refreshFoodForm);
+        refreshFoodForm();
+      })();
+
+      /* ---------- Ration du cheval : liste dynamique, quantités modifiables uniquement ---------- */
+      renderHorseRationEditor=function(){
+        const host=$("horse-ration-editor"); if(!host) return;
+        const d=state.horseProfiles[activeInfoHorse]||(state.horseProfiles[activeInfoHorse]={});
+        if(!Array.isArray(d.ration)) d.ration=[];
+        const mine=state.foods.filter(f=>Array.isArray(f.consumers)&&f.consumers.includes(activeInfoHorse));
+        mine.forEach(f=>{ if(!d.ration.some(l=>l.foodId===f.id)) d.ration.push({foodId:f.id,qty:0}); });
+        host.innerHTML=mine.map(f=>{
+          const i=d.ration.findIndex(l=>l.foodId===f.id), line=d.ration[i], oil=isOilFood(f);
+          return '<div class="form-row" style="align-items:end;margin:8px 0"><div class="info-field" style="flex:2"><div class="muted">Aliment</div><strong>'+escapeHtml(f.name)+'</strong></div><label class="info-field" style="flex:1">Quantité / jour ('+(oil?"mL":"kg")+')<input id="ration-qty-'+i+'" type="number" min="0" step="'+(oil?"10":"0.05")+'" value="'+(oil?Number(line.qty||0)*1000:Number(line.qty||0))+'" onchange="changeHorseRationQty('+i+',this.value,'+(oil?"true":"false")+')"></label></div>';
+        }).join("")||'<div class="muted">Aucun aliment n’est rattaché à ce cheval. Ouvre la fiche d’un aliment dans l’onglet <button type="button" class="dlink" id="ration-go-foods">Aliments</button> et coche ce cheval dans « Chevaux consommateurs ».</div>';
+        const orphan=d.ration.filter(l=>Number(l.qty)>0&&!mine.some(f=>f.id===l.foodId)).map(l=>{ const f=state.foods.find(x=>x.id===l.foodId); return f?f.name:null; }).filter(Boolean);
+        if(orphan.length) host.insertAdjacentHTML("beforeend",'<div class="notice-warn">Rations enregistrées pour des aliments sans ce cheval comme consommateur : '+orphan.map(escapeHtml).join(", ")+'. Les données sont conservées ; rattache le cheval dans la fiche de l’aliment pour les réutiliser.</div>');
+        const g=$("ration-go-foods"); if(g) g.addEventListener("click",()=>switchTab("tab-foods"));
+        renderHorseRationSummary();
+      };
+      const _rhrs=renderHorseRationSummary;
+      renderHorseRationSummary=function(){
+        _rhrs();
+        const host=$("horse-ration-summary"); if(!host) return;
+        const res=calculateHorseRation(activeInfoHorse); const miss=res.details.filter(x=>x.missing);
+        const note=[...host.querySelectorAll(".muted")].find(x=>/Valeurs nutritionnelles manquantes/.test(x.textContent));
+        if(note){
+          const box=document.createElement("div");
+          miss.forEach(x=>{ const f=state.foods.find(y=>y.name===x.name); const b=document.createElement("button"); b.type="button"; b.className="alert-red"; b.textContent="⚠ "+x.name+" : informations nutritionnelles manquantes — ouvrir la fiche"; if(f) b.addEventListener("click",()=>pgGoFood(f.id,true)); box.appendChild(b); });
+          note.replaceWith(box);
+        }
+        const help=[...host.querySelectorAll(".muted")].find(x=>/^Le besoin/.test(x.textContent.trim()));
+        const lab=[...host.querySelectorAll("label.info-field")].find(x=>/Besoin énergétique/.test(x.textContent));
+        if(help&&lab&&!lab.querySelector(".info-i")){
+          const txt=help.textContent.trim(); help.remove();
+          const ib=document.createElement("button"); ib.type="button"; ib.className="info-i"; ib.textContent="i"; ib.style.margin="0 6px"; ib.setAttribute("aria-label","Explication du besoin énergétique");
+          ib.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); alert(txt); });
+          const inp=lab.querySelector("input"); lab.insertBefore(ib,inp);
+        }
+      };
+      // En-tête de ration : le bouton d'ajout d'aliment disparaît de la fiche
+      const _rhp=renderHorseProfile;
+      renderHorseProfile=function(){ _rhp(); document.querySelectorAll('#horse-ration-section button[onclick*="addHorseRationLine"]').forEach(b=>b.remove()); };
+
+      /* ---------- Pharmacie : recherche et filtre ---------- */
+      function norm(t){ return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); }
+      function applyPharmaFilter(){
+        const q=norm(($("pharma-search")||{}).value), st=($("pharma-status")||{}).value||"";
+        const th=Number(state.config.pharmaAlertDays||30), today=todayISO(0);
+        (state.pharmacy||[]).forEach(it=>{
+          const c=$("pharma-card-"+it.id); if(!c) return;
+          const exp=it.expiryDate||""; const days=exp?daysBetween(today,exp)*(exp<today?-1:1):null;
+          const status=!exp?"ok":(exp<today?"expired":(days<=th?"soon":"ok"));
+          const okQ=!q||norm(c.textContent).includes(q); const okS=!st||st===status;
+          c.classList.toggle("hidden",!(okQ&&okS));
+        });
+      }
+      (function initPharma(){
+        const list=$("pharmacy-list"); if(!list||$("pharma-search")) return;
+        const bar=document.createElement("div"); bar.className="form-row"; bar.style.margin="8px 0";
+        bar.innerHTML='<input id="pharma-search" type="search" placeholder="Rechercher un produit…" style="flex:1;min-width:160px"><select id="pharma-status"><option value="">Tous</option><option value="expired">Périmés</option><option value="soon">Bientôt périmés</option><option value="ok">Valides</option></select>';
+        list.insertAdjacentElement("beforebegin",bar);
+        bar.querySelector("#pharma-search").addEventListener("input",applyPharmaFilter); bar.querySelector("#pharma-status").addEventListener("change",applyPharmaFilter);
+      })();
+      const _rp=renderPharmacy; renderPharmacy=function(){ _rp.apply(this,arguments); try{ applyPharmaFilter(); }catch(e){} };
+
+      /* ---------- Budget ---------- */
+      const BUDGET_CATS=["Alimentation","Pharmacie","Soins vétérinaires","Maréchalerie","Pension / hébergement","Matériel","Litière","Autre"];
+      const _origBudget=renderBudget;
+      function budgetEntries(){
+        const out=[];
+        (state.foods||[]).forEach(f=>(f.purchases||[]).forEach(p=>{ if(Number(p.totalPrice||0)>0) out.push({date:p.date,cat:p.budgetCategory||"Alimentation",name:f.name,price:Number(p.totalPrice),allocation:p.allocation||{},kind:"food",ref:p,unitPrice:(Number(p.bags||1)*Number(p.kgPerBag||f.bagKg||0))>0?Number(p.totalPrice)/(Number(p.bags||1)*Number(p.kgPerBag||f.bagKg||0)):null,unit:isOilFood(f)?"L":"kg"}); }));
+        (state.pharmacy||[]).forEach(p=>{ if(Number(p.price||0)>0) out.push({date:p.purchaseDate||p.expiryDate||"",cat:p.budgetCategory||"Pharmacie",name:p.name,price:Number(p.price),horseId:p.horseId||"shared",kind:"pharma",ref:p}); });
+        const seen=new Map(); const hv=state.healthVisits||{};
+        [...Object.keys(hv).filter(k=>k!=="shared"),"shared"].forEach(owner=>Object.values(hv[owner]||{}).forEach(pr=>(pr&&pr.visits||[]).forEach(v=>{
+          if(!(Number(v.price||0)>0)) return; const key=v.id||(v.date+"|"+(v.provider||"")+"|"+v.price);
+          const e={date:v.date,cat:v.budgetCategory||pr.label||"Soins vétérinaires",name:v.provider||pr.label||"Visite",price:Number(v.price),horseId:owner,kind:"visit",ref:v};
+          if(seen.has(key)){ const old=seen.get(key); old.price=e.price; old.date=e.date; old.ref=v; if(owner==="shared") return; } else seen.set(key,e);
+        })));
+        return out.concat([...seen.values()]);
+      }
+      function budgetAmount(e,hid){
+        if(hid==="all") return e.price;
+        if(e.kind==="food") return e.price*(Number((e.allocation||{})[hid]??0)/100);
+        if(e.horseId===hid) return e.price;
+        if(e.horseId==="shared") return e.price/(state.horses.length||1);
+        return 0;
+      }
+      function donut(cats,total){
+        const colors=["#1e3a2f","#4f8a68","#b45309","#789b8a","#d97706","#1d4ed8","#9ca3af","#b91c1c"]; let a0=-Math.PI/2; const R=60,r=36,cx=70,cy=70; let paths="";
+        cats.forEach((c,i)=>{ const frac=c.total/total, a1=a0+frac*2*Math.PI; const large=frac>.5?1:0; const p=(a,rad)=>[cx+rad*Math.cos(a),cy+rad*Math.sin(a)];
+          if(frac>=.9999){ paths+='<circle cx="'+cx+'" cy="'+cy+'" r="'+((R+r)/2)+'" fill="none" stroke="'+colors[i%8]+'" stroke-width="'+(R-r)+'"/>'; }
+          else{ const [x0,y0]=p(a0,R),[x1,y1]=p(a1,R),[x2,y2]=p(a1,r),[x3,y3]=p(a0,r); paths+='<path d="M'+x0+" "+y0+" A"+R+" "+R+" 0 "+large+" 1 "+x1+" "+y1+" L"+x2+" "+y2+" A"+r+" "+r+" 0 "+large+" 0 "+x3+" "+y3+' Z" fill="'+colors[i%8]+'"/>'; }
+          a0=a1; });
+        return '<div class="pie-wrap"><svg viewBox="0 0 140 140" width="150" height="150" role="img" aria-label="Répartition des dépenses">'+paths+'</svg><div>'+cats.map((c,i)=>'<div class="pie-leg"><span class="dot" style="background:'+colors[i%8]+'"></span>'+escapeHtml(c.name)+' <strong>'+(c.total/total*100).toFixed(0)+' %</strong></div>').join("")+'</div></div>';
+      }
+      renderBudget=function(){
+        const host=$("budget-content"), tab=$("tab-budget"); if(!host||!tab||tab.classList.contains("hidden")) return;
+        const yearSel=$("budget-year"), horseSel=$("budget-horse"), monthSel=$("budget-month");
+        const entries=budgetEntries();
+        const years=[...new Set([new Date().getFullYear(),...entries.map(e=>Number((e.date||"").slice(0,4))).filter(Boolean)])].sort((a,b)=>b-a);
+        const oldY=yearSel.value, oldH=horseSel.value||"all";
+        yearSel.innerHTML=years.map(y=>'<option value="'+y+'">'+y+'</option>').join(""); yearSel.value=years.includes(Number(oldY))?oldY:String(years[0]);
+        horseSel.innerHTML='<option value="all">Tous les chevaux</option>'+state.horses.map(h=>'<option value="'+escapeAttr(h.id)+'">'+escapeHtml(h.name)+'</option>').join(""); horseSel.value=state.horses.some(h=>h.id===oldH)?oldH:"all";
+        const y=Number(yearSel.value), hid=horseSel.value||"all", mo=monthSel?monthSel.value:"all";
+        const from=($("budget-from")||{}).value||"", to=($("budget-to")||{}).value||""; const period=!!(from||to);
+        const inScope=e=>{ const d=e.date||""; if(period) return (!from||d>=from)&&(!to||d<=to); if(Number(d.slice(0,4))!==y) return false; return mo==="all"||d.slice(5,7)===mo; };
+        const rows=entries.filter(inScope).map(e=>({...e,amount:budgetAmount(e,hid)})).filter(r=>r.amount>0);
+        const total=rows.reduce((a,r)=>a+r.amount,0);
+        let monthsDiv=1; if(!period&&mo==="all") monthsDiv=(y===new Date().getFullYear())?new Date().getMonth()+1:12;
+        const cats=[...new Set(rows.map(r=>r.cat))].map(c=>({name:c,total:rows.filter(r=>r.cat===c).reduce((a,r)=>a+r.amount,0)})).sort((a,b)=>b.total-a.total);
+        const label=period?("du "+(from?formatDateFR(from):"…")+" au "+(to?formatDateFR(to):"…")):(mo==="all"?String(y):MONTHS[Number(mo)-1]+" "+y);
+        let html='<div class="budget-kpis"><div class="budget-kpi"><div class="muted">Total '+escapeHtml(label)+'</div><div class="value">'+total.toFixed(2)+' €</div></div><div class="budget-kpi"><div class="muted">'+(monthsDiv>1?"Moyenne mensuelle":"Dépenses")+'</div><div class="value">'+(total/monthsDiv).toFixed(2)+' €</div></div></div>';
+        html+='<h3>Répartition par catégorie</h3>'+(cats.length?donut(cats,total):'<div class="muted">Aucune dépense avec prix enregistré pour cette période.</div>');
+        // Comparaison année en cours / année précédente
+        if(!period&&($("budget-compare")||{checked:true}).checked!==false){
+          const sumM=(yy,mm)=>entries.filter(e=>Number((e.date||"").slice(0,4))===yy&&(e.date||"").slice(5,7)===mm).reduce((a,e)=>a+budgetAmount(e,hid),0);
+          const mm=Array.from({length:12},(_,i)=>String(i+1).padStart(2,"0")); const A=mm.map(m=>sumM(y,m)), B=mm.map(m=>sumM(y-1,m)); const tA=A.reduce((a,b)=>a+b,0), tB=B.reduce((a,b)=>a+b,0);
+          const max=Math.max(...A,...B,1);
+          html+='<h3 style="margin-top:18px">Comparaison '+y+' / '+(y-1)+'</h3>';
+          if(tB>0) html+='<div class="muted">'+y+' : '+tA.toFixed(2)+' € · '+(y-1)+' : '+tB.toFixed(2)+' € ('+((tA-tB)/tB*100>=0?"+":"")+Math.round((tA-tB)/tB*100)+' %)</div>'; else html+='<div class="muted">Aucune donnée en '+(y-1)+' : pas de comparaison possible.</div>';
+          html+=mm.map((m,i)=>'<div class="chart-row cmp"><span>'+MONTHS[i].slice(0,4)+'.</span><div class="cmp-bars"><div class="chart-bar"><span style="width:'+Math.round(A[i]/max*100)+'%"></span></div><div class="chart-bar prev"><span style="width:'+Math.round(B[i]/max*100)+'%"></span></div></div><span class="muted">'+A[i].toFixed(0)+' / '+B[i].toFixed(0)+' €</span></div>').join("")+'<div class="muted">Barre pleine : '+y+' · barre claire : '+(y-1)+'</div>';
+        }
+        // Suivi des prix
+        const byProd={}; entries.filter(e=>e.unitPrice).forEach(e=>{ (byProd[e.name]=byProd[e.name]||[]).push(e); });
+        const prods=Object.entries(byProd).map(([n,l])=>{ l.sort((a,b)=>(a.date||"").localeCompare(b.date||"")); const last=l[l.length-1], prev=l[l.length-2]; return {n,last,prev}; });
+        if(prods.length) html+='<h3 style="margin-top:18px">Suivi des prix</h3>'+prods.map(p=>'<div class="budget-row"><span>'+escapeHtml(p.n)+'<br><span class="muted">dernier achat '+formatDateFR(p.last.date)+'</span></span><strong>'+p.last.unitPrice.toFixed(2)+' €/'+p.last.unit+(p.prev?' <span class="muted">('+((p.last.unitPrice-p.prev.unitPrice)/p.prev.unitPrice*100>=0?"+":"")+Math.round((p.last.unitPrice-p.prev.unitPrice)/p.prev.unitPrice*100)+' %)</span>':"")+'</strong></div>').join("");
+        // Détail avec catégorie modifiable
+        const catList=[...new Set([...BUDGET_CATS,...entries.map(e=>e.cat)])];
+        html+='<h3 style="margin-top:18px">Détail des dépenses</h3>'+rows.sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map((r,i)=>'<div class="budget-row"><span>'+formatDateFR(r.date)+' · '+escapeHtml(r.name)+'<br><select data-bi="'+i+'" aria-label="Catégorie" class="cat-select">'+catList.map(c=>'<option '+(c===r.cat?"selected":"")+'>'+escapeHtml(c)+'</option>').join("")+'</select></span><strong>'+r.amount.toFixed(2)+' €</strong></div>').join("");
+        host.innerHTML=html;
+        host.querySelectorAll("[data-bi]").forEach(sel=>sel.addEventListener("change",()=>{ const r=rows[Number(sel.dataset.bi)]; if(r&&r.ref){ r.ref.budgetCategory=sel.value; saveState(); } }));
+      };
+      (function initBudget(){
+        const row=$("budget-year")&&$("budget-year").closest(".form-row"); if(!row||$("budget-from")) return;
+        row.insertAdjacentHTML("beforeend",'<label class="muted">Période du <input type="date" id="budget-from"></label><label class="muted">au <input type="date" id="budget-to"></label><label class="muted"><input type="checkbox" id="budget-compare" checked> Comparer à l’année précédente</label>');
+        ["budget-year","budget-month","budget-horse"].forEach(i=>{ const el=$(i); if(el){ el.removeEventListener("change",_origBudget); } });
+        ["budget-year","budget-month","budget-horse","budget-from","budget-to","budget-compare"].forEach(i=>{ const el=$(i); if(el) el.addEventListener("change",()=>renderBudget()); });
+      })();
     })();
 
 </script>
