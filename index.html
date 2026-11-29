@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+  <!-- Version 5 : import d'une sauvegarde .json, rattachement des aliments aux chevaux -->
   <!-- Version 4 : aliments (consommateurs, couleurs de stock, renommage), documents PDF, graphiques mensuels, pharmacie (recherche), budget (mois, période, comparaison, catégories) -->
   <!-- Version 3 : Mes chevaux, fiches repliables, propriétaire, intervenants (modes, répertoire), structure/ville/météo, alertes unifiées, garde-fou de navigation -->
   <!-- Version correctifs fiabilité 2 (données fictives retirées, nom PONY GEST, supabase-js figé) ; version 1 : achats/prix conservés, aliments non supprimés, synchronisation sécurisée, visites stables, alertes mémoire -->
@@ -1206,6 +1207,12 @@
           <button class="btn btn-outline" id="btn-cloud-sync-now">Synchroniser maintenant</button>
           <button class="btn btn-outline" id="btn-cloud-logout">Se déconnecter</button>
         </div>
+      </div>
+      <div class="cfg-group" style="margin:12px 0">
+        <h4>Sauvegarde sur cet appareil</h4>
+        <div class="muted" style="margin-bottom:8px">Le bouton ⬇ en haut de l’écran exporte tes données. Ici, tu peux réimporter une sauvegarde (.json) exportée auparavant.</div>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-import-json">⬆ Importer une sauvegarde</button>
+        <input type="file" id="import-json-file" accept="application/json,.json" hidden />
       </div>
       <p class="auth-help" id="cloud-auth-message" aria-live="polite"></p>
       <div style="text-align:right;margin-top:10px;"><button class="btn btn-outline btn-sm" id="btn-cloud-close">Fermer</button></div>
@@ -5040,6 +5047,56 @@ const SUPABASE_TABLE = "equicare_user_data";
         ["budget-year","budget-month","budget-horse"].forEach(i=>{ const el=$(i); if(el){ el.removeEventListener("change",_origBudget); } });
         ["budget-year","budget-month","budget-horse","budget-from","budget-to","budget-compare"].forEach(i=>{ const el=$(i); if(el) el.addEventListener("change",()=>renderBudget()); });
       })();
+    })();
+
+
+    /* ===================== PONY GEST : import d'une sauvegarde, rattachement des aliments ===================== */
+    (function pgModule3(){
+      const $=id=>document.getElementById(id);
+      const rationQty=(h,f)=>{ const p=(state.horseProfiles&&state.horseProfiles[h.id])||{}; return (Array.isArray(p.ration)?p.ration:[]).filter(l=>l.foodId===f.id).reduce((a,l)=>a+Math.max(0,Number(l.qty)||0),0); };
+
+      /* ----- Import d'une sauvegarde (.json exportée par l'application) ----- */
+      const btn=$("btn-import-json"), inp=$("import-json-file");
+      if(btn&&inp){
+        btn.addEventListener("click",()=>inp.click());
+        inp.addEventListener("change",async()=>{
+          const file=inp.files&&inp.files[0]; inp.value=""; if(!file) return;
+          let data; try{ data=JSON.parse(await file.text()); }catch(e){ alert("Ce fichier n’est pas une sauvegarde valide (JSON illisible). Rien n’a été modifié."); return; }
+          const root=(data&&data.state&&typeof data.state==="object")?data.state:data;
+          if(!root||!Array.isArray(root.horses)||!root.horses.length||!Array.isArray(root.foods)){ alert("Ce fichier ne ressemble pas à une sauvegarde de l’application : aucun cheval ou aucun aliment trouvé. Rien n’a été modifié."); return; }
+          const purchases=root.foods.reduce((a,f)=>a+((f.purchases||[]).length),0), priced=root.foods.reduce((a,f)=>a+((f.purchases||[]).filter(p=>Number(p.totalPrice)>0).length),0);
+          const summary=root.horses.length+" cheval(x) : "+root.horses.map(h=>h.name).join(", ")+"\n"+root.foods.length+" aliment(s), "+purchases+" achat(s) dont "+priced+" avec prix\n"+(Array.isArray(root.pharmacy)?root.pharmacy.length:0)+" produit(s) de pharmacie";
+          if(!confirm("Importer cette sauvegarde ?\n\n"+summary+"\n\nLes données actuelles de cet appareil seront remplacées. Un export de sécurité de tes données actuelles est téléchargé d’abord. Si tu es connecté(e), les données importées seront ensuite envoyées vers ton compte.")) return;
+          try{ const ex=$("btn-export-json"); if(ex) ex.click(); }catch(e){}
+          try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(root)); }catch(e){ alert("Import impossible : la mémoire de cet appareil est insuffisante. Rien n’a été modifié."); return; }
+          try{ sessionStorage.setItem("pg_import_done","1"); }catch(e){}
+          location.reload();
+        });
+      }
+      try{
+        if(sessionStorage.getItem("pg_import_done")==="1"){
+          sessionStorage.removeItem("pg_import_done");
+          saveState(); cloudDirtyWhileBlocked=true;
+          setTimeout(()=>equicareToast("Sauvegarde importée. Vérifie tes chevaux, aliments et rations."),700);
+        }
+      }catch(e){}
+
+      /* ----- Aliments sans cheval consommateur mais avec des rations : rattachement en un geste ----- */
+      function configBanner(){
+        const nav=$("foods-quick-nav"); if(!nav) return;
+        let b=$("foods-config-banner");
+        const todo=(state.foods||[]).filter(f=>!(Array.isArray(f.consumers)&&f.consumers.length)&&(state.horses||[]).some(h=>rationQty(h,f)>0));
+        if(!todo.length){ if(b) b.remove(); return; }
+        if(!b){ b=document.createElement("div"); b.id="foods-config-banner"; b.className="notice-warn"; nav.insertAdjacentElement("beforebegin",b); }
+        b.innerHTML=todo.length+" aliment(s) n’ont pas encore de cheval consommateur, alors que des rations existent. <button type=\"button\" class=\"dlink\" id=\"btn-auto-consumers\">Rattacher d’après les rations enregistrées</button>";
+        $("btn-auto-consumers").onclick=()=>{
+          if(!confirm("Rattacher "+todo.length+" aliment(s) aux chevaux qui ont déjà une quantité dans leur ration ?\n\nRien n’est supprimé : seuls les chevaux consommateurs sont renseignés, tu pourras les modifier dans chaque fiche aliment.")) return;
+          todo.forEach(f=>{ f.consumers=state.horses.filter(h=>rationQty(h,f)>0).map(h=>h.id); });
+          saveState(); renderFoods(); if($("horse-ration-editor")) renderHorseRationEditor();
+        };
+      }
+      const _rf3=renderFoods; renderFoods=function(){ _rf3(); try{ configBanner(); }catch(e){ console.error(e); } };
+      configBanner();
     })();
 
 </script>
