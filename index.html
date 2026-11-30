@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+  <!-- Version 6 : fiche cheval complète dans Mes chevaux (carnet de santé, intervenants, livret SIRE, export PDF, alertes, Google Agenda) -->
   <!-- Version 5 : import d'une sauvegarde .json, rattachement des aliments aux chevaux -->
   <!-- Version 4 : aliments (consommateurs, couleurs de stock, renommage), documents PDF, graphiques mensuels, pharmacie (recherche), budget (mois, période, comparaison, catégories) -->
   <!-- Version 3 : Mes chevaux, fiches repliables, propriétaire, intervenants (modes, répertoire), structure/ville/météo, alertes unifiées, garde-fou de navigation -->
@@ -842,6 +843,34 @@
     .chart-bar.prev>span{background:#9bb8a8}.cmp-bars{flex:1;display:flex;flex-direction:column;gap:3px}
     .pie-wrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.pie-leg{margin:3px 0}.pie-leg .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
     .cat-select{margin-top:4px;font-size:.8rem;max-width:100%}
+
+    /* PONY GEST : fiche cheval complète */
+    #tab-horses .card-header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .plus-fab{width:42px;height:42px;min-width:42px;border-radius:50%;border:0;background:var(--primary);color:#fff;font-size:1.7rem;line-height:1;cursor:pointer;box-shadow:var(--shadow)}
+    .horse-profile{position:relative}
+    .photo-edit{position:relative;cursor:pointer;display:block}
+    .photo-edit::after{content:"✎";position:absolute;right:2px;bottom:2px;width:22px;height:22px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:.75rem}
+    .pg-alert-ico{border:0;background:var(--danger-light);color:var(--danger);border-radius:999px;padding:2px 9px;font-weight:700;cursor:pointer;margin-left:8px;font-size:.85rem}
+    .pg-bubble{position:absolute;left:0;right:0;top:100%;z-index:50;background:var(--surface);border:1px solid var(--danger);border-radius:14px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+    .pg-bubble button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:9px 6px;border-bottom:1px solid var(--border);font:inherit;color:var(--danger);cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+    .pg-single .form-row{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+    .pg-single .form-row>*{width:100%;min-width:0}
+    .pg-weight{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:var(--primary-light);margin:8px 0}
+    .pg-weight strong{font-size:1.5rem;color:var(--primary)}
+    .pg-sire-preview{display:flex;gap:12px;align-items:center;width:100%;padding:10px;border:1px dashed var(--border);border-radius:14px;background:var(--surface-soft);cursor:pointer;font:inherit;color:inherit;text-align:left}
+    .pg-sire-thumb{width:84px;height:110px;border-radius:8px;object-fit:cover;background:#fff;display:grid;place-items:center;font-size:2.2rem;border:1px solid var(--border);flex-shrink:0}
+    .gcal-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;min-width:28px;border-radius:8px;border:1px solid var(--border);background:#fff;vertical-align:middle;margin-left:6px;text-decoration:none}
+    .rdv-row-wrap{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border)}.rdv-row-wrap .rdv-row{border-bottom:0;flex:1}
+    #horse-ration-section>.form-row{display:flex;flex-wrap:nowrap;gap:8px}
+    #horse-ration-section>.form-row>button{flex:1;font-size:.82rem;padding:8px 6px;white-space:normal}
+    .pg-flash{animation:pgflash 1.4s ease}@keyframes pgflash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px var(--accent,#d97706)}}
+    .trash-btn{border:1px solid var(--border);background:#fff;border-radius:10px;width:40px;height:40px;min-width:40px;cursor:pointer;font-size:1.1rem}
+
+    #tab-horses .card-header{flex-wrap:nowrap}
+    #tab-horses .card-header>div{flex:1;min-width:0}
+    #horse-ration-section>.form-row{align-items:stretch}
+
+    .alert-gcal-wrap{display:flex;align-items:center;gap:6px;margin:6px 0}.alert-gcal-wrap>button{flex:1;margin:0}
 </style>
 </head>
 <body>
@@ -2798,11 +2827,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     function openFoodRation(foodId) {
       const firstHorseWithFood = (state.horses || []).find(h => (state.horseProfiles?.[h.id]?.ration || []).some(line => line.foodId === foodId));
       if (firstHorseWithFood) activeInfoHorse = firstHorseWithFood.id;
-      activeInfoSub = "info-horses";
-      switchTab("tab-info", true);
-      switchInfoSub("info-horses");
-      renderHorseProfile();
-      scrollToAndHighlight("horse-ration-section");
+      pgGoSection(activeInfoHorse, "ration");
     }
 
     function updateFoodDailyEstimate(foodId, val) {
@@ -4298,7 +4323,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       window.pgClearDirty=pgClearDirty;
       function markDirty(e){
         const t=e.target; if(!t||!t.closest||t.type==="file") return;
-        if(t.closest("#horse-ration-editor")||t.closest("#horse-ration-summary")) return;
+        if(t.closest("#horse-ration-editor")||t.closest("#horse-ration-summary")||t.closest('[data-sec="carnet"]')||t.closest('[data-sec="contacts"]')||t.closest("#ration-add-panel")) return;
         const hp=t.closest("#horse-profile-content"), st=t.closest("#structure-content");
         if(!hp&&!st) return;
         PG.dirty=true; PG.kind=hp?"horse":"structure"; pushGuard();
@@ -4331,6 +4356,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         };
       }
       function guard(next){ if(!PG.dirty){ next(); return; } pgConfirmLeave(next,false); }
+      PG.guardRun=guard;
       window.addEventListener("popstate",()=>{ if(!PG.dirty) return; PG.guardPushed=false; pgConfirmLeave(()=>{ history.back(); },true); });
 
       /* ---------- Navigation : Mes chevaux en premier, onglet Alertes unique ---------- */
@@ -4352,7 +4378,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const host=$("my-horses-list"); if(!host) return;
         host.innerHTML=state.horses.map(h=>{
           const d=state.horseProfiles[h.id]||{};
-          const photo=d.photoData?'<img class="mc-photo" src="'+d.photoData+'" alt="Photo de '+escapeAttr(h.name)+'">':'<div class="mc-photo">🐴</div>';
+          const photo=d.photoData?'<img class="mc-photo" src="'+d.photoData+'" alt="Photo de '+escapeHtml(h.name)+'">':'<div class="mc-photo">🐴</div>';
           return '<button type="button" class="mc-card" onclick="openHorseSheet(\''+escapeAttr(h.id)+'\')">'+photo+'<div style="min-width:0"><div class="mc-name">'+escapeHtml(h.name)+'</div><div class="muted">'+escapeHtml(d.breed||"Race non renseignée")+'</div><div class="muted">'+escapeHtml(pgAge(h,d)||"Âge non renseigné")+'</div></div></button>';
         }).join("")||'<div class="muted">Aucun cheval enregistré.</div>';
       }
@@ -4366,7 +4392,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         if(tabId==="tab-alerts") tabId="tab-home";
         const go=()=>{
           _switchTab(tabId,skip);
-          if(tabId==="tab-horses") renderMyHorses();
+          if(tabId==="tab-horses") window.renderMyHorses();
           if(tabId==="tab-home") setTimeout(()=>{ try{ renderAlertsAndWeather(); }catch(e){ console.error(e); } },0);
         };
         if(PG.dirty&&tabId!==activeTab){ guard(go); return; }
@@ -4421,10 +4447,10 @@ const SUPABASE_TABLE = "equicare_user_data";
           const booked=p.appointmentDate&&signedDaysFromToday(p.appointmentDate)>=0;
           return {key:k,label:p.label,todo:!booked&&info.daysLeft<=th};
         }).sort((a,b)=>a.label.localeCompare(b.label,"fr"));
-        host.innerHTML=rows.map(r=>'<button type="button" class="rdv-row" data-key="'+escapeAttr(r.key)+'" data-label="'+escapeAttr(r.label)+'"><span>'+escapeHtml(r.label)+'</span><span class="'+(r.todo?"rdv-todo":"rdv-ok")+'">'+(r.todo?"✘ Rendez-vous à prendre":"✔ OK")+'</span></button>').join("")||'<div class="muted">Aucun intervenant suivi.</div>';
+        host.innerHTML=rows.map(r=>'<div class="rdv-row-wrap"><button type="button" class="rdv-row" data-key="'+escapeAttr(r.key)+'" data-label="'+escapeHtml(r.label)+'"><span>'+escapeHtml(r.label)+'</span><span class="'+(r.todo?"rdv-todo":"rdv-ok")+'">'+(r.todo?"✘ Rendez-vous à prendre":"✔ OK")+'</span></button>'+(r.todo?pgGcalLink("Rendez-vous "+r.label+" (chevaux)","","Rendez-vous à prendre – PONY GEST"):"")+'</div>').join("")||'<div class="muted">Aucun intervenant suivi.</div>';
         host.querySelectorAll(".rdv-row").forEach(b=>b.addEventListener("click",()=>{
           const c=pgContactForLabel(b.dataset.label);
-          if(c){ activeInfoSub="info-contacts"; switchTab("tab-info"); switchInfoSub("info-contacts"); setTimeout(()=>scrollToAndHighlight("contact-card-"+c.id),60); }
+          if(c){ pgOpenContact(c.id); }
           else openHealthSub("sub-providers",null,"health-practitioners-list");
         }));
       }
@@ -4563,7 +4589,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         host.append(header,secLinks,secGeneral,secNutri,secRation,secNotes,actions);
       }
       const _renderHorseProfile=renderHorseProfile;
-      renderHorseProfile=function(){ _renderHorseProfile(); try{ pgRestructureHorse(); }catch(e){ console.error("Fiche cheval",e); } pgClearDirty(); };
+      renderHorseProfile=function(){ _renderHorseProfile(); try{ (window.pgRestructureHorse2||pgRestructureHorse)(); }catch(e){ console.error("Fiche cheval",e); } pgClearDirty(); };
       const _saveHorseProfile=saveHorseProfile;
       saveHorseProfile=function(){
         const h=state.horses.find(x=>x.id===activeInfoHorse);
@@ -4611,10 +4637,10 @@ const SUPABASE_TABLE = "equicare_user_data";
         const list=contactsList(), mode=contactsMode();
         const candidates=allContacts().filter(c=>!list.some(x=>x.id===c.id));
         const modeBox='<div class="item-card" style="margin:10px 0"><div class="item-name">Mode des intervenants</div><div class="form-row"><button type="button" class="btn btn-sm '+(mode==="shared"?"btn-primary":"btn-outline")+'" onclick="setContactsMode(\'shared\')">Communs à tous les chevaux</button><button type="button" class="btn btn-sm '+(mode==="individual"?"btn-primary":"btn-outline")+'" onclick="setContactsMode(\'individual\')">Individuels par cheval</button></div><div class="muted">Changer de mode ne supprime ni ne fusionne aucune liste.</div></div>';
-        const chips=mode==="individual"?'<div class="horse-tabs" style="margin:8px 0">'+state.horses.map(h=>'<button class="horse-chip '+(h.id===contactsKey()?"active":"")+'" onclick="selectContactHorse(\''+escapeAttr(h.id)+'\')">'+escapeHtml(h.name)+'</button>').join("")+'</div>':"";
+        const chips=(mode==="individual"&&!PG.contactsInFiche)?'<div class="horse-tabs" style="margin:8px 0">'+state.horses.map(h=>'<button class="horse-chip '+(h.id===contactsKey()?"active":"")+'" onclick="selectContactHorse(\''+escapeAttr(h.id)+'\')">'+escapeHtml(h.name)+'</button>').join("")+'</div>':"";
         const directory=candidates.length?'<div class="form-row" style="margin-bottom:10px"><label class="info-field" style="flex:1">Réutiliser un intervenant du répertoire<select id="contact-directory"><option value="">Choisir un contact existant…</option>'+candidates.map(c=>'<option value="'+escapeAttr(c.id)+'">'+escapeHtml([c.firstName,c.name].filter(Boolean).join(" ")+" — "+(c.type||""))+'</option>').join("")+'</select></label><button type="button" class="btn btn-secondary btn-sm" onclick="addContactFromDirectory()">Ajouter à cette liste</button></div>':"";
         const cards=list.map(c=>{
-          const visual=c.photoData?'<img class="identity-photo" src="'+c.photoData+'" alt="Photo de '+escapeAttr(c.name||"intervenant")+'">':'<div class="identity-photo pg-contact-icon">'+contactIcon(c)+'</div>';
+          const visual=c.photoData?'<img class="identity-photo" src="'+c.photoData+'" alt="Photo de '+escapeHtml(c.name||"intervenant")+'">':'<div class="identity-photo pg-contact-icon">'+contactIcon(c)+'</div>';
           const full=[c.firstName,c.name].filter(Boolean).join(" ")||"Intervenant";
           const sms=c.phone?'<button class="btn btn-secondary btn-sm" onclick="prepareContactAppointment(\''+escapeAttr(c.id)+'\',\'sms\')">SMS</button>':"";
           const mail=c.email?'<button class="btn btn-secondary btn-sm" onclick="prepareContactAppointment(\''+escapeAttr(c.id)+'\',\'email\')">E-mail</button>':"";
@@ -4779,7 +4805,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const f=state.foods.find(x=>x.id===id); if(!f) return;
         if(nameEl.nextElementSibling&&nameEl.nextElementSibling.classList.contains("rename-box")) return;
         const box=document.createElement("div"); box.className="rename-box";
-        box.innerHTML='<input type="text" maxlength="80" aria-label="Nouveau nom" value="'+escapeAttr(f.name)+'"><button type="button" class="btn btn-primary btn-sm" data-ok>Valider</button><button type="button" class="btn btn-outline btn-sm" data-cancel>Annuler</button>';
+        box.innerHTML='<input type="text" maxlength="80" aria-label="Nouveau nom" value="'+escapeHtml(f.name)+'"><button type="button" class="btn btn-primary btn-sm" data-ok>Valider</button><button type="button" class="btn btn-outline btn-sm" data-cancel>Annuler</button>';
         nameEl.style.display="none"; nameEl.insertAdjacentElement("afterend",box);
         const inp=box.querySelector("input"); inp.focus(); inp.select();
         const close=()=>{ box.remove(); nameEl.style.display=""; };
@@ -4949,8 +4975,6 @@ const SUPABASE_TABLE = "equicare_user_data";
         }
       };
       // En-tête de ration : le bouton d'ajout d'aliment disparaît de la fiche
-      const _rhp=renderHorseProfile;
-      renderHorseProfile=function(){ _rhp(); document.querySelectorAll('#horse-ration-section button[onclick*="addHorseRationLine"]').forEach(b=>b.remove()); };
 
       /* ---------- Pharmacie : recherche et filtre ---------- */
       function norm(t){ return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); }
@@ -5097,6 +5121,424 @@ const SUPABASE_TABLE = "equicare_user_data";
       }
       const _rf3=renderFoods; renderFoods=function(){ _rf3(); try{ configBanner(); }catch(e){ console.error(e); } };
       configBanner();
+    })();
+
+
+    /* ===================== PONY GEST : fiche cheval complète (Mes chevaux) ===================== */
+    (function pgModule4(){
+      const $=id=>document.getElementById(id);
+      PG.openSec={}; PG.sheet=null; PG.keepSheet=false;
+      const diffDays=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5);
+      const addDays=(iso,n)=>{ const d=new Date(iso+"T12:00:00"); d.setDate(d.getDate()+Number(n)); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+
+      /* ---------- Google Agenda ---------- */
+      const GCAL='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2.5" fill="#fff" stroke="#4285f4" stroke-width="1.6"/><rect x="3" y="4" width="18" height="5" rx="2" fill="#4285f4"/><text x="12" y="18" text-anchor="middle" font-size="9" font-weight="700" fill="#34a853" font-family="Arial,sans-serif">31</text></svg>';
+      function gcalUrl(title,dateISO,details){
+        let u="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(title);
+        if(dateISO&&/^\d{4}-\d{2}-\d{2}$/.test(dateISO)) u+="&dates="+dateISO.replace(/-/g,"")+"/"+addDays(dateISO,1).replace(/-/g,"");
+        if(details) u+="&details="+encodeURIComponent(details);
+        return u;
+      }
+      window.pgGcalLink=function(title,dateISO,details){ return '<a class="gcal-btn" href="'+escapeHtml(gcalUrl(title,dateISO,details))+'" target="_blank" rel="noopener" title="Ajouter à Google Agenda" aria-label="Ajouter à Google Agenda">'+GCAL+'</a>'; };
+      window.pgGcalUrl=gcalUrl;
+
+      /* ---------- Mise en page : Informations (Structure + Seuils), Mes chevaux (liste + fiche) ---------- */
+      function initLayout(){
+        ["info-horses","info-contacts"].forEach(id=>{ const e=$(id); if(e) e.remove(); });
+        document.querySelectorAll('.info-subbtn[data-info-sub="info-horses"],.info-subbtn[data-info-sub="info-contacts"]').forEach(b=>b.remove());
+        activeInfoSub="info-structure";
+        const st=$("info-structure"); if(st) st.classList.remove("hidden");
+        const sb=document.querySelector('.info-subbtn[data-info-sub="info-structure"]'); if(sb) sb.classList.add("active");
+        const tt=document.querySelector("#tab-info .card-title"); if(tt) tt.textContent="Informations";
+        const tm=document.querySelector("#tab-info .card-header .muted"); if(tm) tm.textContent="Structure et seuils d’alerte.";
+        const card=document.querySelector("#tab-horses .card"); if(!card) return;
+        card.innerHTML='<div id="horses-list-view"><div class="card-header"><div><h2 class="card-title">Mes chevaux</h2><div class="muted">Touche une carte pour ouvrir la fiche du cheval.</div></div><button type="button" id="btn-add-horse-plus" class="plus-fab" aria-label="Ajouter un cheval" title="Ajouter un cheval">+</button></div><div id="add-horse-editor" class="item-card hidden"></div><div id="my-horses-list" class="mc-grid"></div></div>'
+          +'<div id="horse-sheet" class="hidden"><div style="margin-bottom:10px"><button type="button" class="btn btn-outline btn-sm" id="btn-sheet-back">← Mes chevaux</button></div><div class="horse-tabs hidden" id="info-horse-tabs"></div><div id="horse-profile-content"></div></div>';
+        $("btn-add-horse-plus").addEventListener("click",()=>openAddHorseForm());
+        $("btn-sheet-back").addEventListener("click",()=>guardLeaveSheet(showList));
+      }
+      function guardLeaveSheet(fn){ if(PG.dirty&&PG.guardRun) PG.guardRun(fn); else fn(); }
+      function showList(){ unmountCarnet(); PG.sheet=null; const l=$("horses-list-view"), s=$("horse-sheet"); if(l) l.classList.remove("hidden"); if(s) s.classList.add("hidden"); renderMyHorses(); window.scrollTo(0,0); }
+
+      /* ---------- Liste Mes chevaux : ordre alphabétique, alertes ---------- */
+      renderMyHorses=function(){
+        ensureHorseInfo();
+        const host=$("my-horses-list"); if(!host) return;
+        const list=[...state.horses].sort((a,b)=>a.name.localeCompare(b.name,"fr",{sensitivity:"base"}));
+        host.innerHTML=list.map(h=>{
+          const d=state.horseProfiles[h.id]||{}; const n=pgHorseAlerts(h).length;
+          const photo=d.photoData?'<img class="mc-photo" src="'+d.photoData+'" alt="Photo de '+escapeHtml(h.name)+'">':'<div class="mc-photo">🐴</div>';
+          return '<button type="button" class="mc-card" onclick="openHorseSheet(\''+escapeAttr(h.id)+'\')">'+photo+'<div style="min-width:0;flex:1"><div class="mc-name">'+escapeHtml(h.name)+'</div><div class="muted">'+escapeHtml(d.breed||"Race non renseignée")+'</div><div class="muted">'+escapeHtml(pgAgeOf(h,d)||"Âge non renseigné")+'</div></div>'+(n?'<span class="pg-alert-ico" title="'+n+' point(s) à mettre à jour">⚠️ '+n+'</span>':"")+'</button>';
+        }).join("")||'<div class="muted">Aucun cheval enregistré. Touche + pour en ajouter un.</div>';
+      };
+      function pgAgeOf(h,d){
+        if(d&&d.birthDate){ const b=new Date(d.birthDate+"T12:00:00"), n=new Date(); if(!isNaN(b)){ let y=n.getFullYear()-b.getFullYear(); const m=n.getMonth()-b.getMonth(); if(m<0||(m===0&&n.getDate()<b.getDate())) y--; if(y>=2) return y+" ans"; return Math.max(0,(n.getFullYear()-b.getFullYear())*12+n.getMonth()-b.getMonth())+" mois"; } }
+        const m=/\((\d+)\s*ans?\)/i.exec(h.name||""); return m?m[1]+" ans":"";
+      }
+
+      /* ---------- Ouverture d'une fiche ---------- */
+      function openSheet(id){
+        activeInfoHorse=id; PG.sheet=id; PG.openSec[id]=PG.openSec[id]||null;
+        PG.keepSheet=true; switchTab("tab-horses"); PG.keepSheet=false;
+        const l=$("horses-list-view"), s=$("horse-sheet"); if(l) l.classList.add("hidden"); if(s) s.classList.remove("hidden");
+        renderHorseProfile(); window.scrollTo(0,0);
+      }
+      window.openHorseSheet=function(id){ const go=()=>{ PG.openSec[id]=null; openSheet(id); }; if(PG.dirty&&PG.guardRun) PG.guardRun(go); else go(); };
+      window.pgOpenContact=function(cid){
+        const lists=Object.entries(state.practitionerContacts||{}).filter(([k,v])=>Array.isArray(v));
+        const hit=lists.find(([k,v])=>v.some(c=>c.id===cid)); let hid=activeInfoHorse||state.horses[0].id;
+        if(hit&&state.horses.some(h=>h.id===hit[0])) hid=hit[0];
+        pgGoSection(hid,"contacts",null,"contact-card-"+cid);
+      };
+      window.pgGoSection=function(hid,key,sub,focusId){
+        const run=()=>{
+          if(PG.sheet!==hid||($("horse-sheet")&&$("horse-sheet").classList.contains("hidden"))) openSheet(hid);
+          PG.openSec[hid]=key;
+          const det=document.querySelector('#horse-profile-content details[data-sec="'+key+'"]'); if(det) det.open=true;
+          if(sub){ const sd=document.querySelector('#horse-profile-content details[data-sec="'+sub+'"]'); if(sd) sd.open=true; }
+          setTimeout(()=>{ const el=(focusId&&$(focusId))||(sub&&document.querySelector('[data-sec="'+sub+'"]'))||det; if(el){ el.scrollIntoView({behavior:"smooth",block:"start"}); el.classList.add("pg-flash"); setTimeout(()=>el.classList.remove("pg-flash"),1600); } },120);
+        };
+        if(PG.dirty&&PG.guardRun&&PG.sheet!==hid) PG.guardRun(run); else run();
+      };
+      window.pgGoStructure=function(){ switchTab("tab-info"); switchInfoSub("info-structure"); setTimeout(()=>{ const el=$("structure-city"); if(el){ el.scrollIntoView({block:"center"}); el.focus(); } },150); };
+
+      /* ---------- Alertes de la fiche ---------- */
+      function pgVisitsTodo(){
+        const map=(state.healthVisits&&state.healthVisits.shared)||{}; const th=Number(state.config.visitAlertDays??15);
+        return Object.entries(map).filter(([k,p])=>p&&typeof p==="object"&&p.label).map(([k,p])=>{ const info=getPractitionerNextVisitInfo(p); const booked=p.appointmentDate&&signedDaysFromToday(p.appointmentDate)>=0; return {key:k,label:p.label,todo:!booked&&info.daysLeft<=th,date:p.appointmentDate||""}; });
+      }
+      window.pgVisitsTodo=pgVisitsTodo;
+      function pgHorseAlerts(h){
+        const out=[], t=todayISO(0), cfg=state.config||{}, d=(state.horseProfiles&&state.horseProfiles[h.id])||{};
+        [["vaccines","Vaccin",Number(cfg.vaccineAlertDays??30),"carnet-vaccines"],["dewormings","Vermifuge",Number(cfg.dewormAlertDays??7),"carnet-deworm"]].forEach(([key,label,th,sub])=>{
+          ((state[key]&&state[key][h.id])||[]).forEach(e=>{ if(!e.lastDate||!e.intervalDays) return; const due=addDays(e.lastDate,e.intervalDays), days=diffDays(t,due);
+            if(days<=th) out.push({text:label+" "+(days<0?"en retard de "+Math.abs(days)+" j":"à renouveler dans "+days+" j")+" : "+(e.label||""),sec:"carnet",sub}); });
+        });
+        pgVisitsTodo().filter(v=>v.todo).forEach(v=>out.push({text:"Rendez-vous à prendre : "+v.label,sec:"carnet",sub:"carnet-providers"}));
+        const rs=[...((state.weightRecords&&state.weightRecords[h.id])||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+        if(!rs.length) out.push({text:"Aucune pesée enregistrée",sec:"carnet",sub:"carnet-weight"});
+        else if(rs[0].date&&diffDays(rs[0].date,t)>60) out.push({text:"Dernière pesée il y a plus de 60 jours",sec:"carnet",sub:"carnet-weight"});
+        if(!d.heightAtWithers) out.push({text:"Hauteur au garrot non renseignée",sec:"general",focus:"profile-height"});
+        const lines=(Array.isArray(d.ration)?d.ration:[]).filter(l=>Number(l.qty)>0);
+        if(!lines.length) out.push({text:"Ration non renseignée",sec:"ration"});
+        else{
+          const r=calculateHorseRation(h.id), miss=r.details.filter(x=>x.missing).map(x=>x.name);
+          if(miss.length) out.push({text:"Valeurs nutritionnelles manquantes : "+miss.join(", "),sec:"ration"});
+          const target=Number(d.targetUfcPerDay)||0;
+          if(!target) out.push({text:"Objectif UFC (indice IFCE) à renseigner",sec:"ration"});
+          else if(r.complete&&Math.abs((r.total-target)/target*100)>10) out.push({text:"Ration hors tolérance IFCE",sec:"ration"});
+        }
+        return out;
+      }
+      window.pgHorseAlerts=pgHorseAlerts;
+
+      /* ---------- Carnet de santé : panneaux de l'onglet Santé déplacés dans la fiche ---------- */
+      const CARNET=[["sub-providers","carnet-providers","🧑‍⚕️ Visites et intervenants"],["sub-vaccines","carnet-vaccines","💉 Vaccins"],["sub-deworm","carnet-deworm","🪱 Vermifuges"],["sub-weight","carnet-weight","⚖️ Poids et état corporel"],["sub-protocols","carnet-protocols","📋 Protocoles de soins"]];
+      let mounted=false;
+      function unmountCarnet(){
+        if(!mounted) return; mounted=false;
+        const card=document.querySelector("#tab-health .card");
+        if(card){ ["sub-providers","sub-vaccines","sub-deworm","sub-weight","sub-protocols","sub-pharmacy"].forEach(id=>{ const e=$(id); if(e) card.appendChild(e); }); }
+        ["vaccines-horse-tabs","deworm-horse-tabs","weight-horse-tabs"].forEach(id=>{ const e=$(id); if(e) e.style.display=""; });
+        const pf=$("protocol-horse-filter"); if(pf) pf.value="all";
+        try{ switchHealthSubTab(activeHealthSubTab||"sub-providers"); }catch(e){}
+      }
+      function mountCarnet(h){
+        const nodes=[];
+        activeVaccineHorse=h.id; activeDewormHorse=h.id; activeWeightHorse=h.id; activeHealthHorse=h.id;
+        CARNET.forEach(([sid,key,title])=>{ const p=$(sid); if(!p) return; p.classList.remove("hidden"); nodes.push(pgSec(key,title,[p],"pg-nested",{grp:"carnet"})); });
+        mounted=true;
+        return nodes;
+      }
+
+      /* ---------- Sections repliables en accordéon ---------- */
+      function pgSec(key,title,nodes,cls,opt){
+        opt=opt||{}; const grp=opt.grp||"top"; const hid=activeInfoHorse||"";
+        const det=document.createElement("details"); det.className="pg-sec"+(cls?" "+cls:""); det.dataset.sec=key; det.dataset.grp=grp;
+        if(grp==="top"&&PG.openSec[hid]===key) det.open=true;
+        const sum=document.createElement("summary"); if(typeof title==="string") sum.textContent=title; else sum.appendChild(title); det.appendChild(sum);
+        const body=document.createElement("div"); body.className="pg-sec-body"; nodes.forEach(n=>{ if(n) body.appendChild(n); }); det.appendChild(body);
+        det.addEventListener("toggle",()=>{
+          if(det.open){
+            const parent=det.parentElement; if(parent) [...parent.children].forEach(s=>{ if(s!==det&&s.tagName==="DETAILS"&&s.dataset.grp===grp) s.open=false; });
+            if(grp==="top") PG.openSec[hid]=key;
+          }else if(grp==="top"&&PG.openSec[hid]===key) PG.openSec[hid]=null;
+        });
+        return det;
+      }
+
+      /* ---------- Propriétaire : réutiliser un propriétaire déjà enregistré ---------- */
+      function ownerNode(o,h){
+        const f=(id,label,v,type,ph)=>'<label class="info-field">'+label+'<input id="'+id+'" type="'+(type||"text")+'" value="'+escapeHtml(v||"")+'" placeholder="'+(ph||"")+'"></label>';
+        const seen=new Map(); state.horses.filter(x=>x.id!==h.id).forEach(x=>{ const ow=((state.horseProfiles[x.id]||{}).owner)||{}; if(!(ow.lastName||ow.firstName)) return; const k=((ow.lastName||"")+"|"+(ow.firstName||"")).toLowerCase(); if(!seen.has(k)) seen.set(k,ow); });
+        const owners=[...seen.values()];
+        const box=document.createElement("div");
+        box.innerHTML=(owners.length?'<div class="form-row" style="align-items:end"><label class="info-field" style="flex:1">Réutiliser un propriétaire déjà enregistré<select id="owner-reuse"><option value="">Choisir…</option>'+owners.map((ow,i)=>'<option value="'+i+'">'+escapeHtml([ow.lastName,ow.firstName].filter(Boolean).join(" "))+'</option>').join("")+'</select></label><button type="button" class="btn btn-secondary btn-sm" id="owner-reuse-btn">Utiliser</button></div>':"")
+          +'<div class="form-row">'+f("owner-lastname","Nom",o.lastName)+f("owner-firstname","Prénom",o.firstName)+'</div>'+f("owner-address","Adresse",o.address)
+          +'<div class="form-row">'+f("owner-postal","Code postal",o.postalCode)+f("owner-city","Ville",o.city)+'</div>'
+          +'<div class="form-row">'+f("owner-phone","Téléphone",o.phone,"tel","06…")+f("owner-email","E-mail",o.email,"email","nom@exemple.fr")+'</div>'
+          +'<label class="info-field">Commentaire<textarea id="owner-comment" rows="2">'+escapeHtml(o.comment||"")+'</textarea></label><div class="muted">Ces informations sont propres à ce cheval et distinctes des coordonnées de la structure.</div>';
+        const btn=box.querySelector("#owner-reuse-btn");
+        if(btn) btn.addEventListener("click",()=>{ const i=box.querySelector("#owner-reuse").value; if(i==="") return; const ow=owners[Number(i)];
+          [["owner-lastname","lastName"],["owner-firstname","firstName"],["owner-address","address"],["owner-postal","postalCode"],["owner-city","city"],["owner-phone","phone"],["owner-email","email"],["owner-comment","comment"]].forEach(([id,k])=>{ const el=box.querySelector("#"+id); if(el){ el.value=ow[k]||""; el.dispatchEvent(new Event("input",{bubbles:true})); } }); });
+        return box;
+      }
+
+      /* ---------- Livret SIRE : plusieurs pages, aperçu, grande vue ---------- */
+      function sireNode(h,d,sireNote,sireStatus){
+        const pages=Array.isArray(d.sirePages)?d.sirePages:[];
+        const box=document.createElement("div"); box.className="pg-sire"; box.style.marginTop="14px";
+        box.innerHTML='<div style="font-weight:700;margin-bottom:6px">📖 Livret SIRE</div>'
+          +'<button type="button" class="pg-sire-preview" id="sire-preview" aria-label="Voir le livret SIRE en grand">'+(pages.length?'<img class="pg-sire-thumb" alt="Livret SIRE" src="'+pages[0]+'">':'<span class="pg-sire-thumb">📖</span>')+'<span><strong>'+(pages.length?pages.length+" page(s) importée(s)":"Aucun livret importé")+'</strong><br><span class="muted">'+(pages.length?"Touche pour voir le livret en grand.":"Importe les pages du livret avec le bouton ci-dessous.")+'</span></span></button>'
+          +'<label class="btn btn-secondary" style="cursor:pointer;margin-top:8px;display:inline-flex">📖 Importer le livret SIRE (une ou plusieurs pages)<input id="sire-pages-input" type="file" accept="image/*" multiple hidden></label>';
+        if(sireNote) box.appendChild(sireNote); if(sireStatus) box.appendChild(sireStatus);
+        box.querySelector("#sire-preview").addEventListener("click",()=>{ if(pages.length) pgOpenSire(h.id); else box.querySelector("#sire-pages-input").click(); });
+        box.querySelector("#sire-pages-input").addEventListener("change",async e=>{
+          const files=[...e.target.files]; e.target.value=""; if(!files.length) return;
+          const p=(state.horseProfiles[h.id]=state.horseProfiles[h.id]||{}); p.sirePages=Array.isArray(p.sirePages)?p.sirePages:[]; let added=0;
+          for(const f of files){ try{ const data=await resizeImageFile(f,1600,.8); if(!canStoreMore(data.length)){ alert("Mémoire de l’application presque pleine : page non ajoutée ("+f.name+")."); break; } p.sirePages.push(data); added++; }catch(err){ alert("Impossible de lire « "+f.name+" »."); } }
+          if(added){ saveState(); if(window.EQUICARE_SIRE_API_URL&&files[0]) importSirePhoto(files[0]); renderHorseProfile(); const st=$("sire-import-status"); if(st) st.textContent=added+" page(s) ajoutée(s) au livret SIRE."; }
+        });
+        return box;
+      }
+      function pgOpenSire(hid){
+        const d=state.horseProfiles[hid]||{}; const pages=Array.isArray(d.sirePages)?d.sirePages:[];
+        let m=$("pg-sire-modal"); if(!m){ m=document.createElement("div"); m.id="pg-sire-modal"; m.className="pg-modal"; document.body.appendChild(m); }
+        m.innerHTML='<div class="pg-modal-box" style="max-width:680px;max-height:92vh;overflow:auto"><div class="form-row" style="margin-bottom:8px"><strong style="flex:1">Livret SIRE</strong><button type="button" class="btn btn-primary btn-sm" id="pg-sire-close">Fermer</button></div><div id="pg-sire-pages"></div></div>';
+        const host=m.querySelector("#pg-sire-pages");
+        host.innerHTML=pages.map((p,i)=>'<div style="margin-bottom:12px"><div class="form-row" style="align-items:center"><span class="muted" style="flex:1">Page '+(i+1)+' / '+pages.length+'</span><button type="button" class="btn btn-outline btn-sm" data-del="'+i+'">Supprimer cette page</button></div><img alt="Livret SIRE page '+(i+1)+'" style="max-width:100%;border:1px solid var(--border);border-radius:8px" src="'+p+'"></div>').join("");
+        host.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{ if(!confirm("Supprimer cette page du livret SIRE ?")) return; d.sirePages.splice(Number(b.dataset.del),1); saveState(); m.classList.remove("open"); renderHorseProfile(); if(d.sirePages.length) pgOpenSire(hid); }));
+        m.querySelector("#pg-sire-close").onclick=()=>m.classList.remove("open"); m.classList.add("open");
+      }
+
+      /* ---------- Ration : ajout par liste déroulante, corbeille avec confirmation ---------- */
+      renderHorseRationEditor=function(){
+        const host=$("horse-ration-editor"); if(!host) return;
+        const d=state.horseProfiles[activeInfoHorse]||(state.horseProfiles[activeInfoHorse]={});
+        if(!Array.isArray(d.ration)) d.ration=[];
+        const mine=state.foods.filter(f=>Array.isArray(f.consumers)&&f.consumers.includes(activeInfoHorse));
+        mine.forEach(f=>{ if(!d.ration.some(l=>l.foodId===f.id)) d.ration.push({foodId:f.id,qty:0}); });
+        host.innerHTML=mine.map(f=>{
+          const i=d.ration.findIndex(l=>l.foodId===f.id), line=d.ration[i], oil=isOilFood(f);
+          return '<div class="form-row" style="align-items:end;margin:8px 0;flex-wrap:nowrap"><div class="info-field" style="flex:2;min-width:0"><div class="muted">Aliment</div><strong>'+escapeHtml(f.name)+'</strong></div><label class="info-field" style="flex:1;min-width:0">Qté / jour ('+(oil?"mL":"kg")+')<input id="ration-qty-'+i+'" type="number" min="0" step="'+(oil?"10":"0.05")+'" value="'+(oil?Number(line.qty||0)*1000:Number(line.qty||0))+'" onchange="changeHorseRationQty('+i+',this.value,'+(oil?"true":"false")+')"></label><button type="button" class="trash-btn" title="Retirer de la ration" aria-label="Retirer '+escapeHtml(f.name)+' de la ration" onclick="pgRemoveFromRation(\''+escapeAttr(f.id)+'\')">🗑️</button></div>';
+        }).join("")||'<div class="muted">Aucun aliment dans la ration de ce cheval. Utilise « + Ajouter un aliment ».</div>';
+        const orphan=d.ration.filter(l=>Number(l.qty)>0&&!mine.some(f=>f.id===l.foodId)).map(l=>{ const f=state.foods.find(x=>x.id===l.foodId); return f?f.name:null; }).filter(Boolean);
+        if(orphan.length) host.insertAdjacentHTML("beforeend",'<div class="notice-warn">Rations enregistrées pour des aliments sans ce cheval comme consommateur : '+orphan.map(escapeHtml).join(", ")+'. Les données sont conservées ; ajoute-les via « + Ajouter un aliment » pour les réutiliser.</div>');
+        renderHorseRationSummary();
+      };
+      window.pgRemoveFromRation=function(foodId){
+        const f=state.foods.find(x=>x.id===foodId); if(!f) return;
+        if(!confirm("Retirer « "+f.name+" » de la ration de ce cheval ?\n\nL’aliment reste dans l’onglet Aliments ; ce cheval n’en sera plus consommateur et sa quantité sera effacée.")) return;
+        f.consumers=(f.consumers||[]).filter(id=>id!==activeInfoHorse);
+        const d=state.horseProfiles[activeInfoHorse]; if(d&&Array.isArray(d.ration)) d.ration=d.ration.filter(l=>l.foodId!==foodId);
+        saveState(); renderFoods(); renderHorseRationEditor();
+      };
+      addHorseRationLine=function(){
+        const sec=$("horse-ration-section"); if(!sec) return;
+        let p=$("ration-add-panel");
+        if(p){ p.classList.toggle("hidden"); return; }
+        const h=activeInfoHorse; const have=new Set((state.horseProfiles[h].ration||[]).map(l=>l.foodId));
+        p=document.createElement("div"); p.id="ration-add-panel"; p.className="consumers-box";
+        const opts=state.foods.filter(f=>!(Array.isArray(f.consumers)&&f.consumers.includes(h))).map(f=>{ const others=state.horses.filter(x=>x.id!==h&&Array.isArray(f.consumers)&&f.consumers.includes(x.id)).map(x=>x.name); return '<option value="'+escapeAttr(f.id)+'">'+escapeHtml(f.name)+(others.length?" (déjà donné à "+escapeHtml(others.join(", "))+")":"")+'</option>'; }).join("");
+        p.innerHTML='<label class="info-field">Aliment<select id="ration-add-select"><option value="">Choisir un aliment…</option>'+opts+'<option value="__new">➕ Nouvel aliment (absent de la liste)…</option></select></label>'
+          +'<div id="ration-new-food" class="hidden"><label class="info-field">Nom du nouvel aliment<input id="ration-new-name" placeholder="Ex. Granulés de luzerne"></label><label class="info-field">Unité<select id="ration-new-unit"><option value="kg">kg (solide)</option><option value="L">Litres (L)</option></select></label><div class="muted">Les achats et le stock se renseignent ensuite dans l’onglet Aliments.</div></div>'
+          +'<div class="form-row" style="margin-top:8px"><button type="button" class="btn btn-primary btn-sm" id="ration-add-ok">Ajouter à la ration</button><button type="button" class="btn btn-outline btn-sm" id="ration-add-cancel">Annuler</button></div>';
+        const row=sec.querySelector(".form-row"); row.insertAdjacentElement("beforebegin",p);
+        p.querySelector("#ration-add-select").addEventListener("change",e=>p.querySelector("#ration-new-food").classList.toggle("hidden",e.target.value!=="__new"));
+        p.querySelector("#ration-add-cancel").addEventListener("click",()=>p.classList.add("hidden"));
+        p.querySelector("#ration-add-ok").addEventListener("click",()=>{
+          const v=p.querySelector("#ration-add-select").value; if(!v){ alert("Choisis un aliment dans la liste."); return; }
+          let f;
+          if(v==="__new"){
+            const name=p.querySelector("#ration-new-name").value.trim(); if(!name){ alert("Saisis le nom du nouvel aliment."); return; }
+            if(state.foods.some(x=>x.name.toLowerCase()===name.toLowerCase())){ alert("Un aliment portant ce nom existe déjà : choisis-le dans la liste."); return; }
+            const unit=p.querySelector("#ration-new-unit").value;
+            f={id:"food-"+Date.now(),name,unit,bagKg:unit==="L"?5:20,estimatedDailyKg:0,purchases:[],openedBags:[],consumers:[]}; state.foods.unshift(f);
+          }else f=state.foods.find(x=>x.id===v);
+          if(!f) return;
+          f.consumers=[...new Set([...(Array.isArray(f.consumers)?f.consumers:[]),h])];
+          const d=state.horseProfiles[h]; if(!Array.isArray(d.ration)) d.ration=[]; if(!d.ration.some(l=>l.foodId===f.id)) d.ration.push({foodId:f.id,qty:0});
+          saveState(); renderFoods(); renderHorseRationEditor(); p.remove();
+        });
+      };
+      // Explication « ? » du besoin énergétique : affichée seulement au clic
+      const _rhrs2=renderHorseRationSummary;
+      renderHorseRationSummary=function(){
+        _rhrs2();
+        const host=$("horse-ration-summary"); if(!host) return;
+        const lab=[...host.querySelectorAll("label.info-field")].find(x=>/Besoin énergétique/.test(x.textContent)); if(!lab) return;
+        host.querySelectorAll(".pg-need-help").forEach(x=>x.remove());
+        const old=lab.querySelector(".info-i"); if(old) old.remove();
+        const txt="Le besoin dépend du poids, du format, de l’activité et de l’état physiologique. L’application calcule les apports à partir des aliments, mais ne fixe pas automatiquement le besoin sans ces paramètres complets.";
+        const ib=document.createElement("button"); ib.type="button"; ib.className="info-i"; ib.textContent="?"; ib.style.margin="0 6px"; ib.setAttribute("aria-label","Explication du besoin énergétique"); ib.setAttribute("aria-expanded","false");
+        const help=document.createElement("div"); help.className="muted pg-need-help hidden"; help.textContent=txt;
+        ib.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); help.classList.toggle("hidden"); ib.setAttribute("aria-expanded",String(!help.classList.contains("hidden"))); });
+        lab.insertBefore(ib,lab.querySelector("input")); lab.insertAdjacentElement("afterend",help);
+      };
+
+      /* ---------- Fiche : restructuration ---------- */
+      function weightNode(h){
+        const rs=[...((state.weightRecords&&state.weightRecords[h.id])||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+        const w=rs.length?getEstimatedWeightRecord(rs[0]):null;
+        const box=document.createElement("div"); box.className="pg-weight";
+        box.innerHTML='<span class="muted">Poids (dernière pesée de l’onglet Santé › Poids)</span><strong>'+(w?w.toFixed(1)+" kg":"Aucune pesée")+'</strong>'+(rs.length&&rs[0].date?'<span class="muted">pesée du '+formatDateFR(rs[0].date)+'</span>':"")+'<button type="button" class="dlink">Mettre à jour dans le carnet de santé › Poids</button>';
+        box.querySelector("button").addEventListener("click",()=>pgGoSection(h.id,"carnet","carnet-weight"));
+        return box;
+      }
+      window.pgRestructureHorse2=function(){
+        const host=$("horse-profile-content"); if(!host) return;
+        const h=state.horses.find(x=>x.id===activeInfoHorse); if(!h) return;
+        const d=state.horseProfiles[h.id]||{}, o=d.owner||{};
+        const kids=[...host.children];
+        const header=kids.find(k=>k.classList.contains("horse-profile"));
+        const nutri=kids.find(k=>k.classList.contains("item-card")&&/Profil nutritionnel/.test(k.textContent));
+        const ration=$("horse-ration-section");
+        const notes=kids.find(k=>k.querySelector&&k.querySelector("#profile-notes"));
+        const actions=kids.find(k=>k.classList.contains("form-row")&&k.querySelector("#sire-photo-input"));
+        const sireNote=kids.find(k=>k.classList.contains("sire-note")), sireStatus=$("sire-import-status");
+        const general=kids.filter(k=>k.classList.contains("form-row")&&k!==actions);
+        if(!header||!nutri||!ration||!notes||!actions) return;
+        // En-tête : photo cliquable, propriétaire, alertes
+        const ph=header.querySelector(".horse-photo"), photoLabel=[...header.querySelectorAll("label")].find(l=>l.querySelector("#horse-photo-input"));
+        const photoInput=photoLabel?photoLabel.querySelector("#horse-photo-input"):null;
+        if(ph&&photoInput){ const wrap=document.createElement("label"); wrap.className="photo-edit"; wrap.title="Modifier la photo"; ph.replaceWith(wrap); wrap.append(ph,photoInput); }
+        if(photoLabel) photoLabel.remove();
+        const ownerName=[o.lastName,o.firstName].filter(Boolean).join(" ");
+        const sub=header.querySelector(".muted"); if(sub) sub.textContent="Propriétaire : "+(ownerName||"non renseigné");
+        const strong=header.querySelector("strong"); const alerts=pgHorseAlerts(h);
+        if(strong&&alerts.length){
+          const b=document.createElement("button"); b.type="button"; b.className="pg-alert-ico"; b.setAttribute("aria-label",alerts.length+" élément(s) à mettre à jour"); b.innerHTML="⚠️ "+alerts.length;
+          strong.insertAdjacentElement("afterend",b);
+          b.addEventListener("click",e=>{ e.stopPropagation(); let bub=header.querySelector(".pg-bubble"); if(bub){ bub.remove(); return; }
+            bub=document.createElement("div"); bub.className="pg-bubble"; bub.innerHTML='<div style="font-weight:700;margin-bottom:4px">À mettre à jour</div>'+alerts.map((a,i)=>'<button type="button" data-i="'+i+'">'+escapeHtml(a.text)+'</button>').join("");
+            header.appendChild(bub);
+            bub.querySelectorAll("button").forEach(x=>x.addEventListener("click",()=>{ const a=alerts[Number(x.dataset.i)]; bub.remove(); pgGoSection(h.id,a.sec,a.sub||null,a.focus||null); })); });
+        }
+        // Profil nutritionnel : une colonne, poids en lecture seule
+        const nTitle=nutri.querySelector(".item-name"); if(nTitle) nTitle.remove();
+        const wl=[...nutri.querySelectorAll("label.info-field")].find(l=>/Dernier poids estimé/.test(l.textContent)); if(wl) wl.replaceWith(weightNode(h));
+        const sum=document.createElement("span"); sum.style.cssText="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap"; sum.appendChild(document.createTextNode("Profil nutritionnel – critères IFCE"));
+        const ib=document.createElement("button"); ib.type="button"; ib.className="info-i"; ib.textContent="i"; ib.setAttribute("aria-label","Informations sur le profil nutritionnel"); ib.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); showNutritionProfileHelp(); }); sum.appendChild(ib);
+        nutri.style.cssText="margin:0;border:0;padding:0;background:transparent;box-shadow:none";
+        // Ration
+        const rTitle=ration.querySelector(".item-name"); if(rTitle) rTitle.remove();
+        const rHelp=[...ration.children].find(c=>c.classList.contains("muted"));
+        if(rHelp){ rHelp.innerHTML='<button type="button" class="dlink" id="ration-to-foods">Ajoute les aliments distribués à ce cheval</button> et indique la quantité moyenne par jour. La liste reprend les aliments de l’onglet Aliments.'; rHelp.querySelector("#ration-to-foods").addEventListener("click",()=>switchTab("tab-foods")); }
+        ration.style.cssText="margin:0;border:0;padding:0;background:transparent;box-shadow:none";
+        // Sections
+        const general2=[...general];
+        const ownerSec=pgSec("owner","🧑 Propriétaire",[ownerNode(o,h)],"pg-nested",{grp:"general"});
+        const secGeneral=pgSec("general","Informations générales",[...general2,ownerSec,sireNode(h,d,sireNote,sireStatus)]);
+        const secNutri=pgSec("nutri",sum,[nutri],"pg-single");
+        const secRation=pgSec("ration","Ration quotidienne",[ration]);
+        const secCarnet=pgSec("carnet","🩺 Carnet de santé",mountCarnet(h));
+        const contactsBox=document.createElement("div"); contactsBox.innerHTML='<div class="muted" style="margin-bottom:8px">Intervenants de '+escapeHtml(h.name)+' : configuration complète (coordonnées, photo, SMS, e-mail, répertoire).</div><div id="contacts-content"></div>';
+        const secContacts=pgSec("contacts","📞 Intervenants",[contactsBox]);
+        const secNotes=pgSec("notes","Notes",[notes]);
+        // Pied : enregistrer + export PDF (le bouton livret SIRE d'origine disparaît)
+        const lab=actions.querySelector("label"); if(lab) lab.remove();
+        const pdf=document.createElement("button"); pdf.type="button"; pdf.className="btn btn-secondary"; pdf.textContent="📄 Exporter en PDF"; pdf.addEventListener("click",()=>pgExportPdf(h.id)); actions.appendChild(pdf);
+        host.innerHTML=""; host.className="pg-fiche";
+        host.append(header,secGeneral,secNutri,secRation,secCarnet,secContacts,secNotes,actions);
+        PG.contactsInFiche=true; activeContactHorse=h.id; try{ renderContacts(); }catch(e){ console.error(e); }
+        ["vaccines-horse-tabs","deworm-horse-tabs","weight-horse-tabs"].forEach(id=>{ const e=$(id); if(e) e.style.display="none"; });
+        const pf=$("protocol-horse-filter"); if(pf) pf.value=h.id;
+        try{ renderAllCare(); renderWeight(); renderProtocolList(); }catch(e){ console.error("Carnet",e); }
+      };
+      const _rhpOuter=renderHorseProfile;
+      renderHorseProfile=function(){ unmountCarnet(); _rhpOuter(); };
+      document.addEventListener("click",e=>{ const b=document.querySelector(".pg-bubble"); if(b&&!e.target.closest(".pg-bubble")&&!e.target.closest(".pg-alert-ico")) b.remove(); });
+
+      /* ---------- Ajout d'un cheval ---------- */
+      const _createHorse=createHorse;
+      createHorse=function(){ const before=state.horses.length; _createHorse(); if(state.horses.length>before){ const id=state.horses[state.horses.length-1].id; PG.openSec[id]="general"; openSheet(id); } };
+
+      /* ---------- Navigation ---------- */
+      const _switchTab6=switchTab;
+      switchTab=function(tabId,skip){
+        if(tabId==="tab-horses"&&!PG.keepSheet&&PG.sheet&&PG.dirty&&activeTab==="tab-horses"&&PG.guardRun){ PG.guardRun(()=>{ _switchTab6(tabId,skip); showList(); }); return; }
+        if(tabId!=="tab-horses") unmountCarnet();
+        _switchTab6(tabId,skip);
+        if(tabId==="tab-horses"&&!PG.keepSheet) showList();
+      };
+      const _switchInfoSub6=switchInfoSub;
+      switchInfoSub=function(id){ if(id==="info-horses"){ openSheet(activeInfoHorse||state.horses[0].id); return; } if(id==="info-contacts"){ pgGoSection(activeInfoHorse||state.horses[0].id,"contacts"); return; } _switchInfoSub6(id); };
+
+      /* ---------- Export PDF (impression : « Enregistrer au format PDF ») ---------- */
+      window.pgExportPdf=function(hid){
+        const h=state.horses.find(x=>x.id===hid); if(!h) return;
+        const d=state.horseProfiles[hid]||{}, o=d.owner||{}, e=escapeHtml, fr=x=>x?formatDateFR(x):"—";
+        const row=(k,v)=>'<tr><th>'+e(k)+'</th><td>'+(v===undefined||v===null||v===""?"—":e(String(v)))+'</td></tr>';
+        const rs=[...((state.weightRecords&&state.weightRecords[hid])||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||"")), w=rs.length?getEstimatedWeightRecord(rs[0]):null;
+        const r=calculateHorseRation(hid);
+        const rationRows=(Array.isArray(d.ration)?d.ration:[]).filter(l=>Number(l.qty)>0).map(l=>{ const f=state.foods.find(x=>x.id===l.foodId); if(!f) return ""; const oil=isOilFood(f); return '<tr><td>'+e(f.name)+'</td><td>'+(oil?Math.round(l.qty*1000)+" mL":Number(l.qty).toFixed(2)+" kg")+' / jour</td></tr>'; }).join("");
+        const care=(key,label)=>((state[key]&&state[key][hid])||[]).map(c=>{ const nx=c.lastDate&&c.intervalDays?addDays(c.lastDate,c.intervalDays):""; return '<tr><td>'+e(c.label||label)+'</td><td>'+fr(c.lastDate)+'</td><td>'+fr(nx)+'</td></tr>'; }).join("")||'<tr><td colspan="3">Aucun enregistrement</td></tr>';
+        const visits=Object.values((state.healthVisits&&state.healthVisits.shared)||{}).filter(p=>p&&p.label).map(p=>{ const info=getPractitionerNextVisitInfo(p); return '<h3>'+e(p.label)+'</h3><p>Prochain rendez-vous réservé : '+fr(p.appointmentDate)+' · Fréquence : '+e(String(p.intervalWeeks||""))+' semaines</p>'+((p.visits||[]).length?'<ul>'+[...p.visits].sort((a,b)=>b.date.localeCompare(a.date)).map(v=>'<li>'+fr(v.date)+(v.provider?" — "+e(v.provider):"")+(v.details?" : "+e(v.details):"")+'</li>').join("")+'</ul>':'<p>Aucune venue enregistrée.</p>'); }).join("");
+        const contacts=(contactsMode()==="individual"?(state.practitionerContacts[hid]||[]):(state.practitionerContacts.shared||[])).map(c=>'<tr><td>'+e(c.type||"")+'</td><td>'+e([c.firstName,c.name].filter(Boolean).join(" "))+'</td><td>'+e(c.phone||"")+'</td><td>'+e(c.email||"")+'</td></tr>').join("")||'<tr><td colspan="4">Aucun intervenant</td></tr>';
+        const weights=rs.slice(0,12).map(x=>'<tr><td>'+fr(x.date)+'</td><td>'+(getEstimatedWeightRecord(x)?getEstimatedWeightRecord(x).toFixed(1)+" kg":"—")+'</td><td>'+(x.bodyConditionScore!==undefined&&x.bodyConditionScore!==null&&x.bodyConditionScore!==""?x.bodyConditionScore+"/5":"—")+'</td></tr>').join("")||'<tr><td colspan="3">Aucune pesée</td></tr>';
+        const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche – '+e(h.name)+'</title><style>@page{size:A4;margin:14mm}body{font-family:Arial,Helvetica,sans-serif;color:#1f2937;font-size:12px}h1{color:#1e3a2f;margin:0}h2{color:#1e3a2f;border-bottom:2px solid #1e3a2f;padding-bottom:3px;margin-top:18px}h3{margin:10px 0 2px}table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border:1px solid #d1d5db;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef3ef;width:34%}.head{display:flex;gap:14px;align-items:center}.head img{width:110px;height:110px;object-fit:cover;border-radius:10px}.pg{page-break-before:always}.pg img{max-width:100%}</style></head><body>'
+          +'<div class="head">'+(d.photoData?'<img src="'+d.photoData+'" alt="">':"")+'<div><h1>'+e(h.name)+'</h1><div>Fiche cheval – PONY GEST – éditée le '+fr(todayISO(0))+'</div><div>Propriétaire : '+e([o.lastName,o.firstName].filter(Boolean).join(" ")||"non renseigné")+'</div></div></div>'
+          +'<h2>Informations générales</h2><table>'+row("Nom usuel",d.callName)+row("Race",d.breed)+row("Sexe",d.sex)+row("Date de naissance",d.birthDate?formatDateFR(d.birthDate):"")+row("Hauteur au garrot (cm)",d.heightAtWithers)+row("N° SIRE",d.sireNumber)+row("N° transpondeur",d.chipNumber)+row("Père",d.father)+row("Mère",d.mother)+'</table>'
+          +'<h2>Propriétaire</h2><table>'+row("Nom",o.lastName)+row("Prénom",o.firstName)+row("Adresse",[o.address,o.postalCode,o.city].filter(Boolean).join(", "))+row("Téléphone",o.phone)+row("E-mail",o.email)+row("Commentaire",o.comment)+'</table>'
+          +'<h2>Profil nutritionnel</h2><table>'+row("Poids (dernière pesée)",w?w.toFixed(1)+" kg ("+fr(rs[0].date)+")":"Aucune pesée")+row("Format",d.format)+row("Niveau d’activité",d.activityLevel)+row("Heures de travail / semaine",d.weeklyWorkHours)+row("État physiologique",d.physiologicalStage)+row("Besoin énergétique cible (UFC/j)",d.targetUfcPerDay)+row("Apport calculé (UFC/j)",r.total.toFixed(2))+'</table>'
+          +'<h2>Ration quotidienne</h2><table>'+(rationRows||'<tr><td>Aucun aliment</td></tr>')+'</table>'
+          +'<h2>Carnet de santé</h2><h3>Vaccins</h3><table><tr><th>Vaccin</th><th>Dernier</th><th>Prochain</th></tr>'+care("vaccines","Vaccin")+'</table><h3>Vermifuges</h3><table><tr><th>Vermifuge</th><th>Dernier</th><th>Prochain</th></tr>'+care("dewormings","Vermifuge")+'</table>'+visits+'<h3>Pesées récentes</h3><table><tr><th>Date</th><th>Poids</th><th>État corporel</th></tr>'+weights+'</table>'
+          +'<h2>Intervenants</h2><table><tr><th>Fonction</th><th>Nom</th><th>Téléphone</th><th>E-mail</th></tr>'+contacts+'</table>'
+          +'<h2>Notes</h2><p>'+e(d.notes||"—")+'</p>'
+          +(Array.isArray(d.sirePages)&&d.sirePages.length?d.sirePages.map((p,i)=>'<div class="pg"><h2>Livret SIRE – page '+(i+1)+'</h2><img src="'+p+'" alt=""></div>').join(""):"")
+          +'<script>window.onload=function(){setTimeout(function(){window.print()},500)}<\/script></body></html>';
+        const url=URL.createObjectURL(new Blob([html],{type:"text/html"}));
+        const w2=window.open(url,"_blank"); if(!w2){ location.href=url; }
+        setTimeout(()=>URL.revokeObjectURL(url),120000);
+      };
+
+      /* ---------- Google Agenda dans les soins et les visites ---------- */
+      const _rcl=renderCareList;
+      renderCareList=function(categoryKey,horseId,containerId,tabsId){
+        _rcl(categoryKey,horseId,containerId,tabsId);
+        try{
+          const th=categoryKey==="dewormings"?Number(state.config.dewormAlertDays??7):Number(state.config.vaccineAlertDays??30);
+          ((state[categoryKey]||{})[horseId]||[]).forEach(it=>{ const card=$("care-card-"+it.id); if(!card||!it.lastDate||!it.intervalDays) return; const nx=addDays(it.lastDate,it.intervalDays); if(diffDays(todayISO(0),nx)<=th){ const badge=card.querySelector(".item-top .badge"); const hn=(state.horses.find(x=>x.id===horseId)||{}).name||""; if(badge&&!card.querySelector(".gcal-btn")) badge.insertAdjacentHTML("afterend",pgGcalLink((categoryKey==="dewormings"?"Vermifuge":"Vaccin")+" – "+hn+" – "+(it.label||""),nx,"Rappel PONY GEST")); } });
+        }catch(e){ console.error(e); }
+      };
+      const _rhv=renderHealthVisits;
+      renderHealthVisits=function(){
+        _rhv();
+        try{ pgVisitsTodo().forEach(v=>{ const sec=$("sub-health-"+v.key); if(!sec||sec.querySelector(".gcal-btn")) return; const badge=sec.querySelector(".sub-section-header .badge"); if(badge&&(v.todo||v.date)) badge.insertAdjacentHTML("afterend",pgGcalLink("Rendez-vous "+v.label+" (chevaux)",v.date,"Rendez-vous à prendre – PONY GEST")); }); }catch(e){ console.error(e); }
+      };
+
+      /* ---------- Ville de l'en-tête cliquable ---------- */
+      const hs=$("header-sub");
+      if(hs){ hs.setAttribute("role","button"); hs.setAttribute("tabindex","0"); hs.title="Modifier la ville dans Informations › Structure"; hs.style.cssText="cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px";
+        hs.addEventListener("click",pgGoStructure); hs.addEventListener("keydown",e=>{ if(e.key==="Enter") pgGoStructure(); }); }
+
+      /* ---------- Google Agenda dans la liste des alertes ---------- */
+      function pgDecorateAlerts(){
+        const list=$("all-alerts-list"); if(!list) return;
+        list.querySelectorAll(".provider-alert-btn, .alert-care").forEach(btn=>{
+          if(btn.parentElement.classList.contains("alert-gcal-wrap")) return;
+          let title="", date=""; const oc=btn.getAttribute("onclick")||"";
+          if(btn.classList.contains("provider-alert-btn")){
+            const meta=(btn.querySelector(".provider-alert-meta")||{}).textContent||"", sum=(btn.querySelector(".provider-alert-summary")||{}).textContent||"";
+            if(!/Prendre RDV|retard|à prendre/i.test(meta+" "+sum)) return;
+            title="Rendez-vous "+sum.replace(/:.*$/,"").trim();
+            const m=/Prévu le (\d{2})\/(\d{2})\/(\d{4})/.exec(meta); if(m) date=m[3]+"-"+m[2]+"-"+m[1];
+          }else{
+            const m=/goTo(\w+)Alert\('([^']*)',\s*'([^']*)'\)/.exec(oc); if(!m) return;
+            const cat=/Vaccine/i.test(m[1])?"vaccines":"dewormings"; const e=((state[cat]||{})[m[2]]||[]).find(x=>x.id===m[3]); if(!e||!e.lastDate||!e.intervalDays) return;
+            date=addDays(e.lastDate,e.intervalDays); const hn=(state.horses.find(h=>h.id===m[2])||{}).name||""; title=(cat==="vaccines"?"Vaccin":"Vermifuge")+" – "+hn+" – "+(e.label||"");
+          }
+          const wrap=document.createElement("div"); wrap.className="alert-gcal-wrap"; btn.parentNode.insertBefore(wrap,btn); wrap.appendChild(btn);
+          wrap.insertAdjacentHTML("beforeend",pgGcalLink(title,date,"Rappel PONY GEST"));
+        });
+      }
+      const _rawAl6=renderAlertsAndWeather;
+      renderAlertsAndWeather=function(){ _rawAl6.apply(this,arguments); try{ pgDecorateAlerts(); }catch(e){ console.error(e); } };
+
+      initLayout();
+      renderMyHorses();
+      // Premier affichage avec les nouvelles présentations (aliments, soins, pharmacie)
+      try{ renderFoods(); renderPharmacy(); renderAllCare(); }catch(e){ console.error("Démarrage",e); }
     })();
 
 </script>
