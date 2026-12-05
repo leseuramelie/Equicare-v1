@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+  <!-- Version 9 : Informations générales en 3 sous-parties, Alimentation (ration en tableau, UFC cible, bilan IFCE), carnet individuel, affections chroniques, compression, météo -->
   <!-- Version 8 : aliments (liste alphabétique, pastille de stock, documents multiples, fiche compacte, tris) -->
   <!-- Version 7 : Alimentation (Ration/UFC/Poids), Carnet de santé par intervenant, badges d'alertes (alertes vs informations manquantes) -->
   <!-- Version 6 : fiche cheval complète dans Mes chevaux (carnet de santé, intervenants, livret SIRE, export PDF, alertes, Google Agenda) -->
@@ -917,6 +918,66 @@
     .food-compact .stats-grid{grid-template-columns:1fr!important;gap:4px!important}
     .food-compact .stat-mini{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
     .food-compact .stat-mini .k{flex:1}.food-compact .stat-mini .v{text-align:right;flex:1.4}
+
+    /* PONY GEST : lisibilité, tablette, ration en tableau, UFC, bilan IFCE, icônes de champs */
+    input[type="file"]:not([hidden]){color:transparent;max-width:230px}
+    input[type="file"]::file-selector-button{color:var(--text,#1f2937)}
+    .fld-ico{display:inline-block;margin-right:4px;font-size:.85rem;line-height:1}
+    .chronic-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+    .chronic-chip{background:#fde7e9;color:#9b1c2e;border-radius:999px;padding:2px 9px;font-size:.78rem;font-weight:700}
+    .ration-table-wrap{overflow-x:auto}
+    .ration-table{width:100%;border-collapse:collapse;font-size:.92rem}
+    .ration-table th{font-size:.78rem;color:var(--muted);text-align:center;padding:4px 2px;font-weight:700}
+    .ration-table td{padding:4px 2px;border-top:1px solid var(--border);vertical-align:middle}
+    .ration-table td.rt-name{min-width:96px}
+    .ration-table td input{width:100%;min-width:46px;padding:6px 4px;text-align:center;font-size:.95rem}
+    .ration-table td.rt-total{text-align:right;font-weight:700;white-space:nowrap;padding-left:6px}
+    .rt-food{font-weight:700;font-size:.95rem}.rt-unit{display:block;font-size:.72rem}
+    .trash-btn.mini{width:26px;height:26px;min-width:26px;font-size:.8rem;margin-left:6px;vertical-align:middle;padding:0}
+    .ration-table.bilan td{font-size:.88rem}.ration-table.bilan td:nth-child(n+2){text-align:right;white-space:nowrap}
+    tr.bil-alert td{background:var(--danger-light)}tr.bil-missing td{background:#fff7e6}
+    .pg-ufc{margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--primary-light)}
+    .pg-ufc-val{display:block;font-size:1.6rem;color:var(--primary)}
+    .rdv-horse{font-weight:800;margin:10px 0 2px;color:var(--primary)}
+    .visit-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+    .nut-extra .info-field{display:block;margin:8px 0}.nut-reco{display:block;font-size:.76rem;margin-top:2px}
+    .iv-h .info-i{margin-left:6px;vertical-align:middle}
+    /* lisibilité : tailles de police restaurées */
+    .food-compact .stat-mini .k{font-size:.76rem!important}
+    .food-compact .stat-mini .v{font-size:.92rem!important}
+    .food-compact .food-lastrow{font-size:.92rem!important}
+    .food-compact .ref-row{font-size:.92rem!important}
+    .food-compact .notice-warn{font-size:.86rem!important}
+    .food-compact .alert-red{font-size:.9rem!important}
+    .food-compact .consumers-box .chk{font-size:.92rem!important}
+    .bdg{font-size:.8rem}
+    .docs-actions .btn{font-size:1.05rem}
+    .ration-table td input,.info-field input,.info-field select,.info-field textarea{font-size:1rem}
+    @media (min-width:700px){
+      main{max-width:860px}
+      .mc-grid{grid-template-columns:1fr 1fr}
+      .pg-fiche .form-row{flex-wrap:nowrap}
+      .food-compact .stats-grid{grid-template-columns:1fr 1fr!important}
+      .ration-table{font-size:1rem}
+      .ration-table td input{min-width:64px}
+    }
+
+    .rt-namebox{display:flex;align-items:flex-start;gap:4px}
+    .rt-namebox .trash-btn.mini{margin-left:0;flex-shrink:0}
+    .rt-namebox .rt-food{text-align:left;line-height:1.2}
+
+    .ration-table{table-layout:fixed}
+    .ration-table:not(.bilan) th:nth-child(1){width:35%}.ration-table:not(.bilan) th:nth-child(2),.ration-table:not(.bilan) th:nth-child(3),.ration-table:not(.bilan) th:nth-child(4){width:16%}.ration-table:not(.bilan) th:nth-child(5){width:17%}
+    .ration-table td input{min-width:0;padding:6px 2px;font-size:.92rem}
+    .ration-table td.rt-total{font-size:.82rem;padding-left:2px}
+    .ration-table td.rt-name{min-width:0;word-break:break-word}
+    .ration-table.bilan{table-layout:auto}
+
+    .pg-sec.pg-nested>.pg-sec-body{padding:10px 8px}
+    .ration-table:not(.bilan) th:nth-child(1){width:31%!important}.ration-table:not(.bilan) th:nth-child(2),.ration-table:not(.bilan) th:nth-child(3),.ration-table:not(.bilan) th:nth-child(4){width:17%!important}.ration-table:not(.bilan) th:nth-child(5){width:18%!important}
+    .ration-table td,.ration-table th{padding-left:1px;padding-right:1px}
+    .rt-food{font-size:.88rem!important}
+    .ration-table td.rt-total{font-size:.8rem}
 </style>
 </head>
 <body>
@@ -1288,6 +1349,7 @@
         <div class="muted" style="margin-bottom:8px">Le bouton ⬇ en haut de l’écran exporte tes données. Ici, tu peux réimporter une sauvegarde (.json) exportée auparavant.</div>
         <button type="button" class="btn btn-outline btn-sm" id="btn-import-json">⬆ Importer une sauvegarde</button>
         <input type="file" id="import-json-file" accept="application/json,.json" hidden />
+        <div style="margin-top:8px"><button type="button" class="btn btn-outline btn-sm" id="btn-optimize-files">🗜 Alléger les photos et documents enregistrés</button></div>
       </div>
       <p class="auth-help" id="cloud-auth-message" aria-live="polite"></p>
       <div style="text-align:right;margin-top:10px;"><button class="btn btn-outline btn-sm" id="btn-cloud-close">Fermer</button></div>
@@ -1667,7 +1729,7 @@ const SUPABASE_TABLE = "equicare_user_data";
           result[h.id][key] = {
             label: custom.label || base.label,
             icon: custom.icon || base.icon,
-            intervalWeeks: Math.max(1, parseInt(custom.intervalWeeks ?? base.intervalWeeks ?? 10, 10)),
+            intervalWeeks: (custom.intervalWeeks === 0 || custom.intervalWeeks === null || custom.intervalWeeks === "") ? 0 : Math.max(1, parseInt(custom.intervalWeeks ?? base.intervalWeeks ?? 10, 10)),
             appointmentDate: custom.appointmentDate || base.appointmentDate || "",
             visits
           };
@@ -2752,14 +2814,14 @@ const SUPABASE_TABLE = "equicare_user_data";
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m,precipitation&hourly=temperature_2m,uv_index,precipitation,wind_gusts_10m&daily=uv_index_max,temperature_2m_min,temperature_2m_max,wind_speed_10m_max,wind_gusts_10m_max,precipitation_sum,precipitation_hours&timezone=Europe%2FParis&forecast_days=7`;
       try {
         const res = await fetch(url);
-        weatherData = await res.json();
+        if (!res.ok) throw new Error("HTTP " + res.status); weatherData = await res.json(); window.__weatherAt = Date.now();
         const nowStr = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
         document.getElementById("weather-updated").textContent = `Màj ${nowStr}`;
       } catch {
         document.getElementById("weather-updated").textContent = "Hors ligne / Erreur réseau";
       }
       // Le rendu complet des alertes reste à la demande, dans l'onglet Alertes.
-      if (activeTab === "tab-alerts") renderAlertsAndWeather();
+      if (activeTab === "tab-alerts" || activeTab === "tab-home") renderAlertsAndWeather();
     }
 
     function renderFoods() {
@@ -3165,7 +3227,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     }
 
     function updatePractitionerAppointment(horseId, pracKey, dateVal) {
-      const prac = state.healthVisits?.shared?.[pracKey];
+      const prac = pgProv(horseId, pracKey);
       if (!prac) return;
       prac.appointmentDate = dateVal || "";
       saveState();
@@ -3174,8 +3236,8 @@ const SUPABASE_TABLE = "equicare_user_data";
     }
 
     function updatePractitionerInterval(horseId, pracKey, weeksVal) {
-      const weeks = Math.max(1, parseInt(weeksVal, 10) || 1);
-      const prac = state.healthVisits?.shared?.[pracKey];
+      const weeks = (weeksVal === "" || weeksVal === null || weeksVal === undefined || Number(weeksVal) <= 0) ? 0 : Math.max(1, parseInt(weeksVal, 10) || 1);
+      const prac = pgProv(horseId, pracKey);
       if (!prac) return;
       prac.intervalWeeks = weeks;
       saveState();
@@ -3184,17 +3246,17 @@ const SUPABASE_TABLE = "equicare_user_data";
     }
 
     function openVisitModal(horseId, pracKey, visitId) {
-      const prac = state.healthVisits?.shared?.[pracKey];
+      const prac = pgProv(horseId, pracKey);
       if (!prac) return;
 
       const existing = visitId ? (prac.visits || []).find(v => v.id === visitId) : null;
-      visitModalCtx = { horseId: "shared", pracKey, visitId: existing ? existing.id : null };
+      visitModalCtx = { horseId: horseId, pracKey, visitId: existing ? existing.id : null };
 
       document.getElementById("visit-modal-title").textContent = existing
         ? `Modifier la venue — ${prac.label}`
         : `Nouvelle venue — ${prac.label}`;
       document.getElementById("visit-modal-sub").textContent =
-        `Intervenant commun • Fréquence actuelle : toutes les ${prac.intervalWeeks} semaines.`;
+        pgVisitSub(horseId, prac);
       document.getElementById("visit-date-input").value = existing ? existing.date : todayISO(0);
       document.getElementById("visit-provider-input").value = existing ? (existing.provider || "") : "";
       document.getElementById("visit-notes-input").value = existing ? (existing.details || "") : "";
@@ -3216,7 +3278,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     document.getElementById("btn-confirm-visit").addEventListener("click", async () => {
       if (!visitModalCtx) return;
       const { horseId, pracKey, visitId } = visitModalCtx;
-      const prac = state.healthVisits?.shared?.[pracKey];
+      const prac = pgProv(horseId, pracKey);
       if (!prac) return;
 
       const dateVal = document.getElementById("visit-date-input").value;
@@ -3225,7 +3287,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const priceVal = Math.max(0, Number(document.getElementById("visit-price-input").value)||0);
       if (!dateVal) return;
       const files = Array.from(document.getElementById("visit-files-input").files || []);
-      const uploaded = await uploadVisitDocuments(files, "shared", visitId || ("hv-"+Date.now()));
+      const uploaded = await uploadVisitDocuments(files, horseId, visitId || ("hv-"+Date.now()));
       if(uploaded.error){alert(uploaded.error);return;}
       visitPendingDocuments = [...visitPendingDocuments, ...uploaded.documents];
 
@@ -3259,7 +3321,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     });
 
     function deleteHealthVisit(horseId, pracKey, visitId) {
-      const prac = state.healthVisits?.shared?.[pracKey];
+      const prac = pgProv(horseId, pracKey);
       if (!prac) return;
       prac.visits = (prac.visits || []).filter(v => v.id !== visitId);
       saveState();
@@ -3410,7 +3472,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       for(const file of files){const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=`${cloudUser.id}/${horseId}/${visitId}/${Date.now()}_${safe}`;const {error}=await supabaseClient.storage.from(SUPABASE_STORAGE_BUCKET).upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});if(error)return {error:"Envoi du document impossible : "+error.message};const {data}=supabaseClient.storage.from(SUPABASE_STORAGE_BUCKET).createSignedUrl(path,60*60*24*365);docs.push({name:file.name,path,url:data?.signedUrl||"",bucket:SUPABASE_STORAGE_BUCKET});}
       return {documents:docs};
     }
-    async function openVisitDocument(horseId,visitId,index){const vlist=Object.values(state.healthVisits?.shared||{}).flatMap(p=>p.visits||[]);const v=vlist.find(x=>x.id===visitId);const d=v?.documents?.[index];if(!d)return;if(!supabaseClient){alert("Connecte-toi à PONY GEST pour ouvrir ce document.");return;}const {data,error}=await supabaseClient.storage.from(d.bucket||SUPABASE_STORAGE_BUCKET).createSignedUrl(d.path,300);if(error){alert("Impossible d'ouvrir le document : "+error.message);return;}window.open(data.signedUrl,"_blank","noopener");}
+    async function openVisitDocument(horseId,visitId,index){const vlist=[...Object.values((state.healthVisits&&state.healthVisits[horseId])||{}),...Object.values(state.healthVisits?.shared||{})].flatMap(p=>(p&&p.visits)||[]);const v=vlist.find(x=>x.id===visitId);const d=v?.documents?.[index];if(!d)return;if(!supabaseClient){alert("Connecte-toi à PONY GEST pour ouvrir ce document.");return;}const {data,error}=await supabaseClient.storage.from(d.bucket||SUPABASE_STORAGE_BUCKET).createSignedUrl(d.path,300);if(error){alert("Impossible d'ouvrir le document : "+error.message);return;}window.open(data.signedUrl,"_blank","noopener");}
     function renderVisitDocuments(){const el=document.getElementById("visit-documents-list");if(el)el.innerHTML=visitPendingDocuments.map((d,i)=>`<span class="document-chip">📎 Document ${i+1} <button type="button" onclick="removeVisitDocument(${i})">×</button></span>`).join("");}
     function removeVisitDocument(i){visitPendingDocuments.splice(i,1);renderVisitDocuments();}
     document.getElementById("btn-ai-visit-analysis")?.addEventListener("click",async()=>{const status=document.getElementById("visit-ai-status");if(!EQUICARE_AI_ENDPOINT){status.textContent="Service IA non configuré : il faudra déployer le Worker Cloudflare et renseigner son URL. Aucun document n'est envoyé.";return;}status.textContent="L'analyse IA sera activée après raccordement du service sécurisé.";});
@@ -4369,7 +4431,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       window.pgClearDirty=pgClearDirty;
       function markDirty(e){
         const t=e.target; if(!t||!t.closest||t.type==="file") return;
-        if(t.closest("#horse-ration-editor")||t.closest("#horse-ration-summary")||t.closest('[data-sec="carnet"]')||t.closest('[data-sec="contacts"]')||t.closest('[data-sec="alim-weight"]')||t.closest(".iv-form")||t.closest("#ration-add-panel")) return;
+        if(t.closest("#horse-ration-editor")||t.closest("#horse-ration-summary")||t.closest('[data-sec="carnet"]')||t.closest('[data-sec="contacts"]')||t.closest("#sub-weight")||t.closest(".iv-form")||t.closest("#ration-add-panel")) return;
         const hp=t.closest("#horse-profile-content"), st=t.closest("#structure-content");
         if(!hp&&!st) return;
         PG.dirty=true; PG.kind=hp?"horse":"structure"; pushGuard();
@@ -5052,7 +5114,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         (state.foods||[]).forEach(f=>(f.purchases||[]).forEach(p=>{ if(Number(p.totalPrice||0)>0) out.push({date:p.date,cat:p.budgetCategory||"Alimentation",name:f.name,price:Number(p.totalPrice),allocation:p.allocation||{},kind:"food",ref:p,unitPrice:(Number(p.bags||1)*Number(p.kgPerBag||f.bagKg||0))>0?Number(p.totalPrice)/(Number(p.bags||1)*Number(p.kgPerBag||f.bagKg||0)):null,unit:isOilFood(f)?"L":"kg"}); }));
         (state.pharmacy||[]).forEach(p=>{ if(Number(p.price||0)>0) out.push({date:p.purchaseDate||p.expiryDate||"",cat:p.budgetCategory||"Pharmacie",name:p.name,price:Number(p.price),horseId:p.horseId||"shared",kind:"pharma",ref:p}); });
         const seen=new Map(); const hv=state.healthVisits||{};
-        [...Object.keys(hv).filter(k=>k!=="shared"),"shared"].forEach(owner=>Object.values(hv[owner]||{}).forEach(pr=>(pr&&pr.visits||[]).forEach(v=>{
+        Object.keys(hv).filter(k=>k!=="shared").forEach(owner=>Object.values(hv[owner]||{}).forEach(pr=>(pr&&pr.visits||[]).forEach(v=>{
           if(!(Number(v.price||0)>0)) return; const key=v.id||(v.date+"|"+(v.provider||"")+"|"+v.price);
           const e={date:v.date,cat:v.budgetCategory||pr.label||"Soins vétérinaires",name:v.provider||pr.label||"Visite",price:Number(v.price),horseId:owner,kind:"visit",ref:v};
           if(seen.has(key)){ const old=seen.get(key); old.price=e.price; old.date=e.date; old.ref=v; if(owner==="shared") return; } else seen.set(key,e);
@@ -5696,7 +5758,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       window.pgGoSection=function(hid,key,sub,focusId){
         const run=()=>{
           const hidden=$("horse-sheet")&&$("horse-sheet").classList.contains("hidden");
-          if(PG.sheet!==hid||hidden) pgOpenSheetRaw(hid);
+          if(PG.sheet!==hid||hidden) pgOpenSheetRaw(hid); else if(activeTab!=="tab-horses"){ PG.keepSheet=true; switchTab("tab-horses"); PG.keepSheet=false; }
           PG.openSec[hid]=key;
           const root=document.getElementById("horse-profile-content");
           const det=root&&root.querySelector('details[data-sec="'+key+'"]'); if(det) det.open=true;
@@ -5879,10 +5941,9 @@ const SUPABASE_TABLE = "equicare_user_data";
           if(!isPdf&&!file.type.startsWith("image/")){ alert("Un fichier n’est ni une image ni un PDF : ignoré."); continue; }
           if(isPdf&&file.size>4*1024*1024){ alert("Un PDF dépasse 4 Mo : ignoré. Choisis une version plus légère."); continue; }
           try{
-            const data=isPdf?await readDataUrl(file):await resizeImageFile(file,1100,.78);
-            if(!canStoreMore(data.length)){ alert("Mémoire de l’application presque pleine : document non ajouté."); break; }
-            f.productDocs.push({data,type:isPdf?"application/pdf":"image/jpeg",name:file.name}); added++;
-          }catch(e){ alert("Un document n’a pas pu être lu."); }
+            const parts=await pgPrepareDoc(file);
+            for(const part of parts){ if(!canStoreMore(part.data.length)){ alert("Mémoire de l’application presque pleine : document non ajouté."); break; } f.productDocs.push({data:part.data,type:part.type,name:file.name}); added++; }
+          }catch(e){ alert(e&&e.message&&/PDF/.test(e.message)?e.message:"Un document n’a pas pu être lu."); }
         }
         if(added){ PG.docSel[f.id]=f.productDocs.length-1; syncPrimary(f); saveState(); renderFoods(); }
       }
@@ -5992,6 +6053,512 @@ const SUPABASE_TABLE = "equicare_user_data";
       const _rpl8=renderProtocolList; renderProtocolList=function(){ _rpl8.apply(this,arguments); try{ const host=$("protocol-list"); if(host) sortChildren(host,c=>((c.querySelector("strong")||{}).textContent||"")); }catch(e){ console.error(e); } };
 
       try{ renderFoods(); renderPharmacy(); renderProtocolList(); }catch(e){ console.error("Démarrage",e); }
+    })();
+
+
+    /* ===================== PONY GEST : données individuelles, UFC cible, bilan IFCE, compression, météo ===================== */
+    (function pgModule7(){
+      const $=id=>document.getElementById(id);
+      const normT=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+      const fw=t=>normT(t).split(/[^a-z0-9]+/)[0]||"";
+      const slug=t=>normT(t).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"autre";
+      const byName=(a,b)=>String(a).localeCompare(String(b),"fr",{sensitivity:"base"});
+      const diffDays=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5);
+      const addDays=(iso,n)=>{ const d=new Date(iso+"T12:00:00"); d.setDate(d.getDate()+Number(n)); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+      const num=v=>{ const n=Number(v); return Number.isFinite(n)?n:0; };
+      const ICON={veterinaire:"🩺",marechal:"🔨",osteopathe:"🦴",dentiste:"🦷"};
+      const f2=x=>(Math.round(x*100)/100).toFixed(2), f1=x=>(Math.round(x*10)/10).toFixed(1);
+
+      /* ---------- Accès aux intervenants d'un cheval ---------- */
+      window.pgProv=(hid,key)=>{ const hv=state.healthVisits||{}; return (hv[hid]&&hv[hid][key])||(hid==="shared"&&hv.shared?hv.shared[key]:null)||null; };
+      window.pgVisitSub=(hid,prac)=>{ const h=(state.horses||[]).find(x=>x.id===hid); return (h?h.name+" • ":"")+(prac.intervalWeeks>0?"Fréquence : toutes les "+prac.intervalWeeks+" semaines.":"Sans fréquence (intervenant ponctuel)."); };
+      const provs=hid=>{ state.healthVisits=state.healthVisits||{}; state.healthVisits[hid]=state.healthVisits[hid]||{}; return state.healthVisits[hid]; };
+      const provEntries=hid=>Object.entries(provs(hid)).filter(([k,p])=>p&&typeof p==="object"&&p.label).sort((a,b)=>byName(a[1].label,b[1].label));
+      const provFor=(hid,type)=>{ const f=fw(type); return f?provEntries(hid).find(([k,p])=>fw(p.label)===f):null; };
+      window.pgProvEntries=provEntries; window.pgProvFor=provFor;
+      function syncProviders(hid){
+        let changed=false; const list=(state.practitionerContacts&&state.practitionerContacts[hid])||[];
+        list.forEach(c=>{ if(!c||!c.type||provFor(hid,c.type)) return; let k=slug(c.type),n=2; while(provs(hid)[k]) k=slug(c.type)+"-"+n++;
+          provs(hid)[k]={label:c.type,icon:ICON[fw(c.type)]||"🧑‍⚕️",intervalWeeks:0,appointmentDate:"",visits:[]}; changed=true; });
+        return changed;
+      }
+      window.pgSyncProviders=syncProviders;
+
+      /* ---------- Migration : intervenants et historiques individuels (copie, sans perte) ---------- */
+      function migrateIndividual(st){
+        if(!Array.isArray(st._migrationFlags)) st._migrationFlags=Object.keys(st._migrationFlags||{}).filter(k=>st._migrationFlags[k]);
+        if(st._migrationFlags.includes("2026-12-individual-health")||!Array.isArray(st.horses)) return false;
+        const hv=st.healthVisits=st.healthVisits||{}, shared=hv.shared||{}, n=st.horses.length||1;
+        st.healthVisitsLegacy=st.healthVisitsLegacy||{}; st.practitionerContacts=st.practitionerContacts||{};
+        st.horses.forEach(h=>{
+          if(hv[h.id]&&!st.healthVisitsLegacy[h.id]) st.healthVisitsLegacy[h.id]=hv[h.id];
+          const copy={};
+          Object.entries(shared).forEach(([k,p])=>{ if(!p||typeof p!=="object"||!p.label) return; const c=structuredClone(p);
+            c.visits=(c.visits||[]).map((v,i)=>({...v,id:"hv-"+h.id+"-"+(v.id||i),splitFrom:num(v.price),price:Math.round(num(v.price)/n*100)/100})); copy[k]=c; });
+          if(Object.keys(copy).length) hv[h.id]=copy; else hv[h.id]=hv[h.id]||{};
+          const have=Array.isArray(st.practitionerContacts[h.id])?st.practitionerContacts[h.id]:[], sh=Array.isArray(st.practitionerContacts.shared)?st.practitionerContacts.shared:[];
+          const keyOf=c=>normT((c.name||"")+"|"+(c.phone||"")+"|"+(c.type||"")), known=new Set(have.map(keyOf));
+          st.practitionerContacts[h.id]=[...have,...sh.filter(c=>!known.has(keyOf(c))).map((c,i)=>({...structuredClone(c),id:"contact-"+h.id+"-"+(c.id||i)}))];
+        });
+        st.contactsMode="individual"; st._migrationFlags.push("2026-12-individual-health"); return true;
+      }
+      const _nis=normalizeImportedState;
+      normalizeImportedState=function(p){ const st=_nis(p); try{ migrateIndividual(st); }catch(e){ console.error("Migration",e); } return st; };
+      try{ if(migrateIndividual(state)){ (state.horses||[]).forEach(h=>syncProviders(h.id)); persistLocalState(); } else (state.horses||[]).forEach(h=>syncProviders(h.id)); }catch(e){ console.error("Migration",e); }
+
+      /* ---------- Intervenants individuels ---------- */
+      window.contactsMode=()=>"individual";
+      window.contactsKey=()=>activeInfoHorse||(state.horses[0]&&state.horses[0].id)||"shared";
+      window.contactsList=()=>{ state.practitionerContacts=state.practitionerContacts||{}; const k=contactsKey(); if(!Array.isArray(state.practitionerContacts[k])) state.practitionerContacts[k]=[]; return state.practitionerContacts[k]; };
+      window.setContactsMode=function(){};
+      const contactById=id=>contactsList().find(c=>c.id===id);
+      window.updateContactComments=function(id,v){ const c=contactById(id); if(c){ c.comments=v; saveState(); } };
+      window.updateContactPhoto=async function(id,file){ if(!file) return; const data=await resizeImageFile(file,700,.72); const c=contactById(id); if(c){ c.photoData=data; saveState(); pgRefreshIv(); } };
+      window.removeContactPhoto=function(id){ const c=contactById(id); if(c){ c.photoData=""; saveState(); pgRefreshIv(); } };
+      window.deletePractitionerContact=function(id){ if(!confirm("Supprimer cet intervenant de la liste de ce cheval ?")) return; state.practitionerContacts[contactsKey()]=contactsList().filter(c=>c.id!==id); saveState(); pgRefreshIv(); };
+      window.prepareContactAppointment=function(id,mode){
+        const c=contactById(id); if(!c) return; const h=state.horses.find(x=>x.id===contactsKey()); const names=h?h.name:"";
+        const message=(c.template||"Bonjour, je souhaiterais convenir d’un rendez-vous pour "+names+".").split("{cheval}").join(names);
+        if(mode==="sms"){ if(!c.phone){ alert("Ajoute un numéro de téléphone."); return; } location.href="sms:"+c.phone.replace(/\s/g,"")+"?body="+encodeURIComponent(message); }
+        else{ if(!c.email){ alert("Ajoute une adresse e-mail."); return; } location.href="mailto:"+encodeURIComponent(c.email)+"?subject="+encodeURIComponent("Demande de rendez-vous")+"&body="+encodeURIComponent(message); }
+      };
+      window.pgSaveContactEdit=function(id,box){
+        const c=contactById(id); if(!c) return; const v=f=>(box.querySelector('[data-f="'+f+'"]').value||"").trim();
+        const oldType=c.type; c.type=v("type")||c.type; c.name=v("name"); c.firstName=v("firstName"); c.phone=v("phone"); c.email=v("email"); c.template=v("template"); c.comments=v("comments");
+        const created=syncProviders(contactsKey()); saveState();
+        if(created||fw(oldType)!==fw(c.type)){ const hid=contactsKey(); renderHorseProfile(); const pr=provFor(hid,c.type); pgGoSection(hid,"carnet",pr?"carnet-iv-"+pr[0]:null); } else pgRefreshIv();
+      };
+
+      /* ---------- Fréquence facultative, rappels individuels ---------- */
+      const _gpn=getPractitionerNextVisitInfo;
+      getPractitionerNextVisitInfo=function(p){ const iw=p&&p.intervalWeeks; if(iw===0||iw===null||iw===""){ const sv=[...((p&&p.visits)||[])].sort((a,b)=>b.date.localeCompare(a.date)); return {lastVisit:sv[0]||null,nextDate:"",daysLeft:Infinity,intervalWeeks:0}; } return _gpn(p); };
+      getUpcomingPractitionerReminders=function(){
+        const th=Number(state.config.visitAlertDays??15), out=[];
+        [...state.horses].sort((a,b)=>byName(a.name,b.name)).forEach(h=>provEntries(h.id).forEach(([key,p])=>{
+          if(!(p.intervalWeeks>0)) return; const info=getPractitionerNextVisitInfo(p), booked=p.appointmentDate&&signedDaysFromToday(p.appointmentDate)>=0;
+          if(info.daysLeft<=th&&!booked){ const sp=shortPractitionerLabel(p); const timing=info.daysLeft<0?"en retard de "+Math.abs(info.daysLeft)+" j":(info.daysLeft===0?"aujourd'hui":"RDV dans "+info.daysLeft+" j");
+            out.push({horseId:h.id,horseName:h.name,shortHorse:h.name,practitionerKey:key,practitionerLabel:p.label,shortPrac:sp,icon:p.icon||"🧑‍⚕️",nextDate:info.nextDate,daysLeft:info.daysLeft,intervalWeeks:info.intervalWeeks,briefMessage:sp+" — "+h.name+" : "+timing,metaMessage:"Prendre RDV • Prévu le "+formatDateFR(info.nextDate)+" (toutes les "+info.intervalWeeks+" sem.)"}); } }));
+        return out;
+      };
+      window.pgVisitsTodoFor=function(hid){ const th=Number(state.config.visitAlertDays??15); return provEntries(hid).map(([k,p])=>{ const info=getPractitionerNextVisitInfo(p), booked=p.appointmentDate&&signedDaysFromToday(p.appointmentDate)>=0; return {key:k,label:p.label,date:p.appointmentDate||"",ponctual:!(p.intervalWeeks>0),todo:p.intervalWeeks>0&&!booked&&info.daysLeft<=th}; }); };
+      window.pgRenderRdv2=function(){
+        const host=$("rdv-summary-list"); if(!host) return; let html="";
+        [...state.horses].sort((a,b)=>byName(a.name,b.name)).forEach(h=>{
+          const rows=pgVisitsTodoFor(h.id); if(!rows.length) return;
+          html+='<div class="rdv-horse">🐴 '+escapeHtml(h.name)+'</div>'+rows.map(r=>'<div class="rdv-row-wrap"><button type="button" class="rdv-row" data-hid="'+escapeAttr(h.id)+'" data-key="'+escapeAttr(r.key)+'"><span>'+escapeHtml(r.label)+'</span><span class="'+(r.todo?"rdv-todo":"rdv-ok")+'">'+(r.todo?"✘ Rendez-vous à prendre":(r.ponctual&&!r.date?"✔ Ponctuel":"✔ OK"))+'</span></button>'+(r.todo?pgGcalLink("Rendez-vous "+r.label+" ("+h.name+")","","Rendez-vous à prendre – PONY GEST"):"")+'</div>').join("");
+        });
+        host.innerHTML=html||'<div class="muted">Aucun intervenant suivi.</div>';
+        host.querySelectorAll(".rdv-row").forEach(b=>b.addEventListener("click",()=>pgGoSection(b.dataset.hid,"carnet","carnet-iv-"+b.dataset.key)));
+      };
+
+      /* ---------- Poids, NEC et UFC cible (référentiel IFCE) ---------- */
+      function lastWeight(hid){ const rs=[...((state.weightRecords&&state.weightRecords[hid])||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||"")); const r=rs[0]; if(!r) return null; const kg=getEstimatedWeightRecord(r); return {kg:kg>0?kg:null,nec:Number(r.bodyConditionScore)||null,date:r.date}; }
+      const WORK={repos:{lo:0,hi:0,h:[0,1]},light:{lo:.15,hi:.20,h:[1,3]},"light-moderate":{lo:.20,hi:.25,h:[3,5]},"moderate-intense":{lo:.35,hi:.50,h:[5,7]},intense:{lo:.60,hi:1.00,h:[7,15]}};
+      window.pgUfcTarget=function(h,over){
+        const d=Object.assign({},(state.horseProfiles&&state.horseProfiles[h.id])||{},over||{}); const w=lastWeight(h.id); const miss=[];
+        const PV=w&&w.kg; if(!PV) miss.push({text:"Poids (aucune pesée exploitable)",focus:"weight-add-section"});
+        if(!d.format) miss.push({text:"Format du cheval",focus:"profile-format"}); if(!d.activityLevel) miss.push({text:"Niveau d’activité",focus:"profile-activity"});
+        const kType={poney:.925,selle:1,trait:.975}[d.format]; const wk=WORK[d.activityLevel];
+        const stage=d.physiologicalStage||"adult"; const month=Number(d.physioMonth)||0; let phys=0, physNote="";
+        if(stage==="gestation"){ if(!month) { miss.push({text:"Mois de gestation",focus:"profile-physio-month"}); } else if(month>=6) phys=.07+Math.min(5,month-6)*0.056; }
+        else if(stage==="lactation"){ if(!month) miss.push({text:"Mois de lactation",focus:"profile-physio-month"}); else if(month===2||month===3) phys=1.15; else physNote="Lactation hors pic : majoration non définie par le référentiel (non comptée)."; }
+        else if(stage==="growth") physNote="Croissance : majoration non définie par le référentiel (non comptée).";
+        else if(stage==="stallion") physNote="Étalon : majoration non définie par le référentiel (non comptée).";
+        let tw=0; if(wk&&d.activityLevel!=="repos"){ const hrs=Number(d.weeklyHours); tw=(hrs>0)?wk.lo+(wk.hi-wk.lo)*Math.max(0,Math.min(1,(hrs-wk.h[0])/(wk.h[1]-wk.h[0]))):(wk.lo+wk.hi)/2; }
+        const nec=w&&w.nec; const kNec=!nec?1:(nec<2.5?1.10:(nec>3.5?.875:1));
+        if(miss.length||!PV||!kType) return {ok:false,missing:miss,PV,notes:physNote?[physNote]:[]};
+        const ent=4.1*Math.pow(PV/500,.75), ufc=(ent*kType+tw*ent+phys*ent)*kNec;
+        return {ok:true,value:ufc,PV,ent,kType,tw,phys,kNec,nec,physNote,ratios:{madcFactor:kType+tw+phys},notes:physNote?[physNote]:[],missing:[]};
+      };
+      function storeTarget(h){ const d=state.horseProfiles[h.id]=state.horseProfiles[h.id]||{}; const r=pgUfcTarget(h); if(r.ok){ const v=Math.round(r.value*100)/100; if(d.targetUfcPerDay!==v){ d.targetUfcPerDay=v; } d.targetUfcAuto=true; } return r; }
+      window.pgStoreTarget=storeTarget;
+      window.pgUfcBlockHtml=function(h,over){
+        const r=pgUfcTarget(h,over);
+        if(!r.ok) return '<div class="pg-ufc"><div class="muted">UFC cible</div><strong class="pg-ufc-val">—</strong><div class="muted"><span class="fld-ico fld-missing">ℹ️</span> Données manquantes : '+r.missing.map(m=>'<button type="button" class="dlink" data-focus="'+escapeAttr(m.focus)+'">'+escapeHtml(m.text)+'</button>').join(", ")+'</div></div>';
+        return '<div class="pg-ufc"><div class="muted">UFC cible (calculée)</div><strong class="pg-ufc-val">'+f2(r.value)+' UFC/j</strong>'+
+          '<details class="pg-ufc-detail"><summary class="dlink">Détail du calcul</summary><div class="muted">UFC entretien = 4,1 × ('+f1(r.PV)+' / 500)^0,75 = '+f2(r.ent)+'<br>Coefficient de type = '+r.kType+' · Travail = +'+f2(r.tw)+' × entretien · Physiologie = +'+f2(r.phys)+' × entretien<br>Note d’état corporel : '+(r.nec?r.nec+" → ×"+r.kNec:"non renseignée (×1)")+'<br>UFC cible = (entretien × type + travail + physiologie) × NEC'+(r.physNote?'<br><span class="fld-ico fld-missing">ℹ️</span> '+escapeHtml(r.physNote):"")+'</div></details></div>';
+      };
+
+      /* ---------- Éléments nutritionnels : champs, recommandations IFCE, bilan ---------- */
+      const NUT=[["madc","MADC","g/kg MS","g"],["starch","Amidon","g/kg MS","g"],["sugar","Sucres solubles","% de la MS","%"],["fat","Matières grasses brutes","% de la MS","%"],
+        ["vitA","Vitamine A","UI/kg MS","UI"],["vitD3","Vitamine D3","UI/kg MS","UI"],["vitE","Vitamine E","UI/kg MS","UI"],
+        ["ca","Calcium (Ca)","g/kg MS","g"],["p","Phosphore (P)","g/kg MS","g"],["k","Potassium (K)","g/kg MS","g"],["mg","Magnésium (Mg)","g/kg MS","g"],["na","Sodium (Na)","g/kg MS","g"],
+        ["zn","Zinc (Zn)","mg/kg MS","mg"],["fe","Fer (Fe)","mg/kg MS","mg"],["cu","Cuivre (Cu)","mg/kg MS","mg"],["mn","Manganèse (Mn)","mg/kg MS","mg"],["se","Sélénium (Se)","mg/kg MS","mg"],["i","Iode (I)","mg/kg MS","mg"],["co","Cobalt (Co)","mg/kg MS","mg"]];
+      window.PG_NUT=NUT;
+      const KINDS=[["fourrage","Fourrage"],["concentre","Concentré"],["complement","Complément / huile"],["autre","Autre"]];
+      window.pgFoodKind=function(f){ if(f.kind) return f.kind; if(f.unit==="round"||/foin|luzerne|fourrage|herbe|haylage|ensilage|paille|hartog/i.test(f.name||"")) return "fourrage"; if(/huile|complément|mineral|minéral|sel/i.test(f.name||"")) return "complement"; return "concentre"; };
+      const isOil=f=>isOilFood(f);
+      function slotsOf(l){ if(l.qtyAm===undefined&&l.qtyNoon===undefined&&l.qtyPm===undefined) return {am:num(l.qty),noon:0,pm:0}; return {am:num(l.qtyAm),noon:num(l.qtyNoon),pm:num(l.qtyPm)}; }
+      window.pgSlotsOf=slotsOf;
+      // Fourchettes recommandées pour un cheval (par jour), selon son poids et sa matière sèche
+      window.pgReco=function(h,key,msTotal){
+        const w=lastWeight(h.id), PV=w&&w.kg; if(!PV) return null; const d=state.horseProfiles[h.id]||{}; const r=pgUfcTarget(h); const MS=msTotal>0?msTotal:0.02*PV; const work=d.activityLevel&&d.activityLevel!=="repos";
+        const R={ms:[.015*PV,.025*PV,"kg MS"],vitA:[50*PV,100*PV,"UI"],vitD3:[10*PV,20*PV,"UI"],vitE:work?[1*PV,2*PV,"UI"]:[.1*PV,.2*PV,"UI"],
+          ca:[2*MS,4.6*MS,"g"],p:[1.6*MS,4.4*MS,"g"],k:[1.4*MS,5*MS,"g"],mg:[.7*MS,1.1*MS,"g"],na:[1.2*MS,3.2*MS,"g"],zn:[80*MS,100*MS,"mg"],fe:[50*MS,100*MS,"mg"],cu:[22.5*MS,27.5*MS,"mg"],mn:[40*MS,50*MS,"mg"],se:[.1*MS,.2*MS,"mg"],i:[.1*MS,.2*MS,"mg"],co:[.1*MS,.2*MS,"mg"],
+          starch:[0,2*PV,"g/j (max)"],madc:[(r.ok?300*Math.pow(PV/500,.75)*(r.ratios.madcFactor):300*Math.pow(PV/500,.75)),null,"g"],sugar:[0,10,"% MS (max si SME/Cushing/fourbure)"],fat:[0,6,"% MS (max)"]};
+        return R[key]||null;
+      };
+      const CHRONIC=[["arthrose","Arthrose"],["rao","Emphysème (RAO)"],["fourbure","Fourbure"],["cushing","Syndrome de Cushing (PPID)"],["sme","Syndrome métabolique"],["sarcoides","Sarcoïdes"],["uveite","Uvéite récurrente"],["ulceres","Ulcères gastriques"],["tendinopathie","Tendinopathie"]];
+      window.PG_CHRONIC=CHRONIC;
+      const chronicOf=hid=>{ state.chronic=state.chronic||{}; const c=state.chronic[hid]=state.chronic[hid]||{conditions:[],other:""}; if(!Array.isArray(c.conditions)) c.conditions=[]; return c; };
+      window.pgChronicOf=chronicOf;
+      window.pgBilan=function(h){
+        const d=state.horseProfiles[h.id]||{}, w=lastWeight(h.id), PV=w&&w.kg, lines=(Array.isArray(d.ration)?d.ration:[]).filter(l=>num(l.qty)>0);
+        const rows=[]; if(!PV||!lines.length) return {rows,needs:!PV?"Poids requis (aucune pesée exploitable)":"Ration non renseignée"};
+        const tot={ms:0,msFour:0}; const miss={}; NUT.forEach(n=>{ tot[n[0]]=0; miss[n[0]]=[]; });
+        const meal={am:{conc:0,starch:0},noon:{conc:0,starch:0},pm:{conc:0,starch:0}};
+        lines.forEach(l=>{ const f=state.foods.find(x=>x.id===l.foodId); if(!f) return; const n=f.nutrition||{}; const ms=num(n.msPercent); const dens=isOil(f)?num(n.densityKgL):1; const kind=pgFoodKind(f); const sl=slotsOf(l);
+          const kgFed=num(l.qty)*(dens||0), kgMS=kgFed*ms/100; tot.ms+=kgMS; if(kind==="fourrage") tot.msFour+=kgMS;
+          NUT.forEach(nu=>{ const k=nu[0]; const v=n[k]; if(isOil(f)&&k!=="fat"&&(v===null||v===undefined||v==="")) return; if(v===null||v===undefined||v===""){ miss[k].push(f.name); return; } const val=Number(v); if(["sugar","fat"].includes(k)) tot[k]+=kgMS*val; else tot[k]+=kgMS*val; });
+          ["am","noon","pm"].forEach(s=>{ const kf=sl[s]*(dens||0); if(kind==="concentre") meal[s].conc+=kf; const st=n.starch; if(st!==null&&st!==undefined&&st!==""&&ms) meal[s].starch+=kf*ms/100*Number(st); });
+        });
+        const MS=tot.ms, r=pgUfcTarget(h); const msKnown=lines.every(l=>{ const f=state.foods.find(x=>x.id===l.foodId); if(!f) return true; const n=f.nutrition||{}; return num(n.msPercent)>0&&(!isOil(f)||num(n.densityKgL)>0); });
+        const st=(ap,lo,hi,inc)=>{ if(ap===null||ap===undefined) return "missing"; if(msKnown&&hi!==null&&ap>hi+1e-9) return "alert"; if(inc) return "missing"; if(lo!==null&&ap<lo-1e-9) return "alert"; return "ok"; };
+        const add=(key,label,ap,lo,hi,unit,extra)=>rows.push({key,label,ap,lo,hi,unit,extra:extra||"",status:st(ap,lo,hi,!msKnown||(miss[key]||[]).length>0),missing:(miss[key]||[]).length?miss[key]:(!msKnown?["matière sèche d'un aliment"]:[])});
+        // énergie
+        const ufcAp=(()=>{ let t=0,ok=true; lines.forEach(l=>{ const f=state.foods.find(x=>x.id===l.foodId); if(!f)return; const n=f.nutrition||{}; const ufc=num(n.ufcPerKgMS),ms=num(n.msPercent),dens=isOil(f)?num(n.densityKgL):1; if(!ufc||!ms||!dens){ ok=false; return; } t+=num(l.qty)*dens*ms/100*ufc; }); return ok?t:null; })();
+        if(r.ok) add("ufc","UFC (énergie)",ufcAp,r.value*.9,r.value*1.1,"UFC/j");
+        add("ms","Matière sèche totale",MS,.015*PV,.025*PV,"kg MS/j");
+        add("msFour","Fourrage (MS minimale)",tot.msFour,.015*PV,null,"kg MS/j");
+        NUT.forEach(nu=>{ const k=nu[0]; const reco=pgReco(h,k,MS); if(!reco) return; const lab=nu[1]; let ap=miss[k].length===lines.length?null:tot[k];
+          if(k==="sugar"||k==="fat"){ ap=miss[k].length===lines.length?null:(MS>0?tot[k]/MS:0); const ch=chronicOf(h.id).conditions; const need=k==="fat"||ch.some(c=>["cushing","sme","fourbure"].includes(c)); if(!need) return; add(k,lab,ap,null,reco[1],"% MS"); return; }
+          if(k==="starch"){ ["am","noon","pm"].forEach(s=>{ }); const maxMeal=Math.max(meal.am.starch,meal.noon.starch,meal.pm.starch); rows.push({key:"starchMeal",label:"Amidon par repas (max)",ap:miss.starch.length===lines.length?null:maxMeal,lo:null,hi:1*PV,unit:"g/repas",extra:"",status:(miss.starch.length===lines.length||!msKnown)?"missing":(maxMeal>1*PV?"alert":(miss.starch.length?"missing":"ok")),missing:miss.starch}); add("starch","Amidon par jour",miss.starch.length===lines.length?null:tot.starch,null,2*PV,"g/j"); return; }
+          if(k==="madc"){ add(k,lab,ap,reco[0]*.9,null,"g/j"); return; }
+          add(k,lab,ap,reco[0],reco[1],reco[2]);
+        });
+        const concMax=Math.min(.005*PV,2), maxConc=Math.max(meal.am.conc,meal.noon.conc,meal.pm.conc);
+        rows.push({key:"conc",label:"Concentrés par repas (max)",ap:maxConc,lo:null,hi:concMax,unit:"kg/repas",extra:maxConc>concMax?"Répartir en 2 à 3 repas.":"",status:maxConc>concMax+1e-9?"alert":"ok",missing:[]});
+        if(!miss.ca.length&&!miss.p.length&&tot.p>0){ const ratio=tot.ca/tot.p; rows.push({key:"caP",label:"Rapport Ca / P",ap:ratio,lo:1,hi:3,unit:"",extra:(ratio<1.5||ratio>2)?"Idéal entre 1,5 et 2,0.":"",status:(ratio<1||ratio>3)?"alert":"ok",missing:[],ratio:true}); }
+        if(!miss.zn.length&&!miss.cu.length&&tot.cu>0){ const ratio=tot.zn/tot.cu; rows.push({key:"znCu",label:"Rapport Zn / Cu",ap:ratio,lo:3.5,hi:4,unit:"",extra:"",status:(ratio<3.5||ratio>4)?"info":"ok",missing:[],ratio:true}); }
+        return {rows,MS,PV,needs:null};
+      };
+
+      /* ---------- Champs nutritionnels dans la fiche aliment ---------- */
+      saveFoodNutrition=function(foodId){
+        const f=state.foods.find(x=>x.id===foodId); if(!f) return;
+        const ms=Number(($("food-ms-"+foodId)||{}).value), ufcRaw=($("food-ufc-"+foodId)||{}).value, densityRaw=($("food-density-"+foodId)||{}).value;
+        const nut={...(f.nutrition||{}),msPercent:ms>0&&ms<=100?ms:null,ufcPerKgMS:ufcRaw===""||ufcRaw===undefined?null:Number(ufcRaw),densityKgL:densityRaw===""||densityRaw===undefined?null:Number(densityRaw)};
+        NUT.forEach(n=>{ const el=$("food-nut-"+n[0]+"-"+foodId); if(el) nut[n[0]]=el.value===""?null:Number(el.value); });
+        f.nutrition=nut; const kindEl=$("food-kind-"+foodId); if(kindEl) f.kind=kindEl.value;
+        saveState(); renderFoods(); renderHorseProfile(); alert("Informations nutritionnelles enregistrées.");
+      };
+      window.pgNutFieldsNode=function(f){
+        const box=document.createElement("div"); box.className="nut-extra"; const n=f.nutrition||{};
+        const consumers=(state.horses||[]).filter(h=>Array.isArray(f.consumers)&&f.consumers.includes(h.id)).sort((a,b)=>byName(a.name,b.name));
+        const used=(state.horses||[]).some(h=>((state.horseProfiles[h.id]||{}).ration||[]).some(l=>l.foodId===f.id&&num(l.qty)>0));
+        const kind=pgFoodKind(f);
+        let html='<label class="info-field">Type d’aliment<select id="food-kind-'+escapeAttr(f.id)+'">'+KINDS.map(k=>'<option value="'+k[0]+'"'+(k[0]===kind?" selected":"")+'>'+k[1]+'</option>').join("")+'</select></label>';
+        html+=NUT.map(nu=>{ const k=nu[0], v=n[k]; const empty=(v===null||v===undefined||v==="")&&!(isOil(f)&&k!=="fat");
+          const hints=consumers.slice(0,3).map(h=>{ const reco=pgReco(h,k,null); const line=((state.horseProfiles[h.id]||{}).ration||[]).find(l=>l.foodId===f.id); let ap=""; if(!empty&&line&&num(line.qty)>0){ const dens=isOil(f)?num(n.densityKgL):1; const kgMS=num(line.qty)*(dens||0)*num(n.msPercent)/100; ap=" · apport de cet aliment : "+(kgMS*Number(v)).toFixed(1)+" "+nu[3]+"/j"; } return reco?escapeHtml(h.name)+" : recommandé "+(reco[1]!==null?reco[0].toFixed(1)+"–"+reco[1].toFixed(1):"≥ "+reco[0].toFixed(1))+" "+reco[2]+ap:""; }).filter(Boolean);
+          return '<label class="info-field">'+(empty&&used?'<span class="fld-ico fld-missing" title="Valeur manquante">ℹ️</span>':"")+nu[1]+' ('+nu[2]+')<input id="food-nut-'+k+'-'+escapeAttr(f.id)+'" type="number" min="0" step="0.01" value="'+(empty?"":escapeHtml(String(v)))+'" placeholder="—"/>'+(hints.length?'<span class="muted nut-reco">Reco. IFCE : '+hints.join(" ‖ ")+'</span>':"")+'</label>'; }).join("");
+        box.innerHTML='<div class="muted" style="margin:6px 0">Valeurs ci-dessous : de préférence par kg de matière sèche (MS). Les recommandations IFCE sont calculées pour chaque cheval consommateur (poids, ration).</div>'+html; return box;
+      };
+      const _rf9=renderFoods;
+      renderFoods=function(){
+        _rf9();
+        try{ (state.foods||[]).forEach(f=>{ const card=$("food-card-"+f.id); if(!card) return;
+          const det=[...card.querySelectorAll("details")].find(d=>/Informations nutritionnelles/.test((d.querySelector("summary")||{}).textContent||"")); if(!det||det.querySelector(".nut-extra")) return;
+          const btn=[...det.querySelectorAll("button")].find(b=>/saveFoodNutrition/.test(b.getAttribute("onclick")||"")); const node=pgNutFieldsNode(f);
+          if(btn) (btn.closest(".form-row")||btn).insertAdjacentElement("beforebegin",node); else det.appendChild(node); }); }catch(e){ console.error("Champs nutritionnels",e); }
+      };
+      /* ---------- Ration : tableau Matin / Midi / Soir / Total ---------- */
+      renderHorseRationEditor=function(){
+        const host=$("horse-ration-editor"); if(!host) return; const hid=activeInfoHorse;
+        const d=state.horseProfiles[hid]||(state.horseProfiles[hid]={}); if(!Array.isArray(d.ration)) d.ration=[];
+        const mine=state.foods.filter(f=>Array.isArray(f.consumers)&&f.consumers.includes(hid)).sort((a,b)=>byName(a.name,b.name));
+        mine.forEach(f=>{ if(!d.ration.some(l=>l.foodId===f.id)) d.ration.push({foodId:f.id,qty:0,qtyAm:0,qtyNoon:0,qtyPm:0}); });
+        d.ration.forEach(l=>{ if(l.qtyAm===undefined&&l.qtyNoon===undefined&&l.qtyPm===undefined){ l.qtyAm=num(l.qty); l.qtyNoon=0; l.qtyPm=0; } });
+        const cell=(l,s,oil,slot)=>'<td><input type="number" min="0" step="'+(oil?"10":"0.05")+'" inputmode="decimal" data-slot="'+slot+'" value="'+(oil?Math.round(num(l[s])*1000):num(l[s]))+'" aria-label="'+slot+'"></td>';
+        const body=mine.map(f=>{ const l=d.ration.find(x=>x.foodId===f.id), oil=isOil(f); const total=num(l.qty);
+          return '<tr data-food="'+escapeAttr(f.id)+'" data-oil="'+(oil?1:0)+'"><td class="rt-name"><div class="rt-namebox"><button type="button" class="dlink rt-food" onclick="pgGoFood(\''+escapeAttr(f.id)+'\')">'+escapeHtml(f.name)+'</button><button type="button" class="trash-btn mini" title="Retirer de la ration" aria-label="Retirer '+escapeHtml(f.name)+' de la ration" onclick="pgRemoveFromRation(\''+escapeAttr(f.id)+'\')">🗑️</button></div><span class="muted rt-unit">'+(oil?"mL":"kg")+'</span></td>'+cell(l,"qtyAm",oil,"am")+cell(l,"qtyNoon",oil,"noon")+cell(l,"qtyPm",oil,"pm")+'<td class="rt-total">'+(oil?Math.round(total*1000)+" mL":(+Number(total).toFixed(2))+" kg")+'</td></tr>'; }).join("");
+        host.innerHTML=mine.length?'<div class="ration-table-wrap"><table class="ration-table"><thead><tr><th></th><th>Matin</th><th>Midi</th><th>Soir</th><th>Total / jour</th></tr></thead><tbody>'+body+'</tbody></table></div>':'<div class="muted">Aucun aliment dans la ration de ce cheval. Utilise « + Ajouter un aliment ».</div>';
+        const orphan=d.ration.filter(l=>num(l.qty)>0&&!mine.some(f=>f.id===l.foodId)).map(l=>{ const f=state.foods.find(x=>x.id===l.foodId); return f?f.name:null; }).filter(Boolean);
+        if(orphan.length) host.insertAdjacentHTML("beforeend",'<div class="notice-warn">Rations enregistrées pour des aliments sans ce cheval comme consommateur : '+orphan.map(escapeHtml).join(", ")+'. Les données sont conservées ; ajoute-les via « + Ajouter un aliment ».</div>');
+        host.querySelectorAll("tbody input").forEach(inp=>inp.addEventListener("input",()=>{
+          const tr=inp.closest("tr"), fid=tr.dataset.food, oil=tr.dataset.oil==="1", l=d.ration.find(x=>x.foodId===fid); if(!l) return;
+          const key={am:"qtyAm",noon:"qtyNoon",pm:"qtyPm"}[inp.dataset.slot]; const v=Math.max(0,Number(inp.value)||0); l[key]=oil?v/1000:v;
+          l.qty=num(l.qtyAm)+num(l.qtyNoon)+num(l.qtyPm); tr.querySelector(".rt-total").textContent=oil?Math.round(l.qty*1000)+" mL":(+Number(l.qty).toFixed(2))+" kg";
+          try{ renderHorseRationSummary(); }catch(e){}
+        }));
+        renderHorseRationSummary();
+      };
+      window.pgRationLinesInfo=slotsOf;
+      renderHorseRationSummary=function(){
+        const host=$("horse-ration-summary"); if(!host) return; const h=state.horses.find(x=>x.id===activeInfoHorse); if(!h) return; const d=state.horseProfiles[h.id]||{};
+        const result=calculateHorseRation(h.id), t=pgStoreTarget(h), target=Number(d.targetUfcPerDay)||0; const missing=result.details.filter(x=>x.missing).map(x=>x.name);
+        let status=""; if(target>0&&result.complete){ const pct=(result.total-target)/target*100; const cls=Math.abs(pct)<=5?"badge-ok":Math.abs(pct)<=10?"badge-warn":"badge-danger"; status='<span class="badge '+cls+'">'+(Math.abs(pct)<=5?"Dans la plage cible IFCE (±5 %)":Math.abs(pct)<=10?"Tolérance élargie IFCE (±10 %)":"Hors tolérance IFCE")+'</span>'; }
+        else if(!t.ok&&!target) status='<span class="badge badge-warn">UFC cible non calculable</span>';
+        const B=pgBilan(h); const bad=B.rows.filter(r=>r.status==="alert"), miss=B.rows.filter(r=>r.status==="missing");
+        const rowsHtml=B.rows.map(r=>{ const fmt=x=>x===null||x===undefined?"":(r.ratio?Number(x).toFixed(2):(Math.abs(x)>=100?Math.round(x):Number(x).toFixed(1))); const reco=(r.lo!==null&&r.hi!==null)?fmt(r.lo)+" – "+fmt(r.hi):(r.hi!==null?"≤ "+fmt(r.hi):"≥ "+fmt(r.lo)); const ico=r.status==="alert"?'<span class="fld-ico fld-alert" title="Non conforme">⚠️</span>':(r.status==="missing"?'<span class="fld-ico fld-missing" title="Valeur manquante : '+escapeHtml(r.missing.join(", "))+'">ℹ️</span>':(r.status==="info"?'<span class="fld-ico fld-missing">ℹ️</span>':"✔"));
+          return '<tr class="bil-'+r.status+'"><td>'+escapeHtml(r.label)+(r.extra?'<div class="muted">'+escapeHtml(r.extra)+'</div>':"")+'</td><td>'+(r.ap===null?"—":fmt(r.ap))+" "+escapeHtml(r.unit||"")+'</td><td>'+reco+'</td><td>'+ico+'</td></tr>'; }).join("");
+        host.innerHTML='<div class="stats-grid"><div class="stat-mini"><div class="k">Apport énergétique calculé</div><div class="v">'+(result.complete&&result.total>0?result.total.toFixed(2)+" UFC/j":"—")+'</div></div><div class="stat-mini"><div class="k">UFC cible</div><div class="v">'+(target?target.toFixed(2)+" UFC/j":"—")+'</div></div></div><div style="margin-top:8px">'+status+'</div>'
+          +missing.map(n=>'<button type="button" class="alert-red" data-food-name="'+escapeHtml(n)+'">⚠ '+escapeHtml(n)+' : informations nutritionnelles manquantes — ouvrir la fiche</button>').join("")
+          +'<details class="pg-sec bilan-ifce"'+(PG.bilanOpen?" open":"")+' style="margin-top:10px"><summary>Bilan nutritionnel IFCE <span class="pg-badges">'+pgBadgeHtml({a:bad.length,m:miss.length})+'</span></summary><div class="pg-sec-body">'+(B.needs?'<div class="muted">'+escapeHtml(B.needs)+'.</div>':'<div class="ration-table-wrap"><table class="ration-table bilan"><thead><tr><th>Élément</th><th>Apport</th><th>Recommandé</th><th></th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div><div class="muted" style="margin-top:6px">Conseils IFCE : fourrage au moins 1 h avant ou 2 h après les concentrés ; 1 à 2 h entre un repas de concentrés et le travail ; transition alimentaire sur 10 jours minimum ; 2 à 3 repas dès que le plafond de concentrés par repas est dépassé.</div>')+'</div></details>';
+        const bd=host.querySelector(".bilan-ifce"); if(bd) bd.addEventListener("toggle",()=>{ PG.bilanOpen=bd.open; });
+        host.querySelectorAll("[data-food-name]").forEach(b=>b.addEventListener("click",()=>{ const f=state.foods.find(x=>x.name===b.dataset.foodName); if(f) pgGoFood(f.id,true); }));
+      };
+      window.pgBilanAlerts=function(h){ const B=pgBilan(h); return {bad:B.rows.filter(r=>r.status==="alert"),miss:B.rows.filter(r=>r.status==="missing")}; };
+
+      /* ---------- Alertes de la fiche ---------- */
+      window.pgHorseAlerts=function(h){
+        const out=[], t=todayISO(0), cfg=state.config||{}, d=(state.horseProfiles&&state.horseProfiles[h.id])||{};
+        const A=(text,sec,sub,focus)=>out.push({text,kind:"alert",sec,sub:sub||null,focus:focus||null}), M=(text,sec,sub,focus)=>out.push({text,kind:"missing",sec,sub:sub||null,focus:focus||null});
+        if(!d.heightAtWithers) M("Hauteur au garrot non renseignée","general","gen-identity","profile-height");
+        const lines=(Array.isArray(d.ration)?d.ration:[]).filter(l=>num(l.qty)>0);
+        if(!lines.length) M("Ration non renseignée","alim","alim-ration");
+        else{ const r=calculateHorseRation(h.id), miss=r.details.filter(x=>x.missing).map(x=>x.name); if(miss.length) M("Valeurs nutritionnelles manquantes : "+miss.join(", "),"alim","alim-ration"); }
+        const tg=pgUfcTarget(h); if(!tg.ok) tg.missing.forEach(m=>M(m.text+" à renseigner (UFC cible)","alim","alim-weight",m.focus));
+        else if(lines.length){ const r=calculateHorseRation(h.id); if(r.complete){ const ec=(r.total-tg.value)/tg.value*100; if(Math.abs(ec)>10) A("Ration hors tolérance UFC ("+(ec>0?"+":"")+Math.round(ec)+" %)","alim","alim-ration"); } }
+        if(lines.length){ const b=pgBilanAlerts(h); b.bad.forEach(r=>A("IFCE : "+r.label+" hors recommandation","alim","alim-ration")); }
+        const rs=[...((state.weightRecords&&state.weightRecords[h.id])||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+        if(!rs.length) M("Aucune pesée enregistrée","alim","alim-weight","weight-add-section"); else if(rs[0].date&&diffDays(rs[0].date,t)>60) A("Dernière pesée il y a plus de 60 jours","alim","alim-weight","weight-add-section");
+        [["vaccines","Vaccin",Number(cfg.vaccineAlertDays??30),"carnet-vaccines"],["dewormings","Vermifuge",Number(cfg.dewormAlertDays??7),"carnet-deworm"]].forEach(([key,label,th,sub])=>{
+          const list=(state[key]&&state[key][h.id])||[]; if(!list.length) M("Aucun "+label.toLowerCase()+" enregistré","carnet",sub);
+          list.forEach(e=>{ if(!e.lastDate||!e.intervalDays) return; const due=addDays(e.lastDate,e.intervalDays), days=diffDays(t,due); if(days<=th) A(label+" "+(days<0?"en retard de "+Math.abs(days)+" j":"à renouveler dans "+days+" j")+" : "+(e.label||""),"carnet",sub); }); });
+        const contacts=(state.practitionerContacts&&state.practitionerContacts[h.id])||[];
+        pgVisitsTodoFor(h.id).forEach(v=>{ if(v.todo) A("Rendez-vous à prendre : "+v.label,"carnet","carnet-iv-"+v.key); if(!contacts.some(c=>fw(c.type)===fw(v.label))) M("Coordonnées de l’intervenant « "+v.label+" » non renseignées","carnet","carnet-iv-"+v.key); });
+        return out;
+      };
+      /* ---------- Icônes sur les champs concernés (rouge = alerte, orange = manquant) ---------- */
+      window.pgFieldIcons=function(alerts){
+        document.querySelectorAll("#horse-profile-content .fld-ico.auto").forEach(e=>e.remove());
+        (alerts||[]).forEach(a=>{ if(!a.focus) return; const el=$(a.focus); if(!el) return; if(/INPUT|SELECT|TEXTAREA/.test(el.tagName)&&a.kind==="missing"&&String(el.value||"").trim()!=="") return;
+          const lab=el.closest("label")||el.parentElement; if(!lab||lab.querySelector(".fld-ico.auto")) return; const ico=document.createElement("span"); ico.className="fld-ico auto fld-"+a.kind; ico.title=a.text; ico.textContent=a.kind==="alert"?"⚠️":"ℹ️"; lab.insertBefore(ico,lab.firstChild); });
+      };
+      window.pgFlagGlobalFields=function(){
+        const set=(id,cond,text)=>{ const el=$(id); if(!el) return; const lab=el.closest("label")||el.parentElement; if(!lab) return; const old=lab.querySelector(".fld-ico.auto"); if(old) old.remove(); if(cond&&!String(el.value||"").trim()){ const i=document.createElement("span"); i.className="fld-ico auto fld-missing"; i.title=text; i.textContent="ℹ️"; lab.insertBefore(i,lab.firstChild); } };
+        set("structure-city",true,"Ville non renseignée (nécessaire à la météo)"); set("structure-postal",true,"Code postal non renseigné");
+      };
+      let fiT=null; const _ss9=saveState; saveState=function(){ _ss9(); clearTimeout(fiT); fiT=setTimeout(()=>{ try{ const h=state.horses.find(x=>x.id===PG.sheet); if(h) pgFieldIcons(pgHorseAlerts(h)); pgFlagGlobalFields(); }catch(e){} },80); };
+      document.addEventListener("input",e=>{ if(e.target&&e.target.closest&&e.target.closest("#horse-profile-content")&&e.target.id){ try{ const h=state.horses.find(x=>x.id===PG.sheet); if(h) pgFieldIcons(pgHorseAlerts(h)); const ub=$("ufc-block"); if(ub&&/^profile-(format|activity|weekly-hours|physiology|physio-month)$/.test(e.target.id)) pgRefreshUfcBlock(); }catch(err){} } },true);
+      window.pgRefreshUfcBlock=function(){ const h=state.horses.find(x=>x.id===PG.sheet), ub=$("ufc-block"); if(!h||!ub) return; const g=id=>($(id)?$(id).value:undefined);
+        const over={format:g("profile-format"),activityLevel:g("profile-activity"),weeklyHours:g("profile-weekly-hours"),physiologicalStage:g("profile-physiology"),physioMonth:g("profile-physio-month")}; Object.keys(over).forEach(k=>{ if(over[k]===undefined) delete over[k]; });
+        ub.innerHTML=pgUfcBlockHtml(h,over); ub.querySelectorAll("[data-focus]").forEach(b=>b.addEventListener("click",()=>{ const el=$(b.dataset.focus); if(el){ el.scrollIntoView({block:"center"}); if(el.focus) el.focus({preventScroll:true}); } })); };
+
+      /* ---------- Compression des images / PDF ---------- */
+      function loadImage(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=src; }); }
+      async function compressDataUrl(src,maxSide,q){ const img=await loadImage(src); const sc=Math.min(1,maxSide/Math.max(img.width,img.height)); const c=document.createElement("canvas"); c.width=Math.max(1,Math.round(img.width*sc)); c.height=Math.max(1,Math.round(img.height*sc)); const ctx=c.getContext("2d"); ctx.fillStyle="#fff"; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(img,0,0,c.width,c.height); let out=c.toDataURL("image/webp",q); if(!out.startsWith("data:image/webp")) out=c.toDataURL("image/jpeg",q); return out; }
+      window.pgCompressDataUrl=compressDataUrl;
+      resizeImageFile=async function(file,maxSide,quality){ const md=(maxSide||1000)<=900?640:1200; const src=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); }); return compressDataUrl(src,md,0.6); };
+      window.pgCompressFileObj=async function(file){ if(!file||!/^image\//.test(file.type)) return file; try{ const du=await resizeImageFile(file,1200,.6); const bin=atob(du.split(",")[1]); const arr=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i); const mime=(/data:([^;]+)/.exec(du)||[])[1]||"image/jpeg"; return new File([arr],file.name.replace(/\.[a-z0-9]+$/i,"")+(mime==="image/webp"?".webp":".jpg"),{type:mime}); }catch(e){ return file; } };
+      const _uvd=uploadVisitDocuments; uploadVisitDocuments=async function(files,horseId,visitId){ const out=[]; for(const f of (files||[])) out.push(await pgCompressFileObj(f)); return _uvd(out,horseId,visitId); };
+      window.pgPrepareDoc=async function(file){
+        const isPdf=file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf");
+        if(!isPdf){ const data=await resizeImageFile(file,1200,.6); return [{data,type:(/data:([^;]+)/.exec(data)||[])[1]||"image/jpeg"}]; }
+        const raw=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); });
+        try{ const lib=await pgLoadPdfJs(); const bin=atob(raw.split(",")[1]); const arr=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i); const pdf=await lib.getDocument({data:arr}).promise; const n=Math.min(pdf.numPages,8); const parts=[];
+          for(let p=1;p<=n;p++){ const page=await pdf.getPage(p), v0=page.getViewport({scale:1}), v=page.getViewport({scale:1200/Math.max(v0.width,v0.height)}); const c=document.createElement("canvas"); c.width=v.width; c.height=v.height; const ctx=c.getContext("2d"); ctx.fillStyle="#fff"; ctx.fillRect(0,0,c.width,c.height); await page.render({canvasContext:ctx,viewport:v}).promise; let out=c.toDataURL("image/webp",.6); if(!out.startsWith("data:image/webp")) out=c.toDataURL("image/jpeg",.6); parts.push({data:out,type:(/data:([^;]+)/.exec(out)||[])[1]}); }
+          if(parts.length) return parts; }catch(e){ console.warn("PDF non converti",e); }
+        if(file.size>1024*1024) throw new Error("PDF trop lourd (plus de 1 Mo) et conversion impossible hors connexion.");
+        return [{data:raw,type:"application/pdf"}];
+      };
+      let pdfLib=null; window.pgLoadPdfJs=function(){ if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib); if(pdfLib) return pdfLib; pdfLib=new Promise((resolve,reject)=>{ const sc=document.createElement("script"); sc.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"; sc.onload=()=>{ try{ window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; resolve(window.pdfjsLib); }catch(e){ reject(e); } }; sc.onerror=()=>{ pdfLib=null; reject(new Error("pdf.js")); }; document.head.appendChild(sc); }); return pdfLib; };
+      window.pgOptimizeFiles=async function(){
+        const sizeOf=()=>JSON.stringify(state).length; const before=sizeOf(); let count=0; const shrink=async(obj,key,max)=>{ const v=obj[key]; if(typeof v!=="string"||!v.startsWith("data:image")) return; try{ const out=await compressDataUrl(v,max,.6); if(out.length<v.length){ obj[key]=out; count++; } }catch(e){} };
+        for(const h of state.horses){ const p=state.horseProfiles[h.id]||{}; await shrink(p,"photoData",640); if(Array.isArray(p.sirePages)) for(let i=0;i<p.sirePages.length;i++){ const t={v:p.sirePages[i]}; await shrink(t,"v",1200); p.sirePages[i]=t.v; }
+          for(const c of (state.practitionerContacts[h.id]||[])) await shrink(c,"photoData",640); for(const r of (state.weightRecords[h.id]||[])) await shrink(r,"photoData",640); }
+        for(const f of state.foods){ for(const d of (f.productDocs||[])){ if((d.type||"").startsWith("image")) await shrink(d,"data",1200); } if(f.productDocs&&f.productDocs[0]){ f.productPhoto=f.productDocs[0].data; f.productPhotoType=f.productDocs[0].type; } }
+        saveState(); const after=sizeOf(); alert("Optimisation terminée : "+count+" image(s) allégée(s). Taille des données : "+(before/1e6).toFixed(2)+" Mo → "+(after/1e6).toFixed(2)+" Mo.");
+      };
+      const ob=$("btn-optimize-files"); if(ob) ob.addEventListener("click",()=>pgOptimizeFiles());
+
+      /* ---------- Météo : actualisation automatique ---------- */
+      let wxBusy=false; const wxRefresh=async()=>{ if(wxBusy) return; wxBusy=true; try{ await fetchWeather(); }catch(e){} wxBusy=false; };
+      const stale=()=>!window.__weatherAt||Date.now()-window.__weatherAt>15*60*1000;
+      document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&stale()) wxRefresh(); });
+      window.addEventListener("online",()=>{ if(stale()) wxRefresh(); });
+      setInterval(()=>{ if(!document.hidden&&stale()) wxRefresh(); },5*60*1000);
+    })();
+
+
+    /* ===================== PONY GEST : fiche cheval (Informations générales, Alimentation, Carnet individuel) ===================== */
+    (function pgModule8(){
+      const $=id=>document.getElementById(id);
+      const normT=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+      const fw=t=>normT(t).split(/[^a-z0-9]+/)[0]||"";
+      const byName=(a,b)=>String(a).localeCompare(String(b),"fr",{sensitivity:"base"});
+      const num=v=>{ const n=Number(v); return Number.isFinite(n)?n:0; };
+      const f2=x=>(Math.round(x*100)/100).toFixed(2);
+
+      /* ---------- Santé : pharmacie seule ---------- */
+      (function trim(){ const b=document.querySelector('.health-subbtn[data-sub="sub-protocols"]'); if(b) b.remove(); const t=document.querySelector("#tab-health .card-title"); if(t) t.textContent="Pharmacie"; const m=document.querySelector("#tab-health .card-header .muted"); if(m) m.textContent="Produits de pharmacie communs. Le suivi de chaque cheval (poids, vaccins, vermifuges, protocoles, intervenants) se fait dans Mes chevaux."; try{ switchHealthSubTab("sub-pharmacy"); }catch(e){} })();
+      const _opf=openProtocolForm; openProtocolForm=function(id){ _opf(id); try{ const sel=$("protocol-horse"); if(sel&&PG.sheet&&!id){ sel.value=PG.sheet; } if(sel&&PG.sheet&&sel.closest("label")) sel.closest("label").style.display="none"; else if(sel&&PG.sheet) sel.style.display="none"; }catch(e){} };
+
+      /* ---------- Contacts d'un intervenant ---------- */
+      const contactsFor=(hid,p)=>((state.practitionerContacts&&state.practitionerContacts[hid])||[]).filter(c=>fw(c.type)===fw(p.label)).sort((a,b)=>byName(a.name,b.name));
+      const keyOf=c=>normT((c.name||"")+"|"+(c.phone||"")+"|"+(c.type||""));
+      function contactCard(hid,c){
+        const id=escapeAttr(c.id), full=[c.firstName,c.name].filter(Boolean).join(" ")||"Intervenant";
+        const visual=c.photoData?'<img class="identity-photo" src="'+c.photoData+'" alt="Photo de '+escapeHtml(c.name||"intervenant")+'">':'<div class="identity-photo pg-contact-icon">'+contactIcon(c)+'</div>';
+        return '<div class="contact-card" id="contact-card-'+id+'"><div class="identity-layout">'+visual+'<div style="flex:1;min-width:0"><strong>'+escapeHtml(full)+'</strong><div class="muted">'+escapeHtml(c.phone||"")+'</div><div class="muted">'+escapeHtml(c.email||"")+'</div><div class="form-row" style="margin-top:8px">'
+          +(c.phone?'<button type="button" class="btn btn-secondary btn-sm" onclick="prepareContactAppointment(\''+id+'\',\'sms\')">SMS</button>':"")+(c.email?'<button type="button" class="btn btn-secondary btn-sm" onclick="prepareContactAppointment(\''+id+'\',\'email\')">E-mail</button>':"")
+          +'<button type="button" class="btn btn-outline btn-sm" data-edit="'+id+'">✎ Modifier / compléter</button><button type="button" class="btn btn-outline btn-sm" onclick="deletePractitionerContact(\''+id+'\')">Supprimer</button></div></div></div>'
+          +'<div class="iv-form hidden" data-editbox="'+id+'"><div class="form-row"><label class="info-field">Fonction<input data-f="type" value="'+escapeHtml(c.type||"")+'"></label><label class="info-field">Nom<input data-f="name" value="'+escapeHtml(c.name||"")+'"></label><label class="info-field">Prénom<input data-f="firstName" value="'+escapeHtml(c.firstName||"")+'"></label></div><div class="form-row"><label class="info-field">Téléphone<input data-f="phone" type="tel" value="'+escapeHtml(c.phone||"")+'"></label><label class="info-field">E-mail<input data-f="email" type="email" value="'+escapeHtml(c.email||"")+'"></label></div><label class="info-field">Message type (SMS / e-mail)<textarea data-f="template" rows="2">'+escapeHtml(c.template||"")+'</textarea></label><label class="info-field">Commentaires<textarea data-f="comments" rows="2">'+escapeHtml(c.comments||"")+'</textarea></label>'
+          +'<div class="form-row"><label class="btn btn-outline btn-sm" style="cursor:pointer">📷 Photo<input type="file" accept="image/*" onchange="updateContactPhoto(\''+id+'\',this.files[0])" hidden></label>'+(c.photoData?'<button type="button" class="btn btn-outline btn-sm" onclick="removeContactPhoto(\''+id+'\')">Retirer la photo</button>':"")+'<button type="button" class="btn btn-primary btn-sm" data-save="'+id+'">Enregistrer</button><button type="button" class="btn btn-outline btn-sm" data-cancel="'+id+'">Annuler</button></div></div></div>';
+      }
+      function coordNode(hid,key,p){
+        const box=document.createElement("div"), list=contactsFor(hid,p);
+        const mine=new Set(((state.practitionerContacts[hid])||[]).map(keyOf)); const seen=new Set();
+        const cand=[]; state.horses.filter(x=>x.id!==hid).forEach(x=>((state.practitionerContacts[x.id])||[]).forEach(c=>{ const k=keyOf(c); if(fw(c.type)===fw(p.label)&&!mine.has(k)&&!seen.has(k)){ seen.add(k); cand.push(c); } }));
+        box.innerHTML=(list.map(c=>contactCard(hid,c)).join("")||'<div class="muted">Aucune coordonnée enregistrée pour cet intervenant.</div>')
+          +'<details class="iv-addc"><summary class="dlink">+ Ajouter des coordonnées</summary><div class="iv-form">'
+          +(cand.length?'<label class="info-field">Appeler un intervenant déjà connu<select data-rep><option value="">Choisir…</option>'+cand.map((c,i)=>'<option value="'+i+'">'+escapeHtml([c.firstName,c.name].filter(Boolean).join(" ")||c.type)+'</option>').join("")+'</select></label><button type="button" class="btn btn-secondary btn-sm" data-rep-ok>Ajouter ce contact</button><div class="muted" style="margin:6px 0">ou saisir un nouveau contact :</div>':"")
+          +'<div class="form-row"><label class="info-field">Nom<input data-f="name"></label><label class="info-field">Prénom<input data-f="firstName"></label></div><div class="form-row"><label class="info-field">Téléphone<input data-f="phone" type="tel"></label><label class="info-field">E-mail<input data-f="email" type="email"></label></div><label class="info-field">Commentaires<textarea data-f="comments" rows="2"></textarea></label><button type="button" class="btn btn-primary btn-sm" data-ok>Enregistrer les coordonnées</button></div></details>';
+        box.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>{ const eb=box.querySelector('[data-editbox="'+b.dataset.edit+'"]'); if(eb) eb.classList.toggle("hidden"); }));
+        box.querySelectorAll("[data-cancel]").forEach(b=>b.addEventListener("click",()=>box.querySelector('[data-editbox="'+b.dataset.cancel+'"]').classList.add("hidden")));
+        box.querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>pgSaveContactEdit(b.dataset.save,box.querySelector('[data-editbox="'+b.dataset.save+'"]'))));
+        const rep=box.querySelector("[data-rep-ok]"); if(rep) rep.addEventListener("click",()=>{ const i=box.querySelector("[data-rep]").value; if(i==="") return; const src=cand[Number(i)]; contactsList().push({...structuredClone(src),id:"contact-"+Date.now()}); saveState(); pgRefreshIv(); });
+        const form=box.querySelector(".iv-addc .iv-form");
+        form.querySelector("[data-ok]").addEventListener("click",()=>{ const v=f=>(form.querySelector('[data-f="'+f+'"]').value||"").trim(); if(!v("name")&&!v("phone")&&!v("email")){ alert("Renseigne au moins un nom, un téléphone ou un e-mail."); return; }
+          contactsList().push({id:"contact-"+Date.now(),type:p.label,name:v("name"),firstName:v("firstName"),phone:v("phone"),email:v("email"),comments:v("comments"),template:"",photoData:""}); saveState(); pgRefreshIv(); });
+        return box;
+      }
+      function visitHtml(hid,key,v){
+        const docs=(v.documents||[]).map((d,i)=>'<button type="button" class="document-chip" onclick="openVisitDocument(\''+escapeAttr(hid)+'\',\''+escapeAttr(v.id)+'\','+i+')">📎 Document '+(i+1)+'</button>').join("");
+        return '<div class="visit-entry"><div class="visit-entry-top"><div><strong>'+formatDateFR(v.date)+'</strong>'+(v.provider?'<span class="muted"> • '+escapeHtml(v.provider)+'</span>':"")+'</div></div><div>'+escapeHtml(v.details||"Aucun détail renseigné.")+'</div><div class="muted">Coût : '+Number(v.price||0).toFixed(2)+' €</div>'+(docs?'<div class="iv-docs">'+docs+'</div>':"")
+          +'<div class="visit-actions"><button type="button" class="btn btn-outline btn-sm" onclick="openVisitModal(\''+escapeAttr(hid)+'\',\''+escapeAttr(key)+'\',\''+escapeAttr(v.id)+'\')">Modifier</button><button type="button" class="btn btn-outline btn-sm" onclick="deleteHealthVisit(\''+escapeAttr(hid)+'\',\''+escapeAttr(key)+'\',\''+escapeAttr(v.id)+'\')">Supprimer</button><button type="button" class="btn btn-outline btn-sm" onclick="pgAddVisitDoc(\''+escapeAttr(hid)+'\',\''+escapeAttr(key)+'\',\''+escapeAttr(v.id)+'\')">+ Ajouter un document</button></div></div>';
+      }
+      window.pgAddVisitDoc=function(hid,key,vid){ openVisitModal(hid,key,vid); setTimeout(()=>{ const i=$("visit-files-input"); if(i) i.click(); },120); };
+      function suiviNode(hid,key,p){
+        const box=document.createElement("div"); const th=Number(state.config.visitAlertDays??15); const info=getPractitionerNextVisitInfo(p), has=p.intervalWeeks>0;
+        const booked=p.appointmentDate&&signedDaysFromToday(p.appointmentDate)>=0, rem=has&&info.daysLeft<=th&&!booked;
+        const badgeClass=booked?"badge-ok":(has&&info.daysLeft<0?"badge-danger":(rem?"badge-warn":"badge-ok"));
+        const badgeText=booked?"RDV réservé le "+formatDateFR(p.appointmentDate):(!has?"Intervenant ponctuel (sans fréquence)":(info.daysLeft<0?"RDV à prendre ("+Math.abs(info.daysLeft)+" j de retard)":(rem?"Prendre RDV ("+info.daysLeft+" j)":"Prochaine dans "+info.daysLeft+" j")));
+        const hn=(state.horses.find(x=>x.id===hid)||{}).name||"";
+        box.innerHTML='<h4 class="iv-h">Suivi</h4><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="badge '+badgeClass+'">'+badgeText+'</span>'+((rem||p.appointmentDate)?pgGcalLink("Rendez-vous "+p.label+" ("+hn+")",p.appointmentDate||"","Rendez-vous – PONY GEST"):"")+'</div>'
+          +'<div class="muted">Dernière venue : <strong>'+(info.lastVisit?formatDateFR(info.lastVisit.date):"—")+'</strong> • Prochaine estimée : <strong>'+(info.nextDate?formatDateFR(info.nextDate):"—")+'</strong></div>'
+          +'<div class="form-row" style="margin-top:6px"><label class="info-field" style="min-width:150px">Fréquence (semaines, facultatif)<input type="number" min="1" max="104" step="1" placeholder="Aucune" value="'+(has?info.intervalWeeks:"")+'" onchange="updatePractitionerInterval(\''+escapeAttr(hid)+'\',\''+escapeAttr(key)+'\',this.value)"></label><label class="info-field" style="min-width:150px">Prochain RDV réservé<input type="date" value="'+escapeHtml(p.appointmentDate||"")+'" onchange="updatePractitionerAppointment(\''+escapeAttr(hid)+'\',\''+escapeAttr(key)+'\',this.value)"></label></div>'
+          +'<button type="button" class="btn btn-primary btn-sm" onclick="openVisitModal(\''+escapeAttr(hid)+'\',\''+escapeAttr(key)+'\',null)">+ Ajouter une venue</button>';
+        return box;
+      }
+      function histNode(hid,key,p){ const box=document.createElement("div"); const visits=[...(p.visits||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||"")); box.innerHTML=visits.map(v=>visitHtml(hid,key,v)).join("")||'<div class="muted">Aucune venue enregistrée pour le moment.</div>'; return box; }
+      function ivBody(hid,key){
+        const p=pgProv(hid,key), frag=document.createElement("div"); if(!p) return frag;
+        frag.appendChild(suiviNode(hid,key,p));
+        frag.appendChild(pgSec("iv-coord-"+key,"Coordonnées",[coordNode(hid,key,p)],"pg-nested",{grp:"ivc-"+key}));
+        frag.appendChild(pgSec("iv-hist-"+key,"Historique des visites ("+(p.visits||[]).length+")",[histNode(hid,key,p)],"pg-nested",{grp:"ivh-"+key}));
+        return frag;
+      }
+      window.pgRefreshIv=function(){
+        const hid=PG.sheet; if(!hid) return;
+        document.querySelectorAll('#horse-profile-content details[data-sec^="carnet-iv-"]').forEach(det=>{
+          const key=det.dataset.sec.replace("carnet-iv-",""), body=det.querySelector(":scope > .pg-sec-body"); if(!body) return;
+          const open=[...det.querySelectorAll("details")].filter(d=>d.open).map(d=>d.dataset.sec);
+          body.replaceChildren(ivBody(hid,key)); body.querySelectorAll("details").forEach(d=>{ if(open.includes(d.dataset.sec)) d.open=true; });
+        });
+        try{ const h=state.horses.find(x=>x.id===hid); if(h){ pgFieldIcons(pgHorseAlerts(h)); } if(typeof pgRefreshBadges==="function") pgRefreshBadges(); }catch(e){}
+      };
+      renderContacts=function(){ pgRefreshIv(); };
+      const _rhv9=renderHealthVisits; renderHealthVisits=function(){ _rhv9(); try{ pgRefreshIv(); }catch(e){} };
+
+      /* ---------- « + » : nouvel intervenant ---------- */
+      function addPanel(hid){
+        const box=document.createElement("div"); box.className="iv-form hidden"; box.id="iv-add-panel";
+        const mine=new Set(((state.practitionerContacts[hid])||[]).map(keyOf)), seen=new Set(), cand=[];
+        state.horses.filter(x=>x.id!==hid).forEach(x=>((state.practitionerContacts[x.id])||[]).forEach(c=>{ const k=keyOf(c); if(!mine.has(k)&&!seen.has(k)){ seen.add(k); cand.push(c); } }));
+        cand.sort((a,b)=>byName((a.type||"")+(a.name||""),(b.type||"")+(b.name||"")));
+        box.innerHTML='<div style="font-weight:700;margin-bottom:6px">Nouvel intervenant</div>'+(cand.length?'<label class="info-field">Appeler un intervenant déjà connu<select data-rep><option value="">Choisir…</option>'+cand.map((c,i)=>'<option value="'+i+'">'+escapeHtml([c.firstName,c.name].filter(Boolean).join(" ")+" — "+(c.type||""))+'</option>').join("")+'</select></label><button type="button" class="btn btn-secondary btn-sm" data-rep-ok>Ajouter ce contact</button><div class="muted" style="margin:6px 0">ou saisir un nouvel intervenant :</div>':"")
+          +'<label class="info-field">Fonction / spécialité<input data-f="type" placeholder="Vétérinaire, kiné, moniteur…"></label><div class="form-row"><label class="info-field">Nom<input data-f="name"></label><label class="info-field">Prénom<input data-f="firstName"></label></div><div class="form-row"><label class="info-field">Téléphone<input data-f="phone" type="tel"></label><label class="info-field">E-mail<input data-f="email" type="email"></label></div><div class="form-row"><button type="button" class="btn btn-primary btn-sm" data-ok>Enregistrer l’intervenant</button><button type="button" class="btn btn-outline btn-sm" data-cancel>Annuler</button></div>';
+        const done=type=>{ pgSyncProviders(hid); saveState(); renderHorseProfile(); const pr=pgProvFor(hid,type); if(pr) pgGoSection(hid,"carnet","carnet-iv-"+pr[0]); };
+        const r=box.querySelector("[data-rep-ok]"); if(r) r.addEventListener("click",()=>{ const i=box.querySelector("[data-rep]").value; if(i==="") return; const src=cand[Number(i)]; contactsList().push({...structuredClone(src),id:"contact-"+Date.now()}); done(src.type); });
+        box.querySelector("[data-cancel]").addEventListener("click",()=>box.classList.add("hidden"));
+        box.querySelector("[data-ok]").addEventListener("click",()=>{ const v=f=>(box.querySelector('[data-f="'+f+'"]').value||"").trim(); if(!v("type")){ alert("Renseigne la fonction de l’intervenant."); return; } if(!v("name")&&!v("phone")&&!v("email")){ alert("Renseigne au moins un nom, un téléphone ou un e-mail."); return; }
+          contactsList().push({id:"contact-"+Date.now(),type:v("type"),name:v("name"),firstName:v("firstName"),phone:v("phone"),email:v("email"),comments:"",template:"",photoData:""}); done(v("type")); });
+        return box;
+      }
+
+      /* ---------- Affections chroniques ---------- */
+      function chipsHtml(hid){ const c=pgChronicOf(hid); const labels=c.conditions.map(id=>(PG_CHRONIC.find(x=>x[0]===id)||[id,id])[1]); if((c.other||"").trim()) labels.push(c.other.trim()); return labels.map(l=>'<span class="chronic-chip">'+escapeHtml(l)+'</span>').join(""); }
+      window.pgChipsHtml=chipsHtml;
+      function chronicNode(hid){
+        const c=pgChronicOf(hid), box=document.createElement("div");
+        box.innerHTML='<div class="muted" style="margin-bottom:6px">Coche les affections chroniques du cheval : elles s’affichent en haut de la fiche, à côté de la photo.</div>'+PG_CHRONIC.map(x=>'<label class="chk"><input type="checkbox" data-c="'+x[0]+'" '+(c.conditions.includes(x[0])?"checked":"")+'> '+x[1]+'</label>').join("")+'<label class="info-field" style="margin-top:8px">Autre affection<input data-other value="'+escapeHtml(c.other||"")+'" placeholder="Précise si besoin"></label>';
+        const upd=()=>{ const cc=pgChronicOf(hid); cc.conditions=[...box.querySelectorAll("[data-c]:checked")].map(i=>i.dataset.c); cc.other=box.querySelector("[data-other]").value; saveState(); const ch=document.querySelector("#horse-profile-content .chronic-chips"); if(ch) ch.innerHTML=chipsHtml(hid); try{ pgRefreshBadges&&pgRefreshBadges(); }catch(e){} };
+        box.querySelectorAll("[data-c]").forEach(i=>i.addEventListener("change",upd)); box.querySelector("[data-other]").addEventListener("input",upd); return box;
+      }
+
+      /* ---------- Fiche : restructuration ---------- */
+      function movePanel(id){ const p=$(id); if(!p) return null; p.classList.remove("hidden"); return p; }
+      window.pgRestructureHorse2=function(){
+        const host=$("horse-profile-content"); if(!host) return; const h=state.horses.find(x=>x.id===activeInfoHorse); if(!h) return;
+        const d=state.horseProfiles[h.id]||{}, o=d.owner||{}; pgSyncProviders(h.id);
+        const kids=[...host.children];
+        const header=kids.find(k=>k.classList.contains("horse-profile")), nutri=kids.find(k=>k.classList.contains("item-card")&&/Profil nutritionnel/.test(k.textContent)), ration=$("horse-ration-section");
+        const notes=kids.find(k=>k.querySelector&&k.querySelector("#profile-notes")), actions=kids.find(k=>k.classList.contains("form-row")&&k.querySelector("#sire-photo-input"));
+        const sireNote=kids.find(k=>k.classList.contains("sire-note")), sireStatus=$("sire-import-status"), general=kids.filter(k=>k.classList.contains("form-row")&&k!==actions);
+        if(!header||!nutri||!ration||!notes||!actions) return;
+        // En-tête : photo cliquable, propriétaire, affections chroniques, alertes
+        const ph=header.querySelector(".horse-photo"), photoLabel=[...header.querySelectorAll("label")].find(l=>l.querySelector("#horse-photo-input")), photoInput=photoLabel?photoLabel.querySelector("#horse-photo-input"):null;
+        if(ph&&photoInput){ const wrap=document.createElement("label"); wrap.className="photo-edit"; wrap.title="Modifier la photo"; ph.replaceWith(wrap); wrap.append(ph,photoInput); } if(photoLabel) photoLabel.remove();
+        const sub=header.querySelector(".muted"); if(sub){ sub.textContent="Propriétaire : "+([o.lastName,o.firstName].filter(Boolean).join(" ")||"non renseigné"); const ch=document.createElement("div"); ch.className="chronic-chips"; ch.innerHTML=chipsHtml(h.id); sub.insertAdjacentElement("afterend",ch); }
+        const strong=header.querySelector("strong");
+        if(strong){ const b=document.createElement("button"); b.type="button"; b.className="pg-alert-ico"; b.setAttribute("aria-label","Éléments à mettre à jour"); strong.insertAdjacentElement("afterend",b);
+          b.addEventListener("click",e=>{ e.stopPropagation(); let bub=header.querySelector(".pg-bubble"); if(bub){ bub.remove(); return; } const al=pgHorseAlerts(h);
+            bub=document.createElement("div"); bub.className="pg-bubble"; bub.innerHTML='<div style="font-weight:700;margin-bottom:4px">À mettre à jour</div><div class="muted" style="font-size:.82rem;margin-bottom:4px"><span class="bdg bdg-alert">⚠️ alerte</span> <span class="bdg bdg-missing">ℹ️ information manquante</span></div>'+(al.map((a,i)=>'<button type="button" class="pg-bub-'+a.kind+'" data-i="'+i+'">'+(a.kind==="alert"?"⚠️ ":"ℹ️ ")+escapeHtml(a.text)+'</button>').join("")||'<div class="muted">Rien à signaler 👍</div>');
+            header.appendChild(bub); bub.querySelectorAll("button").forEach(x=>x.addEventListener("click",()=>{ const a=al[Number(x.dataset.i)]; bub.remove(); pgGoSection(h.id,a.sec,a.sub||null,a.focus||null); })); }); }
+        // Informations générales : trois sous-parties
+        const isSire=r=>/SIRE|transpondeur|Père|Mère|puce/i.test(r.textContent);
+        const secGeneral=pgSec("general","Informations générales",[
+          pgSec("gen-identity","Identité du cheval",general.filter(r=>!isSire(r)),"pg-nested",{grp:"general"}),
+          pgSec("gen-owner","Propriétaire",[ownerNode(o,h)],"pg-nested",{grp:"general"}),
+          pgSec("gen-sire","Livret SIRE",[...general.filter(isSire),sireNode(h,d,sireNote,sireStatus)],"pg-nested",{grp:"general"})]);
+        // Ration (sans texte d'aide ni libellé)
+        const rTitle=ration.querySelector(".item-name"); if(rTitle) rTitle.remove(); const rHelp=[...ration.children].find(c=>c.classList.contains("muted")); if(rHelp) rHelp.remove();
+        ration.style.cssText="margin:0;border:0;padding:0;background:transparent;box-shadow:none";
+        // Poids : profil UFC + UFC cible + pesées
+        const nTitle=nutri.querySelector(".item-name"); if(nTitle) nTitle.remove(); const wl=[...nutri.querySelectorAll("label.info-field")].find(l=>/Dernier poids estimé/.test(l.textContent)); if(wl) wl.remove();
+        nutri.style.cssText="margin:0;border:0;padding:0;background:transparent;box-shadow:none"; nutri.classList.add("pg-single");
+        const ufcHead=document.createElement("div"); ufcHead.className="iv-h"; ufcHead.innerHTML='UFC — profil du cheval <button type="button" class="info-i" aria-label="Informations sur le profil UFC">i</button>'; ufcHead.querySelector("button").addEventListener("click",()=>showNutritionProfileHelp());
+        const ufcBlock=document.createElement("div"); ufcBlock.id="ufc-block";
+        const poidsWrap=document.createElement("div"); poidsWrap.append(ufcHead,nutri,ufcBlock); const wTitle=document.createElement("div"); wTitle.className="iv-h"; wTitle.textContent="Pesées et état corporel"; poidsWrap.appendChild(wTitle); const poidsPanel=movePanel("sub-weight"); if(poidsPanel) poidsWrap.appendChild(poidsPanel);
+        const secAlim=pgSec("alim","🌾 Alimentation",[pgSec("alim-ration","Ration",[ration],"pg-nested",{grp:"alim"}),pgSec("alim-weight","⚖️ Poids",[poidsWrap],"pg-nested pg-single",{grp:"alim"})]);
+        // Carnet de santé
+        const bar=document.createElement("div"); bar.className="iv-bar"; bar.innerHTML='<div class="muted" style="flex:1;font-size:.9rem">Intervenants, vaccins, vermifuges et protocoles de <strong>'+escapeHtml(h.name)+'</strong>.</div><button type="button" class="plus-mini" id="btn-add-intervenant" aria-label="Ajouter un intervenant" title="Ajouter un intervenant">+</button>';
+        const ap=addPanel(h.id); bar.querySelector("#btn-add-intervenant").addEventListener("click",()=>ap.classList.toggle("hidden"));
+        const vacc=movePanel("sub-vaccines"), deworm=movePanel("sub-deworm"), proto=movePanel("sub-protocols");
+        const ivs=pgProvEntries(h.id).map(([k,p])=>pgSec("carnet-iv-"+k,(p.icon||"🧑‍⚕️")+" "+p.label,[ivBody(h.id,k)],"pg-nested",{grp:"carnet"}));
+        const secCarnet=pgSec("carnet","🩺 Carnet de santé",[bar,ap,pgSec("carnet-chronic","Affections chroniques",[chronicNode(h.id)],"pg-nested",{grp:"carnet"}),pgSec("carnet-vaccines","💉 Vaccins",[vacc],"pg-nested",{grp:"carnet"}),pgSec("carnet-deworm","🪱 Vermifuges",[deworm],"pg-nested",{grp:"carnet"}),pgSec("carnet-protocols","📋 Protocoles de soins",[proto],"pg-nested",{grp:"carnet"}),...ivs]);
+        const secNotes=pgSec("notes","Notes",[notes]);
+        const lab=actions.querySelector("label"); if(lab) lab.remove(); const pdf=document.createElement("button"); pdf.type="button"; pdf.className="btn btn-secondary"; pdf.textContent="📄 Exporter en PDF"; pdf.addEventListener("click",()=>pgExportPdf(h.id)); actions.appendChild(pdf);
+        host.innerHTML=""; host.className="pg-fiche"; host.append(header,secGeneral,secAlim,secCarnet,secNotes,actions);
+        pgSetMounted(true);
+        ["vaccines-horse-tabs","deworm-horse-tabs","weight-horse-tabs"].forEach(id=>{ const e=$(id); if(e) e.style.display="none"; });
+        activeVaccineHorse=h.id; activeDewormHorse=h.id; activeWeightHorse=h.id; activeHealthHorse=h.id;
+        const pf=$("protocol-horse-filter"); if(pf){ pf.value=h.id; pf.style.display="none"; }
+        try{ renderAllCare(); renderWeight(); renderProtocolList(); renderHorseRationEditor(); pgRefreshUfcBlock(); }catch(e){ console.error("Carnet",e); }
+        try{ pgRefreshBadges(); pgFieldIcons(pgHorseAlerts(h)); }catch(e){}
+      };
+
+      /* ---------- Liste Mes chevaux : affections chroniques en plus ---------- */
+      const _rmh=renderMyHorses; renderMyHorses=function(){ _rmh(); try{ document.querySelectorAll("#my-horses-list .mc-card").forEach(card=>{ const m=/openHorseSheet\('([^']+)'\)/.exec(card.getAttribute("onclick")||""); if(!m) return; const h=state.horses.find(x=>escapeAttr(x.id)===m[1]); if(!h) return; const chips=chipsHtml(h.id); if(chips){ const box=card.querySelector(".muted:last-of-type"); if(box) box.insertAdjacentHTML("afterend",'<div class="chronic-chips">'+chips+'</div>'); } }); }catch(e){ console.error(e); } };
+
+      /* ---------- Export PDF (fiche complète) ---------- */
+      window.pgExportPdf=function(hid){
+        const h=state.horses.find(x=>x.id===hid); if(!h) return; const d=state.horseProfiles[hid]||{}, o=d.owner||{}, e=escapeHtml, fr=x=>x?formatDateFR(x):"—";
+        const row=(k,v)=>'<tr><th>'+e(k)+'</th><td>'+(v===undefined||v===null||v===""?"—":e(String(v)))+'</td></tr>';
+        const rs=[...((state.weightRecords&&state.weightRecords[hid])||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||"")), w=rs.length?getEstimatedWeightRecord(rs[0]):null, tg=pgUfcTarget(h), r=calculateHorseRation(hid);
+        const rationRows=(Array.isArray(d.ration)?d.ration:[]).filter(l=>num(l.qty)>0).map(l=>{ const f=state.foods.find(x=>x.id===l.foodId); if(!f) return ""; const oil=isOilFood(f), s=pgSlotsOf(l), fm=v=>oil?Math.round(v*1000)+" mL":f2(v)+" kg"; return '<tr><td>'+e(f.name)+'</td><td>'+fm(s.am)+'</td><td>'+fm(s.noon)+'</td><td>'+fm(s.pm)+'</td><td>'+fm(num(l.qty))+'</td></tr>'; }).join("");
+        const care=(key,label)=>((state[key]&&state[key][hid])||[]).map(c=>{ const nx=c.lastDate&&c.intervalDays?(function(){ const dd=new Date(c.lastDate+"T12:00:00"); dd.setDate(dd.getDate()+Number(c.intervalDays)); return dd.toISOString().slice(0,10); })():""; return '<tr><td>'+e(c.label||label)+'</td><td>'+fr(c.lastDate)+'</td><td>'+fr(nx)+'</td></tr>'; }).join("")||'<tr><td colspan="3">Aucun enregistrement</td></tr>';
+        const contacts=((state.practitionerContacts&&state.practitionerContacts[hid])||[]);
+        const visits=pgProvEntries(hid).map(([k,p])=>{ const cs=contacts.filter(c=>fw(c.type)===fw(p.label)); return '<h3>'+e(p.label)+'</h3>'+(cs.length?'<p>'+cs.map(c=>e([c.firstName,c.name].filter(Boolean).join(" "))+(c.phone?" · "+e(c.phone):"")+(c.email?" · "+e(c.email):"")).join("<br>")+'</p>':"")+'<p>Prochain rendez-vous réservé : '+fr(p.appointmentDate)+' · Fréquence : '+(p.intervalWeeks>0?p.intervalWeeks+" semaines":"ponctuel")+'</p>'+((p.visits||[]).length?'<ul>'+[...p.visits].sort((a,b)=>b.date.localeCompare(a.date)).map(v=>'<li>'+fr(v.date)+(v.provider?" — "+e(v.provider):"")+(v.details?" : "+e(v.details):"")+'</li>').join("")+'</ul>':'<p>Aucune venue enregistrée.</p>'); }).join("");
+        const weights=rs.slice(0,12).map(x=>'<tr><td>'+fr(x.date)+'</td><td>'+(getEstimatedWeightRecord(x)?getEstimatedWeightRecord(x).toFixed(1)+" kg":"—")+'</td><td>'+(x.bodyConditionScore!==undefined&&x.bodyConditionScore!==null&&x.bodyConditionScore!==""?x.bodyConditionScore+"/5":"—")+'</td></tr>').join("")||'<tr><td colspan="3">Aucune pesée</td></tr>';
+        const protos=(state.protocols||[]).filter(p=>p.horseId===hid).map(p=>'<h3>'+e(p.problem)+'</h3><ol>'+(p.steps||[]).map(st=>'<li>'+e(st.product||"")+(st.comments?" — "+e(st.comments):"")+'</li>').join("")+'</ol>').join("")||"<p>Aucun protocole.</p>";
+        const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche – '+e(h.name)+'</title><style>@page{size:A4;margin:14mm}body{font-family:Arial,Helvetica,sans-serif;color:#1f2937;font-size:12px}h1{color:#1e3a2f;margin:0}h2{color:#1e3a2f;border-bottom:2px solid #1e3a2f;padding-bottom:3px;margin-top:18px}h3{margin:10px 0 2px}table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border:1px solid #d1d5db;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef3ef;width:34%}.head{display:flex;gap:14px;align-items:center}.head img{width:110px;height:110px;object-fit:cover;border-radius:10px}.pg{page-break-before:always}.pg img{max-width:100%}</style></head><body>'
+          +'<div class="head">'+(d.photoData?'<img src="'+d.photoData+'" alt="">':"")+'<div><h1>'+e(h.name)+'</h1><div>Fiche cheval – PONY GEST – éditée le '+fr(todayISO(0))+'</div><div>Propriétaire : '+e([o.lastName,o.firstName].filter(Boolean).join(" ")||"non renseigné")+'</div><div>Affections chroniques : '+e((pgChronicOf(hid).conditions.map(id=>(PG_CHRONIC.find(x=>x[0]===id)||[id,id])[1]).concat((pgChronicOf(hid).other||"").trim()?[pgChronicOf(hid).other.trim()]:[])).join(", ")||"aucune")+'</div></div></div>'
+          +'<h2>Informations générales</h2><table>'+row("Nom usuel",d.callName)+row("Race",d.breed)+row("Sexe",d.sex)+row("Date de naissance",d.birthDate?formatDateFR(d.birthDate):"")+row("Hauteur au garrot (cm)",d.heightAtWithers)+row("N° SIRE",d.sireNumber)+row("N° transpondeur",d.chipNumber)+row("Père",d.father)+row("Mère",d.mother)+'</table>'
+          +'<h2>Propriétaire</h2><table>'+row("Nom",o.lastName)+row("Prénom",o.firstName)+row("Adresse",[o.address,o.postalCode,o.city].filter(Boolean).join(", "))+row("Téléphone",o.phone)+row("E-mail",o.email)+row("Commentaire",o.comment)+'</table>'
+          +'<h2>Alimentation</h2><table>'+row("Poids (dernière pesée)",w?w.toFixed(1)+" kg ("+fr(rs[0].date)+")":"Aucune pesée")+row("UFC cible",tg.ok?f2(tg.value)+" UFC/j":"non calculable")+row("Apport calculé",r.total.toFixed(2)+" UFC/j")+'</table><table><tr><th></th><th>Matin</th><th>Midi</th><th>Soir</th><th>Total / jour</th></tr>'+(rationRows||'<tr><td colspan="5">Aucun aliment</td></tr>')+'</table>'
+          +'<h2>Carnet de santé</h2><h3>Vaccins</h3><table><tr><th>Vaccin</th><th>Dernier</th><th>Prochain</th></tr>'+care("vaccines","Vaccin")+'</table><h3>Vermifuges</h3><table><tr><th>Vermifuge</th><th>Dernier</th><th>Prochain</th></tr>'+care("dewormings","Vermifuge")+'</table>'+visits+'<h3>Pesées récentes</h3><table><tr><th>Date</th><th>Poids</th><th>État corporel</th></tr>'+weights+'</table><h3>Protocoles de soins</h3>'+protos
+          +'<h2>Notes</h2><p>'+e(d.notes||"—")+'</p>'+(Array.isArray(d.sirePages)&&d.sirePages.length?d.sirePages.map((p,i)=>'<div class="pg"><h2>Livret SIRE – page '+(i+1)+'</h2><img src="'+p+'" alt=""></div>').join(""):"")
+          +'<script>window.onload=function(){setTimeout(function(){window.print()},500)}<\/script></body></html>';
+        const url=URL.createObjectURL(new Blob([html],{type:"text/html"})); const w2=window.open(url,"_blank"); if(!w2){ location.href=url; } setTimeout(()=>URL.revokeObjectURL(url),120000);
+      };
+
+      /* ---------- Résumé des rendez-vous dans Alertes (par cheval) ---------- */
+      const _rawAl9=renderAlertsAndWeather; renderAlertsAndWeather=function(){ _rawAl9.apply(this,arguments); try{ pgRenderRdv2(); }catch(e){ console.error(e); } };
+      const _rs9=renderStructure; renderStructure=function(){ _rs9(); try{ pgFlagGlobalFields(); }catch(e){} };
+      document.addEventListener("input",e=>{ if(e.target&&(e.target.id==="structure-city"||e.target.id==="structure-postal")){ try{ pgFlagGlobalFields(); }catch(err){} } },true);
+      try{ renderMyHorses(); renderAllCare(); renderFoods(); }catch(e){ console.error("Démarrage",e); }
     })();
 
 </script>
