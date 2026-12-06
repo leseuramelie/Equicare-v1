@@ -1208,6 +1208,85 @@ details[data-sec="gen-sire"] .pg-sire{display:none}
 .item-top>div{min-width:0}
 .item-top>.badge,.item-top>span.badge{flex:0 1 auto;max-width:45%}
 
+
+/* ===== Cahier des charges : mise en page ===== */
+/* 1 · sous-sections à la même largeur que la section parente */
+.pg-sec .pg-sec,.pg-sec-body>details,.pg-sec-body>.sub-section,.wx3-sec,.wx3-cfg{margin-left:0!important;margin-right:0!important;width:100%;box-sizing:border-box}
+/* 2 · beige foncé = section, beige clair = sous-section */
+details.pg-sec>summary,.wx3-sec>summary{background:#e4d6b9;color:#3b2f1a;border-radius:12px;padding:12px 14px;font-weight:700;cursor:pointer}
+details.pg-sec details.pg-sec>summary,.wx3-sec .wx3-sec>summary,.wx3-cfg>h4{background:#f6efdf;color:#3b2f1a}
+details.pg-sec details.pg-sec,.wx3-sec .wx3-sec{background:#fbf7ec;border-radius:12px}
+.wx3-sec{margin:10px 0;border:1px solid #d8c9a8;border-radius:12px;background:#fbf7ec}
+.wx3-sec>.pg-sec-body{padding:10px 8px}
+summary,.wx3-cfg>h4{scroll-margin-top:70px}
+/* 7 · Stock : pharmacie dans l'onglet */
+#sub-pharmacy.health-subpanel{display:block!important}
+/* 8 · activité intégrée à la fiche cheval */
+#wx3-activity #activities-horse-tabs{display:none}
+#wx3-activity .card-header{display:none}
+/* 27 · seuils d'alerte par thème */
+.wx3-cfg{border:1px solid #d8c9a8;border-radius:12px;margin:8px 0;background:#fbf7ec;overflow:hidden}
+.wx3-cfg>h4{margin:0;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.wx3-cfg>h4::after{content:"▾";transition:transform .2s}
+.wx3-cfg.open>h4::after{transform:rotate(180deg)}
+.wx3-cfg:not(.open)>*:not(h4){display:none!important}
+.wx3-cfg.open>*:not(h4){margin:8px 12px}
+/* 6 · Paramètres : seules Structure et Seuils restent accessibles via la roue */
+body.wx3-settings [data-info-sub="info-horses"],body.wx3-settings [data-info-sub="info-contacts"]{display:none!important}
+
+/* ===== Météo unifiée (22–27) ===== */
+#weather-card>.wx3-old{display:none!important}
+#tab-alerts>.card>.card-header{display:none}
+#wx3-weather{border-radius:14px;padding:14px;color:#fff;margin-top:8px}
+#wx3-weather.lv0{background:#15803d}#wx3-weather.lv1{background:#b7791f}#wx3-weather.lv2{background:#b91c1c}
+#wx3-weather h3{margin:0 0 4px;font-size:1.05rem}
+#wx3-weather .wx3-now{font-size:1.9rem;font-weight:800}
+#wx3-weather ul{list-style:none;margin:8px 0;padding:0}
+#wx3-weather li{padding:7px 0;border-top:1px solid rgba(255,255,255,.28);line-height:1.5}
+#wx3-weather li b{display:block}
+#wx3-weather .wx3-ic{margin-left:6px;white-space:nowrap}
+#wx3-weather .wx3-ic svg{vertical-align:-3px}
+#wx3-weather button{background:rgba(255,255,255,.95);color:#1d241f;border:0;border-radius:10px;padding:10px 14px;font-weight:700;width:100%;margin-top:6px}
+.wx3-ov{position:fixed;inset:0;z-index:9999;background:#faf8f4;overflow:auto;padding:56px 14px 90px}
+.wx3-ov .wx3-x{position:fixed;top:10px;right:12px;width:40px;height:40px;border-radius:20px;border:0;background:#e4d6b9;font-size:1.6rem;line-height:1}
+.wx3-ov h3{margin:16px 0 6px}
+.wx3-ov table{width:100%;border-collapse:collapse;font-size:.88rem}
+.wx3-ov td,.wx3-ov th{padding:6px 4px;border-bottom:1px solid #e2ddd3;text-align:left}
+.wx3-ov .al{padding:10px;border-radius:10px;margin:8px 0;background:#fee2e2}.wx3-ov .al.ok{background:#dcfce7}
+
+/* ===== Budget : histogramme segmenté (28–30) ===== */
+#tab-budget>.card>.form-row{flex-direction:column;align-items:stretch;gap:6px}
+#tab-budget>.card>.form-row select,#tab-budget>.card>.form-row input[type=date]{width:100%}
+.wx3-cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.wx3-bcol{min-width:0}
+.wx3-bsel{display:flex;flex-direction:column;gap:4px}
+.wx3-bsel label{font-size:.72rem;color:var(--muted);display:block}
+.wx3-bsel select{width:100%;font-size:.82rem;padding:6px 4px}
+.wx3-btot{font-weight:800;margin:8px 0 4px;font-size:.95rem}
+.wx3-bar{display:flex;flex-direction:column;height:320px;width:100%;border-radius:12px;overflow:hidden;border:1px solid #d8c9a8}
+.wx3-seg{flex:1 0 0;min-height:30px;border:0;color:#fff;font-size:.72rem;font-weight:700;line-height:1.2;padding:2px 4px;text-align:center;display:flex;flex-direction:column;justify-content:center;cursor:pointer;overflow:hidden;border-top:1px solid rgba(255,255,255,.5)}
+.wx3-seg.on{outline:3px solid #1d241f;outline-offset:-3px}
+.wx3-bdet{margin-top:8px;font-size:.8rem}
+.wx3-bdet div{display:flex;flex-direction:column;padding:5px 0;border-bottom:1px solid #e2ddd3}
+
+/* ===== Fiche cheval (9–11) ===== */
+.wx3-dates{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.wx3-dates .info-field{width:100%}
+label.wx3-freq{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;flex-wrap:nowrap!important;min-width:0!important;white-space:nowrap}
+label.wx3-freq input{width:72px!important;min-width:0;flex:0 0 auto}
+
+/* ===== Ration / bilan nutritionnel (12–15) ===== */
+#ufc-block{display:none!important}
+.wx3-nrow{border:1px solid #e2ddd3;border-radius:10px;padding:8px 10px;margin:6px 0;background:transparent}
+.wx3-nrow.dev1{background:#fef3c7;border-color:#e8c25a}
+.wx3-nrow.dev2{background:#fee2e2;border-color:#e08a8a}
+.wx3-nt{font-weight:700;font-size:.85rem;width:100%}
+.wx3-nv{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;font-size:.95rem;gap:8px}
+.wx3-ap{text-align:left}.wx3-th{text-align:right;color:#3b2f1a}
+.wx3-ap.click,.wx3-th.click{text-decoration:underline;cursor:pointer}
+.wx3-det{font-size:.78rem;margin-top:6px;border-top:1px dashed #b9ad92;padding-top:6px;line-height:1.5}
+.wx3-det.hidden{display:none}
+.wx3-cat{margin:12px 0 4px;font-size:.88rem;color:#3b2f1a;background:#f6efdf;padding:6px 10px;border-radius:8px}
 </style>
 </head>
 <body>
@@ -1223,6 +1302,7 @@ details[data-sec="gen-sire"] .pg-sire{display:none}
       <button class="icon-btn" id="btn-refresh-weather" title="Actualiser la météo">↻</button>
       <button class="icon-btn" id="btn-export-json" title="Exporter mes données">⬇</button>
       <button class="icon-btn" id="btn-cloud-account" title="Compte et synchronisation">☁</button>
+      <button class="icon-btn" id="btn-settings" title="Paramètres (Structure, Seuils d'alerte)" aria-label="Paramètres">⚙</button>
       <button class="icon-btn" id="btn-info" title="Aide & installation">i</button>
     </div>
   </header>
@@ -1527,20 +1607,8 @@ details[data-sec="gen-sire"] .pg-sire{display:none}
       <span>Alertes</span>
     </button>
     <button class="nav-btn" data-tab="tab-foods">
-      <span class="nav-icon">🌾</span>
-      <span>Aliments</span>
-    </button>
-    <button class="nav-btn" data-tab="tab-health">
-      <span class="nav-icon">🩺</span>
-      <span>Santé</span>
-    </button>
-    <button class="nav-btn" data-tab="tab-activities">
-      <span class="nav-icon">🐎</span>
-      <span>Activités</span>
-    </button>
-    <button class="nav-btn" data-tab="tab-info">
-      <span class="nav-icon">📋</span>
-      <span>Informations</span>
+      <span class="nav-icon">📦</span>
+      <span>Stock</span>
     </button>
     <button class="nav-btn" data-tab="tab-shopping"><span class="nav-icon">🛒</span><span>Courses</span></button>
     <button class="nav-btn" data-tab="tab-budget">
@@ -7623,6 +7691,320 @@ const SUPABASE_TABLE = "equicare_user_data";
   A.schedule();
 })();
 
+</script>
+
+<script>
+/* ===== Cahier des charges : modules d'intégration ===== */
+(function(){
+  const $=id=>document.getElementById(id), qa=(x,r)=>Array.from((r||document).querySelectorAll(x));
+  // 6 · roue crantée -> Structure / Seuils d'alerte
+  const _st=window.switchTab;
+  window.switchTab=function(t,k){ if(!window.__wx3Gear) document.body.classList.remove("wx3-settings"); window.__wx3Gear=false; return _st.apply(this,arguments); };
+  $("btn-settings").addEventListener("click",()=>{
+    window.__wx3Gear=true; window.switchTab("tab-info"); document.body.classList.add("wx3-settings");
+    const b=document.querySelector('[data-info-sub="info-structure"]'); if(b) b.click();
+  });
+  // accordéon générique : une seule section ouverte à la fois
+  function mk(title){
+    const d=document.createElement("details"); d.className="pg-sec wx3-sec";
+    const s=document.createElement("summary"); s.textContent=title; d.appendChild(s);
+    const b=document.createElement("div"); b.className="pg-sec-body"; d.appendChild(b); return d;
+  }
+  // 7 · onglet Stock = Alimentation + Pharmacie
+  try{
+    const card=$("tab-foods").querySelector(".card"), t=card.querySelector(".card-title"); if(t) t.textContent="Stock";
+    const dA=mk("🌾 Alimentation"), dP=mk("🩹 Pharmacie"); dA.open=true;
+    ["add-food-form","foods-quick-nav","foods-list"].forEach(id=>{const n=$(id); if(n) dA.lastChild.appendChild(n);});
+    const ph=$("sub-pharmacy"); if(ph){ ph.classList.remove("hidden"); dP.lastChild.appendChild(ph); }
+    card.append(dA,dP);
+    [dA,dP].forEach(d=>d.addEventListener("toggle",()=>{ if(d.open) [dA,dP].forEach(o=>{ if(o!==d) o.open=false; }); }));
+  }catch(e){console.warn("Stock",e);}
+  // 8 · Activité dans la fiche cheval, sous « Carnet de santé »
+  const actSec=mk("🐎 Activité"); actSec.id="wx3-activity";
+  try{
+    const ac=$("tab-activities").querySelector(".card");
+    Array.from(ac.children).forEach(n=>actSec.lastChild.appendChild(n));
+    actSec.addEventListener("toggle",()=>{ if(actSec.open){ try{ if(typeof activeInfoHorse!=="undefined"&&activeInfoHorse) selectActivityHorse(activeInfoHorse); renderActivities(); }catch(e){} } });
+  }catch(e){console.warn("Activité",e);}
+  function placeActivity(){
+    const carnet=qa("details.pg-sec").find(d=>{const s=d.querySelector(":scope>summary"); return s&&/carnet de sant/i.test(s.textContent);});
+    if(carnet&&carnet.nextElementSibling!==actSec) carnet.after(actSec);
+  }
+  // 27 · seuils d'alerte : sous-sections cliquables par thème
+  function cfgGroups(){
+    qa("#info-alert-settings .cfg-group").forEach(g=>{
+      if(g.dataset.wx3) return; g.dataset.wx3="1"; g.classList.add("wx3-cfg");
+      const h=g.querySelector("h4"); if(!h) return;
+      h.addEventListener("click",()=>{
+        const open=!g.classList.contains("open");
+        qa("#info-alert-settings .wx3-cfg").forEach(x=>x.classList.remove("open"));
+        g.classList.toggle("open",open);
+        if(open) setTimeout(()=>h.scrollIntoView({behavior:"smooth",block:"start"}),60);
+      });
+    });
+  }
+  let tm=null; const run=()=>{ clearTimeout(tm); tm=setTimeout(()=>{ placeActivity(); cfgGroups(); },120); };
+  new MutationObserver(run).observe(document.body,{childList:true,subtree:true}); run();
+})();
+</script>
+
+<script>
+/* ===== Météo unifiée : encart, icônes graduées, prévisions, seuils ===== */
+(function(){
+  const $=id=>document.getElementById(id);
+  const C=(k,d)=>{ const v=state.config&&state.config[k]; return (v===undefined||v===null||v==="")?d:Number(v); };
+  const fm=v=>Number(v).toFixed(1).replace(".",",");
+  const SOCK='<svg viewBox="0 0 24 24" width="18" height="18" aria-label="manche à air"><path d="M4 3v19" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M5 4h15l-2 4H5z" fill="#fff"/><path d="M5 8h13l-2 4H5z" fill="#ffd1d1"/><path d="M5 12h11l-2 4H5z" fill="#fff"/></svg>';
+  const IC={cold:"❄️",heat:"🌡️",wind:SOCK,rain:"💧"};
+  const icons=(k,n)=>n?'<span class="wx3-ic" title="niveau '+n+'/3">'+IC[k].repeat(n)+'</span>':"";
+  const lvl=(v,a,b,c)=>v>=c?3:v>=b?2:v>=a?1:0;
+  function slots(h){
+    const dS=C("dayStartH",10), dE=C("dayEndH",21), t0=todayISO(), t1=addDaysISO(t0,1), day=[],night=[];
+    (h.time||[]).forEach((t,i)=>{ const d=t.slice(0,10), hr=+t.slice(11,13);
+      if(d===t0&&hr>=dS&&hr<dE) day.push(i); else if((d===t0&&hr>=dE)||(d===t1&&hr<dS)) night.push(i); });
+    return {day,night,dS,dE};
+  }
+  function stats(h,ix){
+    if(!ix.length) return null; const T=ix.map(i=>+h.temperature_2m[i]), P=ix.map(i=>+h.precipitation[i]||0), G=ix.map(i=>+h.wind_gusts_10m[i]||0);
+    return {avg:T.reduce((a,b)=>a+b,0)/T.length,min:Math.min(...T),max:Math.max(...T),gust:Math.max(...G),rain:P.reduce((a,b)=>a+b,0),rainMax:Math.max(...P)};
+  }
+  function levels(st){
+    // froid : 1 flocon ≤ palier 1 (5 °C), 2 ≤ palier 2 (0 °C), 3 ≤ palier 3 (-5 °C)
+    const c1=C("coldT1",5),c2=C("coldT2",0),c3=C("coldT3",-5);
+    const cold=st.min<=c3?3:st.min<=c2?2:st.min<=c1?1:0;
+    return {cold,heat:lvl(st.max,C("heatT1",25),C("heatT2",30),C("heatT3",35)),
+      wind:lvl(st.gust,C("windG1",40),C("windG2",60),C("windG3",80)),rain:lvl(st.rainMax,C("rainM1",1),C("rainM2",4),C("rainM3",8))};
+  }
+  function render(){
+    const host=$("wx3-weather"); if(!host) return;
+    if(typeof weatherData==="undefined"||!weatherData||!weatherData.hourly){ host.className=""; host.innerHTML='<div class="muted">Chargement de la météo…</div>'; return; }
+    const h=weatherData.hourly, sl=slots(h), cur=weatherData.current||{}; let worst=0, rows="";
+    [["Journée "+sl.dS+"h–"+sl.dE+"h",sl.day],["Nuit/matin "+sl.dE+"h–"+sl.dS+"h",sl.night]].forEach(([name,ix])=>{
+      const st=stats(h,ix); if(!st) return; const L=levels(st); worst=Math.max(worst,L.cold,L.heat,L.wind,L.rain);
+      rows+='<li><b>'+name+'</b>Température moyenne : '+fm(st.avg)+' °C'+icons("cold",L.cold)+icons("heat",L.heat)+
+        '<br>Mini / maxi : '+fm(st.min)+' / '+fm(st.max)+' °C'+
+        '<br>Vent (rafales max) : '+Math.round(st.gust)+' km/h'+icons("wind",L.wind)+
+        '<br>Pluie : '+fm(st.rain)+' mm'+icons("rain",L.rain)+'</li>';
+    });
+    const uv=weatherData.daily&&weatherData.daily.uv_index_max?weatherData.daily.uv_index_max[0]:null;
+    host.className=worst>=3?"lv2":worst>=1?"lv1":"lv0";
+    host.innerHTML='<h3>Météo &amp; équipement</h3><div class="wx3-now">'+Math.round(cur.temperature_2m)+' °C</div><div>'+escapeHtml(weatherCodeLabel(cur.weather_code))+
+      ' · vent '+Math.round(cur.wind_speed_10m||0)+' km/h</div><ul>'+rows+(uv!=null?'<li><b>Indice UV max</b>'+fm(uv)+'</li>':'')+'</ul><button type="button" id="wx3-fc">Voir les prévisions météo</button>';
+    $("wx3-fc").onclick=forecast;
+  }
+  function forecast(){
+    const h=weatherData.hourly, d=weatherData.daily, now=new Date(), nowKey=todayISO()+"T"+String(now.getHours()).padStart(2,"0");
+    let start=h.time.findIndex(t=>t>=nowKey); if(start<0) start=0;
+    let hr='<table><tr><th>Heure</th><th>°C</th><th>Pluie</th><th>Rafales</th></tr>';
+    for(let i=start;i<Math.min(start+12,h.time.length);i++) hr+='<tr><td>'+h.time[i].slice(11,16)+'</td><td>'+fm(h.temperature_2m[i])+'</td><td>'+fm(h.precipitation[i])+' mm</td><td>'+Math.round(h.wind_gusts_10m[i])+' km/h</td></tr>';
+    hr+='</table>';
+    let dy='<table><tr><th>Jour</th><th>Min / Max</th><th>Pluie</th><th>Rafales</th></tr>', wd=[],rd=[];
+    (d.time||[]).forEach((t,i)=>{ const n=new Date(t+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit"});
+      dy+='<tr><td>'+n+'</td><td>'+Math.round(d.temperature_2m_min[i])+' / '+Math.round(d.temperature_2m_max[i])+' °C</td><td>'+fm(d.precipitation_sum[i])+' mm</td><td>'+Math.round(d.wind_gusts_10m_max[i])+' km/h</td></tr>';
+      if(d.wind_gusts_10m_max[i]>=60||d.wind_speed_10m_max[i]>=40) wd.push(n+' : rafales '+Math.round(d.wind_gusts_10m_max[i])+' km/h');
+      if(d.precipitation_sum[i]>=20) rd.push(n+' : '+fm(d.precipitation_sum[i])+' mm'); });
+    dy+='</table>';
+    const ov=document.createElement("div"); ov.className="wx3-ov";
+    ov.innerHTML='<button class="wx3-x" aria-label="Fermer">×</button><h2>Prévisions météo</h2><h3>Prochaines heures</h3>'+hr+'<h3>7 jours</h3>'+dy+
+      '<h3>Alertes sur 7 jours</h3><div class="al'+(wd.length?'':' ok')+'">'+(wd.length?'⚠️ <b>Fortes rafales</b><br>'+wd.join('<br>'):'✓ Aucune forte rafale prévue')+'</div>'+
+      '<div class="al'+(rd.length?'':' ok')+'">'+(rd.length?'🌧️ <b>Fortes averses</b><br>'+rd.join('<br>'):'✓ Aucune forte averse prévue')+'</div>';
+    ov.querySelector(".wx3-x").onclick=()=>ov.remove(); document.body.appendChild(ov);
+  }
+  // injection dans la carte météo principale
+  const wc=$("weather-card"); if(wc){ const box=document.createElement("div"); box.id="wx3-weather"; wc.appendChild(box); }
+  function tidy(){
+    const wc=$("weather-card"); if(wc) Array.from(wc.children).forEach(c=>{ if(!c.classList.contains("card-header")&&c.id!=="wx3-weather") c.classList.add("wx3-old"); });
+    document.querySelectorAll(".status-dashboard > *").forEach(c=>{ if(/Météo\s*&\s*équipement/.test(c.textContent.slice(0,60))) c.style.display="none"; });
+  }
+  // 27 · thèmes de seuils
+  const GR=[["🕐 Plages horaires",[["dayStartH","Début de journée (h)",10],["dayEndH","Fin de journée (h)",21]]],
+    ["❄️ Froid — flocons",[["coldT1","1 flocon si ≤ (°C)",5],["coldT2","2 flocons si ≤ (°C)",0],["coldT3","3 flocons si ≤ (°C)",-5]]],
+    ["🌡️ Chaleur — thermomètres",[["heatT1","1 thermomètre si ≥ (°C)",25],["heatT2","2 thermomètres si ≥ (°C)",30],["heatT3","3 thermomètres si ≥ (°C)",35]]],
+    ["🌬️ Vent — manches à air",[["windG1","1 manche si rafales ≥ (km/h)",40],["windG2","2 manches si ≥ (km/h)",60],["windG3","3 manches si ≥ (km/h)",80]]],
+    ["💧 Pluie — gouttes",[["rainM1","1 goutte si ≥ (mm/h)",1],["rainM2","2 gouttes si ≥ (mm/h)",4],["rainM3","3 gouttes si ≥ (mm/h)",8]]]];
+  function settings(){
+    const host=document.querySelector("#info-alert-settings .sub-section"); if(!host||host.dataset.wx3w) return; host.dataset.wx3w="1";
+    GR.forEach(([t,f])=>{ const g=document.createElement("div"); g.className="cfg-group"; g.innerHTML="<h4>"+t+"</h4>"+f.map(([k,l,d])=>'<div class="form-row"><label class="muted">'+l+' : <input type="number" data-k="'+k+'" value="'+C(k,d)+'" style="width:80px"></label></div>').join("");
+      g.querySelectorAll("input").forEach(inp=>inp.addEventListener("change",()=>{ state.config[inp.dataset.k]=parseFloat(inp.value); saveState(); render(); })); host.insertBefore(g,host.querySelector(".cfg-group")); });
+  }
+  let last=0; setInterval(()=>{ settings(); tidy(); if(window.__weatherAt!==last){ last=window.__weatherAt; render(); } },1200);
+  document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest(".nav-btn")) setTimeout(render,200); });
+  render();
+})();
+</script>
+
+<script>
+/* ===== Budget : histogrammes segmentés comparables + sections repliées ===== */
+(function(){
+  const $=id=>document.getElementById(id), COL=["#1e3a2f","#b45309","#1d4ed8","#4f8a68","#b91c1c","#7c3aed","#0e7490","#9ca3af"];
+  const MO=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+  const sel={L:{y:new Date().getFullYear(),mo:"all",hid:"all",cat:null},R:{y:new Date().getFullYear()-1,mo:"all",hid:"all",cat:null}};
+  function entries(){
+    const out=[];
+    (state.foods||[]).forEach(f=>(f.purchases||[]).forEach(p=>{ if(Number(p.totalPrice||0)>0) out.push({date:p.date||"",cat:p.budgetCategory||"Alimentation",name:f.name,price:Number(p.totalPrice),allocation:p.allocation||{},kind:"food"}); }));
+    (state.pharmacy||[]).forEach(p=>{ if(Number(p.price||0)>0) out.push({date:p.purchaseDate||p.expiryDate||"",cat:p.budgetCategory||"Pharmacie",name:p.name,price:Number(p.price),horseId:p.horseId||"shared",kind:"pharma"}); });
+    const seen=new Map(), hv=state.healthVisits||{};
+    Object.keys(hv).filter(k=>k!=="shared").forEach(o=>Object.values(hv[o]||{}).forEach(pr=>(pr&&pr.visits||[]).forEach(v=>{
+      if(!(Number(v.price||0)>0)) return; const k=v.id||(v.date+"|"+(v.provider||"")+"|"+v.price);
+      if(!seen.has(k)) seen.set(k,{date:v.date||"",cat:v.budgetCategory||pr.label||"Soins vétérinaires",name:v.provider||pr.label||"Visite",price:Number(v.price),horseId:o,kind:"visit"}); })));
+    return out.concat([...seen.values()]);
+  }
+  function amount(e,hid){
+    if(hid==="all") return e.price;
+    if(e.kind==="food") return e.price*(Number((e.allocation||{})[hid]??0)/100);
+    if(e.horseId===hid) return e.price; if(e.horseId==="shared") return e.price/(state.horses.length||1); return 0;
+  }
+  const eur=v=>v.toFixed(2).replace(".",",")+" €";
+  function drawCol(col,side,all){
+    const S=sel[side], years=[...new Set([new Date().getFullYear(),new Date().getFullYear()-1,...all.map(e=>+e.date.slice(0,4)).filter(Boolean)])].sort((a,b)=>b-a);
+    const rows=all.filter(e=>+e.date.slice(0,4)===+S.y&&(S.mo==="all"||e.date.slice(5,7)===S.mo)).map(e=>({...e,a:amount(e,S.hid)})).filter(r=>r.a>0);
+    const total=rows.reduce((a,r)=>a+r.a,0);
+    const cats=[...new Set(rows.map(r=>r.cat))].map(c=>({c,t:rows.filter(r=>r.cat===c).reduce((a,r)=>a+r.a,0)})).sort((a,b)=>b.t-a.t);
+    if(S.cat&&!cats.some(c=>c.c===S.cat)) S.cat=null;
+    const opt=(v,l,cur)=>'<option value="'+escapeAttr(String(v))+'"'+(String(v)===String(cur)?" selected":"")+'>'+escapeHtml(l)+'</option>';
+    col.innerHTML='<div class="wx3-bsel"><label>Année<select data-f="y">'+years.map(y=>opt(y,y,S.y)).join("")+'</select></label>'+
+      '<label>Mois<select data-f="mo">'+opt("all","Toute l’année",S.mo)+MO.map((m,i)=>opt(String(i+1).padStart(2,"0"),m,S.mo)).join("")+'</select></label>'+
+      '<label>Cheval<select data-f="hid">'+opt("all","Tous",S.hid)+(state.horses||[]).map(h=>opt(h.id,h.name,S.hid)).join("")+'</select></label></div>'+
+      '<div class="wx3-btot">Total : '+eur(total)+'</div>'+
+      (cats.length?'<div class="wx3-bar">'+cats.map((c,i)=>'<button type="button" class="wx3-seg'+(S.cat===c.c?" on":"")+'" data-c="'+escapeAttr(c.c)+'" style="flex-grow:'+c.t+';background:'+COL[i%COL.length]+'"><span>'+escapeHtml(c.c)+'</span><span>'+eur(c.t)+'</span></button>').join("")+'</div>':'<div class="muted">Aucune dépense sur cette période.</div>')+
+      '<div class="wx3-bdet">'+(S.cat?'<b>'+escapeHtml(S.cat)+'</b>'+rows.filter(r=>r.cat===S.cat).sort((a,b)=>b.date.localeCompare(a.date)).map(r=>'<div><span>'+formatDateFR(r.date)+'</span><span>'+escapeHtml(r.name)+'</span><strong>'+eur(r.a)+'</strong></div>').join(""):(cats.length?'<span class="muted">Touche un segment pour voir le détail.</span>':""))+'</div>';
+    col.querySelectorAll("select").forEach(el=>el.addEventListener("change",()=>{ S[el.dataset.f]=el.value; S.cat=null; drawCol(col,side,all); }));
+    col.querySelectorAll(".wx3-seg").forEach(b=>b.addEventListener("click",()=>{ S.cat=(S.cat===b.dataset.c)?null:b.dataset.c; drawCol(col,side,all); }));
+  }
+  function mkSec(title){
+    const d=document.createElement("details"); d.className="pg-sec wx3-sec";
+    const sm=document.createElement("summary"); sm.textContent=title; d.appendChild(sm);
+    const b=document.createElement("div"); b.className="pg-sec-body"; d.appendChild(b); return d;
+  }
+  function transform(){
+    const host=$("budget-content"); if(!host||host.querySelector("#wx3-bud")) return;
+    if(!host.querySelector("h3")&&!host.querySelector(".budget-kpis")) return;
+    const groups=[]; let cur=null;
+    Array.from(host.children).forEach(k=>{ if(k.tagName==="H3"){ cur={h:k,n:[]}; groups.push(cur); } else if(cur) cur.n.push(k); });
+    groups.forEach(g=>{
+      const t=g.h.textContent;
+      if(/Répartition/i.test(t)){ g.h.remove(); g.n.forEach(n=>n.remove()); return; }          // 28 · ancien graphique
+      const d=mkSec(t.replace(/^Détail des dépenses$/,"Détail des dépenses et catégories")); d.open=false;   // 28/30 · sections repliées
+      g.h.replaceWith(d); g.n.forEach(n=>d.lastChild.appendChild(n));
+    });
+    const wrap=document.createElement("div"); wrap.id="wx3-bud"; wrap.className="wx3-cmp";
+    const all=entries(); ["L","R"].forEach(side=>{ const c=document.createElement("div"); c.className="wx3-bcol"; wrap.appendChild(c); drawCol(c,side,all); });
+    const first=host.querySelector(".budget-kpis"); if(first) first.after(wrap); else host.prepend(wrap);
+  }
+  const _rb=window.renderBudget; 
+  renderBudget=function(){ _rb.apply(this,arguments); try{ transform(); }catch(e){ console.error("budget",e); } };
+})();
+</script>
+
+<script>
+/* ===== Fiche cheval : dates d'arrivée/départ, Profil + Pesée, fréquences sur une ligne ===== */
+(function(){
+  const $=id=>document.getElementById(id), qa=(x,r)=>Array.from((r||document).querySelectorAll(x));
+  // 9 · dates d'arrivée et de départ dans l'identité
+  function dates(){
+    const det=document.querySelector('details[data-sec="gen-identity"]'); if(!det) return;
+    const body=det.querySelector(":scope>.pg-sec-body"); if(!body) return;
+    const hid=activeInfoHorse; let box=body.querySelector(".wx3-dates");
+    if(box&&box.dataset.h===hid) return; if(box) box.remove();
+    const d=(state.horseProfiles&&state.horseProfiles[hid])||{};
+    box=document.createElement("div"); box.className="wx3-dates"; box.dataset.h=hid;
+    box.innerHTML='<label class="info-field">Date d’arrivée à l’écurie<input type="date" data-k="arrivalDate" value="'+escapeAttr(d.arrivalDate||"")+'"></label>'+
+      '<label class="info-field">Date de départ<input type="date" data-k="departureDate" value="'+escapeAttr(d.departureDate||"")+'"></label>';
+    box.querySelectorAll("input").forEach(inp=>inp.addEventListener("change",()=>{
+      const p=state.horseProfiles[hid]||(state.horseProfiles[hid]={}); p[inp.dataset.k]=inp.value||""; saveState(); }));
+    body.appendChild(box);
+  }
+  // 10 · « Poids » scindé en « Profil » et « Pesée »
+  function split(){
+    const det=document.querySelector('details[data-sec="alim-weight"]'); if(!det||det.dataset.wx3s||!window.pgSec) return;
+    const body=det.querySelector(":scope>.pg-sec-body"); const wrap=body&&body.firstElementChild; if(!wrap) return;
+    const kids=Array.from(wrap.children), heads=kids.filter(k=>k.classList.contains("iv-h"));
+    const panel=kids.find(k=>k.id==="sub-weight"), nutri=kids.find(k=>k.classList.contains("item-card")), blk=kids.find(k=>k.id==="ufc-block");
+    if(!panel||!nutri) return; det.dataset.wx3s="1";
+    const profil=window.pgSec("weight-profil","Profil",[heads[0],nutri,blk].filter(Boolean),"pg-nested",{grp:"weightsub"});
+    const pesee=window.pgSec("weight-pesee","Pesée",[panel],"pg-nested",{grp:"weightsub"});
+    wrap.replaceChildren(profil,pesee);
+  }
+  // 11 · fréquences : « Fréquence » + champ numérique + unité sur une ligne
+  function freq(){
+    qa('details[data-sec="carnet"] label').forEach(l=>{
+      if(l.dataset.wx3f||!/^\s*Fréquence/i.test(l.textContent)) return; const inp=l.querySelector("input"); if(!inp) return; l.dataset.wx3f="1";
+      const tn=Array.from(l.childNodes).filter(n=>n.nodeType===3);
+      if(tn[0]) tn[0].textContent=tn[0].textContent.replace(/^\s*Fréquence[^<]*$/i,"Fréquence ");
+      const after=[]; let n=inp.nextSibling; while(n){ after.push(n); n=n.nextSibling; }
+      if(!after.some(x=>/semaine|jour|mois|an/i.test(x.textContent))){ const u=document.createElement("span"); u.textContent="semaines"; inp.after(u); }
+      l.classList.add("wx3-freq");
+    });
+  }
+  let tm=null; new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(()=>{ try{ dates(); split(); freq(); }catch(e){ console.error("fiche",e); } },150); }).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
+<script>
+/* ===== Bilan nutritionnel : code couleur, deux niveaux par ligne, détails au clic, 2 catégories ===== */
+(function(){
+  const $=id=>document.getElementById(id);
+  const f2=v=>Number(v).toFixed(2), fmt=(x,ratio)=>x===null||x===undefined?"":(ratio?Number(x).toFixed(2):(Math.abs(x)>=100?String(Math.round(x)):Number(x).toFixed(1)));
+  // 12 · écart hors plage : 0 = conforme (neutre), 1 = ≤ 5 % (jaune), 2 = > 5 % (rouge)
+  function dev(r){
+    if(r.ap===null||r.ap===undefined) return 0;
+    let e=0; if(r.lo!==null&&r.lo!==undefined&&r.ap<r.lo) e=(r.lo-r.ap)/(r.lo||1)*100; else if(r.hi!==null&&r.hi!==undefined&&r.ap>r.hi) e=(r.ap-r.hi)/(r.hi||1)*100;
+    return e<=1e-9?0:(e<=5?1:2);
+  }
+  function title(r){ if(r.key==="ufc") return "UFC"; const u=(r.unit||"").replace(/\/j$/,""); return r.label+(u?" ("+u+")":""); }
+  function reco(r){ const g=x=>fmt(x,r.ratio); return (r.lo!==null&&r.lo!==undefined&&r.hi!==null&&r.hi!==undefined)?g(r.lo)+" – "+g(r.hi):(r.hi!==null&&r.hi!==undefined?"≤ "+g(r.hi):"≥ "+g(r.lo)); }
+  function contrib(h,r,res){
+    if(r.key==="ufc") return res.details.filter(x=>!x.missing).map(x=>escapeHtml(x.name)+" : "+x.qty+" × MS "+x.ms+" % × "+x.ufcKg+" UFC/kg MS = <b>"+f2(x.ufc)+" UFC</b>").join("<br>")||"Aucun détail disponible.";
+    const d=state.horseProfiles[h.id]||{}, out=[];
+    (d.ration||[]).filter(l=>Number(l.qty)>0).forEach(l=>{ const f=state.foods.find(x=>x.id===l.foodId); if(!f) return; const n=f.nutrition||{};
+      const dens=isOilFood(f)?Number(n.densityKgL):1, kgMS=Number(l.qty)*(dens||0)*Number(n.msPercent||0)/100; let v=null;
+      if(r.key==="ms") v=kgMS; else if(r.key==="msFour") v=pgFoodKind(f)==="fourrage"?kgMS:0; else if(n[r.key]!==null&&n[r.key]!==undefined&&n[r.key]!=="") v=kgMS*Number(n[r.key]);
+      out.push(escapeHtml(f.name)+" : "+(v===null?"<i>valeur manquante</i>":"<b>"+fmt(v)+" "+escapeHtml((r.unit||"").replace(/\/j$/," /j"))+"</b>")); });
+    return out.join("<br>")||"Aucun détail disponible.";
+  }
+  function targetDetail(r){
+    if(!r.ok) return "Données manquantes : "+r.missing.map(m=>escapeHtml(m.text)).join(", ");
+    return "UFC entretien = 4,1 × ("+Number(r.PV).toFixed(0)+" / 500)^0,75 = "+f2(r.ent)+"<br>Coefficient de type = "+r.kType+" · Travail = +"+f2(r.tw)+" × entretien · Physiologie = +"+f2(r.phys)+" × entretien<br>Note d’état corporel : "+(r.nec?r.nec+" → ×"+r.kNec:"non renseignée (×1)")+"<br>UFC cible = (entretien × type + travail + physiologie) × NEC = <b>"+f2(r.value)+" UFC/j</b>"+(r.physNote?"<br>ℹ️ "+escapeHtml(r.physNote):"");
+  }
+  function row(h,r,res,tgt,apOverride,thOverride){
+    const el=document.createElement("div"), d=dev(r); el.className="wx3-nrow dev"+d;
+    const ap=apOverride!==undefined?apOverride:r.ap, clickAp=r.ap!==null&&r.ap!==undefined&&!r.ratio&&!/^(sugar|fat|starchMeal|conc)$/.test(r.key);
+    const ico=r.status==="missing"?' <span title="Valeur manquante">ℹ️</span>':"";
+    el.innerHTML='<div class="wx3-nt">'+escapeHtml(title(r))+ico+'</div><div class="wx3-nv"><span class="wx3-ap'+(clickAp?" click":"")+'">'+(ap===null||ap===undefined?"—":fmt(ap,r.ratio))+'</span><span class="wx3-th'+(r.key==="ufc"?" click":"")+'">'+(thOverride!==undefined?thOverride:reco(r))+'</span></div><div class="wx3-det hidden"></div>';
+    const det=el.querySelector(".wx3-det"); let cur=null;
+    const show=(k,html)=>{ if(cur===k){ det.classList.add("hidden"); cur=null; return; } cur=k; det.innerHTML=html; det.classList.remove("hidden"); };
+    if(clickAp) el.querySelector(".wx3-ap").addEventListener("click",()=>show("ap",'<b>Contribution par aliment</b><br>'+contrib(h,r,res)));
+    if(r.key==="ufc") el.querySelector(".wx3-th").addEventListener("click",()=>show("th","<b>Calcul de l’UFC cible</b><br>"+targetDetail(tgt)));
+    return el;
+  }
+  function upgrade(){
+    const host=$("horse-ration-summary"); if(!host||host.dataset.wx3===String(host.innerHTML.length)&&host.querySelector(".wx3-ufc")) return;
+    const h=state.horses.find(x=>x.id===activeInfoHorse); if(!h) return;
+    const B=pgBilan(h), tgt=pgUfcTarget(h), res=calculateHorseRation(h.id), d=state.horseProfiles[h.id]||{};
+    // énergie : apport calculé + UFC cible calculé (soulignés, cliquables)
+    const sg=host.querySelector(".stats-grid");
+    if(sg){
+      const ur=(B.rows||[]).find(x=>x.key==="ufc")||{key:"ufc",label:"UFC (énergie)",ap:(res.complete&&res.total>0)?res.total:null,lo:null,hi:null,unit:"UFC/j",status:"ok"};
+      const tv=tgt.ok?tgt.value:(Number(d.targetUfcPerDay)||null);
+      const box=document.createElement("div"); box.className="wx3-ufc";
+      const rw=row(h,ur,res,tgt,(res.complete&&res.total>0)?res.total:null,tv?f2(tv):"—"); box.appendChild(rw);
+      if(!tgt.ok&&tgt.missing&&tgt.missing.length){ const m=document.createElement("div"); m.className="wx3-det"; m.innerHTML="ℹ️ UFC cible non calculable : "+tgt.missing.map(x=>escapeHtml(x.text)).join(", "); box.appendChild(m); }
+      sg.replaceWith(box);
+    }
+    // bilan : deux catégories
+    const wrap=host.querySelector(".bilan-ifce .ration-table-wrap");
+    if(wrap&&B.rows){
+      const rest=B.rows.filter(r=>r.key!=="ufc"), raw=rest.filter(r=>!r.ratio), rat=rest.filter(r=>r.ratio), out=document.createElement("div");
+      const cat=(t,list)=>{ if(!list.length) return; const hd=document.createElement("div"); hd.className="wx3-cat"; hd.textContent=t; out.appendChild(hd); list.forEach(r=>out.appendChild(row(h,r,res,tgt))); };
+      cat("1. Données brutes (apports et seuils de base)",raw); cat("2. Ratios calculés (équilibres et rapports)",rat);
+      wrap.replaceWith(out);
+    }
+    host.dataset.wx3=String(host.innerHTML.length);
+  }
+  const _r=renderHorseRationSummary;
+  renderHorseRationSummary=function(){ _r.apply(this,arguments); try{ upgrade(); }catch(e){ console.error("bilan",e); } };
+  let tm=null; new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(()=>{ const h=$("horse-ration-summary"); if(h&&!h.querySelector(".wx3-ufc")&&h.querySelector(".stats-grid")){ try{ upgrade(); }catch(e){} } },200); }).observe(document.body,{childList:true,subtree:true});
+})();
 </script>
 </body>
 </html>
