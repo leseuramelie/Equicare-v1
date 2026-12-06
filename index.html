@@ -7132,6 +7132,19 @@ const SUPABASE_TABLE = "equicare_user_data";
     const arr=[]; while(w.nextNode()) arr.push(w.currentNode); arr.forEach(fmtTextNode);
   });
 
+  /* ===================== Import des fiches aliments (Exquis Confort Digest, Hartog Haycobs) ===================== */
+  const FT_DATA={"exquis": {"kind": "concentre", "nutrition": {"msPercent": 88, "ufcPerKgMS": 0.909, "madc": 142.045, "starch": 113.636, "fat": 6.705, "ca": 14.773, "p": 7.727, "vitA": 22727.273, "vitD3": 3636.364, "vitE": 454.545, "zn": 215.909, "fe": 45.455, "cu": 68.182, "mn": 136.364, "se": 0.682, "i": 1.023, "co": 0.341}, "src": "Fiche technique Exquis Confort Digest (valeurs au kg brut, converties par kg de MS). MS 88 % non indiquée sur la fiche : hypothèse à vérifier sur le sac. Vitamine E : mg assimilés à des UI."}, "hartog": {"kind": "fourrage", "nutrition": {"msPercent": 90, "ufcPerKgMS": 0.561, "madc": 66.667, "starch": 0.0, "sugar": 7.667, "fat": 2.778, "k": 20.0, "ca": 7.556, "p": 2.444, "mg": 1.667, "na": 0.667}, "src": "Analyse nutritionnelle Hartog Haycobs (valeurs au kg brut, converties par kg de MS ; MS 90 %). Sacs de 15 kg selon la fiche."}};
+  reg(function importFichesAliments(){
+    if(!Array.isArray(state.foods)) return; state._migrationFlags=state._migrationFlags||{}; if(state._migrationFlags.wxFt2) return;
+    let done=false;
+    Object.keys(FT_DATA).forEach(id=>{
+      const f=state.foods.find(x=>x.id===id); if(!f) return; const d=FT_DATA[id]; f.nutrition=f.nutrition||{};
+      Object.keys(d.nutrition).forEach(k=>{ if(d.nutrition[k]!==null) f.nutrition[k]=d.nutrition[k]; });
+      f.kind=d.kind; f.nutritionSource=d.src; done=true;
+    });
+    if(done){ state._migrationFlags.wxFt2=1; try{ saveState(); renderFoods(); if(window.pgRefreshBadges) pgRefreshBadges(); }catch(e){ console.error(e); } }
+  });
+
 
   schedule();
 })();
