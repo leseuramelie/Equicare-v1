@@ -1303,6 +1303,17 @@ label.wx3-freq input{width:72px!important;min-width:0;flex:0 0 auto}
 .wx3-plus{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--border);background:#fff;font-weight:800;font-size:1rem;line-height:1;padding:0;margin-left:8px}
 .wx3-cons{margin-bottom:6px;line-height:1.7}
 .wx3-cons button{background:none;border:0;padding:0;color:var(--info);text-decoration:underline;font:inherit;cursor:pointer}
+
+/* ===== Fiche aliment (20–21), aperçus (4), listes (5) ===== */
+.wx3-refbox{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px!important;padding:10px 12px;border:1px solid #d8c9a8;background:#f6efdf;border-radius:12px;font-size:.9rem}
+.docs-zone{display:flex!important;gap:10px;align-items:flex-start}
+.docs-actions{display:flex!important;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+.wx3-nutbtn{flex:1 1 100%;width:100%;padding:12px 10px;font-weight:700;border-radius:10px;border:1px solid #d8c9a8;background:#e4d6b9;color:#3b2f1a;cursor:pointer}
+details.wx3-nut>summary{display:none}
+.wx3-combo svg{width:100%;height:auto;display:block}
+.wx3-combo .lg{font-size:.78rem;margin-top:4px;display:flex;gap:14px;flex-wrap:wrap}
+.wx3-xbtn{position:sticky;top:0;float:right;z-index:5;width:40px;height:40px;border-radius:20px;border:0;background:#e4d6b9;color:#3b2f1a;font-size:1.6rem;line-height:1;cursor:pointer;margin:0 0 6px 8px}
+#pg-doc-close{display:none!important}
 </style>
 </head>
 <body>
@@ -8070,6 +8081,66 @@ const SUPABASE_TABLE = "equicare_user_data";
   const run=()=>{ try{ place(); cards(); jay(); }catch(e){ console.error("aliments",e); } };
   const _rf=renderFoods; renderFoods=function(){ _rf.apply(this,arguments); run(); };
   let tm=null; new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(run,150); }).observe(document.body,{childList:true,subtree:true}); run();
+})();
+</script>
+
+<script>
+/* ===== Dernier lot : référence en tête, bouton nutrition, graphique combiné, aperçus, listes ===== */
+(function(){
+  const $=id=>document.getElementById(id), qa=(x,r)=>Array.from((r||document).querySelectorAll(x));
+  const MS=["jan","fév","mar","avr","mai","juin","juil","août","sep","oct","nov","déc"];
+  function combo(f){
+    const by={}; (f.openedBags||[]).forEach(o=>{ if(!o||!o.date) return; const k=o.date.slice(0,7); by[k]=(by[k]||0)+Number(o.kgPerBag||f.bagKg||0); });
+    const keys=Object.keys(by).sort(); if(!keys.length) return null;
+    const now=new Date(); let [y,m]=keys[0].split("-").map(Number); const ey=now.getFullYear(), em=now.getMonth()+1, mo=[];
+    while(y<ey||(y===ey&&m<=em)){ mo.push({y,m,k:y+"-"+String(m).padStart(2,"0")}); m++; if(m>12){ m=1; y++; } }
+    const M=mo.slice(-12), oil=isOilFood(f);
+    let daily=0; (state.horses||[]).forEach(h=>{ const p=(state.horseProfiles&&state.horseProfiles[h.id])||{}; (Array.isArray(p.ration)?p.ration:[]).forEach(l=>{ if(l.foodId===f.id) daily+=Number(l.qty)||0; }); });
+    if(oil) daily/=1000;
+    const theo=M.map(x=>daily*new Date(x.y,x.m,0).getDate()), real=M.map(x=>by[x.k]===undefined?null:by[x.k]);
+    const W=320,H=190,pl=36,pr=8,pt=10,pb=26, max=Math.max(...theo,...real.filter(v=>v!==null),1)*1.1, n=M.length, bw=(W-pl-pr)/n, ch=H-pt-pb;
+    const X=i=>pl+i*bw+bw/2, Y=v=>pt+ch-(v/max)*ch; let g="";
+    [0,.5,1].forEach(t=>{ const v=max/1.1*t; g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#e2ddd3"/><text x="'+(pl-4)+'" y="'+(Y(v)+3)+'" font-size="9" text-anchor="end" fill="#6b7280">'+v.toFixed(0)+'</text>'; });
+    theo.forEach((v,i)=>{ g+='<rect x="'+(pl+i*bw+bw*.15)+'" y="'+Y(v)+'" width="'+(bw*.7)+'" height="'+Math.max(0,ch-(Y(v)-pt))+'" fill="#b9d3c4"/>'; });
+    let d="",pen=false; real.forEach((v,i)=>{ if(v===null){ pen=false; return; } d+=(pen?"L":"M")+X(i)+" "+Y(v)+" "; pen=true; });
+    g+='<path d="'+d+'" fill="none" stroke="#b45309" stroke-width="2.2"/>'; real.forEach((v,i)=>{ if(v!==null) g+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3.2" fill="#b45309"/>'; });
+    M.forEach((x,i)=>{ if(n<=8||i%2===0) g+='<text x="'+X(i)+'" y="'+(H-10)+'" font-size="9" text-anchor="middle" fill="#6b7280">'+MS[x.m-1]+(x.m===1||i===0?" "+String(x.y).slice(2):"")+'</text>'; });
+    const unit=oil?"L":"kg", box=document.createElement("div"); box.className="wx3-combo";
+    box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Consommation théorique et réelle par mois">'+g+'</svg><div class="lg"><span><span style="color:#8fb8a0">▮</span> Théorique (ration × jours)</span><span><span style="color:#b45309">●━</span> Réelle (sacs ouverts)</span><span class="muted">en '+unit+' / mois</span></div>';
+    return box;
+  }
+  function cards(){
+    qa('[id^="food-card-"]').forEach(card=>{
+      const id=card.id.slice(10), f=(state.foods||[]).find(x=>x.id===id); if(!f) return;
+      if(!card.dataset.wx3b&&card.querySelector(".ref-row")){ card.dataset.wx3b="1";
+        const ref=card.querySelector(".ref-row"); ref.classList.add("wx3-refbox"); qa("button",ref).forEach(b=>{ if(/Modifier dans les rations/.test(b.textContent)) b.remove(); }); card.prepend(ref);   // 20
+        const nut=qa("details",card).find(d=>/Informations nutritionnelles/.test((d.querySelector("summary")||{}).textContent||"")), act=card.querySelector(".docs-actions");
+        if(nut&&act){ nut.classList.add("wx3-nut"); const b=document.createElement("button"); b.type="button"; b.className="wx3-nutbtn"; b.textContent="Information nutritionnelle";
+          b.addEventListener("click",()=>{ nut.open=!nut.open; if(nut.open) nut.scrollIntoView({behavior:"smooth",block:"center"}); }); act.appendChild(b); }
+      }
+      qa("details.pg-sec",card).forEach(d=>{ const sm=d.querySelector(":scope>summary"); if(!sm||!/Consommation mensuelle/.test(sm.textContent)) return;   // 21
+        const body=d.querySelector(".pg-sec-body"); if(!body||body.dataset.wx3c) return;
+        if(!body.querySelector('[data-mode="month"].btn-primary')) return; const c=combo(f); if(!c) return; body.dataset.wx3c="1";
+        qa(".chart-row",body).forEach(r=>r.remove()); body.appendChild(c); });
+    });
+  }
+  // 4 · aperçu de document : croix en haut, sans bouton « Fermer » ni nom de fichier
+  function viewer(){
+    const close=$("pg-doc-close"); if(!close) return; const box=close.closest(".pg-modal-box"); if(!box) return;
+    const t=$("pg-doc-title"); if(t&&!/^Document \d+ \/ \d+$/.test(t.textContent.trim())) t.style.display="none";
+    if(box.querySelector(".wx3-xbtn")) return; const x=document.createElement("button"); x.type="button"; x.className="wx3-xbtn"; x.textContent="×"; x.setAttribute("aria-label","Fermer");
+    x.addEventListener("click",()=>close.click()); box.prepend(x);
+  }
+  // 5 · encarts : informations en liste avec retours à la ligne
+  function lists(){
+    qa('.item-card .muted,#tab-alerts .muted,#tab-home .muted').forEach(el=>{
+      if(el.dataset.wx3l||el.querySelector("input,select,button,textarea")) return; el.dataset.wx3l="1";
+      const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT), nodes=[]; let n; while((n=w.nextNode())) if(n.nodeValue.indexOf(" • ")>-1) nodes.push(n);
+      nodes.forEach(t=>{ const parts=t.nodeValue.split(" • "), frag=document.createDocumentFragment(); parts.forEach((p,i)=>{ if(i) frag.appendChild(document.createElement("br")); frag.appendChild(document.createTextNode(p)); }); t.replaceWith(frag); });
+    });
+  }
+  const run=()=>{ try{ cards(); viewer(); lists(); }catch(e){ console.error("lot final",e); } };
+  let tm=null; new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(run,160); }).observe(document.body,{childList:true,subtree:true}); run();
 })();
 </script>
 </body>
