@@ -1287,6 +1287,22 @@ label.wx3-freq input{width:72px!important;min-width:0;flex:0 0 auto}
 .wx3-det{font-size:.78rem;margin-top:6px;border-top:1px dashed #b9ad92;padding-top:6px;line-height:1.5}
 .wx3-det.hidden{display:none}
 .wx3-cat{margin:12px 0 4px;font-size:.88rem;color:#3b2f1a;background:#f6efdf;padding:6px 10px;border-radius:8px}
+
+/* ===== Fiche aliment (16–19) ===== */
+#foods-quick-nav.food-nav{display:block!important}
+#foods-quick-nav .food-nav-btn{display:flex!important;width:100%;box-sizing:border-box;margin:6px 0 0;scroll-margin-top:70px}
+#foods-quick-nav>[id^="food-card-"]{margin:0 0 8px;width:100%;box-sizing:border-box}
+.stock-dot{min-width:30px;white-space:nowrap}
+[id^="food-card-"] .muted[style*="font-size:.75rem"]{display:none}
+[id^="food-card-"] .item-top{flex-direction:column;align-items:stretch;gap:6px}
+[id^="food-card-"] .food-lastrow{flex-direction:column;gap:6px}
+[id^="food-card-"] .food-lastrow>div{flex-direction:row;justify-content:space-between;align-items:center;gap:8px}
+[id^="food-card-"] .stats-grid{grid-template-columns:1fr!important}
+[id^="food-card-"] .stat-mini .bag-banner{margin-top:8px;padding:0;border:0;background:transparent;flex-direction:column;align-items:stretch;gap:6px}
+[id^="food-card-"] .stat-mini .bag-banner>div{grid-template-columns:1fr}
+.wx3-plus{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--border);background:#fff;font-weight:800;font-size:1rem;line-height:1;padding:0;margin-left:8px}
+.wx3-cons{margin-bottom:6px;line-height:1.7}
+.wx3-cons button{background:none;border:0;padding:0;color:var(--info);text-decoration:underline;font:inherit;cursor:pointer}
 </style>
 </head>
 <body>
@@ -8004,6 +8020,56 @@ const SUPABASE_TABLE = "equicare_user_data";
   const _r=renderHorseRationSummary;
   renderHorseRationSummary=function(){ _r.apply(this,arguments); try{ upgrade(); }catch(e){ console.error("bilan",e); } };
   let tm=null; new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(()=>{ const h=$("horse-ration-summary"); if(h&&!h.querySelector(".wx3-ufc")&&h.querySelector(".stats-grid")){ try{ upgrade(); }catch(e){} } },200); }).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
+<script>
+/* ===== Fiche aliment : accordéon sous la ligne, pastilles « J », consommateurs en %, sac ouvert remonté ===== */
+(function(){
+  const $=id=>document.getElementById(id), qa=(x,r)=>Array.from((r||document).querySelectorAll(x));
+  // 17 · la fiche s'ouvre juste sous l'aliment cliqué
+  function place(){
+    const nav=$("foods-quick-nav"); if(!nav) return;
+    qa(".food-nav-btn[data-food]",nav).forEach(b=>{
+      const c=$("food-card-"+b.dataset.food); if(c&&b.nextElementSibling!==c) b.after(c);
+      if(!b.dataset.wx3){ b.dataset.wx3="1"; b.addEventListener("click",()=>setTimeout(()=>{ const c2=$("food-card-"+b.dataset.food); if(c2&&!c2.classList.contains("hidden")) b.scrollIntoView({behavior:"smooth",block:"start"}); },80)); }
+    });
+  }
+  // 16 · lettre « J » dans les pastilles de jours restants (aliments et pharmacie)
+  function jay(){
+    qa(".stock-dot").forEach(d=>{ if(/^\d+$/.test(d.textContent.trim())) d.textContent=d.textContent.trim()+" J"; });
+    qa('[id^="food-card-"] .item-top .badge,[id^="pharma-card-"] .item-top .badge').forEach(b=>{ const t=b.textContent; const n=t.replace(/(\d+)\s*j(?:ours?)?\b/gi,"$1 J"); if(n!==t) b.textContent=n; });
+  }
+  function pct(f){
+    const rows=(state.horses||[]).map(h=>{ const p=(state.horseProfiles&&state.horseProfiles[h.id])||{}; const q=(Array.isArray(p.ration)?p.ration:[]).filter(l=>l.foodId===f.id).reduce((a,l)=>a+(Number(l.qty)||0),0); return {h,q}; }).filter(x=>x.q>0);
+    const tot=rows.reduce((a,x)=>a+x.q,0); return rows.map(x=>({h:x.h,p:Math.round(x.q/tot*100)}));
+  }
+  function cards(){
+    qa('[id^="food-card-"]').forEach(card=>{
+      if(card.dataset.wx3a) return; const id=card.id.slice(10), f=(state.foods||[]).find(x=>x.id===id); if(!f) return;
+      if(!card.querySelector(".stats-grid")) return; card.dataset.wx3a="1";
+      // 17 · documents : « + » et loupe seulement quand aucun document
+      const dz=card.querySelector(".docs-zone");
+      if(dz&&dz.querySelector(".doc-thumb")){ qa('label[aria-label="Ajouter un document"],button[aria-label="Agrandir le document"]',dz).forEach(x=>x.remove()); }
+      // 17 · mention redondante des jours restants
+      qa(".stat-mini",card).forEach(st=>{ const k=st.querySelector(".k"); if(k&&/Jours de stock/.test(k.textContent)){ const first=st.querySelector(".v>div:first-child"); if(first&&/jours?|Consommation non configurée/.test(first.textContent)) first.remove(); k.childNodes[0]&&(k.childNodes[0].textContent="Stock restant"); } });
+      // 19 · informations du sac ouvert dans l'encart « Sac ouvert / Sac fermé »
+      const st2=qa(".stat-mini",card).find(x=>/ferm.s\s*\/\s*Ouverts/i.test((x.querySelector(".k")||{}).textContent||"")), bn=card.querySelector(".bag-banner");
+      if(st2&&bn){ const k=st2.querySelector(".k"); if(k&&!k.querySelector("button")) k.textContent=/Rounds/.test(k.textContent)?"Round ouvert / fermé":(/Bidons/.test(k.textContent)?"Bidon ouvert / fermé":"Sac ouvert / Sac fermé"); st2.appendChild(bn); }
+      // 19 · « + » à côté de « Dernier achat »
+      const lp=card.querySelector(".food-lastrow>div:first-child"); if(lp&&!lp.querySelector(".wx3-plus")){ const b=document.createElement("button"); b.type="button"; b.className="wx3-plus"; b.textContent="+"; b.title="Saisir un nouvel achat"; b.setAttribute("aria-label","Nouvel achat"); b.addEventListener("click",e=>{ e.stopPropagation(); openBuyModal(id); }); const s=lp.querySelector("strong"); (s||lp).after(b); }
+      // 18 · chevaux consommateurs avec leur pourcentage, renvoi vers la ration
+      const cb=card.querySelector(".consumers-box"); if(cb&&!cb.querySelector(".wx3-cons")){
+        const list=pct(f), d=document.createElement("div"); d.className="wx3-cons";
+        d.innerHTML=list.length?list.map(x=>'<div>🐴 <button type="button" data-fr="'+escapeAttr(id)+'">'+escapeHtml(x.h.name)+'</button> ('+x.p+' %)</div>').join(""):'<span class="muted">Aucune ration enregistrée avec cet aliment.</span>';
+        d.querySelectorAll("[data-fr]").forEach(b=>b.addEventListener("click",()=>openFoodRation(id)));
+        const first=cb.firstElementChild; first?first.after(d):cb.prepend(d);
+      }
+    });
+  }
+  const run=()=>{ try{ place(); cards(); jay(); }catch(e){ console.error("aliments",e); } };
+  const _rf=renderFoods; renderFoods=function(){ _rf.apply(this,arguments); run(); };
+  let tm=null; new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(run,150); }).observe(document.body,{childList:true,subtree:true}); run();
 })();
 </script>
 </body>
