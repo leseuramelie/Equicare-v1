@@ -978,6 +978,141 @@
     .ration-table td,.ration-table th{padding-left:1px;padding-right:1px}
     .rt-food{font-size:.88rem!important}
     .ration-table td.rt-total{font-size:.8rem}
+/* ===== PONYGEST v-next : cahier des charges (couche de style) ===== */
+/* §2.1 Infos générales sur deux colonnes */
+#horse-profile-content details[data-sec^="gen-"] .form-row,#horse-profile-content details[data-sec="general"] .form-row{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:end}
+#horse-profile-content details[data-sec^="gen-"] .info-field{min-width:0}
+#horse-profile-content details[data-sec^="gen-"] .form-row .info-field input,#horse-profile-content details[data-sec^="gen-"] .form-row .info-field select{width:100%;min-width:0}
+/* Livret SIRE : le bouton d'import dédié disparaît (gestion au clic sur la photo) */
+.pg-sire>label.btn{display:none!important}
+.pg-sire-preview{cursor:pointer}
+.wx-sire-hint{font-size:.74rem}
+/* §2.2 En-tête : affections sur une ligne, photo qui remplit l'encart */
+.horse-profile{align-items:stretch!important}
+.horse-profile .photo-edit{display:flex;flex:0 0 auto;align-self:stretch}
+.horse-profile .photo-edit .horse-photo{width:94px;height:auto;min-height:94px;align-self:stretch;object-fit:cover;object-position:center}
+.horse-profile .photo-edit .profile-placeholder{display:flex;align-items:center;justify-content:center}
+.horse-profile>div:last-child{min-width:0;flex:1}
+.chronic-chips{flex-direction:column;align-items:flex-start;gap:3px}
+.chronic-chip{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.72rem;padding:1px 8px;box-sizing:border-box}
+/* §7 Typographie mobile */
+@media(max-width:480px){
+  html{font-size:15px}
+  .pg-fiche .info-field{font-size:.74rem}
+  .pg-sec>summary{font-size:.95rem}
+  .muted{font-size:.8rem}
+  .bilan-ifce table{font-size:.74rem}
+}
+
+/* ===== §3 Poids / UFC ===== */
+.wx-wsum{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface-soft);margin-bottom:10px;font-size:.85rem}
+.wx-wsum strong{font-size:1rem}
+.wx-block{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:0;margin:0 0 10px;overflow:hidden}
+.wx-head{display:flex;align-items:center;gap:8px;padding:9px 10px;cursor:pointer}
+.wx-head strong{flex:1;min-width:0}
+.wx-body{padding:4px 10px 12px}
+.wx-body.hidden{display:none}
+.wx-plus{width:28px;height:28px;min-width:28px;border-radius:50%;border:0;background:#2f9e5b;color:#fff;font-size:1.2rem;line-height:1;font-weight:700;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.wx-block.is-open .wx-plus{background:#1f7a44}
+.wx-chev{width:28px;height:28px;min-width:28px;border-radius:50%;border:1px solid var(--border);background:var(--surface-soft);color:var(--primary);font-weight:700;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.wx-block.is-open .wx-chev{transform:rotate(90deg)}
+.wx-cam{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--border);background:var(--surface-soft);cursor:pointer;font-size:.95rem}
+.wx-cam.has-photo{background:#e3f4ea;border-color:#2f9e5b}
+.wx-icons{display:inline-flex;align-items:center;gap:6px}
+.wx-grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:end;margin-bottom:8px}
+.wx-grid2 .info-field{min-width:0}
+.wx-grid2 input,.wx-grid2 select{width:100%;min-width:0;box-sizing:border-box}
+.wx-lbl{display:flex;align-items:center;gap:4px;min-height:26px}
+.wx-lbl .info-i{width:20px;height:20px;min-width:20px;font-size:.68rem}
+.wx-note{font-size:.78rem;margin:0 0 8px}
+.wx-count{margin-left:6px;font-size:.78rem;color:var(--muted);font-weight:400}
+.wx-prev{margin:0 0 8px;font-size:.85rem}
+.wx-prev.hidden{display:none}
+.wx-pt-row{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid var(--border);padding:7px 0;font-size:.82rem}
+.wx-pt-row:first-child{border-top:0}
+.wx-chartbox{margin-top:6px}
+.wx-chartnote{font-size:.72rem;margin-top:4px}
+.weight-chart text.wx-nec{fill:#fff;font-weight:700}
+
+/* ===== §4 Carnet de santé ===== */
+.wx-export{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;min-width:30px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--primary);cursor:pointer;padding:0}
+.wx-export svg{width:16px;height:16px}
+.pg-sec>summary .info-i{width:22px;height:22px;min-width:22px;font-size:.72rem;flex:0 0 auto}
+.wx-secnote{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:var(--surface-soft);font-size:.8rem}
+.wx-secnote.hidden{display:none}
+.wx-count-circle{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:999px;background:#2f9e5b;color:#fff;font-size:.75rem;font-weight:700;padding:0 6px;box-sizing:border-box}
+.wx-count-circle.zero{display:none}
+.wx-ivbtns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.wx-ivbtns .btn{display:inline-flex;align-items:center;gap:6px}
+.wx-plus-i{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#2f9e5b;color:#fff;font-weight:700;font-size:.8rem;line-height:1}
+.iv-addc>summary{display:none}
+.iv-addc{display:none}
+.iv-addc.wx-show{display:block}
+.wx-next{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.82rem;margin:4px 0 6px}
+
+/* ===== §4.4 Vaccins ===== */
+.wx-vline{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;white-space:nowrap;font-size:clamp(.54rem,2.3vw,.7rem);color:var(--muted);margin-top:2px;overflow:hidden}
+.wx-vline strong{color:var(--text,#1f2937)}
+.wx-pencil{width:22px;height:22px;min-width:22px;padding:0;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--primary);cursor:pointer;font-size:.72rem;line-height:1}
+.wx-vedit,.wx-freq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:.76rem;color:var(--muted)}
+.wx-vedit.hidden{display:none}
+.wx-freq input{width:76px;padding:4px 6px}
+.wx-vhist{margin-top:8px;border:1px solid var(--border);border-radius:10px;background:var(--surface-soft)}
+.wx-vhist .wx-head{padding:6px 8px;font-size:.8rem}
+.wx-vhist .wx-body{padding:2px 10px 8px}
+.wx-hrow{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--border);font-size:.8rem}
+.wx-hrow:first-child{border-top:0}
+.wx-hdate{border:0;background:transparent;color:var(--primary);font-weight:700;cursor:pointer;padding:2px 4px;text-decoration:underline dotted}
+.item-top .badge{white-space:nowrap}
+.wx-vline .gcal-btn{width:20px;height:20px;min-width:20px;margin-left:0}.wx-vline .gcal-btn svg{width:15px;height:15px}
+.wx-vline .wx-pencil{width:18px;height:18px;min-width:18px;font-size:.62rem}
+.wx-freq{font-size:.72rem}
+.wx-freq input{width:70px}
+
+/* ===== §5.1 Fiche ration : total / jour centré sous Matin / Midi / Soir ===== */
+#horse-ration-editor .ration-table-wrap{overflow:visible}
+#horse-ration-editor .ration-table,#horse-ration-editor .ration-table tbody{display:block;width:100%}
+#horse-ration-editor .ration-table thead{display:none}
+#horse-ration-editor .ration-table tr[data-food]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px;padding:8px 0;border-bottom:1px solid var(--border)}
+#horse-ration-editor .ration-table td{display:block;padding:0;border:0;min-width:0}
+#horse-ration-editor .ration-table td.rt-name{grid-column:1/-1}
+#horse-ration-editor .ration-table td:nth-child(2)::before,#horse-ration-editor .ration-table td:nth-child(3)::before,#horse-ration-editor .ration-table td:nth-child(4)::before{display:block;font-size:.68rem;color:var(--muted);margin-bottom:2px}
+#horse-ration-editor .ration-table td:nth-child(2)::before{content:"Matin"}
+#horse-ration-editor .ration-table td:nth-child(3)::before{content:"Midi"}
+#horse-ration-editor .ration-table td:nth-child(4)::before{content:"Soir"}
+#horse-ration-editor .ration-table td input{width:100%;min-width:0;box-sizing:border-box}
+#horse-ration-editor .ration-table td.rt-total{grid-column:1/-1;text-align:center;font-weight:700}
+#horse-ration-editor .ration-table td.rt-total::before{content:"Total / jour : ";font-weight:400;color:var(--muted)}
+/* ===== §5.2 Recommandations IFCE : seuil bas / seuil haut sur deux lignes ===== */
+.wx-reco{display:flex;flex-direction:column;gap:2px;line-height:1.25}
+.wx-reco span{white-space:nowrap}
+.wx-reco em{font-style:normal;color:var(--muted);font-size:.9em}
+/* ===== §5.3 Bilan IFCE : icône (i) par composant ===== */
+.bilan-ifce td .info-i{width:20px;height:20px;min-width:20px;font-size:.66rem;margin-left:5px;vertical-align:middle}
+.wx-info-row.hidden{display:none}
+.wx-info-row td{background:var(--surface-soft);font-size:.78rem;padding:8px 10px!important;line-height:1.35}
+.wx-info-row b{color:var(--primary)}
+.wx-info-row .wx-src{display:block;margin-top:4px;color:var(--muted);font-size:.72rem}
+/* bilan IFCE : le tableau tient dans la largeur d'un smartphone */
+.bilan-ifce table{width:100%;table-layout:fixed;border-collapse:collapse}
+.bilan-ifce th,.bilan-ifce td{padding:6px 3px;font-size:.72rem;overflow-wrap:break-word;vertical-align:middle}
+.bilan-ifce th:nth-child(1),.bilan-ifce td:nth-child(1){width:34%}
+.bilan-ifce th:nth-child(2),.bilan-ifce td:nth-child(2){width:23%}
+.bilan-ifce th:nth-child(3),.bilan-ifce td:nth-child(3){width:32%}
+.bilan-ifce th:nth-child(4),.bilan-ifce td:nth-child(4){width:11%;text-align:center}
+.bilan-ifce .wx-reco{font-size:.68rem}
+.bilan-ifce .wx-reco span{white-space:normal}
+.bilan-ifce .wx-info-row td{width:auto}
+
+/* ===== §6 Alertes : codes couleurs ===== */
+.bdg.wx-lv-red{background:#dc2626;color:#fff}
+.bdg.wx-lv-yellow{background:#fde68a;color:#92400e}
+.badge.wx-lv-red{background:#dc2626!important;color:#fff!important}
+.badge.wx-lv-yellow{background:#fde68a!important;color:#92400e!important}
+.badge.wx-lv-green{background:var(--ok-light)!important;color:var(--ok)!important}
+.cfg-group .wx-redcfg{margin-top:6px}
+.gcal-btn[data-wx]{margin-left:4px}
+
 </style>
 </head>
 <body>
@@ -6560,6 +6695,446 @@ const SUPABASE_TABLE = "equicare_user_data";
       document.addEventListener("input",e=>{ if(e.target&&(e.target.id==="structure-city"||e.target.id==="structure-postal")){ try{ pgFlagGlobalFields(); }catch(err){} } },true);
       try{ renderMyHorses(); renderAllCare(); renderFoods(); }catch(e){ console.error("Démarrage",e); }
     })();
+
+
+/* ===================== PONYGEST v-next : cahier des charges ===================== */
+(function wxModule(){
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const q=(s,r)=>(r||document).querySelector(s), qa=(s,r)=>Array.from((r||document).querySelectorAll(s));
+  const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const NB="\u00A0";
+  const today=()=>todayISO(0);
+  const dd=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5);
+  const addD=(iso,n)=>{ const d=new Date(iso+"T12:00:00"); d.setDate(d.getDate()+Number(n)); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+  const frToIso=s=>{ const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec((s||"").trim()); return m?m[3]+"-"+m[2]+"-"+m[1]:null; };
+  const cfg=()=>(state.config=state.config||{});
+  const sheetHorse=()=>state.horses.find(h=>h.id===(window.PG&&PG.sheet))||null;
+
+  /* ---------- moteur : améliorations idempotentes rejouées après chaque rendu ---------- */
+  const enh=[]; const reg=fn=>enh.push(fn);
+  let busy=false,timer=null,obs=null;
+  function run(){
+    if(busy) return; busy=true; if(obs) obs.disconnect();
+    try{ enh.forEach(fn=>{ try{ fn(); }catch(e){ console.error("[v-next]",e); } }); }
+    finally{ busy=false; if(obs&&document.body) obs.observe(document.body,{childList:true,subtree:true}); }
+  }
+  const schedule=()=>{ clearTimeout(timer); timer=setTimeout(run,50); };
+  window.wxRun=run;
+
+  /* ---------- §2.1 Livret SIRE : gestion au clic sur la photo / l'icône ---------- */
+  reg(function sire(){
+    qa("#sire-preview .muted").forEach(m=>{ if(!m.dataset.wx){ m.dataset.wx="1"; m.textContent="Touche pour ouvrir le livret, ajouter ou supprimer des pages."; m.classList.add("wx-sire-hint"); } });
+  });
+  document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("#sire-preview")) setTimeout(augmentSire,40); });
+  function augmentSire(){
+    const m=$("pg-sire-modal"); if(!m||!m.classList.contains("open")) return;
+    const bar=q(".pg-modal-box > .form-row",m); if(!bar||bar.querySelector(".wx-sire-add")) return;
+    const b=document.createElement("button"); b.type="button"; b.className="btn btn-secondary btn-sm wx-sire-add"; b.textContent="＋ Ajouter / importer des pages";
+    b.addEventListener("click",()=>{ const inp=$("sire-pages-input"); if(inp){ m.classList.remove("open"); inp.click(); } });
+    bar.insertBefore(b,bar.lastElementChild);
+  }
+
+  /* ---------- démarrage ---------- */
+  window.wxApi={reg,run,schedule,$,q,qa,esc,NB,today,dd,addD,frToIso,cfg,sheetHorse};
+  document.addEventListener("DOMContentLoaded",()=>{});
+  obs=new MutationObserver(schedule); obs.observe(document.body,{childList:true,subtree:true});
+    /* ===================== §3 Poids / UFC ===================== */
+  const NEC_HELP='<strong>Échelle d’état corporel (NEC)</strong><p><b>0 – Cadavérique :</b> maigreur extrême, os très saillants, absence de réserves graisseuses.</p><p><b>1 – Très maigre :</b> côtes, hanches, colonne et garrot très apparents, très peu de couverture.</p><p><b>2 – Maigre :</b> côtes facilement visibles ou palpables, reliefs osseux marqués, couverture graisseuse faible.</p><p><b>3 – État modéré :</b> côtes palpables sous une fine couverture, silhouette équilibrée, reliefs osseux peu visibles.</p><p><b>4 – Gras :</b> dépôts graisseux visibles, côtes difficiles à sentir, encolure et arrière-main arrondies.</p><p><b>5 – Obèse :</b> dépôts graisseux importants, côtes difficiles à palper, bourrelets marqués.</p><p class="muted">Évalue par observation et palpation de plusieurs zones (encolure, garrot, côtes, dos, arrière-main). En cas de doute, demande au vétérinaire de t’aider à noter ton cheval.</p>';
+  const WEIGHT_HELP='<strong>Comment mesurer le cheval</strong><p>Placez le cheval bien droit (« au carré ») sur un sol plat.</p><p><strong>Périmètre thoracique (PT) :</strong> entourez le tronc juste derrière les coudes, au passage de sangle, en passant par le point le plus bas du garrot, sans serrer.</p><p><strong>Hauteur au garrot (HG) :</strong> mesurez verticalement du sol jusqu’au sommet du garrot à l’aide d’une toise.</p><strong>Formule courante (cheval de selle, entretien / travail)</strong><p style="font-weight:700;text-align:center">(4,3 × PT) + (3 × HG) − 785 = poids estimé en kg</p><p class="muted">Les mesures PT et HG sont à saisir en centimètres. Cette formule donne une estimation, pas une pesée réelle.</p>';
+  const PT_NOTE='Périmètre thoracique : entourez le tronc juste derrière les coudes, au passage de sangle, en passant par le point le plus bas du garrot, sans serrer (en cm).';
+  const fmtNec=v=>(v===null||v===undefined||v==="")?"—":String(Number(v)).replace(".",",");
+
+  // Estimation : pas de texte explicatif sous le périmètre thoracique (seulement le résultat)
+  updateWeightEstimatePreview=function(){
+    const height=Number($("weight-height")&&$("weight-height").value), girth=Number($("weight-girth")&&$("weight-girth").value);
+    const est=estimateHorseWeight(girth,height), out=$("weight-estimate-preview"); if(!out) return;
+    if(est===null){ out.textContent=""; out.classList.add("hidden"); }
+    else{ out.textContent="Poids estimé : "+est.toLocaleString("fr-FR")+" kg"; out.classList.remove("hidden"); }
+  };
+
+  // Histogramme : NEC affichée au milieu de chaque barre
+  buildWeightHistogram=function(records){
+    const pts=records.map(r=>({date:r.date,kg:getEstimatedWeightRecord(r),nec:(r.bodyConditionScore===undefined||r.bodyConditionScore===null||r.bodyConditionScore==="")?null:Number(r.bodyConditionScore)}))
+      .filter(p=>p.kg!==null&&Number.isFinite(p.kg)).sort((a,b)=>a.date.localeCompare(b.date));
+    if(!pts.length) return '<div class="muted">Aucun poids estimé disponible. Renseigne une hauteur au garrot dans la fiche du cheval et un périmètre thoracique à chaque pesée.</div>';
+    const min=Math.min(...pts.map(p=>p.kg)), max=Math.max(...pts.map(p=>p.kg));
+    const lo=Math.max(0,Math.floor((min-Math.max(20,(max-min)*.2))/50)*50), hi=Math.ceil((max+Math.max(20,(max-min)*.2))/50)*50||max+50, range=Math.max(1,hi-lo);
+    const W=360,H=200,L=44,R=10,T=14,B=42, plotH=H-T-B, plotW=W-L-R, slot=plotW/pts.length, barW=Math.min(40,Math.max(16,slot*.62));
+    const grid=[0,1,2,3].map(i=>{ const v=hi-(range*i/3), y=T+(plotH*i/3); return '<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="#ddd6ca" stroke-dasharray="3 3"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="10" fill="#5d6860">'+Math.round(v).toLocaleString("fr-FR")+'</text>'; }).join("");
+    const bars=pts.map((p,i)=>{
+      const h=Math.max(2,((p.kg-lo)/range)*plotH), x=L+i*slot+(slot-barW)/2, y=T+plotH-h, cx=x+barW/2;
+      const nec=p.nec!==null?'<text class="wx-nec" x="'+cx+'" y="'+(y+h/2+4)+'" text-anchor="middle" font-size="11">'+fmtNec(p.nec)+'</text>':"";
+      return '<g><rect x="'+x+'" y="'+y+'" width="'+barW+'" height="'+h+'" rx="4" fill="#4f8a68"><title>'+formatDateFR(p.date)+' : '+p.kg.toLocaleString("fr-FR")+' kg'+(p.nec!==null?' · NEC '+fmtNec(p.nec):'')+'</title></rect>'
+        +nec+'<text x="'+cx+'" y="'+Math.max(10,y-5)+'" text-anchor="middle" font-size="9" fill="#34483b">'+Math.round(p.kg).toLocaleString("fr-FR")+'</text>'
+        +'<text x="'+cx+'" y="'+(H-18)+'" text-anchor="middle" font-size="9" fill="#5d6860">'+formatDateFR(p.date).slice(0,5)+'</text></g>';
+    }).join("");
+    return '<svg class="weight-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Histogramme du poids estimé avec la note d’état corporel">'+grid+bars+'</svg>'
+      +'<div class="muted wx-chartnote">Barres : poids estimé (kg). Chiffre blanc au centre : note d’état corporel (NEC).</div>';
+  };
+
+  renderWeight=function(){
+    ensureHorseInfo();
+    renderHorseTabs("weight-horse-tabs",activeWeightHorse,"selectWeightHorse");
+    const hid=activeWeightHorse, host=$("weight-content"); if(!host) return;
+    const recs=[...(state.weightRecords[hid]||[])].sort((a,b)=>a.date.localeCompare(b.date));
+    const last=recs.length?recs[recs.length-1]:null, lastKg=last?getEstimatedWeightRecord(last):null;
+    const lastNec=last&&last.bodyConditionScore!==undefined&&last.bodyConditionScore!==null&&last.bodyConditionScore!==""?Number(last.bodyConditionScore):null;
+    const height=Number((state.horseProfiles[hid]||{}).heightAtWithers)||"";
+    const rows=[...recs].reverse().map(r=>{
+      const est=getEstimatedWeightRecord(r);
+      return '<div class="wx-pt-row"><span><strong>'+formatDateFR(r.date)+'</strong>'+(r.note?'<br><span class="muted">'+esc(r.note)+'</span>':'')+(r.photoData?'<br><img src="'+r.photoData+'" alt="Photo de la pesée" style="width:76px;height:64px;object-fit:cover;border-radius:8px;margin-top:6px">':'')+'</span>'
+        +'<span style="text-align:right"><strong>PT : '+(r.girth?esc(r.girth)+' cm':'—')+'</strong><div class="muted">'+(est!==null?est.toLocaleString("fr-FR")+' kg estimés':(Number(r.kg||0).toLocaleString("fr-FR")+' kg (ancienne donnée)'))+'</div>'
+        +(r.heightAtWithers?'<div class="muted">Garrot : '+esc(r.heightAtWithers)+' cm</div>':'')
+        +'<div class="muted">NEC : '+fmtNec(r.bodyConditionScore)+'</div>'
+        +'<button class="btn btn-outline btn-sm" onclick="deleteWeightRecord(\''+escapeAttr(r.id)+'\')" aria-label="Supprimer cette pesée">✕</button></span></div>';
+    }).join("")||'<div class="muted">Aucune pesée enregistrée pour ce cheval.</div>';
+    host.innerHTML=
+      '<div class="wx-wsum"><span><span class="muted">Dernière pesée</span> <strong>'+(lastKg!==null?lastKg.toLocaleString("fr-FR")+' kg':'—')+'</strong>'+(last?' <span class="muted">('+formatDateFR(last.date)+')</span>':'')+'</span>'
+      +'<span><span class="muted">NEC</span> <strong>'+(lastNec!==null?fmtNec(lastNec)+' / 5':'—')+'</strong> <button type="button" class="info-i wx-i" data-wx-target="weight-nec-help" aria-label="Comprendre la note d’état corporel">i</button></span></div>'
+      +'<div id="weight-nec-help" class="item-card hidden">'+NEC_HELP+'</div>'
+      +'<div class="wx-block" id="weight-add-section"><div class="wx-head" data-wx-toggle><button type="button" class="wx-plus" aria-label="Ajouter une pesée" aria-expanded="false">+</button><strong>Ajouter une pesée</strong>'
+      +'<span class="wx-icons"><label for="weight-photo-input" class="wx-cam" title="Ajouter une photo de la pesée" aria-label="Ajouter une photo">📷</label><button type="button" class="info-i wx-help" aria-label="Aide : comment mesurer" onclick="toggleWeightHelp()">?</button></span></div>'
+      +'<div class="wx-body hidden"><div id="weight-help-panel" class="item-card hidden">'+WEIGHT_HELP+'</div>'
+      +'<div class="wx-grid2"><div class="info-field"><label for="weight-date" class="wx-lbl">Date</label><input id="weight-date" type="date" value="'+todayISO(0)+'"></div>'
+      +'<div class="info-field"><label for="weight-height" class="wx-lbl">Hauteur au garrot (cm)</label><input id="weight-height" type="number" value="'+esc(height)+'" readonly></div>'
+      +'<div class="info-field"><span class="wx-lbl"><label for="weight-girth">Périmètre thoracique (cm)</label><button type="button" class="info-i wx-i" data-wx-target="wx-pt-note" aria-label="Comment mesurer le périmètre thoracique">i</button></span><input id="weight-girth" type="number" min="50" max="300" step=".5" placeholder="Ex. 185" oninput="updateWeightEstimatePreview()"></div>'
+      +'<div class="info-field"><span class="wx-lbl"><label for="weight-nec">NEC (0 à 5)</label><button type="button" class="info-i wx-i" data-wx-target="weight-nec-help" aria-label="Comprendre la note d’état corporel">i</button></span><input id="weight-nec" type="number" min="0" max="5" step="0.25" placeholder="Ex. 3" value="'+(lastNec!==null?lastNec:'')+'"></div></div>'
+      +'<div id="wx-pt-note" class="muted wx-note hidden">'+PT_NOTE+'</div>'
+      +'<div id="weight-estimate-preview" class="item-card wx-prev hidden"></div>'
+      +'<div class="info-field" style="margin-bottom:8px"><label for="weight-note" class="wx-lbl">Commentaire (facultatif)</label><input id="weight-note" placeholder="Ex. mesure du matin…"></div>'
+      +'<input id="weight-photo-input" type="file" accept="image/*" style="display:none">'
+      +'<div class="form-row"><button class="btn btn-primary btn-sm" onclick="addWeightRecord()">Enregistrer la pesée</button></div></div></div>'
+      +'<div class="wx-block" id="weight-pthor"><div class="wx-head" data-wx-toggle><button type="button" class="wx-chev" aria-label="Afficher l’historique P Thor" aria-expanded="false">›</button><strong>P Thor<span class="wx-count">('+recs.length+')</span></strong></div><div class="wx-body hidden">'+rows+'</div></div>'
+      +'<div class="sub-section wx-chartbox"><div class="sub-section-header"><strong class="sub-section-title">Évolution du poids estimé</strong><span class="muted">'+recs.filter(r=>getEstimatedWeightRecord(r)!==null).length+' mesure(s)</span></div>'+buildWeightHistogram(recs)+'</div>';
+    updateWeightEstimatePreview();
+  };
+
+  // Ouvertures / (i) génériques (délégation)
+  document.addEventListener("click",e=>{
+    const t=e.target; if(!t.closest) return;
+    const info=t.closest("[data-wx-target]");
+    if(info){ e.preventDefault(); e.stopPropagation(); const n=$(info.dataset.wxTarget); if(n) n.classList.toggle("hidden"); return; }
+    if(t.closest(".wx-cam")||t.closest(".wx-help")||t.closest("label")) return;
+    const head=t.closest("[data-wx-toggle]"); if(head){ const blk=head.closest(".wx-block"); const body=blk&&blk.querySelector(":scope > .wx-body"); if(body){ const open=body.classList.toggle("hidden")===false; blk.classList.toggle("is-open",open); qa("[aria-expanded]",head).forEach(b=>b.setAttribute("aria-expanded",String(open))); } }
+  });
+  document.addEventListener("change",e=>{ if(e.target&&e.target.id==="weight-photo-input"){ const c=q(".wx-cam"); if(c){ c.classList.toggle("has-photo",!!(e.target.files&&e.target.files.length)); c.title=e.target.files&&e.target.files.length?"Photo ajoutée":"Ajouter une photo de la pesée"; } } });
+  const openAddWeight=()=>{ const blk=$("weight-add-section"); if(blk&&!blk.classList.contains("is-open")){ const hd=q("[data-wx-toggle]",blk); if(hd) hd.click(); } };
+  document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest('[data-focus="weight-add-section"]')) setTimeout(openAddWeight,0); },true);
+  const _goSec=window.pgGoSection; window.pgGoSection=function(hid,key,sub,focusId){ _goSec.apply(this,arguments); if(focusId==="weight-add-section") setTimeout(openAddWeight,260); };
+
+  // Renommage : « Poids » → « Poids / UFC »
+  reg(function renameWeight(){
+    qa('#horse-profile-content details[data-sec="alim-weight"] > summary').forEach(s=>{
+      const tn=Array.from(s.childNodes).find(n=>n.nodeType===3&&/Poids/.test(n.nodeValue)); if(tn&&!/UFC/.test(tn.nodeValue)) tn.nodeValue=tn.nodeValue.replace(/Poids\s*$/,"Poids / UFC").replace(/Poids(?!\s*\/)/,"Poids / UFC");
+    });
+    qa(".iv-h").forEach(h=>{ if(/^Pesées et état corporel/.test(h.textContent.trim()) && !h.dataset.wx){ h.dataset.wx="1"; h.textContent="Poids et état corporel"; } });
+  });
+
+  /* ===================== §4.1 Carnet de santé : structure, export PDF, icônes (i) ===================== */
+  const SVG_UP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/><path d="M5 21h14" opacity=".55"/></svg>';
+  function infoBtn(targetId,label){ const b=document.createElement("button"); b.type="button"; b.className="info-i wx-i"; b.textContent="i"; b.dataset.wxTarget=targetId; b.setAttribute("aria-label",label||"Informations"); return b; }
+  function sumTitleNode(sum){ return Array.from(sum.childNodes).find(n=>n.nodeType===3&&n.nodeValue.trim()); }
+  function insertAfterTitle(sum,node){ const t=sumTitleNode(sum); if(t&&t.nextSibling) sum.insertBefore(node,t.nextSibling); else sum.insertBefore(node,sum.querySelector(".pg-badges")); }
+  // Transforme la première note explicative d'une section en icône (i) alignée avec le titre
+  function infoize(det,noteEl,extraHtml){
+    if(!det||det.dataset.wxInfo) return; const sum=det.querySelector(":scope > summary"), body=det.querySelector(":scope > .pg-sec-body"); if(!sum||!body) return;
+    const id="wxn-"+det.dataset.sec; const note=document.createElement("div"); note.id=id; note.className="wx-secnote hidden";
+    note.innerHTML=(noteEl?noteEl.innerHTML:"")+(extraHtml?(noteEl?"<br>":"")+extraHtml:"");
+    if(noteEl) noteEl.remove(); body.insertBefore(note,body.firstChild);
+    insertAfterTitle(sum,infoBtn(id,"Informations : "+(sumTitleNode(sum)||{nodeValue:""}).nodeValue.trim())); det.dataset.wxInfo="1";
+  }
+  const firstNote=(root)=>qa(".muted",root).find(m=>!m.closest(".item-card")&&!m.closest(".wx-secnote")&&m.children.length<=2&&m.textContent.trim().length>25);
+
+  reg(function carnetStructure(){
+    const car=q('#horse-profile-content details[data-sec="carnet"]'); if(!car) return;
+    const sum=q(":scope > summary",car), body=q(":scope > .pg-sec-body",car); if(!sum||!body) return;
+    // Intervenants : plus de saisie en tête du carnet (le texte devient une icône (i))
+    const bar=q(".iv-bar",body); let barNote=null;
+    if(bar){ const m=q(".muted",bar); barNote=m?m.innerHTML:null; bar.remove(); }
+    const pnl=$("iv-add-panel"); if(pnl) pnl.remove();
+    // Export PDF : icône flèche vers le haut à côté du titre
+    if(!sum.querySelector(".wx-export")){
+      const b=document.createElement("button"); b.type="button"; b.className="wx-export"; b.title="Exporter la fiche en PDF"; b.setAttribute("aria-label","Exporter en PDF"); b.innerHTML=SVG_UP;
+      b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); const h=sheetHorse(); if(h&&window.pgExportPdf) pgExportPdf(h.id); });
+      insertAfterTitle(sum,b);
+    }
+    if(barNote&&!car.dataset.wxInfo){ const n=document.createElement("div"); n.innerHTML=barNote; infoize(car,n); }
+    // plus de bouton « Exporter en PDF » en fin de fiche
+    qa("#horse-profile-content > .form-row button").forEach(b=>{ if(/Exporter en PDF/.test(b.textContent)) b.remove(); });
+    // Protocole de soins tout en bas du carnet
+    const proto=q(':scope > details[data-sec="carnet-protocols"]',body);
+    if(proto){ const s=q(":scope > summary",proto); const tn=s&&sumTitleNode(s); if(tn&&/Protocoles de soins/.test(tn.nodeValue)) tn.nodeValue=tn.nodeValue.replace("Protocoles de soins","Protocole de soins"); if(body.lastElementChild!==proto) body.appendChild(proto); }
+    // Notes explicatives → icônes (i)
+    [["carnet-vaccines","#sub-vaccines"],["carnet-deworm","#sub-deworm"],["carnet-protocols","#sub-protocols"]].forEach(([k,sel])=>{ const d=q('details[data-sec="'+k+'"]',body); if(!d) return; const host=q(sel,d); const m=host&&Array.from(host.children).find(c=>c.classList.contains("muted")); infoize(d,m); });
+    const wd=q('#horse-profile-content details[data-sec="alim-weight"]'); if(wd){ const sw=q("#sub-weight",wd); const m=sw&&Array.from(sw.children).find(c=>c.classList.contains("muted")); infoize(wd,m); }
+  });
+
+  /* ===================== §4.2 Affections chroniques ===================== */
+  try{ const sme=(window.PG_CHRONIC||[]).find(x=>x[0]==="sme"); if(sme&&!/SME/.test(sme[1])) sme[1]="Syndrome métabolique (SME)"; }catch(e){}
+  function chronicCount(det){ const body=q(":scope > .pg-sec-body",det); if(!body) return 0; const n=qa("input[data-c]:checked",body).length; const o=q("input[data-other]",body); return n+((o&&o.value.trim())?1:0); }
+  function updateChronicCount(){ const det=q('#horse-profile-content details[data-sec="carnet-chronic"]'); if(!det) return; const c=q(".wx-count-circle",det); if(c){ const n=chronicCount(det); c.textContent=n; c.classList.toggle("zero",n===0); c.title=n+" affection(s) chronique(s)"; } }
+  reg(function chronic(){
+    const det=q('#horse-profile-content details[data-sec="carnet-chronic"]'); if(!det) return;
+    qa("label.chk",det).forEach(l=>{ const tn=Array.from(l.childNodes).find(n=>n.nodeType===3&&/Syndrome métabolique\s*$/.test(n.nodeValue)); if(tn) tn.nodeValue=tn.nodeValue.replace(/Syndrome métabolique\s*$/,"Syndrome métabolique (SME)"); });
+    const body=q(":scope > .pg-sec-body",det), note=body&&Array.from(body.querySelectorAll(".muted")).find(m=>/Coche les affections/.test(m.textContent));
+    infoize(det,note,"<b>SME</b> = syndrome métabolique équin : trouble lié à l’excès de poids et à la résistance à l’insuline, avec un risque accru de fourbure.");
+    const sum=q(":scope > summary",det); if(sum&&!sum.querySelector(".wx-count-circle")){ const c=document.createElement("span"); c.className="wx-count-circle zero"; const inf=sum.querySelector(".info-i"); if(inf) inf.after(c); else insertAfterTitle(sum,c); }
+    updateChronicCount();
+  });
+  document.addEventListener("change",e=>{ if(e.target&&e.target.matches&&e.target.matches("input[data-c]")) setTimeout(updateChronicCount,0); });
+  document.addEventListener("input",e=>{ if(e.target&&e.target.matches&&e.target.matches("input[data-other]")) setTimeout(updateChronicCount,0); });
+
+  /* ===================== Google Agenda : icône calendrier ===================== */
+  function gcalNode(title,iso,details){
+    const t=document.createElement("span"); t.innerHTML=pgGcalLink(title,iso,details||"Rappel PONY GEST"); const a=t.firstElementChild; if(a) a.dataset.wx="1"; return a;
+  }
+  const isFuture=iso=>!!iso&&/^\d{4}-\d{2}-\d{2}$/.test(iso)&&iso>today();
+  const provLabel=det=>{ const s=q(":scope > summary",det), tn=s&&sumTitleNode(s); return tn?tn.nodeValue.trim().replace(/^[^\p{L}]+/u,""):""; };
+
+  /* ===================== §4.3 Spécialités et intervenants ===================== */
+  reg(function intervenants(){
+    const h=sheetHorse(); const hn=h?h.name:"";
+    qa('#horse-profile-content details[data-sec^="carnet-iv-"]').forEach(det=>{
+      const body=q(":scope > .pg-sec-body",det), frag=body&&body.firstElementChild, box=frag&&frag.firstElementChild; if(!box||box.dataset.wx) return; box.dataset.wx="1";
+      qa(".gcal-btn",box).forEach(g=>g.remove());
+      const label=provLabel(det), rdv=q('input[type="date"]',box), rdvVal=rdv?rdv.value:"";
+      // « Suivi » supprimé
+      qa("h4.iv-h",box).forEach(x=>{ if(/^Suivi$/i.test(x.textContent.trim())) x.remove(); });
+      // « Dernière venue » supprimée ; prochaine estimée masquée si un RDV est saisi
+      const m=Array.from(box.children).find(c=>c.classList&&c.classList.contains("muted")&&/Dernière venue/.test(c.textContent));
+      if(m){
+        const st=m.querySelectorAll("strong"), est=st[1]?frToIso(st[1].textContent):null;
+        if(rdvVal||!est) m.remove();
+        else{ m.className="wx-next muted"; m.innerHTML="Prochaine visite estimée : <strong>"+st[1].textContent+"</strong>"; if(isFuture(est)) m.appendChild(gcalNode("Visite "+label+" ("+hn+")",est,"Prochaine visite estimée – PONY GEST")); }
+      }
+      // icône calendrier : seulement sur une date à venir (RDV réservé)
+      if(rdv&&isFuture(rdvVal)){ const lab=rdv.closest("label"); (lab||rdv).appendChild(gcalNode("Rendez-vous "+label+" ("+hn+")",rdvVal,"Rendez-vous – PONY GEST")); }
+      // « + Ajouter un intervenant » dans chaque spécialité
+      const addVisit=Array.from(box.children).find(c=>c.tagName==="BUTTON"&&/Ajouter une venue/.test(c.textContent));
+      const row=document.createElement("div"); row.className="wx-ivbtns";
+      if(addVisit){ addVisit.replaceWith(row); row.appendChild(addVisit); } else box.appendChild(row);
+      const bi=document.createElement("button"); bi.type="button"; bi.className="btn btn-outline btn-sm"; bi.innerHTML='<span class="wx-plus-i">+</span> Ajouter un intervenant'; row.appendChild(bi);
+      // section dépliable « Intervenant » (coordonnées de l'intervenant actuel)
+      const coord=q('details[data-sec^="iv-coord-"]',frag);
+      if(coord){ const s=q(":scope > summary",coord), tn=s&&sumTitleNode(s); if(tn) tn.nodeValue="Intervenant"; coord.open=false; }
+      bi.addEventListener("click",()=>{
+        const c=q('details[data-sec^="iv-coord-"]',frag); if(!c) return; c.open=true;
+        const add=q(".iv-addc",c); if(!add) return; const show=!add.classList.contains("wx-show"); add.classList.toggle("wx-show",show); add.open=show;
+        if(show) setTimeout(()=>add.scrollIntoView({block:"center",behavior:"smooth"}),50);
+      });
+    });
+  });
+
+  /* ===================== §4.4 Vaccins ===================== */
+  const _ucd=updateCareDate;
+  updateCareDate=function(cat,hid,id,date){
+    const e=((state[cat]||{})[hid]||[]).find(x=>x.id===id);
+    if(e&&cat==="vaccines"&&date&&e.lastDate&&date>e.lastDate){ e.history=Array.isArray(e.history)?e.history:[]; if(!e.history.includes(e.lastDate)) e.history.push(e.lastDate); }
+    return _ucd.apply(this,arguments);
+  };
+  const vEntry=(hid,id)=>((state.vaccines||{})[hid]||[]).find(x=>x.id===id);
+  function afterVaccineChange(){ saveState(); try{ renderAllCare(); }catch(e){ console.error(e); } }
+  reg(function vaccines(){
+    qa("#vaccines-list .item-card[id^='care-card-']").forEach(card=>{
+      if(card.dataset.wx) return;
+      const fr=q(".form-row",card), inp=fr&&q("input[type=date]",fr), oc=inp?(inp.getAttribute("onchange")||""):"";
+      const mm=/updateCareDate\('([^']*)',\s*'([^']*)',\s*'([^']*)'/.exec(oc); if(!mm) return;
+      const hid=mm[2], id=mm[3], e=vEntry(hid,id); if(!e) return; card.dataset.wx="1";
+      const line=q(".item-top .muted",card); const st=line?line.querySelectorAll("strong"):[]; const nextTxt=st[1]?st[1].textContent:"—", nextIso=frToIso(nextTxt);
+      if(fr) fr.remove();
+      // une seule ligne : dernier vaccin (crayon) + prochain vaccin (calendrier)
+      const vl=document.createElement("div"); vl.className="wx-vline";
+      vl.innerHTML='<span>Dernier : <strong>'+esc(st[0]?st[0].textContent:"—")+'</strong></span><button type="button" class="wx-pencil" title="Modifier la date du dernier vaccin" aria-label="Modifier la date du dernier vaccin">✎</button><span>Prochain : <strong>'+esc(nextTxt)+'</strong></span>';
+      if(isFuture(nextIso)) vl.appendChild(gcalNode("Vaccin – "+((sheetHorse()||{}).name||"")+" – "+e.label,nextIso,"Rappel vaccin – PONY GEST"));
+      if(line) line.remove();
+      qa(".item-top .gcal-btn",card).forEach(g=>{ if(!vl.contains(g)) g.remove(); });
+      // édition de la date du dernier vaccin
+      const ed=document.createElement("div"); ed.className="wx-vedit hidden"; ed.innerHTML='<span>Date du dernier vaccin :</span><input type="date" value="'+esc(e.lastDate||"")+'" max="'+today()+'"><button type="button" class="btn btn-primary btn-sm">OK</button>';
+      q(".wx-pencil",vl).addEventListener("click",()=>ed.classList.toggle("hidden"));
+      q("button",ed).addEventListener("click",()=>{ const v=q("input",ed).value; if(v) updateCareDate("vaccines",hid,id,v); });
+      // fréquence en nombre de jours
+      const fq=document.createElement("label"); fq.className="wx-freq"; fq.title="Nombre de jours avant le prochain vaccin"; fq.innerHTML='Fréquence (jours avant le prochain vaccin)&nbsp;: <input type="number" min="1" max="3650" step="1" inputmode="numeric" aria-label="Fréquence en jours" value="'+esc(e.intervalDays||"")+'">';
+      q("input",fq).addEventListener("change",ev=>{ const v=Math.round(Number(ev.target.value)); if(v>0){ e.intervalDays=v; afterVaccineChange(); } });
+      // historique cliquable
+      const hist=(Array.isArray(e.history)?e.history:[]).slice().sort().reverse();
+      const hb=document.createElement("div"); hb.className="wx-block wx-vhist";
+      hb.innerHTML='<div class="wx-head" data-wx-toggle><button type="button" class="wx-chev" aria-expanded="false" aria-label="Afficher l’historique">›</button><strong>Historique<span class="wx-count">('+hist.length+')</span></strong></div><div class="wx-body hidden">'+(hist.length?hist.map((d,i)=>'<div class="wx-hrow" data-d="'+esc(d)+'"><button type="button" class="wx-hdate" title="Toucher pour modifier">'+formatDateFR(d)+'</button></div>').join(""):'<div class="muted">Aucune date antérieure enregistrée. L’historique se remplit quand tu enregistres un nouveau vaccin.</div>')+'</div>';
+      qa(".wx-hrow",hb).forEach(r=>{
+        const old=r.dataset.d; q(".wx-hdate",r).addEventListener("click",()=>{
+          r.innerHTML='<input type="date" value="'+esc(old)+'" max="'+today()+'"><button type="button" class="btn btn-primary btn-sm">OK</button><button type="button" class="btn btn-outline btn-sm" data-del>Supprimer</button>';
+          q("button:not([data-del])",r).addEventListener("click",()=>{ const v=q("input",r).value; if(!v) return; const i=e.history.indexOf(old); if(i>=0) e.history[i]=v; e.history=Array.from(new Set(e.history)); afterVaccineChange(); });
+          q("[data-del]",r).addEventListener("click",()=>{ if(!confirm("Supprimer cette date de l’historique ?")) return; e.history=e.history.filter(x=>x!==old); afterVaccineChange(); });
+        });
+      });
+      const top=q(".item-top",card); top.after(vl,ed,fq,hb);
+    });
+  });
+
+  /* ===================== §5.2 / §5.3 Bilan nutritionnel IFCE ===================== */
+  // Synthèse inspirée des repères INRAE-IFCE (Nutrition et alimentation des chevaux) et des seuils utilisés par l'application.
+  const IFCE={
+    ufc:{r:"Unité fourragère cheval : mesure l’énergie nette de la ration. Le besoin dépend du poids, du format, du niveau d’activité et de l’état physiologique (gestation, lactation, croissance).",s:"Fourrages (foin, herbe) : énergie modérée, base de la ration. Céréales, granulés, graines et huiles : apport énergétique concentré."},
+    ms:{r:"Quantité d’aliment hors eau réellement ingérée. Le cheval ingère en général 1,5 à 2,5 kg de MS par 100 kg de poids vif et par jour (fourchette retenue par l’application).",s:"Foin, herbe, ensilage ou enrubannage, paille, concentrés : à ramener à la matière sèche (% de MS de chaque aliment)."},
+    msFour:{r:"Le fourrage est la base de la ration : il entretient le transit, la mastication et la flore digestive, et limite le risque de coliques et d’ulcères. L’application vise au moins 1,5 kg de MS de fourrage par 100 kg de poids vif.",s:"Foin, herbe pâturée, haylage, luzerne déshydratée (en complément)."},
+    madc:{r:"Matières azotées digestibles cheval : protéines réellement utilisables. Elles servent à l’entretien, à la masse musculaire, à la croissance, à la gestation et à la lactation.",s:"Luzerne et légumineuses, tourteaux (soja, colza, lin), herbe jeune. Les céréales et les fourrages grossiers en apportent peu."},
+    starch:{r:"Amidon : sucre digestible dans l’intestin grêle. En excès ou en un seul repas, il peut dérégler la digestion (coliques, fourbure, acidose). Repère : ne pas dépasser environ 1 g d’amidon par kg de poids vif et par repas, et 2 g par kg et par jour.",s:"Céréales (avoine, orge, maïs), mélanges et granulés riches en céréales. Peu présent dans les fourrages."},
+    starchMeal:{r:"Limite d’amidon par repas : environ 1 g par kg de poids vif. Répartir les concentrés en 2 à 3 repas permet de rester sous ce repère.",s:"Céréales (avoine, orge, maïs) et aliments composés."},
+    sugar:{r:"Sucres solubles (fructanes, glucides rapides) : à limiter chez les chevaux sensibles (syndrome métabolique, Cushing, fourbure). L’application retient un maximum de 10 % de la MS pour ces chevaux.",s:"Herbe jeune ou stressée, mélasse, certains foins récoltés tôt, friandises sucrées."},
+    fat:{r:"Matières grasses : énergie sans amidon, utile pour le travail d’endurance, la condition corporelle et l’aspect du poil. Repère : ne pas dépasser environ 6 % de la MS de la ration.",s:"Huiles (lin, colza, tournesol), graines oléagineuses (lin, tournesol), son de riz, certains aliments composés."},
+    vitA:{r:"Vitamine A (issue du bêta-carotène) : vision, peau, muqueuses, reproduction et immunité.",s:"Herbe verte et foin bien conservé (le bêta-carotène se dégrade au stockage : un vieux foin est pauvre), carottes, compléments minéraux et vitaminés."},
+    vitD3:{r:"Vitamine D : fixation du calcium et du phosphore, solidité osseuse. Le cheval peut la synthétiser sous l’effet de la lumière du soleil.",s:"Foin séché au soleil, exposition au soleil (pré), compléments minéraux et vitaminés."},
+    vitE:{r:"Vitamine E : antioxydant protégeant muscles, nerfs et cellules. Les besoins augmentent avec le travail.",s:"Herbe fraîche, huiles de germe de blé, graines, compléments vitaminés. Elle se perd dans le foin stocké longtemps."},
+    ca:{r:"Calcium : os, dents, contraction musculaire. À équilibrer avec le phosphore : le rapport Ca/P doit rester compris entre 1 et 3 (idéal : 1,5 à 2).",s:"Luzerne (très riche), foin, carbonate de calcium et compléments minéraux. Les céréales en contiennent peu."},
+    p:{r:"Phosphore : os, métabolisme énergétique. Un excès de céréales ou de son peut déséquilibrer le rapport Ca/P.",s:"Céréales, son, tourteaux, compléments minéraux ; fourrages : teneur modérée."},
+    k:{r:"Potassium : équilibre hydrique, fonctionnement des muscles et des nerfs.",s:"Fourrages (herbe, foin, luzerne), mélasse. La ration à base de fourrages couvre en général le besoin."},
+    mg:{r:"Magnésium : transmission nerveuse et contraction musculaire, souvent évoqué pour les chevaux nerveux ou tendus.",s:"Herbe, luzerne, son de blé, tourteaux, compléments à base d’oxyde de magnésium."},
+    na:{r:"Sodium : équilibre hydrique, appétit, performance. Les besoins augmentent avec la sudation (travail, chaleur).",s:"Sel (chlorure de sodium) : pierre à sel, sel en granulés, compléments. Les fourrages en contiennent très peu."},
+    zn:{r:"Zinc : peau, poil, sabots, cicatrisation, immunité. Repère : rapport Zn/Cu d’environ 3,5 à 4.",s:"Céréales, son, tourteaux et compléments minéraux ; teneur très variable dans les fourrages."},
+    fe:{r:"Fer : transport de l’oxygène (hémoglobine). La carence est rare ; un excès peut gêner l’absorption du cuivre, du zinc et du manganèse.",s:"Fourrages (souvent riches, parfois par contamination avec la terre), eau, compléments minéraux."},
+    cu:{r:"Cuivre : pigmentation du poil, tissus conjonctifs, enzymes antioxydantes. Absorption gênée par un excès de zinc, de fer, de molybdène ou de soufre.",s:"Tourteaux, céréales, compléments minéraux ; teneur variable dans les fourrages."},
+    mn:{r:"Manganèse : formation du cartilage et des os, enzymes antioxydantes, reproduction. Repère : 40 à 50 mg par kg de MS de ration (valeurs retenues par l’application).",s:"Principalement les fourrages (herbe, foin ; teneur plus élevée sur sols acides) et les céréales (surtout le son), ainsi que les compléments minéraux."},
+    se:{r:"Sélénium : antioxydant, associé à la vitamine E ; muscles, immunité, fertilité. La marge entre carence et excès est étroite : ne jamais surdoser.",s:"Dépend fortement des sols (carence fréquente dans de nombreuses régions), céréales, compléments minéraux et levures séléniées."},
+    i:{r:"Iode : fonctionnement de la thyroïde (métabolisme). Un excès est aussi nocif qu’une carence (goitre).",s:"Compléments minéraux, sel iodé, algues marines ; les fourrages en contiennent très peu."},
+    co:{r:"Cobalt : nécessaire à la flore digestive pour fabriquer la vitamine B12. Les carences sont rares.",s:"Fourrages et compléments minéraux."},
+    conc:{r:"Quantité de concentrés par repas : à limiter pour éviter les surcharges digestives. L’application retient au plus 0,5 % du poids vif par repas (2 kg maximum) ; répartir en 2 à 3 repas.",s:"Granulés, mélanges de céréales, aliments composés."},
+    caP:{r:"Rapport calcium / phosphore : doit rester compris entre 1 et 3 ; l’idéal se situe entre 1,5 et 2.",s:"Luzerne et compléments calciques font monter le rapport ; céréales et son le font baisser."},
+    znCu:{r:"Rapport zinc / cuivre : un repère de 3,5 à 4 est retenu. Un déséquilibre peut gêner l’absorption du cuivre.",s:"Compléments minéraux, céréales, son, tourteaux."}
+  };
+  function labelKey(lbl){
+    const L=lbl.trim(), fixed={"UFC (énergie)":"ufc","Matière sèche totale":"ms","Fourrage (MS minimale)":"msFour","Amidon par repas (max)":"starchMeal","Concentrés par repas (max)":"conc","Rapport Ca / P":"caP","Rapport Zn / Cu":"znCu"};
+    if(fixed[L]) return fixed[L];
+    const n=(window.PG_NUT||[]).find(x=>x[1]===L); return n?n[0]:null;
+  }
+  reg(function bilanIfce(){
+    qa(".bilan-ifce tr[class^='bil-']").forEach(tr=>{
+      if(tr.dataset.wx) return; const tds=tr.children; if(tds.length<3) return; tr.dataset.wx="1";
+      const t0=Array.from(tds[0].childNodes).find(n=>n.nodeType===3&&n.nodeValue.trim()); const key=t0?labelKey(t0.nodeValue):null;
+      // §5.2 seuil bas / seuil haut sur deux lignes
+      const rc=tds[2], txt=rc.textContent.trim(); let lo=null,hi=null,m;
+      if((m=/^(.+?)\s[–-]\s(.+)$/.exec(txt))){ lo=m[1]; hi=m[2]; } else if((m=/^≤\s*(.+)$/.exec(txt))) hi=m[1]; else if((m=/^≥\s*(.+)$/.exec(txt))) lo=m[1];
+      if(lo!==null||hi!==null){ rc.innerHTML='<div class="wx-reco">'+(lo!==null?'<span><em>Seuil bas</em> '+esc(lo)+'</span>':'')+(hi!==null?'<span><em>Seuil haut</em> '+esc(hi)+'</span>':'')+'</div>'; }
+      // §5.3 icône (i) + informations IFCE du composant
+      if(key&&IFCE[key]&&t0){
+        const b=document.createElement("button"); b.type="button"; b.className="info-i"; b.textContent="i"; b.setAttribute("aria-label","Informations IFCE : "+t0.nodeValue.trim()); b.setAttribute("aria-expanded","false");
+        t0.after(b);
+        const row=document.createElement("tr"); row.className="wx-info-row hidden"; const td=document.createElement("td"); td.colSpan=tds.length;
+        td.innerHTML='<b>Rôle / repère :</b> '+esc(IFCE[key].r)+'<br><b>Où le trouve-t-on ?</b> '+esc(IFCE[key].s)+'<span class="wx-src">Synthèse d’après les repères INRAE-IFCE et les seuils de l’application — à confirmer avec ton vétérinaire ou un nutritionniste équin.</span>';
+        row.appendChild(td); tr.after(row);
+        b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); const hid=row.classList.toggle("hidden"); b.setAttribute("aria-expanded",String(!hid)); });
+      }
+    });
+  });
+
+  /* ===================== §6.1 / §6.2 Échéances : rouge < seuil rouge, jaune jusqu'au seuil de la catégorie ===================== */
+  const redD=()=>{ const v=Number(cfg().redAlertDays); return Number.isFinite(v)&&v>=0&&cfg().redAlertDays!==undefined&&cfg().redAlertDays!==null?v:5; };
+  const yelD={vaccines:()=>Number(cfg().vaccineAlertDays??30),dewormings:()=>Number(cfg().dewormAlertDays??30),visit:()=>Number(cfg().visitAlertDays??30)};
+  const lvOf=(days,th)=>days<redD()?"red":(days<=th?"yellow":"green");
+  reg(function migrateThresholds(){ // anciens seuils par défaut (7 j / 15 j) relevés à 30 j une seule fois
+    state._migrationFlags=state._migrationFlags||{}; if(state._migrationFlags.wxThr) return; state._migrationFlags.wxThr=1;
+    const c=cfg(); if(c.dewormAlertDays===undefined||Number(c.dewormAlertDays)===7) c.dewormAlertDays=30; if(c.visitAlertDays===undefined||Number(c.visitAlertDays)===15) c.visitAlertDays=30; if(c.redAlertDays===undefined) c.redAlertDays=5;
+    try{ saveState(); }catch(e){} try{ syncConfigInputs(); }catch(e){}
+  });
+  const _pha=window.pgHorseAlerts;
+  window.pgHorseAlerts=function(h){
+    const out=_pha(h).filter(a=>!(a.kind==="alert"&&/^(Vaccin |Vermifuge |Rendez-vous à prendre)/.test(a.text)));
+    const t=today();
+    [["vaccines","Vaccin","carnet-vaccines"],["dewormings","Vermifuge","carnet-deworm"]].forEach(([k,label,sub])=>{
+      ((state[k]||{})[h.id]||[]).forEach(e=>{ if(!e.lastDate||!e.intervalDays) return; const days=dd(t,addD(e.lastDate,e.intervalDays)), lv=lvOf(days,yelD[k]()); if(lv==="green") return;
+        out.push({text:label+" "+(days<0?"en retard de "+Math.abs(days)+" j":"à renouveler dans "+days+" j")+" : "+(e.label||""),kind:"alert",level:lv,sec:"carnet",sub,focus:null}); });
+    });
+    Object.entries((state.healthVisits&&state.healthVisits.shared)||{}).forEach(([key,p])=>{
+      if(!p||typeof p!=="object"||!p.label) return; if(p.appointmentDate&&dd(t,p.appointmentDate)>=0) return;
+      let info=null; try{ info=getPractitionerNextVisitInfo(p); }catch(e){} if(!(p.intervalWeeks>0)||!info||typeof info.daysLeft!=="number") return;
+      const lv=lvOf(info.daysLeft,yelD.visit()); if(lv==="green") return;
+      out.push({text:"Rendez-vous à prendre : "+p.label,kind:"alert",level:lv,sec:"carnet",sub:"carnet-iv-"+key,focus:null});
+    });
+    return out;
+  };
+  const worst=list=>list.length?(list.some(a=>(a.level||"red")==="red")?"red":"yellow"):null;
+  const badgeHtmlLv=(lv,n)=>'<span class="bdg wx-lv-'+lv+'" title="'+n+' alerte(s) — '+(lv==="red"?"échéance < "+redD()+" j ou dépassée":"échéance proche")+'">'+(lv==="red"?"⚠️":"❗")+" "+n+'</span>';
+  function setLvBadge(host,list){ // host : élément .pg-badges ou résumé
+    qa(".bdg-alert,.bdg.wx-lv-red,.bdg.wx-lv-yellow",host).forEach(x=>x.remove());
+    const lv=worst(list); if(lv) host.insertAdjacentHTML("afterbegin",badgeHtmlLv(lv,list.length));
+    return lv;
+  }
+  reg(function levelBadges(){
+    const h=sheetHorse(); const root=$("horse-profile-content");
+    if(h&&root&&q("details.pg-sec",root)){
+      const al=pgHorseAlerts(h).filter(a=>a.kind==="alert");
+      qa("details.pg-sec[data-sec]",root).forEach(det=>{
+        const sum=q(":scope > summary",det); if(!sum) return; const key=det.dataset.sec, top=det.dataset.grp==="top";
+        const list=al.filter(a=>top?a.sec===key:a.sub===key); let pb=q(".pg-badges",sum);
+        if(!pb){ if(!list.length) return; pb=document.createElement("span"); pb.className="pg-badges"; sum.appendChild(pb); }
+        setLvBadge(pb,list);
+      });
+      const ico=q(".horse-profile .pg-alert-ico",root); if(ico){ setLvBadge(ico,al); if(!ico.textContent.trim()) ico.textContent="✔"; }
+    }
+    qa("#my-horses-list .mc-card").forEach(card=>{ const m=/openHorseSheet\('([^']*)'/.exec(card.getAttribute("onclick")||""); const hh=m&&state.horses.find(x=>x.id===m[1]); const pb=q(".pg-badges",card); if(hh&&pb) setLvBadge(pb,pgHorseAlerts(hh).filter(a=>a.kind==="alert")); });
+  });
+  function setBadgeLv(b,lv,days){ if(!b.dataset.wxPlain) b.dataset.wxPlain=b.textContent.trim(); b.classList.remove("badge-ok","badge-warn","badge-danger","wx-lv-red","wx-lv-yellow","wx-lv-green"); b.classList.add("wx-lv-"+lv); b.textContent=(lv==="red"?"⚠️ ":lv==="yellow"?"❗ ":"")+b.dataset.wxPlain; }
+  reg(function itemBadges(){
+    [["vaccines-list","vaccines"],["deworm-list","dewormings"]].forEach(([lid,cat])=>{
+      qa("#"+lid+" .item-card[id^='care-card-']").forEach(card=>{
+        const id=card.id.replace("care-card-",""); let e=null; Object.values(state[cat]||{}).forEach(arr=>{ if(Array.isArray(arr)){ const x=arr.find(y=>y.id===id); if(x) e=x; } });
+        const b=q(".item-top .badge",card); if(!e||!b||!e.lastDate||!e.intervalDays) return;
+        const days=dd(today(),addD(e.lastDate,e.intervalDays)); setBadgeLv(b,lvOf(days,yelD[cat]()),days);
+      });
+    });
+    qa('details[data-sec^="carnet-iv-"]').forEach(det=>{
+      const key=det.dataset.sec.replace("carnet-iv-",""), p=((state.healthVisits||{}).shared||{})[key]; const b=q(".badge",det); if(!p||!b) return;
+      if(p.appointmentDate&&dd(today(),p.appointmentDate)>=0){ setBadgeLv(b,"green"); return; }
+      let info=null; try{ info=getPractitionerNextVisitInfo(p); }catch(e){} if(!(p.intervalWeeks>0)||!info||typeof info.daysLeft!=="number"){ setBadgeLv(b,"green"); return; }
+      setBadgeLv(b,lvOf(info.daysLeft,yelD.visit()),info.daysLeft);
+    });
+  });
+  // §6.2 : seuils pilotés depuis Information > Seuils d'alerte
+  reg(function thresholdUi(){
+    const vac=$("cfg-vaccine-days"); if(!vac||$("cfg-red-days")) return; const row=vac.closest(".form-row"); if(!row) return;
+    const lab=document.createElement("label"); lab.className="muted wx-redcfg"; lab.innerHTML='Rouge si échéance &lt; <input type="number" id="cfg-red-days" min="0" max="60" step="1" style="width:74px;"> j (jaune : jusqu’au seuil de chaque catégorie)'; row.appendChild(lab);
+    $("cfg-red-days").value=cfg().redAlertDays??5;
+  });
+  document.addEventListener("click",e=>{
+    if(!(e.target.closest&&e.target.closest("#btn-save-cfg"))) return;
+    const v=parseInt(($("cfg-red-days")||{}).value,10); if(Number.isFinite(v)&&v>=0) cfg().redAlertDays=v;
+    saveState(); try{ renderAllCare(); renderMyHorses(); if(window.pgRefreshBadges) pgRefreshBadges(); }catch(err){ console.error(err); } run();
+  });
+  const _sci=window.syncConfigInputs||syncConfigInputs; syncConfigInputs=function(){ _sci(); const i=$("cfg-red-days"); if(i) i.value=cfg().redAlertDays??5; const d=$("cfg-deworm-days"); if(d&&state._migrationFlags&&state._migrationFlags.wxThr) d.value=cfg().dewormAlertDays??30; };
+
+  /* ===================== §6.3 Google Agenda : icône sur toute date à venir / prochain RDV ===================== */
+  const CTX=/prochain|prévu|péremption|périm|échéance|rendez|rdv|rupture|expire|planifi|à renouveler|estimée/i;
+  reg(function gcalEverywhere(){
+    qa("strong,b").forEach(el=>{
+      if(el.dataset.wxg) return; const iso=frToIso(el.textContent); if(!iso) return; el.dataset.wxg="1"; if(!isFuture(iso)) return;
+      const par=el.parentElement; if(!par||par.querySelector(".gcal-btn")||el.closest(".wx-vline,.wx-hrow,.wx-pt-row,.visit-entry,.weight-row")) return;
+      if(!CTX.test(par.textContent)) return;
+      const card=el.closest(".item-card,.visit-entry,.alert-card,li,tr,.pg-sec"); const nm=card&&q(".item-name,.item-title,strong",card); const title=((nm&&nm!==el?nm.textContent:par.textContent)||"Échéance").trim().replace(/\s+/g," ").slice(0,70);
+      el.after(gcalNode(title,iso,"Échéance PONY GEST"));
+    });
+    qa("input[type=date]").forEach(inp=>{
+      if(inp.dataset.wxg||!isFuture(inp.value)) return; const lab=inp.closest("label"); if(!lab||lab.querySelector(".gcal-btn")) return;
+      if(!/prochain|rdv|rendez|péremption|prévu|planning|échéance/i.test(lab.textContent)) return; inp.dataset.wxg="1";
+      lab.appendChild(gcalNode(lab.textContent.trim().replace(/\s+/g," ").slice(0,60),inp.value,"PONY GEST"));
+    });
+  });
+
+  /* ===================== §7 Séparateur des milliers ===================== */
+  const UNIT="(?:kg|g|mg|µg|UI|UFC|UF|€|kcal|Mcal|MJ|mL|ml|L|l|cm|m|j|jours?|%|MS)";
+  const RE_BIG=/(^|[^\d.,/:\-+\w(])(\d{5,})(?![\d/:\-]|\.\d{3}\b)/g, RE_UNIT=new RegExp("(^|[^\\d.,/:\\-+\\w(])(\\d{4})(?=(?:[.,]\\d+)?[\\s\\u00A0\\u202F]*"+UNIT+"(?![\\p{L}\\d]))","gu");
+  const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,NB);
+  function fmtTextNode(n){
+    const v=n.nodeValue; if(!/\d{4}/.test(v)) return; let o=v;
+    o=o.replace(RE_BIG,(m,pre,num)=>(num[0]==="0"&&num.length>=8)?m:pre+grp(num)).replace(RE_UNIT,(m,pre,num)=>pre+grp(num));
+    if(o!==v) n.nodeValue=o;
+  }
+  reg(function thousands(){
+    const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{ const p=n.parentElement; if(!p||p.id==="header-sub"||/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION|SELECT|TITLE)$/.test(p.tagName)||p.isContentEditable) return NodeFilter.FILTER_REJECT; return /\d{4}/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT; }});
+    const arr=[]; while(w.nextNode()) arr.push(w.currentNode); arr.forEach(fmtTextNode);
+  });
+
+
+  schedule();
+})();
 
 </script>
 </body>
