@@ -3069,7 +3069,7 @@ const SUPABASE_TABLE = "equicare_user_data";
           const appointmentAlreadyBooked = bookedDate && signedDaysFromToday(bookedDate) >= 0;
           if (info.daysLeft <= th && !appointmentAlreadyBooked) {
             const shortPrac = shortPractitionerLabel(prac);
-            const shortHorse = shortHorseLabel(h.name);
+            const shortHorse = shortHorseLabel(hn(h));
             const timingBrief = info.daysLeft < 0
               ? `en retard de ${Math.abs(info.daysLeft)} j`
               : (info.daysLeft === 0 ? `aujourd'hui` : `RDV dans ${info.daysLeft} j`);
@@ -3996,7 +3996,7 @@ const SUPABASE_TABLE = "equicare_user_data";
                 <div id="pharma-ai-info-${escapeAttr(item.id)}" class="muted hidden" style="margin-top:8px;padding:10px;border-left:3px solid #789b8a;background:var(--surface-2,rgba(120,155,138,.10));border-radius:6px;white-space:normal"></div>
                 <div class="muted">Achat : <strong>${formatDateFR(item.purchaseDate||"")}</strong> • Péremption : <strong>${formatDateFR(item.expiryDate)}</strong>${item.qty ? ` • ${escapeHtml(item.qty)}` : ""}</div>
                 ${item.notes ? `<div class="muted" style="margin-top:3px;">${escapeHtml(item.notes)}</div>` : ""}
-                <div class="muted">Achat : ${Number(item.price||0).toFixed(2)} € • ${item.horseId && item.horseId!="shared" ? escapeHtml(state.horses.find(h=>h.id===item.horseId)?.name||"") : "Commun"}</div>
+                <div class="muted">Achat : ${Number(item.price||0).toFixed(2)} € • ${item.horseId && item.horseId!="shared" ? escapeHtml(hn(state.horses.find(h=>h.id===item.horseId))||"") : "Commun"}</div>
               </div>
               <span class="badge ${badgeClass}">${badgeText}</span>
             </div>
@@ -4183,7 +4183,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     function selectWeightHorse(id) { activeWeightHorse=id; renderWeight(); }
 
     function showNutritionProfileHelp() {
-      alert("Le dernier poids enregistré est repris automatiquement. Ces critères servent à déterminer les besoins énergétiques et protéiques ; le niveau de travail s’apprécie sur l’ensemble de la semaine, pas sur une seule séance.\n\nRéférentiel indicatif : l’IFCE distingue notamment le travail léger (environ 1–3 h/semaine) et l’activité modérée à intense (environ 5 à 6–7 h/semaine). Les besoins dépendent aussi du format, de la race, de l’âge et du stade physiologique. La note d’état corporel aide à vérifier l’adéquation réelle de la ration.");
+      alert("Le dernier poids enregistré est repris automatiquement. Ces critères servent à déterminer les besoins énergétiques et protéiques ; le niveau de travail s’apprécie sur l’ensemble de la semaine, pas sur une seule séance.");
     }
 
     function renderHorseProfile() {
@@ -4194,7 +4194,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const d = state.horseProfiles[h.id] || {};
       const photo = d.photoData ? `<img class="horse-photo" src="${d.photoData}" alt="Photo de ${escapeHtml(hn(h))}">` : `<div class="horse-photo profile-placeholder">🐴</div>`;
       document.getElementById("horse-profile-content").innerHTML = `
-        <div class="horse-profile">${photo}<div style="flex:1"><strong style="font-size:1.15em">${escapeHtml(hn(h))}</strong>${hnSub(h)?`<div class="muted" style="font-size:.72em;line-height:1.2">${escapeHtml(hnSub(h))}</div>`:""}<div class="muted">Fiche individuelle</div><label class="btn btn-secondary btn-sm" style="margin-top:7px;cursor:pointer">📷 Ajouter / modifier la photo<input id="horse-photo-input" type="file" accept="image/*" hidden></label></div></div>
+        <div class="horse-profile">${photo}<div style="flex:1"><strong style="font-size:1.15em">${escapeHtml(hn(h))}</strong><div class="muted">Fiche individuelle</div><label class="btn btn-secondary btn-sm" style="margin-top:7px;cursor:pointer">📷 Ajouter / modifier la photo<input id="horse-photo-input" type="file" accept="image/*" hidden></label></div></div>
         <div class="form-row">
           <label class="info-field">Nom du cheval<input id="profile-name" value="${escapeHtml(hn(h))}"></label>
           <label class="info-field">Nom usuel<input id="profile-callname" value="${escapeHtml(d.callName || "")}" placeholder="Nom d'écurie"></label>
@@ -4390,7 +4390,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const c=state.practitionerContacts[activeContactHorse].find(x=>x.id===id);
       const h=state.horses.find(x=>x.id===activeContactHorse);
       if(!c||!h)return;
-      const message=(c.template||"Bonjour, je souhaiterais convenir d'un rendez-vous pour {cheval}. Quelles seraient vos prochaines disponibilités ?").replaceAll("{cheval}",h.name);
+      const message=(c.template||"Bonjour, je souhaiterais convenir d'un rendez-vous pour {cheval}. Quelles seraient vos prochaines disponibilités ?").replaceAll("{cheval}",hn(h));
       if(mode==="sms") {
         if(!c.phone){alert("Ajoute un numéro de téléphone à cet intervenant.");return;}
         window.location.href=`sms:${c.phone.replace(/\s/g,"")}?body=${encodeURIComponent(message)}`;
@@ -5417,7 +5417,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       window.deletePractitionerContact=function(id){ if(!confirm("Supprimer cet intervenant de cette liste ?")) return; const k=contactsKey(); state.practitionerContacts[k]=contactsList().filter(c=>c.id!==id); saveState(); renderContacts(); };
       window.prepareContactAppointment=function(id,mode){
         const c=allContacts().find(x=>x.id===id); if(!c) return;
-        const names=contactsMode()==="individual"?((state.horses.find(h=>h.id===contactsKey())||{}).name||""):state.horses.map(h=>h.name).join(" et ");
+        const names=contactsMode()==="individual"?window.hn(state.horses.find(h=>h.id===contactsKey())||{}):state.horses.map(h=>window.hn(h)).join(" et ");
         const message=(c.template||"Bonjour, je souhaiterais convenir d’un rendez-vous pour "+names+".").split("{cheval}").join(names);
         if(mode==="sms"){ if(!c.phone){ alert("Ajoute un numéro de téléphone."); return; } location.href="sms:"+c.phone.replace(/\s/g,"")+"?body="+encodeURIComponent(message); }
         else{ if(!c.email){ alert("Ajoute une adresse e-mail."); return; } location.href="mailto:"+encodeURIComponent(c.email)+"?subject="+encodeURIComponent("Demande de rendez-vous")+"&body="+encodeURIComponent(message); }
@@ -6215,8 +6215,8 @@ const SUPABASE_TABLE = "equicare_user_data";
         const visits=Object.values((state.healthVisits&&state.healthVisits.shared)||{}).filter(p=>p&&p.label).map(p=>{ const info=getPractitionerNextVisitInfo(p); return '<h3>'+e(p.label)+'</h3><p>Prochain rendez-vous réservé : '+fr(p.appointmentDate)+' · Fréquence : '+e(String(p.intervalWeeks||""))+' semaines</p>'+((p.visits||[]).length?'<ul>'+[...p.visits].sort((a,b)=>b.date.localeCompare(a.date)).map(v=>'<li>'+fr(v.date)+(v.provider?" — "+e(v.provider):"")+(v.details?" : "+e(v.details):"")+'</li>').join("")+'</ul>':'<p>Aucune venue enregistrée.</p>'); }).join("");
         const contacts=(contactsMode()==="individual"?(state.practitionerContacts[hid]||[]):(state.practitionerContacts.shared||[])).map(c=>'<tr><td>'+e(c.type||"")+'</td><td>'+e([c.firstName,c.name].filter(Boolean).join(" "))+'</td><td>'+e(c.phone||"")+'</td><td>'+e(c.email||"")+'</td></tr>').join("")||'<tr><td colspan="4">Aucun intervenant</td></tr>';
         const weights=rs.slice(0,12).map(x=>'<tr><td>'+fr(x.date)+'</td><td>'+(getEstimatedWeightRecord(x)?getEstimatedWeightRecord(x).toFixed(1)+" kg":"—")+'</td><td>'+(x.bodyConditionScore!==undefined&&x.bodyConditionScore!==null&&x.bodyConditionScore!==""?x.bodyConditionScore+"/5":"—")+'</td></tr>').join("")||'<tr><td colspan="3">Aucune pesée</td></tr>';
-        const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche – '+e(h.name)+'</title><style>@page{size:A4;margin:14mm}body{font-family:Arial,Helvetica,sans-serif;color:#1f2937;font-size:12px}h1{color:#1e3a2f;margin:0}h2{color:#1e3a2f;border-bottom:2px solid #1e3a2f;padding-bottom:3px;margin-top:18px}h3{margin:10px 0 2px}table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border:1px solid #d1d5db;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef3ef;width:34%}.head{display:flex;gap:14px;align-items:center}.head img{width:110px;height:110px;object-fit:cover;border-radius:10px}.pg{page-break-before:always}.pg img{max-width:100%}</style></head><body>'
-          +'<div class="head">'+(d.photoData?'<img src="'+d.photoData+'" alt="">':"")+'<div><h1>'+e(h.name)+'</h1><div>Fiche cheval – PONY GEST – éditée le '+fr(todayISO(0))+'</div><div>Propriétaire : '+e([o.lastName,o.firstName].filter(Boolean).join(" ")||"non renseigné")+'</div></div></div>'
+        const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche – '+e(window.hn(h))+'</title><style>@page{size:A4;margin:14mm}body{font-family:Arial,Helvetica,sans-serif;color:#1f2937;font-size:12px}h1{color:#1e3a2f;margin:0}h2{color:#1e3a2f;border-bottom:2px solid #1e3a2f;padding-bottom:3px;margin-top:18px}h3{margin:10px 0 2px}table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border:1px solid #d1d5db;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef3ef;width:34%}.head{display:flex;gap:14px;align-items:center}.head img{width:110px;height:110px;object-fit:cover;border-radius:10px}.pg{page-break-before:always}.pg img{max-width:100%}</style></head><body>'
+          +'<div class="head">'+(d.photoData?'<img src="'+d.photoData+'" alt="">':"")+'<div><h1>'+e(window.hn(h))+'</h1><div>Fiche cheval – PONY GEST – éditée le '+fr(todayISO(0))+'</div><div>Propriétaire : '+e([o.lastName,o.firstName].filter(Boolean).join(" ")||"non renseigné")+'</div></div></div>'
           +'<h2>Informations générales</h2><table>'+row("Nom usuel",d.callName)+row("Race",d.breed)+row("Sexe",d.sex)+row("Date de naissance",d.birthDate?formatDateFR(d.birthDate):"")+row("Hauteur au garrot (cm)",d.heightAtWithers)+row("N° SIRE",d.sireNumber)+row("N° transpondeur",d.chipNumber)+row("Père",d.father)+row("Mère",d.mother)+'</table>'
           +'<h2>Propriétaire</h2><table>'+row("Nom",o.lastName)+row("Prénom",o.firstName)+row("Adresse",[o.address,o.postalCode,o.city].filter(Boolean).join(", "))+row("Téléphone",o.phone)+row("E-mail",o.email)+row("Commentaire",o.comment)+'</table>'
           +'<h2>Profil nutritionnel</h2><table>'+row("Poids (dernière pesée)",w?w.toFixed(1)+" kg ("+fr(rs[0].date)+")":"Aucune pesée")+row("Format",d.format)+row("Niveau d’activité",d.activityLevel)+row("Heures de travail / semaine",d.weeklyWorkHours)+row("État physiologique",d.physiologicalStage)+row("Besoin énergétique cible (UFC/j)",d.targetUfcPerDay)+row("Apport calculé (UFC/j)",r.total.toFixed(2))+'</table>'
@@ -6237,7 +6237,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         _rcl(categoryKey,horseId,containerId,tabsId);
         try{
           const th=categoryKey==="dewormings"?Number(state.config.dewormAlertDays??7):Number(state.config.vaccineAlertDays??30);
-          ((state[categoryKey]||{})[horseId]||[]).forEach(it=>{ const card=$("care-card-"+it.id); if(!card||!it.lastDate||!it.intervalDays) return; const nx=addDays(it.lastDate,it.intervalDays); if(diffDays(todayISO(0),nx)<=th){ const badge=card.querySelector(".item-top .badge"); const hn=(state.horses.find(x=>x.id===horseId)||{}).name||""; if(badge&&!card.querySelector(".gcal-btn")) badge.insertAdjacentHTML("afterend",pgGcalLink((categoryKey==="dewormings"?"Vermifuge":"Vaccin")+" – "+hn+" – "+(it.label||""),nx,"Rappel PONY GEST")); } });
+          ((state[categoryKey]||{})[horseId]||[]).forEach(it=>{ const card=$("care-card-"+it.id); if(!card||!it.lastDate||!it.intervalDays) return; const nx=addDays(it.lastDate,it.intervalDays); if(diffDays(todayISO(0),nx)<=th){ const badge=card.querySelector(".item-top .badge"); const hnm=window.hn(state.horses.find(x=>x.id===horseId))||""; if(badge&&!card.querySelector(".gcal-btn")) badge.insertAdjacentHTML("afterend",pgGcalLink((categoryKey==="dewormings"?"Vermifuge":"Vaccin")+" – "+hnm+" – "+(it.label||""),nx,"Rappel PONY GEST")); } });
         }catch(e){ console.error(e); }
       };
       const _rhv=renderHealthVisits;
@@ -6265,7 +6265,7 @@ const SUPABASE_TABLE = "equicare_user_data";
           }else{
             const m=/goTo(\w+)Alert\('([^']*)',\s*'([^']*)'\)/.exec(oc); if(!m) return;
             const cat=/Vaccine/i.test(m[1])?"vaccines":"dewormings"; const e=((state[cat]||{})[m[2]]||[]).find(x=>x.id===m[3]); if(!e||!e.lastDate||!e.intervalDays) return;
-            date=addDays(e.lastDate,e.intervalDays); const hn=(state.horses.find(h=>h.id===m[2])||{}).name||""; title=(cat==="vaccines"?"Vaccin":"Vermifuge")+" – "+hn+" – "+(e.label||"");
+            date=addDays(e.lastDate,e.intervalDays); const hnm=window.hn(state.horses.find(h=>h.id===m[2]))||""; title=(cat==="vaccines"?"Vaccin":"Vermifuge")+" – "+hnm+" – "+(e.label||"");
           }
           const wrap=document.createElement("div"); wrap.className="alert-gcal-wrap"; btn.parentNode.insertBefore(wrap,btn); wrap.appendChild(btn);
           wrap.insertAdjacentHTML("beforeend",pgGcalLink(title,date,"Rappel PONY GEST"));
@@ -6434,7 +6434,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const info=getPractitionerNextVisitInfo(p), booked=p.appointmentDate&&signedDaysFromToday(p.appointmentDate)>=0, rem=info.daysLeft<=th&&!booked;
         const badgeClass=booked?"badge-ok":(info.daysLeft<0?"badge-danger":(rem?"badge-warn":"badge-ok"));
         const badgeText=booked?"RDV réservé le "+formatDateFR(p.appointmentDate):(info.daysLeft<0?"RDV à prendre ("+Math.abs(info.daysLeft)+" j de retard)":(rem?"Prendre RDV ("+info.daysLeft+" j)":"Prochaine dans "+info.daysLeft+" j"));
-        const horseNames=state.horses.map(x=>x.name).join(", ");
+        const horseNames=state.horses.map(x=>window.hn(x)).join(", ");
         const visits=[...(p.visits||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
         const docs=visits.flatMap(v=>(v.documents||[]).map((d,i)=>({v,i}))); let n=0;
         box.innerHTML='<h4 class="iv-h">Suivi</h4><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="badge '+badgeClass+'">'+badgeText+'</span>'+((rem||p.appointmentDate)?pgGcalLink("Rendez-vous "+p.label+" ("+horseNames+")",p.appointmentDate||"","Rendez-vous – PONY GEST"):"")+'</div>'
@@ -6744,7 +6744,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       window.removeContactPhoto=function(id){ const c=contactById(id); if(c){ c.photoData=""; saveState(); pgRefreshIv(); } };
       window.deletePractitionerContact=function(id){ if(!confirm("Supprimer cet intervenant de la liste de ce cheval ?")) return; state.practitionerContacts[contactsKey()]=contactsList().filter(c=>c.id!==id); saveState(); pgRefreshIv(); };
       window.prepareContactAppointment=function(id,mode){
-        const c=contactById(id); if(!c) return; const h=state.horses.find(x=>x.id===contactsKey()); const names=h?h.name:"";
+        const c=contactById(id); if(!c) return; const h=state.horses.find(x=>x.id===contactsKey()); const names=h?window.hn(h):"";
         const message=(c.template||"Bonjour, je souhaiterais convenir d’un rendez-vous pour "+names+".").split("{cheval}").join(names);
         if(mode==="sms"){ if(!c.phone){ alert("Ajoute un numéro de téléphone."); return; } location.href="sms:"+c.phone.replace(/\s/g,"")+"?body="+encodeURIComponent(message); }
         else{ if(!c.email){ alert("Ajoute une adresse e-mail."); return; } location.href="mailto:"+encodeURIComponent(c.email)+"?subject="+encodeURIComponent("Demande de rendez-vous")+"&body="+encodeURIComponent(message); }
@@ -6806,7 +6806,7 @@ const SUPABASE_TABLE = "equicare_user_data";
           '<details class="pg-ufc-detail"><summary class="dlink">Détail du calcul</summary><div class="muted">UFC entretien = 4,1 × ('+f1(r.PV)+' / 500)^0,75 = '+f2(r.ent)+'<br>Coefficient de type = '+r.kType+' · Travail = +'+f2(r.tw)+' × entretien · Physiologie = +'+f2(r.phys)+' × entretien<br>Note d’état corporel : '+(r.nec?r.nec+" → ×"+r.kNec:"non renseignée (×1)")+'<br>UFC cible = (entretien × type + travail + physiologie) × NEC'+(r.physNote?'<br><span class="fld-ico fld-missing">ℹ️</span> '+escapeHtml(r.physNote):"")+'</div></details></div>';
       };
 
-      /* ---------- Éléments nutritionnels : champs, recommandations IFCE, bilan ---------- */
+      /* ---------- Éléments nutritionnels : champs, reco IFCE, bilan ---------- */
       const NUT=[["madc","MADC","g/kg MS","g"],["starch","Amidon","g/kg MS","g"],["sugar","Sucres solubles","% de la MS","%"],["fat","Matières grasses brutes","% de la MS","%"],
         ["vitA","Vitamine A","UI/kg MS","UI"],["vitD3","Vitamine D3","UI/kg MS","UI"],["vitE","Vitamine E","UI/kg MS","UI"],
         ["ca","Calcium (Ca)","g/kg MS","g"],["p","Phosphore (P)","g/kg MS","g"],["k","Potassium (K)","g/kg MS","g"],["mg","Magnésium (Mg)","g/kg MS","g"],["na","Sodium (Na)","g/kg MS","g"],
@@ -6878,7 +6878,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         html+=NUT.map(nu=>{ const k=nu[0], v=n[k]; const empty=(v===null||v===undefined||v==="")&&!(isOil(f)&&k!=="fat");
           const hints=consumers.slice(0,3).map(h=>{ const reco=pgReco(h,k,null); const line=((state.horseProfiles[h.id]||{}).ration||[]).find(l=>l.foodId===f.id); let ap=""; if(!empty&&line&&num(line.qty)>0){ const dens=isOil(f)?num(n.densityKgL):1; const kgMS=num(line.qty)*(dens||0)*num(n.msPercent)/100; ap=" · apport de cet aliment : "+(kgMS*Number(v)).toFixed(1)+" "+nu[3]+"/j"; } return reco?escapeHtml(hn(h))+" : recommandé "+(reco[1]!==null?reco[0].toFixed(1)+"–"+reco[1].toFixed(1):"≥ "+reco[0].toFixed(1))+" "+reco[2]+ap:""; }).filter(Boolean);
           return '<label class="info-field">'+(empty&&used?'<span class="fld-ico fld-missing" title="Valeur manquante">ℹ️</span>':"")+nu[1]+' ('+nu[2]+')<input id="food-nut-'+k+'-'+escapeAttr(f.id)+'" type="number" min="0" step="0.01" value="'+(empty?"":escapeHtml(String(v)))+'" placeholder="—"/>'+(hints.length?'<span class="muted nut-reco">Reco. IFCE : '+hints.join(" ‖ ")+'</span>':"")+'</label>'; }).join("");
-        box.innerHTML='<div class="muted" style="margin:6px 0">Valeurs ci-dessous : de préférence par kg de matière sèche (MS). Les recommandations IFCE sont calculées pour chaque cheval consommateur (poids, ration).</div>'+html; return box;
+        box.innerHTML='<div class="muted" style="margin:6px 0">Valeurs ci-dessous : de préférence par kg de matière sèche (MS). Les reco IFCE sont calculées pour chaque cheval consommateur (poids, ration).</div>'+html; return box;
       };
       const _rf9=renderFoods;
       renderFoods=function(){
@@ -6936,7 +6936,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         else{ const r=calculateHorseRation(h.id), miss=r.details.filter(x=>x.missing).map(x=>x.name); if(miss.length) M("Valeurs nutritionnelles manquantes : "+miss.join(", "),"alim","alim-ration"); }
         const tg=pgUfcTarget(h); if(!tg.ok) tg.missing.forEach(m=>M(m.text+" à renseigner (UFC cible)","alim","alim-weight",m.focus));
         else if(lines.length){ const r=calculateHorseRation(h.id); if(r.complete){ const ec=(r.total-tg.value)/tg.value*100; if(Math.abs(ec)>10) A("Ration hors tolérance UFC ("+(ec>0?"+":"")+Math.round(ec)+" %)","alim","alim-ration"); } }
-        if(lines.length){ const b=pgBilanAlerts(h); b.bad.forEach(r=>A("IFCE : "+r.label+" hors recommandation","alim","alim-ration")); }
+        if(lines.length){ const b=pgBilanAlerts(h); b.bad.forEach(r=>A("IFCE : "+r.label+" hors reco","alim","alim-ration")); }
         const rs=[...((state.weightRecords&&state.weightRecords[h.id])||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
         if(!rs.length) M("Aucune pesée enregistrée","alim","alim-weight","weight-add-section"); else if(rs[0].date&&diffDays(rs[0].date,t)>60) A("Dernière pesée il y a plus de 60 jours","alim","alim-weight","weight-add-section");
         [["vaccines","Vaccin",Number(cfg.vaccineAlertDays??30),"carnet-vaccines"],["dewormings","Vermifuge",Number(cfg.dewormAlertDays??7),"carnet-deworm"]].forEach(([key,label,th,sub])=>{
@@ -7174,8 +7174,8 @@ const SUPABASE_TABLE = "equicare_user_data";
         const visits=pgProvEntries(hid).map(([k,p])=>{ const cs=contacts.filter(c=>fw(c.type)===fw(p.label)); return '<h3>'+e(p.label)+'</h3>'+(cs.length?'<p>'+cs.map(c=>e([c.firstName,c.name].filter(Boolean).join(" "))+(c.phone?" · "+e(c.phone):"")+(c.email?" · "+e(c.email):"")).join("<br>")+'</p>':"")+'<p>Prochain rendez-vous réservé : '+fr(p.appointmentDate)+' · Fréquence : '+(p.intervalWeeks>0?p.intervalWeeks+" semaines":"ponctuel")+'</p>'+((p.visits||[]).length?'<ul>'+[...p.visits].sort((a,b)=>b.date.localeCompare(a.date)).map(v=>'<li>'+fr(v.date)+(v.provider?" — "+e(v.provider):"")+(v.details?" : "+e(v.details):"")+'</li>').join("")+'</ul>':'<p>Aucune venue enregistrée.</p>'); }).join("");
         const weights=rs.slice(0,12).map(x=>'<tr><td>'+fr(x.date)+'</td><td>'+(getEstimatedWeightRecord(x)?getEstimatedWeightRecord(x).toFixed(1)+" kg":"—")+'</td><td>'+(x.bodyConditionScore!==undefined&&x.bodyConditionScore!==null&&x.bodyConditionScore!==""?x.bodyConditionScore+"/5":"—")+'</td></tr>').join("")||'<tr><td colspan="3">Aucune pesée</td></tr>';
         const protos=(state.protocols||[]).filter(p=>p.horseId===hid).map(p=>'<h3>'+e(p.problem)+'</h3><ol>'+(p.steps||[]).map(st=>'<li>'+e(st.product||"")+(st.comments?" — "+e(st.comments):"")+'</li>').join("")+'</ol>').join("")||"<p>Aucun protocole.</p>";
-        const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche – '+e(h.name)+'</title><style>@page{size:A4;margin:14mm}body{font-family:Arial,Helvetica,sans-serif;color:#1f2937;font-size:12px}h1{color:#1e3a2f;margin:0}h2{color:#1e3a2f;border-bottom:2px solid #1e3a2f;padding-bottom:3px;margin-top:18px}h3{margin:10px 0 2px}table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border:1px solid #d1d5db;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef3ef;width:34%}.head{display:flex;gap:14px;align-items:center}.head img{width:110px;height:110px;object-fit:cover;border-radius:10px}.pg{page-break-before:always}.pg img{max-width:100%}</style></head><body>'
-          +'<div class="head">'+(d.photoData?'<img src="'+d.photoData+'" alt="">':"")+'<div><h1>'+e(h.name)+'</h1><div>Fiche cheval – PONY GEST – éditée le '+fr(todayISO(0))+'</div><div>Propriétaire : '+e([o.lastName,o.firstName].filter(Boolean).join(" ")||"non renseigné")+'</div><div>Affections chroniques : '+e((pgChronicOf(hid).conditions.map(id=>(PG_CHRONIC.find(x=>x[0]===id)||[id,id])[1]).concat((pgChronicOf(hid).other||"").trim()?[pgChronicOf(hid).other.trim()]:[])).join(", ")||"aucune")+'</div></div></div>'
+        const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche – '+e(window.hn(h))+'</title><style>@page{size:A4;margin:14mm}body{font-family:Arial,Helvetica,sans-serif;color:#1f2937;font-size:12px}h1{color:#1e3a2f;margin:0}h2{color:#1e3a2f;border-bottom:2px solid #1e3a2f;padding-bottom:3px;margin-top:18px}h3{margin:10px 0 2px}table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border:1px solid #d1d5db;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef3ef;width:34%}.head{display:flex;gap:14px;align-items:center}.head img{width:110px;height:110px;object-fit:cover;border-radius:10px}.pg{page-break-before:always}.pg img{max-width:100%}</style></head><body>'
+          +'<div class="head">'+(d.photoData?'<img src="'+d.photoData+'" alt="">':"")+'<div><h1>'+e(window.hn(h))+'</h1><div>Fiche cheval – PONY GEST – éditée le '+fr(todayISO(0))+'</div><div>Propriétaire : '+e([o.lastName,o.firstName].filter(Boolean).join(" ")||"non renseigné")+'</div><div>Affections chroniques : '+e((pgChronicOf(hid).conditions.map(id=>(PG_CHRONIC.find(x=>x[0]===id)||[id,id])[1]).concat((pgChronicOf(hid).other||"").trim()?[pgChronicOf(hid).other.trim()]:[])).join(", ")||"aucune")+'</div></div></div>'
           +'<h2>Informations générales</h2><table>'+row("Nom usuel",d.callName)+row("Race",d.breed)+row("Sexe",d.sex)+row("Date de naissance",d.birthDate?formatDateFR(d.birthDate):"")+row("Hauteur au garrot (cm)",d.heightAtWithers)+row("N° SIRE",d.sireNumber)+row("N° transpondeur",d.chipNumber)+row("Père",d.father)+row("Mère",d.mother)+'</table>'
           +'<h2>Propriétaire</h2><table>'+row("Nom",o.lastName)+row("Prénom",o.firstName)+row("Adresse",[o.address,o.postalCode,o.city].filter(Boolean).join(", "))+row("Téléphone",o.phone)+row("E-mail",o.email)+row("Commentaire",o.comment)+'</table>'
           +'<h2>Alimentation</h2><table>'+row("Poids (dernière pesée)",w?w.toFixed(1)+" kg ("+fr(rs[0].date)+")":"Aucune pesée")+row("UFC cible",tg.ok?f2(tg.value)+" UFC/j":"non calculable")+row("Apport calculé",r.total.toFixed(2)+" UFC/j")+'</table><table><tr><th></th><th>Matin</th><th>Midi</th><th>Soir</th><th>Total / jour</th></tr>'+(rationRows||'<tr><td colspan="5">Aucun aliment</td></tr>')+'</table>'
@@ -7294,7 +7294,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       +'<div class="wx-body hidden"><div id="weight-help-panel" class="item-card hidden">'+WEIGHT_HELP+'</div>'
       +'<div class="wx-grid2"><div class="info-field"><label for="weight-date" class="wx-lbl">Date</label><input id="weight-date" type="date" value="'+todayISO(0)+'"></div>'
       +'<div class="info-field"><label for="weight-height" class="wx-lbl">Hauteur au garrot (cm)</label><input id="weight-height" type="number" value="'+esc(height)+'" readonly></div>'
-      +'<div class="info-field"><span class="wx-lbl"><label for="weight-girth">Périmètre thoracique (cm)</label><button type="button" class="info-i wx-i" data-wx-target="wx-pt-note" aria-label="Comment mesurer le périmètre thoracique">i</button></span><input id="weight-girth" type="number" min="50" max="300" step=".5" placeholder="Ex. 185" oninput="updateWeightEstimatePreview()"></div>'
+      +'<div class="info-field"><span class="wx-lbl"><label for="weight-girth">P. Thor (cm)</label><button type="button" class="info-i wx-i" data-wx-target="wx-pt-note" aria-label="Périmètre thoracique : comment mesurer">i</button></span><input id="weight-girth" type="number" min="50" max="300" step=".5" placeholder="Ex. 185" oninput="updateWeightEstimatePreview()"></div>'
       +'<div class="info-field"><span class="wx-lbl"><label for="weight-nec">NEC (0 à 5)</label><button type="button" class="info-i wx-i" data-wx-target="weight-nec-help" aria-label="Comprendre la note d’état corporel">i</button></span><input id="weight-nec" type="number" min="0" max="5" step="0.25" placeholder="Ex. 3" value="'+(lastNec!==null?lastNec:'')+'"></div></div>'
       +'<div id="wx-pt-note" class="muted wx-note hidden">'+PT_NOTE+'</div>'
       +'<div id="weight-estimate-preview" class="item-card wx-prev hidden"></div>'
@@ -7390,7 +7390,7 @@ const SUPABASE_TABLE = "equicare_user_data";
 
   /* ===================== §4.3 Spécialités et intervenants ===================== */
   reg(function intervenants(){
-    const h=sheetHorse(); const hn=h?h.name:"";
+    const h=sheetHorse(); const hn=h?window.hn(h):"";
     qa('#horse-profile-content details[data-sec^="carnet-iv-"]').forEach(det=>{
       const body=q(":scope > .pg-sec-body",det), frag=body&&body.firstElementChild, box=frag&&frag.firstElementChild; if(!box||box.dataset.wx) return; box.dataset.wx="1";
       qa(".gcal-btn",box).forEach(g=>g.remove());
@@ -7813,7 +7813,7 @@ const SUPABASE_TABLE = "equicare_user_data";
   });
 
   /* ---------- §4 UFC / Poids ---------- */
-  const PROFILE_HELP="Le dernier poids enregistré est repris automatiquement. Ces critères servent à déterminer les besoins énergétiques et protéiques ; le niveau de travail s’apprécie sur l’ensemble de la semaine, pas sur une seule séance.<br><br>Référentiel indicatif : l’IFCE distingue notamment le travail léger (environ 1–3 h/semaine) et l’activité modérée à intense (environ 5 à 6–7 h/semaine). Les besoins dépendent aussi du format, de la race, de l’âge et du stade physiologique. La note d’état corporel aide à vérifier l’adéquation réelle de la ration.";
+  const PROFILE_HELP="Le dernier poids enregistré est repris automatiquement. Ces critères servent à déterminer les besoins énergétiques et protéiques ; le niveau de travail s’apprécie sur l’ensemble de la semaine, pas sur une seule séance.";
   const fmtN=v=>(v===null||v===undefined||v==="")?"—":String(Number(v)).replace(".",",");
   const lastWeight=hid=>{ const r=[...((state.weightRecords||{})[hid]||[])].sort((a,b)=>a.date.localeCompare(b.date)); return r.length?r[r.length-1]:null; };
 
@@ -8746,7 +8746,7 @@ const IFCE_V7={
   };
 const f2=v=>Number(v).toFixed(2).replace(".",","), nfmt=(x,ratio)=>x===null||x===undefined?"":(ratio?Number(x).toFixed(2).replace(".",","):(Math.abs(x)>=100?String(Math.round(x)):Number(x).toFixed(1).replace(".",",")));
 const devOf=r=>{ if(r.ap===null||r.ap===undefined) return 0; let e=0; if(r.lo!==null&&r.lo!==undefined&&r.ap<r.lo) e=(r.lo-r.ap)/(r.lo||1)*100; else if(r.hi!==null&&r.hi!==undefined&&r.ap>r.hi) e=(r.ap-r.hi)/(r.hi||1)*100; return e<=1e-9?0:(e<=5?1:2); };
-const recoOf=r=>{ const g=x=>nfmt(x,r.ratio); const lo=r.lo!==null&&r.lo!==undefined, hi=r.hi!==null&&r.hi!==undefined; return lo&&hi?g(r.lo)+" – "+g(r.hi):(hi?"≤ "+g(r.hi):(lo?"≥ "+g(r.lo):"—")); };
+const recoOf=r=>{ const g=x=>nfmt(x,r.ratio); const lo=r.lo!==null&&r.lo!==undefined, hi=r.hi!==null&&r.hi!==undefined; return lo&&hi?'<span class="v11-reco"><span>'+g(r.lo)+'</span><span>'+g(r.hi)+'</span></span>':(hi?"≤ "+g(r.hi):(lo?"≥ "+g(r.lo):"—")); };
 function nameOf(r){ const u=(r.unit||"").replace(/\/j$/,""); return {n:r.label,u}; }
 function contribHtml(h,r){
   const d=state.horseProfiles[h.id]||{}, out=[];
@@ -8794,11 +8794,11 @@ function buildBilan(h,B,res){
   const rowHtml=r=>{ const nm=nameOf(r), isRatio=!!r.ratio, hasInfo=!!IFCE_V7[r.key];
     const info=hasInfo?'<button type="button" class="v7-q" data-i="'+r.key+'" aria-label="Informations : '+esc(nm.n)+'">?</button>':"";
     const clickable=isRatio||(!/^(sugar|fat|starchMeal|conc)$/.test(r.key)&&r.status!=="never");
-    const note=r.zero?'<small>ℹ️ non renseignée : comptée comme 0</small>':(r.status==="missing"?'<small>ℹ️ valeur manquante</small>':"");
+    const zmsg=r.zero?"Valeur non renseignée : comptée comme 0.":(r.status==="missing"?"Valeur manquante.":""); const note=""; const zi=zmsg?'<button type="button" class="v11-zi" aria-expanded="false" aria-label="Information : valeur manquante ou zéro">ℹ️</button><span class="v11-zt hidden">'+zmsg+'</span>':"";
     return '<tr class="dev'+devOf(r)+'" data-k="'+r.key+'"><td class="c1"><span class="nm">'+esc(nm.n)+'</span>'+info+(nm.u?'<small>'+esc(nm.u)+'</small>':"")+note+'</td>'
-      +'<td class="c2'+(clickable?" click":"")+(r.zero?" zero":"")+'">'+nfmt(r.ap,isRatio)+'</td><td class="c3">'+recoOf(r)+'</td></tr><tr class="v7-info hidden" data-for="'+r.key+'"><td colspan="3"></td></tr>'; };
+      +'<td class="c2'+(clickable?" click":"")+(r.zero?" zero":"")+'">'+nfmt(r.ap,isRatio)+zi+'</td><td class="c3">'+recoOf(r)+'</td></tr><tr class="v7-info hidden" data-for="'+r.key+'"><td colspan="3"></td></tr>'; };
   const tbl=rows=>{ const w=document.createElement("div"); w.className="v7-bilan-wrap v7-scroll-x";
-    w.innerHTML='<table class="v7-bilan"><thead><tr><th>Composant</th><th>Calcul</th><th>Recommandation</th></tr></thead><tbody>'+(rows.map(rowHtml).join("")||'<tr><td colspan="3" class="muted">Aucune donnée.</td></tr>')+'</tbody></table>'; return w; };
+    w.innerHTML='<table class="v7-bilan"><thead><tr><th>Composant</th><th>Calcul</th><th>Reco</th></tr></thead><tbody>'+(rows.map(rowHtml).join("")||'<tr><td colspan="3" class="muted">Aucune donnée.</td></tr>')+'</tbody></table>'; return w; };
   const allRows={}; raw.concat(ratios).forEach(r=>allRows[r.key]=r);
   const wire=wrap=>{
     const toggle=(key,kind)=>{ const row=wrap.querySelector('tr.v7-info[data-for="'+key+'"]'); if(!row) return; const td=row.firstElementChild; const same=!row.classList.contains("hidden")&&row.dataset.kind===kind;
@@ -8809,6 +8809,7 @@ function buildBilan(h,B,res){
       else td.innerHTML='<b>Contribution par aliment</b><br>'+contribHtml(h,byKey[key]||r);
       row.classList.remove("hidden"); };
     qa(".v7-q",wrap).forEach(b=>b.addEventListener("click",()=>toggle(b.dataset.i,"i")));
+    qa(".v11-zi",wrap).forEach(b=>b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); const tip=b.nextElementSibling; const open=tip.classList.contains("hidden"); qa(".v11-zt",wrap).forEach(x=>x.classList.add("hidden")); qa(".v11-zi",wrap).forEach(x=>x.setAttribute("aria-expanded","false")); if(open){ tip.classList.remove("hidden"); b.setAttribute("aria-expanded","true"); } }));
     qa("td.c2.click",wrap).forEach(td=>td.addEventListener("click",()=>toggle(td.closest("tr").dataset.k,"c")));
     return wrap; };
   const acc=(id,title,rows)=>{ const d=document.createElement("details"); d.className="v8-acc"; d.dataset.acc=id; d.open=!!V8ACC[id];
@@ -8825,7 +8826,7 @@ function rationUpgrade(){
   const h=(state.horses||[]).find(x=>x.id===activeInfoHorse); if(!h) return;
   const B=pgBilan(h), tgt=pgUfcTarget(h), res=calculateHorseRation(h.id);
   if(oldU){ const box=buildUfc2(h,res,tgt);
-    if(!tgt.ok&&tgt.missing&&tgt.missing.length){ const m=document.createElement("div"); m.className="v7-ufc-note"; m.innerHTML="ℹ️ UFC cible non calculable : "+tgt.missing.map(x=>esc(x.text)).join(", "); box.appendChild(m); }
+    if(!tgt.ok&&tgt.missing&&tgt.missing.length){ const m=document.createElement("div"); m.className="v7-ufc-note v11-ufc-alert"; m.innerHTML="ℹ️ UFC cible non calculable : "+tgt.missing.map(x=>esc(x.text)).join(", "); m.title=m.textContent; box.appendChild(m); }
     oldU.replaceWith(box);
     /* [7/15] l'alerte de conformité IFCE quitte le dessous des encarts et s'affiche en bas de « UFC calculée » */
     const slot=box.querySelector(".v8-ifce");
@@ -9186,7 +9187,8 @@ function paramsPass(){
   const fmt=$("profile-format"); if(!fmt) return; const card=fmt.closest(".item-card"); if(!card) return;
   let det=card.querySelector(":scope > details.v8-params");
   if(!det){ det=document.createElement("details"); det.className="v8-params"; det.open=V8.paramsOpen;
-    det.innerHTML='<summary>Paramètres</summary><div class="v8-params-body"></div>';
+    det.innerHTML='<summary><span>Paramètres</span><button type="button" class="info-i v11-par-i" aria-expanded="false" aria-label="Information sur les paramètres">i</button></summary><div class="v8-params-body"><div class="muted v11-par-note hidden">Référentiel indicatif : l’IFCE distingue notamment le travail léger (environ 1–3 h/semaine) et l’activité modérée à intense (environ 5 à 6–7 h/semaine). Les besoins dépendent aussi du format, de la race, de l’âge et du stade physiologique. La note d’état corporel aide à vérifier l’adéquation réelle de la ration.</div></div>';
+    det.querySelector(".v11-par-i").addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); const nt=det.querySelector(".v11-par-note"); if(!det.open){ det.open=true; V8.paramsOpen=true; nt.classList.remove("hidden"); } else nt.classList.toggle("hidden"); e.currentTarget.setAttribute("aria-expanded",String(!nt.classList.contains("hidden"))); });
     det.addEventListener("toggle",()=>{ V8.paramsOpen=det.open; }); card.prepend(det); }
   const body=det.querySelector(".v8-params-body");
   Array.from(card.children).forEach(c=>{ if(c!==det) body.appendChild(c); });
@@ -9194,7 +9196,12 @@ function paramsPass(){
   if(hrs&&mon&&!hrs.closest(".v8-pair")){
     const lh=hrs.closest("label"), lm=mon.closest("label"), rowM=lm.closest(".form-row");
     const setL=(l,t)=>{ const tn=Array.from(l.childNodes).find(n=>n.nodeType===3&&n.nodeValue.trim()); if(tn) tn.nodeValue=t; };
-    setL(lh,"Trav. (h/sem.)"); setL(lm,"Gest./Lact. (mois)"); hrs.placeholder="2,5"; mon.placeholder="Si concerné";
+    setL(lh,"Trav. (h/sem.)"); setL(lm,"gest / lact (mois)"); hrs.placeholder="2,5"; mon.placeholder="Si concerné";
+    if(!lm.querySelector(".v11-gl-i")){ const gi=document.createElement("button"); gi.type="button"; gi.className="info-i v11-gl-i"; gi.textContent="i"; gi.setAttribute("aria-label","Information sur gest / lact (mois)"); gi.setAttribute("aria-expanded","false");
+      const gn=document.createElement("span"); gn.className="muted v11-gl-note hidden"; gn.textContent="mois de gestation ou lactation si concerné";
+      gi.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); const o=gn.classList.toggle("hidden")===false; gi.setAttribute("aria-expanded",String(o)); });
+      const tn=Array.from(lm.childNodes).find(n=>n.nodeType===3&&n.nodeValue.trim()); const lab=document.createElement("span"); lab.className="v11-gl-lab";
+      if(tn){ tn.replaceWith(lab); lab.appendChild(tn); } lab.appendChild(gi); lab.after(gn); }
     const pair=document.createElement("div"); pair.className="v8-pair"; pair.append(lh,lm);
     (rowM||lm.parentNode).after(pair);
   }
@@ -9227,17 +9234,15 @@ function chartHtml(recs){
   const wT=22,wB=158,nT=200,nB=272;
   const kmin=Math.min(...pts.map(p=>p.kg)), kmax=Math.max(...pts.map(p=>p.kg)), pad=Math.max(10,(kmax-kmin)*.25);
   const lo=Math.floor((kmin-pad)/10)*10, hi=Math.ceil((kmax+pad)/10)*10, yW=v=>wB-(v-lo)/(hi-lo||1)*(wB-wT);
-  const necs=pts.filter(p=>p.nec!==null).map(p=>p.nec), nlo=necs.length?Math.max(0,Math.floor(Math.min(...necs)-.5)):0, nhi=necs.length?Math.min(5,Math.ceil(Math.max(...necs)+.5)):5, yN=v=>nB-(v-nlo)/((nhi-nlo)||1)*(nB-nT);
+  const necs=pts.filter(p=>p.nec!==null).map(p=>p.nec), nlo=0, nhi=5, yN=v=>nB-(v-nlo)/((nhi-nlo)||1)*(nB-nT);
   let g='';
   [0,1,2].forEach(i=>{ const v=hi-(hi-lo)*i/2, y=yW(v); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#ddd6ca" stroke-dasharray="3 3"/><text x="'+(L-5)+'" y="'+(y+3.5)+'" text-anchor="end" font-size="10" fill="#5d6860">'+Math.round(v).toLocaleString("fr-FR")+' kg</text>'; });
-  [0,1].forEach(i=>{ const v=nhi-(nhi-nlo)*i, y=yN(v); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#ddd6ca" stroke-dasharray="3 3"/><text x="'+(L-5)+'" y="'+(y+3.5)+'" text-anchor="end" font-size="10" fill="#9a5a14">'+fN(v)+'</text>'; });
-  g+='<text x="'+L+'" y="14" font-size="10" font-weight="700" fill="#2f6b4a">Poids (kg)</text><text x="'+L+'" y="'+(nT-12)+'" font-size="10" font-weight="700" fill="#b45309">NEC (0 à 5)</text>';
-  const wl=pts.map((p,i)=>(i?"L":"M")+x(i).toFixed(1)+","+yW(p.kg).toFixed(1)).join(" ");
-  g+='<path d="'+wl+'" fill="none" stroke="#2f6b4a" stroke-width="2.4" stroke-linejoin="round"/>';
-  const step=n>7?2:1;
+  
+  g+='<text x="'+L+'" y="14" font-size="10" font-weight="700" fill="#2f6b4a">Poids (kg)</text><text x="'+L+'" y="'+(nT-12)+'" font-size="10" font-weight="700" fill="#b45309">NEC</text>';
+  const step=n>7?2:1, bw=Math.max(8,Math.min(30,(n===1?60:pw/n)*.6));
   pts.forEach((p,i)=>{ const cx=x(i), cy=yW(p.kg); const tip=formatDateFR(p.d)+" : "+fKg(p.kg)+(p.nec!==null?" · NEC "+fN(p.nec):"");
-    g+='<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="#2f6b4a"><title>'+tip+'</title></circle>';
-    if(i%step===0||i===n-1) g+='<text x="'+cx+'" y="'+(cy-9)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="#245a3c">'+fKg(p.kg)+'</text>'; });
+    g+='<rect x="'+(cx-bw/2).toFixed(1)+'" y="'+cy.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(1,wB-cy).toFixed(1)+'" rx="3" fill="#2f6b4a" opacity=".88"><title>'+tip+'</title></rect>';
+    if(i%step===0||i===n-1) g+='<text x="'+cx+'" y="'+(cy-6)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="#245a3c">'+fKg(p.kg)+'</text>'; });
   const np=pts.map((p,i)=>({i,p})).filter(o=>o.p.nec!==null);
   if(np.length){ g+='<path d="'+np.map((o,j)=>(j?"L":"M")+x(o.i).toFixed(1)+","+yN(o.p.nec).toFixed(1)).join(" ")+'" fill="none" stroke="#b45309" stroke-width="2.2" stroke-dasharray="5 3" stroke-linejoin="round"/>';
     np.forEach(o=>{ const cx=x(o.i), cy=yN(o.p.nec); g+='<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="#b45309"><title>'+formatDateFR(o.p.d)+' : NEC '+fN(o.p.nec)+'</title></circle><text x="'+cx+'" y="'+(cy-9)+'" text-anchor="middle" font-size="10" font-weight="700" fill="#8a4208">'+fN(o.p.nec)+'</text>'; }); }
@@ -9245,7 +9250,7 @@ function chartHtml(recs){
   const yr=pts.length>1&&pts[0].d.slice(0,4)!==pts[n-1].d.slice(0,4);
   pts.forEach((p,i)=>{ if(i%step&&i!==n-1) return; g+='<text x="'+x(i)+'" y="'+(nB+20)+'" text-anchor="middle" font-size="9.5" fill="#5d6860">'+formatDateFR(p.d).slice(0,yr?10:5)+'</text>'; });
   return '<svg class="v8-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Évolution du poids en kg et de la note d’état corporel">'+g+'</svg>'
-    +'<div class="v8-legend"><span><i style="background:#2f6b4a"></i>Poids estimé (kg)</span><span><i style="background:#b45309"></i>NEC (sans unité)</span></div>';
+    +'<div class="v8-legend"><span><i style="background:#2f6b4a"></i>Poids estimé (kg)</span><span><i style="background:#b45309"></i>NEC</span></div>';
 }
 function histRows(recs){
   const rs=[...recs].sort((a,b)=>b.date.localeCompare(a.date));
@@ -9271,13 +9276,13 @@ renderWeight=function(){
       +'<div class="v8-wbar"><span data-wx-toggle><button type="button" class="v8-abtn primary" id="v8-new-btn" aria-expanded="false">＋ Nouvelle pesée</button></span>'
       +'<button type="button" class="v8-abtn" id="v8-hist-btn" aria-expanded="'+V8.hist+'">Historique ('+recs.length+') ›</button></div>'
       +'<div class="wx-body hidden" style="padding:0">'
-        +'<div class="item-card"><div class="form-row" style="align-items:center"><strong id="v8-form-title" style="flex:1">Nouvelle pesée</strong><label for="weight-photo-input" class="wx-cam" title="Ajouter une photo de la pesée" aria-label="Ajouter une photo">📷</label><button type="button" class="info-i wx-help" aria-label="Aide : comment mesurer" onclick="toggleWeightHelp()">?</button></div>'
+        +'<div class="item-card"><div class="form-row v11-wtitle" style="align-items:center;flex-wrap:nowrap;gap:8px"><strong id="v8-form-title" style="flex:1;white-space:nowrap">Nouvelle pesée</strong><label for="weight-photo-input" class="wx-cam" title="Ajouter une photo de la pesée" aria-label="Ajouter une photo">📷</label><button type="button" class="info-i wx-help" aria-label="Aide : comment mesurer" onclick="toggleWeightHelp()">?</button></div>'
         +'<div id="weight-help-panel" class="item-card hidden">'+V8.cache.help+'</div>'
         +'<div class="wx-grid2"><div class="info-field"><label for="weight-date" class="wx-lbl">Date</label><input id="weight-date" type="date" value="'+todayISO(0)+'"></div>'
         +'<div class="info-field"><label for="weight-height" class="wx-lbl">Hauteur au garrot (cm)</label><input id="weight-height" type="number" value="'+esc(height)+'" readonly></div>'
-        +'<div class="info-field"><span class="wx-lbl"><label for="weight-girth">Périmètre thoracique (cm)</label><button type="button" class="info-i wx-i" data-wx-target="wx-pt-note" aria-label="Comment mesurer le périmètre thoracique">i</button></span><input id="weight-girth" type="number" min="50" max="300" step=".5" placeholder="Ex. 185" oninput="updateWeightEstimatePreview()"></div>'
+        +'<div class="info-field"><span class="wx-lbl"><label for="weight-girth">P. Thor (cm)</label><button type="button" class="info-i wx-i" data-wx-target="wx-pt-note" aria-label="Périmètre thoracique : comment mesurer">i</button></span><input id="weight-girth" type="number" min="50" max="300" step=".5" placeholder="Ex. 185" oninput="updateWeightEstimatePreview()"></div>'
         +'<div class="info-field"><span class="wx-lbl"><label for="weight-nec">NEC (0 à 5)</label><button type="button" class="info-i wx-i" data-wx-target="weight-nec-help" aria-label="Comprendre la note d’état corporel">i</button></span><input id="weight-nec" type="number" min="0" max="5" step=".25" placeholder="Ex. 3" value="'+(lastNec!==null?lastNec:'')+'"></div></div>'
-        +'<div id="wx-pt-note" class="muted wx-note hidden">'+esc(V8.cache.pt)+'</div>'
+        +'<div id="wx-pt-note" class="muted wx-note hidden"><strong>Périmètre thoracique</strong> — '+esc(String(V8.cache.pt).replace(/^P[ée]rim[èe]tre thoracique\s*:\s*/i,""))+'</div>'
         +'<div id="weight-nec-help" class="item-card hidden">'+V8.cache.nec+'</div>'
         +'<div id="weight-estimate-preview" class="item-card wx-prev hidden"></div>'
         +'<div class="info-field" style="margin-bottom:8px"><label for="weight-note" class="wx-lbl">Commentaire (facultatif)</label><input id="weight-note" placeholder="Ex. mesure du matin…"></div>'
