@@ -1486,6 +1486,89 @@ table.v7-dt td.go{width:18px;color:var(--muted,#6b7280);text-align:right}
 @media (prefers-reduced-motion:reduce){.v7-flash{animation:none;outline:3px solid #f0c93a}}
 table.v7-dt th:first-child{width:27%!important}table.v7-dt td:first-child{font-size:.76rem}
 </style>
+<style id="v8-css">
+/* ===== Lot 2 · v8 ===== */
+/* [2/15] icônes du haut : plus près du bord supérieur, moins espacées */
+header{padding:7px 12px 10px}
+header .header-actions{align-self:flex-start;gap:3px;margin-top:-1px}
+header .icon-btn{width:34px;height:34px;border-radius:10px}
+#btn-cloud-account{display:none!important}
+#btn-profile{position:relative}
+#btn-profile .v8-acc-ico{width:21px;height:21px;display:block}
+#btn-profile[data-status="online"]::after{content:"";position:absolute;right:3px;bottom:3px;width:8px;height:8px;border-radius:50%;background:var(--ok,#1f7a44);border:1.5px solid #fff}
+#btn-profile[data-status="error"]::after{content:"";position:absolute;right:3px;bottom:3px;width:8px;height:8px;border-radius:50%;background:var(--danger,#b91c1c);border:1.5px solid #fff}
+/* [1/15] bloc synchronisation dans « Compte » */
+#v8-sync-body .cfg-group{margin:12px 0}
+#v8-sync-body .auth-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+/* [3/15] [4/15] suppression des icônes Information */
+#tab-horses .card-header .info-i,#tab-horses .card-header .wx2-note{display:none!important}
+details[data-sec="gen-owner"]>summary .info-i{display:none!important}
+/* [5/15] propriétaire : champ Nom avec liste déroulante */
+.v7-owner-pick{display:none!important}
+.v8-combo{position:relative;display:block;width:100%}
+.v8-combo>input{width:100%;box-sizing:border-box;padding-right:38px}
+.v8-combo .v8-chev{position:absolute;top:0;bottom:0;right:0;width:38px;display:grid;place-items:center;pointer-events:none;color:var(--primary,#1e3a2f);font-size:.8rem}
+.v8-combo>select{position:absolute;top:0;right:0;bottom:0;width:40px;opacity:0;font-size:16px;cursor:pointer}
+/* [6/15] Synthèse IA : icône seule à côté du carnet SIRE, sans texte d'avertissement */
+.v7-ai-note{display:none!important}
+.v8-sire-ai{display:inline-grid;place-items:center;width:34px;height:34px;min-width:34px;border-radius:10px;border:1px solid var(--border,#cfc8b8);background:var(--surface,#fff);color:var(--primary,#1e3a2f);cursor:pointer;padding:0;margin-left:6px;vertical-align:middle}
+.v8-sire-ai svg{width:19px;height:19px}
+.v8-sire-ai[disabled]{opacity:.55}
+.v8-sire-ai.busy svg{animation:v8spin 1s linear infinite}
+@keyframes v8spin{to{transform:rotate(360deg)}}
+/* [7/15] encarts UFC cible / UFC calculée : même taille, alerte IFCE en bas de « UFC calculée » */
+.v7-ufc2{align-items:stretch;grid-auto-rows:auto}
+.v7-ufc2>.v7-ufc-card{display:flex;flex-direction:column;height:100%;box-sizing:border-box;min-height:128px}
+.v7-ufc2>.v7-ufc-card .v8-ifce{margin-top:auto;padding-top:8px}
+.v8-ifce .wx2-ifce{display:block;margin:0;width:auto;white-space:normal;line-height:1.25;text-align:center}
+/* [8/15] accordéons Données brutes / Ratios d'équilibre */
+.v8-acc{border:1px solid var(--border,#e2ddd3);border-radius:12px;background:var(--surface,#fff);margin:10px 0 0;overflow:hidden}
+.v8-acc>summary{cursor:pointer;font-weight:700;padding:10px 12px;list-style:none;display:flex;align-items:center;gap:8px}
+.v8-acc>summary::-webkit-details-marker{display:none}
+.v8-acc>summary::after{content:"›";margin-left:auto;font-size:1.2rem;transition:transform .15s}
+.v8-acc[open]>summary::after{transform:rotate(90deg)}
+.v8-acc>.v8-acc-body{padding:0 4px 8px}
+.v8-acc .v7-bilan-wrap{margin-top:0}
+table.v7-bilan td.c2.zero{color:#9b1c2c}
+table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b7280);font-size:.74rem}
+/* [10/15] Paramètres dépliable */
+.v8-params{border:1px solid var(--border,#e2ddd3);border-radius:12px;background:var(--surface,#fff);margin:4px 0 10px;overflow:hidden}
+.v8-params>summary{cursor:pointer;font-weight:700;padding:10px 12px;list-style:none;display:flex;align-items:center;gap:8px}
+.v8-params>summary::-webkit-details-marker{display:none}
+.v8-params>summary::after{content:"›";margin-left:auto;font-size:1.2rem;transition:transform .15s}
+.v8-params[open]>summary::after{transform:rotate(90deg)}
+.v8-params>.v8-params-body{padding:2px 10px 10px}
+.v8-params .v8-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.v8-params .v8-pair>label{min-width:0}
+.v8-params .v8-pair input{width:100%;box-sizing:border-box}
+/* [11/15] Suivi Poids / NEC */
+.v8-suivi{border:1px solid var(--border,#e2ddd3);border-radius:12px;background:var(--surface,#fff);margin:10px 0 0;overflow:hidden}
+.v8-suivi>summary{cursor:pointer;font-weight:700;padding:10px 12px;list-style:none;display:flex;align-items:center;gap:8px;color:var(--primary,#1e3a2f)}
+.v8-suivi>summary::-webkit-details-marker{display:none}
+.v8-suivi>summary::after{content:"›";margin-left:auto;font-size:1.2rem;transition:transform .15s}
+.v8-suivi[open]>summary::after{transform:rotate(90deg)}
+.v8-suivi>.v8-suivi-body{padding:4px 10px 12px}
+/* [12/15] [13/15] [14/15] graphique */
+.v8-chartwrap{margin:2px 0 8px}
+.v8-chart{width:100%;height:auto;display:block;background:var(--surface-soft,#faf7f0);border:1px solid var(--border,#e2ddd3);border-radius:12px}
+.v8-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.74rem;color:var(--muted,#6b7280);margin:6px 2px 0}
+.v8-legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+/* [15/15] barre d'actions + historique */
+.v8-wbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0 10px}
+.v8-abtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border,#cfc8b8);background:var(--surface,#fff);color:var(--primary,#1e3a2f);font-weight:700;font-size:.85rem;padding:8px 12px;border-radius:10px;cursor:pointer;min-height:38px}
+.v8-abtn.primary{background:var(--primary,#1e3a2f);color:#fff;border-color:var(--primary,#1e3a2f)}
+.v8-abtn[aria-expanded="true"]{box-shadow:inset 0 0 0 2px #4f8a68}
+.v8-hist{border:1px solid var(--border,#e2ddd3);border-radius:12px;background:var(--surface,#fff);padding:2px 10px;margin:0 0 10px}
+.v8-hrow{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;border-top:1px solid var(--border,#e2ddd3);padding:9px 0;font-size:.84rem}
+.v8-hrow:first-child{border-top:0}
+.v8-hrow .l{min-width:0;flex:1}
+.v8-hrow .r{display:flex;align-items:flex-start;gap:6px;flex-shrink:0}
+.v8-hrow .tag{display:inline-block;background:#e8f3ec;color:#1e5a3a;border-radius:8px;padding:1px 7px;font-size:.7rem;font-weight:700;margin-left:6px}
+.v8-hrow .info{text-align:right}
+.v8-pen{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;border:1px solid var(--border,#cfc8b8);background:var(--surface,#fff);color:var(--primary,#1e3a2f);cursor:pointer;padding:0}
+.v8-pen svg{width:16px;height:16px}
+.v8-del{width:32px;height:32px;border-radius:9px;border:1px solid var(--border,#cfc8b8);background:var(--surface,#fff);color:#9b1c2c;cursor:pointer;padding:0}
+</style>
 </head>
 <body>
   <header>
@@ -1498,8 +1581,8 @@ table.v7-dt th:first-child{width:27%!important}table.v7-dt td:first-child{font-s
     </div>
     <div class="header-actions">
       <button class="icon-btn" id="btn-refresh-weather" title="Actualiser la météo">↻</button>
-      <button class="icon-btn" id="btn-cloud-account" title="Synchronisation et sauvegarde" aria-label="Synchronisation et sauvegarde">☁</button>
-      <button class="icon-btn" id="btn-profile" title="Compte" aria-label="Compte">👤</button>
+      <button class="icon-btn" id="btn-cloud-account" title="Synchronisation et sauvegarde" aria-label="Synchronisation et sauvegarde" hidden aria-hidden="true" tabindex="-1">☁</button>
+      <button class="icon-btn" id="btn-profile" title="Compte" aria-label="Compte"><svg class="v8-acc-ico" viewBox="0 0 24 24" fill="#1e3a2f" aria-hidden="true" focusable="false"><circle cx="12" cy="7.8" r="4.2"/><path d="M3.8 21.2c0-4.6 3.7-7.4 8.2-7.4s8.2 2.8 8.2 7.4z"/></svg></button>
       <button class="icon-btn" id="btn-settings" title="Paramètres (Structure, Seuils d'alerte)" aria-label="Paramètres">⚙</button>
     </div>
   </header>
@@ -8487,11 +8570,13 @@ async function runAi(hid,scope,out,btn){
   finally{ btn.disabled=false; btn.textContent=old; }
 }
 function aiButtons(){
-  [["general","fiche","✨ Synthèse IA de la fiche"],["carnet","carnet","✨ Synthèse IA du carnet de santé"]].forEach(([sec,scope,label])=>{
+  // [6/15] la synthèse IA n'est plus sous « Informations » : elle passe en icône seule à côté du livret SIRE (voir module v8)
+  qa('#horse-profile-content details[data-sec="general"] > .pg-sec-body > .v7-ai-box').forEach(x=>x.remove());
+  [["carnet","carnet","✨ Synthèse IA du carnet de santé"]].forEach(([sec,scope,label])=>{
     const det=document.querySelector('#horse-profile-content details[data-sec="'+sec+'"]'); if(!det) return;
     const body=det.querySelector(":scope>.pg-sec-body"); if(!body||body.querySelector(".v7-ai-box")) return;
     const box=document.createElement("div"); box.className="v7-ai-box";
-    box.innerHTML='<button type="button" class="btn btn-outline btn-sm" data-ai>'+label+'</button><div class="v7-ai-out" hidden></div><div class="v7-ai-note">Lecture indicative : ne remplace pas l’avis de ton vétérinaire.</div>';
+    box.innerHTML='<button type="button" class="btn btn-outline btn-sm" data-ai>'+label+'</button><div class="v7-ai-out" hidden></div>';   /* texte « Lecture indicative… » supprimé */
     box.querySelector("[data-ai]").addEventListener("click",e=>runAi(hidNow(),scope,box.querySelector(".v7-ai-out"),e.currentTarget));
     body.prepend(box);
   });
@@ -8528,25 +8613,26 @@ function ownersList(){
 }
 function ownerPicker(){
   const det=document.querySelector('#horse-profile-content details[data-sec="gen-owner"]'); if(!det) return;
-  const body=det.querySelector(":scope>.pg-sec-body"); if(!body||body.querySelector(".v7-owner-pick")||!$("owner-lastname")) return;
-  const reuse=$("owner-reuse"); if(reuse){ const row=reuse.closest(".form-row"); if(row) row.style.display="none"; }
+  const body=det.querySelector(":scope>.pg-sec-body"), nom=$("owner-lastname"); if(!body||!nom) return;
+  const old=body.querySelector(".v7-owner-pick"); if(old) old.remove();                 // [5/15] ancien affichage « Propriétaire : … » supprimé
+  const reuse=$("owner-reuse"); if(reuse){ const row=reuse.closest(".form-row"); if(row) row.style.display="none"; }   // [5/15] ancien champ de reprise masqué
+  if(nom.closest(".v8-combo")) return;
   const FIELDS=[["owner-lastname","lastName"],["owner-firstname","firstName"],["owner-address","address"],["owner-postal","postalCode"],["owner-city","city"],["owner-phone","phone"],["owner-email","email"],["owner-comment","comment"]];
-  const wrap=document.createElement("div"); wrap.className="v7-owner-pick";
-  wrap.innerHTML='<span class="muted">Propriétaire :</span><span class="v7-owner-wrap"><button type="button" class="v7-owner-label"></button><select aria-label="Choisir ou modifier le propriétaire"></select></span>';
-  const lbl=wrap.querySelector(".v7-owner-label"), sel=wrap.querySelector("select");
-  const cur=()=>[($("owner-lastname")||{}).value,($("owner-firstname")||{}).value].map(x=>(x||"").trim()).filter(Boolean).join(" ");
-  const paint=()=>{ lbl.textContent=cur()||"Choisir un propriétaire"; };
+  const wrap=document.createElement("span"); wrap.className="v8-combo";
+  nom.parentNode.insertBefore(wrap,nom); wrap.appendChild(nom);
+  const chev=document.createElement("span"); chev.className="v8-chev"; chev.setAttribute("aria-hidden","true"); chev.textContent="▾";
+  const sel=document.createElement("select"); sel.setAttribute("aria-label","Choisir un propriétaire enregistré ou créer un nouveau propriétaire");
   const owners=ownersList();
-  sel.innerHTML='<option value="">Choisir un propriétaire…</option>'+owners.map((ow,i)=>'<option value="'+i+'">'+esc([ow.lastName,ow.firstName].filter(Boolean).join(" "))+'</option>').join("")+'<option value="__new">➕ Nouveau propriétaire</option>';
+  // « Nouveau propriétaire » en tête de liste ; l'option vide est masquée dans la liste
+  sel.innerHTML='<option value="" selected disabled hidden>Propriétaires</option><option value="__new">➕ Nouveau propriétaire</option>'+owners.map((ow,i)=>'<option value="'+i+'">'+esc([ow.lastName,ow.firstName].filter(Boolean).join(" "))+'</option>').join("");
+  wrap.append(chev,sel);
+  const fire=el=>{ el.dispatchEvent(new Event("input",{bubbles:true})); el.dispatchEvent(new Event("change",{bubbles:true})); };
   sel.addEventListener("change",()=>{
     const v=sel.value; sel.value=""; if(v==="") return;
-    if(v==="__new"){ FIELDS.forEach(([id])=>{ const el=$(id); if(el){ el.value=""; el.dispatchEvent(new Event("input",{bubbles:true})); } }); paint(); const f=$("owner-lastname"); if(f) f.focus(); return; }
+    if(v==="__new"){ FIELDS.forEach(([id])=>{ const el=$(id); if(el){ el.value=""; fire(el); } }); const f=$("owner-lastname"); if(f) f.focus(); return; }
     const ow=owners[Number(v)]; if(!ow) return;
-    FIELDS.forEach(([id,k])=>{ const el=$(id); if(el){ el.value=ow[k]||""; el.dispatchEvent(new Event("input",{bubbles:true})); el.dispatchEvent(new Event("change",{bubbles:true})); } }); paint();
+    FIELDS.forEach(([id,k])=>{ const el=$(id); if(el){ el.value=ow[k]||""; fire(el); } });
   });
-  lbl.addEventListener("click",()=>{ try{ if(sel.showPicker) sel.showPicker(); else sel.focus(); }catch(e){ sel.focus(); } });
-  ["owner-lastname","owner-firstname"].forEach(id=>{ const el=$(id); if(el) el.addEventListener("input",paint); });
-  paint(); body.prepend(wrap);
 }
 let t8=null; const passC=()=>{ clearTimeout(t8); t8=setTimeout(()=>{ safe("11/31",aiButtons); safe("13/31",chronicCustom); safe("14/31",ownerPicker); },160); };
 new MutationObserver(passC).observe(document.body,{childList:true,subtree:true}); passC();
@@ -8604,6 +8690,7 @@ function buildUfc2(h,res,tgt){
   const box=document.createElement("div"); box.className="v7-ufc2";
   const card=(key,title,val,cl)=>'<div class="v7-ufc-card '+(cl||"")+'" data-k="'+key+'"><div class="k"><span>'+title+'</span><button type="button" class="v7-q" aria-label="Informations : '+title.replace("<br>"," ")+'">?</button></div><div class="v">'+(val===null?"—":f2(val))+'</div><div class="u">UFC par jour</div></div>';
   box.innerHTML=card("cible","UFC<br>cible",tv,"")+card("calc","UFC<br>calculée",cv,cls)+'<div class="v7-ufc-note hidden"></div>';
+  { const cc=box.querySelector('.v7-ufc-card[data-k="calc"]'); if(cc){ const slot=document.createElement("div"); slot.className="v8-ifce"; cc.appendChild(slot); } }   /* [7/15] emplacement de l'alerte IFCE, tout en bas de « UFC calculée » */
   const note=box.querySelector(".v7-ufc-note"); let cur=null;
   qa(".v7-q",box).forEach(b=>b.addEventListener("click",()=>{ const k=b.closest(".v7-ufc-card").dataset.k;
     if(cur===k){ note.classList.add("hidden"); cur=null; return; } cur=k;
@@ -8613,39 +8700,65 @@ function buildUfc2(h,res,tgt){
 const GROUPS=[["Énergie et matière sèche",["ufc","ms","msFour"]],["Protéines, amidon, sucres et graisses",["madc","starch","starchMeal","sugar","fat","conc"]],["Vitamines",["vitA","vitD3","vitE"]],["Minéraux",["ca","p","k","mg","na"]],["Oligo-éléments",["zn","fe","cu","mn","se","i","co"]],["Ratios d’équilibre",["caP","znCu"]]];
 const LBL={ufc:"UFC (énergie)",ms:"Matière sèche totale",msFour:"Fourrage (MS minimale)",starchMeal:"Amidon par repas (max)",conc:"Concentrés par repas (max)",caP:"Rapport Ca / P",znCu:"Rapport Zn / Cu"};
 const labelFor=k=>LBL[k]||((window.PG_NUT||[]).find(x=>x[0]===k)||[k,k])[1];
-function refBlock(){
-  const d=document.createElement("details"); d.className="v7-ref";
-  d.innerHTML='<summary>Repères et conseils IFCE</summary><div class="v7-ref-body"><div class="muted">Synthèse d’après les repères INRAE-IFCE et les seuils de l’application — à confirmer avec ton vétérinaire ou un nutritionniste équin.</div>'+
-    GROUPS.map(([t,keys])=>'<h5>'+t+'</h5><dl>'+keys.filter(k=>IFCE_V7[k]).map(k=>'<dt>'+esc(labelFor(k))+'</dt><dd>'+esc(IFCE_V7[k].r)+'<br><i>Sources : '+esc(IFCE_V7[k].s)+'</i></dd>').join("")+'</dl>').join("")+'</div>';
-  return d;
-}
+/* [8/15] Les repères de l'ancienne sous-section « Repères et conseils IFCE » vivent désormais dans les bulles (i) des données brutes et des ratios */
+const V8ACC={raw:false,rat:false};
+const RATIO_DEFS=[
+  {key:"caP",label:"Rapport Ca / P",num:"ca",den:"p",numL:"Ca",denL:"P",lo:1,hi:3,extra:"Idéal entre 1,5 et 2,0."},
+  {key:"znCu",label:"Rapport Zn / Cu",num:"zn",den:"cu",numL:"Zn",denL:"Cu",lo:3.5,hi:4,extra:""}];
+const val0=r=>(r&&r.ap!==null&&r.ap!==undefined&&isFinite(r.ap))?Number(r.ap):0;      /* [9/15] champ sans donnée = 0 */
 function buildBilan(h,B,res){
-  const wrap=document.createElement("div"); wrap.className="v7-bilan-wrap v7-scroll-x";
-  const rest=B.rows.filter(r=>r.key!=="ufc"), raw=rest.filter(r=>!r.ratio), rat=rest.filter(r=>r.ratio);
-  let html='<table class="v7-bilan"><thead><tr><th>Composant</th><th>Calcul</th><th>Recommandation</th></tr></thead><tbody>';
-  const grp=(t,list)=>{ if(!list.length) return; html+='<tr class="v7-grp"><th colspan="3">'+t+'</th></tr>';
-    list.forEach(r=>{ const nm=nameOf(r), clickAp=r.ap!==null&&r.ap!==undefined&&!r.ratio&&!/^(sugar|fat|starchMeal|conc)$/.test(r.key), info=IFCE_V7[r.key]?'<button type="button" class="v7-q" data-i="'+r.key+'" aria-label="Informations : '+esc(nm.n)+'">?</button>':"";
-      html+='<tr class="dev'+devOf(r)+'" data-k="'+r.key+'"><td class="c1"><span class="nm">'+esc(nm.n)+'</span>'+info+(nm.u?'<small>'+esc(nm.u)+'</small>':"")+(r.status==="missing"?'<small>ℹ️ valeur manquante</small>':"")+'</td><td class="c2'+(clickAp?" click":"")+'">'+(r.ap===null||r.ap===undefined?"—":nfmt(r.ap,r.ratio))+'</td><td class="c3">'+recoOf(r)+'</td></tr><tr class="v7-info hidden" data-for="'+r.key+'"><td colspan="3"></td></tr>'; }); };
-  grp("Données brutes (apports et seuils de base)",raw); grp("Ratios calculés (équilibres et rapports)",rat);
-  html+='</tbody></table>'; wrap.innerHTML=html;
+  const holder=document.createElement("div"); holder.className="v8-bilan";
   const byKey={}; B.rows.forEach(r=>byKey[r.key]=r);
-  const toggle=(key,kind)=>{ const row=wrap.querySelector('tr.v7-info[data-for="'+key+'"]'); if(!row) return; const td=row.firstElementChild; const same=!row.classList.contains("hidden")&&row.dataset.kind===kind;
-    qa("tr.v7-info",wrap).forEach(x=>x.classList.add("hidden")); if(same) return; row.dataset.kind=kind;
-    td.innerHTML=kind==="i"?'<b>Rôle / repère :</b> '+esc(IFCE_V7[key].r)+'<br><b>Où le trouve-t-on ?</b> '+esc(IFCE_V7[key].s):'<b>Contribution par aliment</b><br>'+contribHtml(h,byKey[key]); row.classList.remove("hidden"); };
-  qa(".v7-q",wrap).forEach(b=>b.addEventListener("click",()=>toggle(b.dataset.i,"i")));
-  qa("td.c2.click",wrap).forEach(td=>td.addEventListener("click",()=>toggle(td.closest("tr").dataset.k,"c")));
-  return wrap;
+  const raw=B.rows.filter(r=>r.key!=="ufc"&&!r.ratio).map(r=>Object.assign({},r,{zero:(r.ap===null||r.ap===undefined),ap:val0(r)}));
+  const rawByKey={}; raw.forEach(r=>rawByKey[r.key]=r);
+  const ratios=RATIO_DEFS.map(d=>{ const n=val0(byKey[d.num]), m=val0(byKey[d.den]); const v=m>0?n/m:0;   /* ratio calculé à partir des apports (0 si donnée absente) */
+    return {key:d.key,label:d.label,ap:v,lo:d.lo,hi:d.hi,unit:"",ratio:true,def:d,n:n,m:m,zero:(n===0||m===0),extra:d.extra,status:"ok"}; });
+  const fnum=x=>nfmt(x,false);
+  const rowHtml=r=>{ const nm=nameOf(r), isRatio=!!r.ratio, hasInfo=!!IFCE_V7[r.key];
+    const info=hasInfo?'<button type="button" class="v7-q" data-i="'+r.key+'" aria-label="Informations : '+esc(nm.n)+'">?</button>':"";
+    const clickable=isRatio||(!/^(sugar|fat|starchMeal|conc)$/.test(r.key)&&r.status!=="never");
+    const note=r.zero?'<small>ℹ️ non renseignée : comptée comme 0</small>':(r.status==="missing"?'<small>ℹ️ valeur manquante</small>':"");
+    return '<tr class="dev'+devOf(r)+'" data-k="'+r.key+'"><td class="c1"><span class="nm">'+esc(nm.n)+'</span>'+info+(nm.u?'<small>'+esc(nm.u)+'</small>':"")+note+'</td>'
+      +'<td class="c2'+(clickable?" click":"")+(r.zero?" zero":"")+'">'+nfmt(r.ap,isRatio)+'</td><td class="c3">'+recoOf(r)+'</td></tr><tr class="v7-info hidden" data-for="'+r.key+'"><td colspan="3"></td></tr>'; };
+  const tbl=rows=>{ const w=document.createElement("div"); w.className="v7-bilan-wrap v7-scroll-x";
+    w.innerHTML='<table class="v7-bilan"><thead><tr><th>Composant</th><th>Calcul</th><th>Recommandation</th></tr></thead><tbody>'+(rows.map(rowHtml).join("")||'<tr><td colspan="3" class="muted">Aucune donnée.</td></tr>')+'</tbody></table>'; return w; };
+  const allRows={}; raw.concat(ratios).forEach(r=>allRows[r.key]=r);
+  const wire=wrap=>{
+    const toggle=(key,kind)=>{ const row=wrap.querySelector('tr.v7-info[data-for="'+key+'"]'); if(!row) return; const td=row.firstElementChild; const same=!row.classList.contains("hidden")&&row.dataset.kind===kind;
+      qa("tr.v7-info",wrap).forEach(x=>x.classList.add("hidden")); if(same) return; row.dataset.kind=kind;
+      const r=allRows[key];
+      if(kind==="i") td.innerHTML='<b>Repères IFCE :</b> '+esc(IFCE_V7[key].r)+'<br><b>Sources alimentaires :</b> '+esc(IFCE_V7[key].s);
+      else if(r&&r.ratio) td.innerHTML='<b>Calcul</b><br>'+esc(r.def.numL)+' ('+fnum(r.n)+' '+(r.def.num==="ca"?"g":"mg")+') ÷ '+esc(r.def.denL)+' ('+fnum(r.m)+' '+(r.def.den==="p"?"g":"mg")+') = <b>'+nfmt(r.ap,true)+'</b>'+(r.m===0?'<br>Dénominateur nul ou non renseigné : rapport compté comme 0.':"");
+      else td.innerHTML='<b>Contribution par aliment</b><br>'+contribHtml(h,byKey[key]||r);
+      row.classList.remove("hidden"); };
+    qa(".v7-q",wrap).forEach(b=>b.addEventListener("click",()=>toggle(b.dataset.i,"i")));
+    qa("td.c2.click",wrap).forEach(td=>td.addEventListener("click",()=>toggle(td.closest("tr").dataset.k,"c")));
+    return wrap; };
+  const acc=(id,title,rows)=>{ const d=document.createElement("details"); d.className="v8-acc"; d.dataset.acc=id; d.open=!!V8ACC[id];
+    const bad=rows.filter(r=>devOf(r)>0).length;
+    d.innerHTML='<summary>'+title+(bad?' <span class="pg-badges"><span class="bdg bdg-alert" title="'+bad+' valeur(s) hors repère">⚠️ '+bad+'</span></span>':"")+'</summary><div class="v8-acc-body"></div>';
+    d.querySelector(".v8-acc-body").appendChild(wire(tbl(rows))); d.addEventListener("toggle",()=>{ V8ACC[id]=d.open; }); return d; };
+  holder.appendChild(acc("raw","1. Données brutes",raw));
+  holder.appendChild(acc("rat","2. Ratios d’équilibre",ratios));
+  return holder;
 }
 function rationUpgrade(){
   const host=$("horse-ration-summary"); if(!host) return;
   const oldU=host.querySelector(".wx3-ufc"), oldT=host.querySelector(".wx3-cat"); if(!oldU&&!oldT) return;
   const h=(state.horses||[]).find(x=>x.id===activeInfoHorse); if(!h) return;
   const B=pgBilan(h), tgt=pgUfcTarget(h), res=calculateHorseRation(h.id);
-  if(oldU){ const miss=oldU.querySelector(".wx3-det"); const box=buildUfc2(h,res,tgt);
+  if(oldU){ const box=buildUfc2(h,res,tgt);
     if(!tgt.ok&&tgt.missing&&tgt.missing.length){ const m=document.createElement("div"); m.className="v7-ufc-note"; m.innerHTML="ℹ️ UFC cible non calculable : "+tgt.missing.map(x=>esc(x.text)).join(", "); box.appendChild(m); }
-    oldU.replaceWith(box); }
+    oldU.replaceWith(box);
+    /* [7/15] l'alerte de conformité IFCE quitte le dessous des encarts et s'affiche en bas de « UFC calculée » */
+    const slot=box.querySelector(".v8-ifce");
+    qa(":scope > div > .badge, :scope > .badge",host).forEach(b=>{
+      const t=b.textContent.trim(); if(!/IFCE|UFC cible non calculable/.test(t)) return;
+      let kind="warn", txt=t; if(/Dans la plage/.test(t)){ kind="ok"; txt="Dans la norme IFCE"; } else if(/Hors tol/.test(t)){ kind="bad"; txt="Hors tolérance IFCE"; } else if(/Tol[ée]rance/.test(t)){ txt="Tolérance élargie IFCE"; }
+      if(slot&&!slot.querySelector(".wx2-ifce")){ const tag=document.createElement("span"); tag.className="wx2-ifce "+kind; tag.textContent=(kind==="ok"?"✔ ":kind==="bad"?"⚠ ":"")+txt; slot.appendChild(tag); }
+      const wrap=b.parentElement; b.remove(); if(wrap&&wrap!==host&&!wrap.textContent.trim()&&!wrap.children.length) wrap.remove(); }); }
   if(oldT){ const parent=oldT.parentElement; const bil=buildBilan(h,B,res);
-    const kids=qa(".wx3-cat,.wx3-nrow",parent); kids.forEach(k=>k.remove()); const holder=parent.matches(".pg-sec-body")?parent:parent; holder.appendChild(bil); holder.appendChild(refBlock()); }
+    const kids=qa(".wx3-cat,.wx3-nrow",parent); kids.forEach(k=>k.remove()); qa(".muted",parent).forEach(x=>{ if(/^Conseils IFCE/.test(x.textContent.trim())) x.remove(); }); parent.appendChild(bil); }   /* [8/15] « Repères et conseils IFCE » supprimé (plus de refBlock) */
 }
 const _rhs=window.renderHorseRationSummary;
 safe("15/31",()=>{ if(typeof renderHorseRationSummary==="function"){ const o=renderHorseRationSummary; renderHorseRationSummary=function(){ o.apply(this,arguments); safe("17/31",rationUpgrade); }; } });
@@ -8856,6 +8969,216 @@ function drawBudget(){
 }
 safe("25/31",()=>{ renderBudget=function(){ try{ drawBudget(); }catch(e){ console.error("[v7 budget]",e); } }; window.renderBudget=renderBudget; });
 
+})();
+</script>
+<script>
+/* ===== v8 · Cahier des charges LOT 2 (15 actions) ===== */
+(function(){
+"use strict";
+const $=id=>document.getElementById(id), qa=(x,r)=>Array.from((r||document).querySelectorAll(x));
+const safe=(n,f)=>{try{f()}catch(e){console.error("[v8 "+n+"]",e)}};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const V8={paramsOpen:false,suiviOpen:false,hist:false,edit:null,cache:null};
+const toast=m=>{ try{ if(typeof equicareToast==="function") equicareToast(m); }catch(e){} };
+
+/* [1/15] Synchronisation, import-export et sauvegardes → vue « Compte » */
+safe("1/15",()=>{
+  const modal=$("cloud-auth-modal"); if(!modal||!window.registerProfileSection) return;
+  const holder=document.createElement("div"); holder.id="v8-sync-body";
+  const intro=modal.querySelector(".auth-help:not(#cloud-auth-message)"); if(intro) holder.appendChild(intro);
+  ["cloud-config-warning","cloud-auth-form","cloud-account-info"].forEach(id=>{ const n=$(id); if(n) holder.appendChild(n); });
+  const grp=modal.querySelector(".cfg-group"); if(grp) holder.appendChild(grp);
+  const msg=$("cloud-auth-message"); if(msg) holder.appendChild(msg);
+  const syncUi=()=>{ try{
+    const configured=isSupabaseConfigured()&&!!window.supabase;
+    $("cloud-config-warning").classList.toggle("hidden",configured);
+    $("cloud-auth-form").classList.toggle("hidden",!!cloudUser);
+    $("cloud-account-info").classList.toggle("hidden",!cloudUser);
+    $("cloud-user-label").textContent=cloudUser?"Connecté : "+cloudUser.email:"";
+    if(!configured&&!msg.textContent) msg.textContent="La synchronisation sera disponible après configuration de Supabase.";
+  }catch(e){} };
+  registerProfileSection({id:"sync",title:"Synchronisation et sauvegardes",
+    html:()=>'<div class="v8-sync-slot"></div>',
+    mount:body=>{ const slot=body.querySelector(".v8-sync-slot"); if(slot) slot.appendChild(holder); syncUi(); }});
+  const openSync=()=>{ if(window.pgOpenProfile) window.pgOpenProfile(); const d=document.querySelector('#profile-modal details[data-sec="sync"]'); if(d){ d.open=true; setTimeout(()=>d.scrollIntoView({block:"start"}),60); } syncUi(); };
+  openCloudAccountModal=openSync;
+  const _scs=setCloudStatus;
+  setCloudStatus=function(m,k){ _scs.apply(this,arguments); const b=$("btn-profile"); if(b){ b.dataset.status=k||""; if(m) b.title="Compte — "+m; } syncUi(); };
+});
+
+/* [2/15] Icônes du haut : position / espacement / silhouette → voir CSS v8 et bouton #btn-profile */
+
+/* [3/15] [4/15] Icônes « Information » retirées (CSS + nettoyage du DOM) */
+function cleanInfoIcons(){
+  qa("#tab-horses .card-header .info-i, #tab-horses .card-header .wx2-note").forEach(x=>x.remove());
+  qa('#horse-profile-content details[data-sec="gen-owner"] > summary .info-i, #wx2-s8').forEach(x=>x.remove());
+}
+
+/* [6/15] « Synthèse IA » : icône seule à côté du carnet SIRE ; lit le(s) fichier(s) joint(s) et remplit les champs */
+const SPARK='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z" opacity=".8"/></svg>';
+async function sireAi(btn){
+  const hid=window.activeInfoHorse, prof=(state.horseProfiles||{})[hid]||{}, pages=Array.isArray(prof.sirePages)?prof.sirePages:[];
+  const st=$("sire-import-status"), say=m=>{ if(st) st.textContent=m; toast(m); };
+  if(!pages.length){ say("Ajoute d’abord une page du livret SIRE (icône du petit carnet)."); return; }
+  const ep=window.EQUICARE_SIRE_API_URL||(typeof EQUICARE_AI_ENDPOINT!=="undefined"?EQUICARE_AI_ENDPOINT:"");
+  if(!ep){ say("Le service IA n’est pas encore connecté : renseigne EQUICARE_AI_ENDPOINT (ou EQUICARE_SIRE_API_URL) pour activer la lecture du livret."); return; }
+  btn.disabled=true; btn.classList.add("busy"); say("Lecture du livret en cours…");
+  try{
+    const r=await fetch(ep,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task:"sire_extraction",horseId:hid,image:pages[0],images:pages})});
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    const x=await r.json(), p=state.horseProfiles[hid]||(state.horseProfiles[hid]={});
+    const map={sireNumber:"sireNumber",chipNumber:"chipNumber",father:"father",mother:"mother"}; let n=0;
+    Object.keys(map).forEach(k=>{ if(x[k]){ p[map[k]]=String(x[k]); n++; } });
+    p.sireExtractionNeedsReview=true; saveState(); renderHorseProfile();
+    say(n?n+" champ(s) rempli(s) : vérifie-les avec le livret original.":"Aucun champ lisible n’a été trouvé dans le livret.");
+  }catch(e){ say("Lecture impossible pour le moment ("+(e&&e.message||"erreur")+")."); }
+  finally{ btn.disabled=false; btn.classList.remove("busy"); }
+}
+function sireIcon(){
+  const sum=document.querySelector('#horse-profile-content details[data-sec="gen-sire"] > summary'); if(!sum||sum.querySelector(".v8-sire-ai")) return;
+  const b=document.createElement("button"); b.type="button"; b.className="v8-sire-ai"; b.innerHTML=SPARK;
+  b.title="Lecture IA du livret SIRE : remplit les champs"; b.setAttribute("aria-label","Lecture IA du livret SIRE");
+  b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); sireAi(b); });
+  const prev=sum.querySelector("#sire-preview"); if(prev) prev.after(b); else sum.appendChild(b);
+}
+
+/* [10/15] Paramètres dépliable ; heures de travail et mois de gestation / lactation côte à côte */
+function paramsPass(){
+  const fmt=$("profile-format"); if(!fmt) return; const card=fmt.closest(".item-card"); if(!card) return;
+  let det=card.querySelector(":scope > details.v8-params");
+  if(!det){ det=document.createElement("details"); det.className="v8-params"; det.open=V8.paramsOpen;
+    det.innerHTML='<summary>Paramètres</summary><div class="v8-params-body"></div>';
+    det.addEventListener("toggle",()=>{ V8.paramsOpen=det.open; }); card.prepend(det); }
+  const body=det.querySelector(".v8-params-body");
+  Array.from(card.children).forEach(c=>{ if(c!==det) body.appendChild(c); });
+  const hrs=$("profile-weekly-hours"), mon=$("profile-physio-month");
+  if(hrs&&mon&&!hrs.closest(".v8-pair")){
+    const lh=hrs.closest("label"), lm=mon.closest("label"), rowM=lm.closest(".form-row");
+    const setL=(l,t)=>{ const tn=Array.from(l.childNodes).find(n=>n.nodeType===3&&n.nodeValue.trim()); if(tn) tn.nodeValue=t; };
+    setL(lh,"Trav. (h/sem.)"); setL(lm,"Gest./Lact. (mois)"); hrs.placeholder="2,5"; mon.placeholder="Si concerné";
+    const pair=document.createElement("div"); pair.className="v8-pair"; pair.append(lh,lm);
+    (rowM||lm.parentNode).after(pair);
+  }
+}
+
+/* [11/15] « Suivi Poids / NEC » : sous-section dépliable */
+function suiviPass(){
+  qa(".iv-h").forEach(h=>{
+    if(!/^(Pesées|Poids) et état corporel/.test(h.textContent.trim())) return;
+    const panel=h.nextElementSibling; if(!panel||panel.id!=="sub-weight") return;
+    const det=document.createElement("details"); det.className="v8-suivi"; det.open=V8.suiviOpen;
+    det.innerHTML='<summary>Suivi Poids / NEC</summary><div class="v8-suivi-body"></div>';
+    h.replaceWith(det); det.querySelector(".v8-suivi-body").appendChild(panel);
+    det.addEventListener("toggle",()=>{ V8.suiviOpen=det.open; });
+  });
+}
+const openSuivi=()=>{ const d=document.querySelector("details.v8-suivi"); if(d&&!d.open){ d.open=true; V8.suiviOpen=true; } };
+document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest('[data-focus="weight-add-section"]')) openSuivi(); },true);
+safe("11/15",()=>{ const g=window.pgGoSection; if(g) window.pgGoSection=function(hid,key,sub,focus){ if(focus==="weight-add-section"){ V8.suiviOpen=true; } const r=g.apply(this,arguments); if(focus==="weight-add-section") setTimeout(openSuivi,120); return r; }; });
+
+/* [12/15] → [15/15] Contenu du suivi : graphique en tête, barre d'actions, historique, édition par crayon */
+const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+const fN=v=>(v===null||v===undefined||v==="")?"—":String(Number(v)).replace(".",",");
+const fKg=v=>Math.round(v).toLocaleString("fr-FR")+" kg";
+function chartHtml(recs){
+  const pts=recs.map(r=>({d:r.date,kg:getEstimatedWeightRecord(r),nec:(r.bodyConditionScore===undefined||r.bodyConditionScore===null||r.bodyConditionScore==="")?null:Number(r.bodyConditionScore)}))
+    .filter(p=>p.kg!==null&&Number.isFinite(p.kg)).sort((a,b)=>a.d.localeCompare(b.d));
+  if(!pts.length) return '<div class="muted">Aucun poids estimé disponible. Renseigne une hauteur au garrot dans la fiche du cheval et un périmètre thoracique à chaque pesée.</div>';
+  const W=360,H=330,L=54,R=34,n=pts.length, pw=W-L-R, x=i=>n===1?L+pw/2:L+i*pw/(n-1);
+  const wT=22,wB=158,nT=200,nB=272;
+  const kmin=Math.min(...pts.map(p=>p.kg)), kmax=Math.max(...pts.map(p=>p.kg)), pad=Math.max(10,(kmax-kmin)*.25);
+  const lo=Math.floor((kmin-pad)/10)*10, hi=Math.ceil((kmax+pad)/10)*10, yW=v=>wB-(v-lo)/(hi-lo||1)*(wB-wT);
+  const necs=pts.filter(p=>p.nec!==null).map(p=>p.nec), nlo=necs.length?Math.max(0,Math.floor(Math.min(...necs)-.5)):0, nhi=necs.length?Math.min(5,Math.ceil(Math.max(...necs)+.5)):5, yN=v=>nB-(v-nlo)/((nhi-nlo)||1)*(nB-nT);
+  let g='';
+  [0,1,2].forEach(i=>{ const v=hi-(hi-lo)*i/2, y=yW(v); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#ddd6ca" stroke-dasharray="3 3"/><text x="'+(L-5)+'" y="'+(y+3.5)+'" text-anchor="end" font-size="10" fill="#5d6860">'+Math.round(v).toLocaleString("fr-FR")+' kg</text>'; });
+  [0,1].forEach(i=>{ const v=nhi-(nhi-nlo)*i, y=yN(v); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#ddd6ca" stroke-dasharray="3 3"/><text x="'+(L-5)+'" y="'+(y+3.5)+'" text-anchor="end" font-size="10" fill="#9a5a14">'+fN(v)+'</text>'; });
+  g+='<text x="'+L+'" y="14" font-size="10" font-weight="700" fill="#2f6b4a">Poids (kg)</text><text x="'+L+'" y="'+(nT-12)+'" font-size="10" font-weight="700" fill="#b45309">NEC (0 à 5)</text>';
+  const wl=pts.map((p,i)=>(i?"L":"M")+x(i).toFixed(1)+","+yW(p.kg).toFixed(1)).join(" ");
+  g+='<path d="'+wl+'" fill="none" stroke="#2f6b4a" stroke-width="2.4" stroke-linejoin="round"/>';
+  const step=n>7?2:1;
+  pts.forEach((p,i)=>{ const cx=x(i), cy=yW(p.kg); const tip=formatDateFR(p.d)+" : "+fKg(p.kg)+(p.nec!==null?" · NEC "+fN(p.nec):"");
+    g+='<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="#2f6b4a"><title>'+tip+'</title></circle>';
+    if(i%step===0||i===n-1) g+='<text x="'+cx+'" y="'+(cy-9)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="#245a3c">'+fKg(p.kg)+'</text>'; });
+  const np=pts.map((p,i)=>({i,p})).filter(o=>o.p.nec!==null);
+  if(np.length){ g+='<path d="'+np.map((o,j)=>(j?"L":"M")+x(o.i).toFixed(1)+","+yN(o.p.nec).toFixed(1)).join(" ")+'" fill="none" stroke="#b45309" stroke-width="2.2" stroke-dasharray="5 3" stroke-linejoin="round"/>';
+    np.forEach(o=>{ const cx=x(o.i), cy=yN(o.p.nec); g+='<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="#b45309"><title>'+formatDateFR(o.p.d)+' : NEC '+fN(o.p.nec)+'</title></circle><text x="'+cx+'" y="'+(cy-9)+'" text-anchor="middle" font-size="10" font-weight="700" fill="#8a4208">'+fN(o.p.nec)+'</text>'; }); }
+  else g+='<text x="'+(W/2)+'" y="'+((nT+nB)/2)+'" text-anchor="middle" font-size="10" fill="#8a8f88">Aucune NEC renseignée</text>';
+  const yr=pts.length>1&&pts[0].d.slice(0,4)!==pts[n-1].d.slice(0,4);
+  pts.forEach((p,i)=>{ if(i%step&&i!==n-1) return; g+='<text x="'+x(i)+'" y="'+(nB+20)+'" text-anchor="middle" font-size="9.5" fill="#5d6860">'+formatDateFR(p.d).slice(0,yr?10:5)+'</text>'; });
+  return '<svg class="v8-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Évolution du poids en kg et de la note d’état corporel">'+g+'</svg>'
+    +'<div class="v8-legend"><span><i style="background:#2f6b4a"></i>Poids estimé (kg)</span><span><i style="background:#b45309"></i>NEC (sans unité)</span></div>';
+}
+function histRows(recs){
+  const rs=[...recs].sort((a,b)=>b.date.localeCompare(a.date));
+  if(!rs.length) return '<div class="muted" style="padding:8px 0">Aucune pesée enregistrée pour ce cheval.</div>';
+  return rs.map((r,i)=>{ const est=getEstimatedWeightRecord(r);
+    return '<div class="v8-hrow" data-id="'+escapeAttr(r.id)+'"><div class="l"><strong>'+formatDateFR(r.date)+'</strong>'+(i===0?'<span class="tag">Dernière pesée</span>':'')
+      +(r.note?'<br><span class="muted">'+esc(r.note)+'</span>':'')+(r.photoData?'<br><img src="'+r.photoData+'" alt="Photo de la pesée" style="width:76px;height:64px;object-fit:cover;border-radius:8px;margin-top:6px">':'')+'</div>'
+      +'<div class="r"><div class="info"><strong>'+(est!==null?fKg(est):(Number(r.kg||0).toLocaleString("fr-FR")+' kg'))+'</strong><div class="muted">PT : '+(r.girth?esc(r.girth)+' cm':'—')+(r.heightAtWithers?' · Garrot : '+esc(r.heightAtWithers)+' cm':'')+'</div><div class="muted">NEC : '+fN(r.bodyConditionScore)+'</div></div>'
+      +'<button type="button" class="v8-pen" data-edit="'+escapeAttr(r.id)+'" title="Modifier cette pesée" aria-label="Modifier la pesée du '+formatDateFR(r.date)+'">'+PEN+'</button>'
+      +'<button type="button" class="v8-del" onclick="deleteWeightRecord(\''+escapeAttr(r.id)+'\')" aria-label="Supprimer cette pesée">✕</button></div></div>'; }).join("");
+}
+const _prevRender=renderWeight;
+renderWeight=function(){
+  if(!V8.cache){ _prevRender.apply(this,arguments); const a=$("weight-nec-help"), b=$("weight-help-panel"), c=$("wx-pt-note"); V8.cache={nec:a?a.innerHTML:"",help:b?b.innerHTML:"",pt:c?c.textContent:""}; }
+  ensureHorseInfo(); renderHorseTabs("weight-horse-tabs",activeWeightHorse,"selectWeightHorse");
+  const hid=activeWeightHorse, host=$("weight-content"); if(!host) return; V8.edit=null;
+  const recs=[...(state.weightRecords[hid]||[])].sort((a,b)=>a.date.localeCompare(b.date));
+  const last=recs.length?recs[recs.length-1]:null, lastNec=last&&last.bodyConditionScore!==undefined&&last.bodyConditionScore!==null&&last.bodyConditionScore!==""?Number(last.bodyConditionScore):null;
+  const height=Number((state.horseProfiles[hid]||{}).heightAtWithers)||"";
+  host.innerHTML=
+    '<div class="v8-chartwrap">'+chartHtml(recs)+'</div>'
+    +'<div class="wx-block" id="weight-add-section" style="border:0;background:transparent;overflow:visible;margin:0">'
+      +'<div class="v8-wbar"><span data-wx-toggle><button type="button" class="v8-abtn primary" id="v8-new-btn" aria-expanded="false">＋ Nouvelle pesée</button></span>'
+      +'<button type="button" class="v8-abtn" id="v8-hist-btn" aria-expanded="'+V8.hist+'">Historique ('+recs.length+') ›</button></div>'
+      +'<div class="wx-body hidden" style="padding:0">'
+        +'<div class="item-card"><div class="form-row" style="align-items:center"><strong id="v8-form-title" style="flex:1">Nouvelle pesée</strong><label for="weight-photo-input" class="wx-cam" title="Ajouter une photo de la pesée" aria-label="Ajouter une photo">📷</label><button type="button" class="info-i wx-help" aria-label="Aide : comment mesurer" onclick="toggleWeightHelp()">?</button></div>'
+        +'<div id="weight-help-panel" class="item-card hidden">'+V8.cache.help+'</div>'
+        +'<div class="wx-grid2"><div class="info-field"><label for="weight-date" class="wx-lbl">Date</label><input id="weight-date" type="date" value="'+todayISO(0)+'"></div>'
+        +'<div class="info-field"><label for="weight-height" class="wx-lbl">Hauteur au garrot (cm)</label><input id="weight-height" type="number" value="'+esc(height)+'" readonly></div>'
+        +'<div class="info-field"><span class="wx-lbl"><label for="weight-girth">Périmètre thoracique (cm)</label><button type="button" class="info-i wx-i" data-wx-target="wx-pt-note" aria-label="Comment mesurer le périmètre thoracique">i</button></span><input id="weight-girth" type="number" min="50" max="300" step=".5" placeholder="Ex. 185" oninput="updateWeightEstimatePreview()"></div>'
+        +'<div class="info-field"><span class="wx-lbl"><label for="weight-nec">NEC (0 à 5)</label><button type="button" class="info-i wx-i" data-wx-target="weight-nec-help" aria-label="Comprendre la note d’état corporel">i</button></span><input id="weight-nec" type="number" min="0" max="5" step=".25" placeholder="Ex. 3" value="'+(lastNec!==null?lastNec:'')+'"></div></div>'
+        +'<div id="wx-pt-note" class="muted wx-note hidden">'+esc(V8.cache.pt)+'</div>'
+        +'<div id="weight-nec-help" class="item-card hidden">'+V8.cache.nec+'</div>'
+        +'<div id="weight-estimate-preview" class="item-card wx-prev hidden"></div>'
+        +'<div class="info-field" style="margin-bottom:8px"><label for="weight-note" class="wx-lbl">Commentaire (facultatif)</label><input id="weight-note" placeholder="Ex. mesure du matin…"></div>'
+        +'<input id="weight-photo-input" type="file" accept="image/*" style="display:none">'
+        +'<div class="form-row"><button class="btn btn-primary btn-sm" id="v8-save-btn" onclick="addWeightRecord()">Enregistrer la pesée</button></div></div>'
+      +'</div></div>'
+    +'<div class="v8-hist'+(V8.hist?'':' hidden')+'" id="v8-hist">'+histRows(recs)+'</div>';
+  const hb=$("v8-hist-btn"), hp=$("v8-hist");
+  hb.addEventListener("click",()=>{ V8.hist=hp.classList.toggle("hidden")===false; hb.setAttribute("aria-expanded",String(V8.hist)); });
+  const nb=$("v8-new-btn"), blk=$("weight-add-section");
+  new MutationObserver(()=>nb.setAttribute("aria-expanded",String(blk.classList.contains("is-open")))).observe(blk,{attributes:true,attributeFilter:["class"]});
+  qa("[data-edit]",host).forEach(b=>b.addEventListener("click",()=>{
+    const r=(state.weightRecords[hid]||[]).find(x=>x.id===b.dataset.edit); if(!r) return; V8.edit=r.id;
+    if(!blk.classList.contains("is-open")) nb.click();
+    const set=(id,v)=>{ const el=$(id); if(el) el.value=(v===null||v===undefined)?"":v; };
+    set("weight-date",r.date); set("weight-girth",r.girth); set("weight-nec",r.bodyConditionScore); set("weight-note",r.note||"");
+    const ph=$("weight-photo-input"); if(ph) ph.value="";
+    $("v8-form-title").textContent="Modifier la pesée du "+formatDateFR(r.date); $("v8-save-btn").textContent="Enregistrer les modifications";
+    try{ updateWeightEstimatePreview(); }catch(e){}
+    setTimeout(()=>blk.scrollIntoView({behavior:"smooth",block:"start"}),120);
+  }));
+  try{ updateWeightEstimatePreview(); }catch(e){}
+};
+const _prevAdd=addWeightRecord;
+addWeightRecord=async function(){
+  if(!V8.edit) return _prevAdd.apply(this,arguments);
+  const hid=activeWeightHorse, r=((state.weightRecords||{})[hid]||[]).find(x=>x.id===V8.edit); if(!r){ V8.edit=null; return _prevAdd.apply(this,arguments); }
+  const date=$("weight-date").value, hgt=Number($("weight-height").value)||null, girth=Number($("weight-girth").value)||null, note=($("weight-note").value||"").trim();
+  const necRaw=$("weight-nec").value, nec=necRaw===""||necRaw==null?null:Number(necRaw), est=estimateHorseWeight(girth,hgt);
+  if(!date||!hgt||!girth||est===null){ alert("Vérifie la hauteur au garrot dans la fiche du cheval et saisis un périmètre thoracique valide."); return; }
+  const f=$("weight-photo-input")&&$("weight-photo-input").files&&$("weight-photo-input").files[0];
+  if(f){ try{ r.photoData=await resizeImageFile(f,900,.72); }catch(e){ alert("Photo illisible : l’ancienne photo est conservée."); } }
+  Object.assign(r,{date,girth,heightAtWithers:hgt,note,bodyConditionScore:nec,kg:est,estimatedKg:est});
+  V8.edit=null; saveState(); renderWeight(); try{ renderMyHorses(); }catch(e){}
+};
+
+/* passes DOM idempotentes */
+let tm=null;
+const run=()=>{ safe("3/15",cleanInfoIcons); safe("6/15",sireIcon); safe("10/15",paramsPass); safe("11/15",suiviPass); };
+new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(run,140); }).observe(document.body,{childList:true,subtree:true}); run();
 })();
 </script>
 </body>
