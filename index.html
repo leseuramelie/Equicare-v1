@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <!-- Version 10 (en cours) : cahier des charges PonyGest — points 1, 3, 4, 5, 16 à 21 intégrés -->
   <!-- Version 9 : Informations générales en 3 sous-parties, Alimentation (ration en tableau, UFC cible, bilan IFCE), carnet individuel, affections chroniques, compression, météo -->
   <!-- Version 8 : aliments (liste alphabétique, pastille de stock, documents multiples, fiche compacte, tris) -->
   <!-- Version 7 : Alimentation (Ration/UFC/Poids), Carnet de santé par intervenant, badges d'alertes (alertes vs informations manquantes) -->
@@ -15,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST — Gestion Chevaux</title>
+  <title>PONY GEST V1 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1507,6 +1506,13 @@ header{padding:8px 10px!important}
 .v7-ai-out{background:var(--surface-soft);border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:.85rem}
 .v7-more{display:block;margin:8px auto 0;background:none;border:0;color:var(--primary);font-weight:700;cursor:pointer;padding:6px}
 .v7-dt{font-size:.78rem}
+
+.brand-ver{display:inline-block;font-size:.62em;font-weight:800;background:var(--accent-light);color:var(--primary);border-radius:8px;padding:1px 6px;vertical-align:middle;margin-left:4px}
+.iv-4l{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.iv-l2,.iv-l3,.iv-l4{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.iv-l3 input[type=date]{width:auto;min-width:130px}
+.iv-namerow{display:flex;align-items:center;gap:6px}.iv-pencil,.iv-trash{border:0;background:none;cursor:pointer;font-size:1rem;padding:2px 4px}
+.iv-photo{display:block;flex:none}
 </style>
 <style id="v8-css">
 /* ===== Lot 2 · v8 ===== */
@@ -1597,7 +1603,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST</div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V1</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -6392,7 +6398,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const horseNames=state.horses.map(x=>x.name).join(", ");
         const visits=[...(p.visits||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
         const docs=visits.flatMap(v=>(v.documents||[]).map((d,i)=>({v,i}))); let n=0;
-        box.innerHTML='<h4 class="iv-h">Suivi</h4><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="badge '+badgeClass+'">'+badgeText+'</span>'+((rem||p.appointmentDate)?pgGcalLink("Rendez-vous "+p.label+" ("+horseNames+")",p.appointmentDate||"","Rendez-vous – PONY GEST"):"")+'</div>'
+        box.innerHTML='<h4 class="iv-h">Suivi</h4><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="badge '+badgeClass+'">'+badgeText+'</span>'+((rem||p.appointmentDate||info.nextDate)?pgGcalLink("Rendez-vous "+p.label+" ("+horseNames+")",p.appointmentDate||"","Rendez-vous – PONY GEST"):"")+'</div>'
           +'<div class="muted">Dernière venue : <strong>'+(info.lastVisit?formatDateFR(info.lastVisit.date):"—")+'</strong> • Prochaine estimée : <strong>'+formatDateFR(info.nextDate)+'</strong></div>'
           +'<div class="form-row" style="margin-top:6px"><label class="muted" style="font-size:.8rem">Fréquence : toutes les <input type="number" min="1" max="104" step="1" value="'+info.intervalWeeks+'" style="width:66px;padding:4px 6px" onchange="updatePractitionerInterval(\'shared\',\''+escapeAttr(key)+'\',this.value)"> semaines</label><label class="muted" style="font-size:.8rem">Prochain RDV réservé : <input type="date" value="'+escapeHtml(p.appointmentDate||"")+'" style="width:150px;padding:4px 6px" onchange="updatePractitionerAppointment(\'shared\',\''+escapeAttr(key)+'\',this.value)"></label><button type="button" class="btn btn-primary btn-sm" onclick="openVisitModal(\'shared\',\''+escapeAttr(key)+'\',null)">+ Ajouter une venue</button></div>'
           +'<div style="font-weight:700;margin:10px 0 4px">Historique des visites</div>'+(visits.map(v=>visitHtml(key,v)).join("")||'<div class="muted">Aucune venue enregistrée pour le moment.</div>')
@@ -6969,14 +6975,16 @@ const SUPABASE_TABLE = "equicare_user_data";
       /* ---------- Contacts d'un intervenant ---------- */
       const contactsFor=(hid,p)=>((state.practitionerContacts&&state.practitionerContacts[hid])||[]).filter(c=>fw(c.type)===fw(p.label)).sort((a,b)=>byName(a.name,b.name));
       const keyOf=c=>normT((c.name||"")+"|"+(c.phone||"")+"|"+(c.type||""));
+      window.pgFmtPhone=function(v){ let d=String(v||"").replace(/[^\d+]/g,""); if(d.startsWith("+33")) d="0"+d.slice(3); else if(d.startsWith("0033")) d="0"+d.slice(4); d=d.replace(/\D/g,""); return d.length===10?d.replace(/(\d{2})(?=\d)/g,"$1-"):String(v||""); };
       function contactCard(hid,c){
-        const id=escapeAttr(c.id), full=[c.firstName,c.name].filter(Boolean).join(" ")||"Intervenant";
-        const visual=c.photoData?'<img class="identity-photo" src="'+c.photoData+'" alt="Photo de '+escapeHtml(c.name||"intervenant")+'">':'<div class="identity-photo pg-contact-icon">'+contactIcon(c)+'</div>';
-        return '<div class="contact-card" id="contact-card-'+id+'"><div class="identity-layout">'+visual+'<div style="flex:1;min-width:0"><strong>'+escapeHtml(full)+'</strong><div class="muted">'+escapeHtml(c.phone||"")+'</div><div class="muted">'+escapeHtml(c.email||"")+'</div><div class="form-row" style="margin-top:8px">'
-          +(c.phone?'<button type="button" class="btn btn-secondary btn-sm" onclick="prepareContactAppointment(\''+id+'\',\'sms\')">SMS</button>':"")+(c.email?'<button type="button" class="btn btn-secondary btn-sm" onclick="prepareContactAppointment(\''+id+'\',\'email\')">E-mail</button>':"")
-          +'<button type="button" class="btn btn-outline btn-sm" data-edit="'+id+'">✎ Modifier / compléter</button><button type="button" class="btn btn-outline btn-sm" onclick="deletePractitionerContact(\''+id+'\')">Supprimer</button></div></div></div>'
-          +'<div class="iv-form hidden" data-editbox="'+id+'"><div class="form-row"><label class="info-field">Fonction<input data-f="type" value="'+escapeHtml(c.type||"")+'"></label><label class="info-field">Nom<input data-f="name" value="'+escapeHtml(c.name||"")+'"></label><label class="info-field">Prénom<input data-f="firstName" value="'+escapeHtml(c.firstName||"")+'"></label></div><div class="form-row"><label class="info-field">Téléphone<input data-f="phone" type="tel" value="'+escapeHtml(c.phone||"")+'"></label><label class="info-field">E-mail<input data-f="email" type="email" value="'+escapeHtml(c.email||"")+'"></label></div><label class="info-field">Message type (SMS / e-mail)<textarea data-f="template" rows="2">'+escapeHtml(c.template||"")+'</textarea></label><label class="info-field">Commentaires<textarea data-f="comments" rows="2">'+escapeHtml(c.comments||"")+'</textarea></label>'
-          +'<div class="form-row"><label class="btn btn-outline btn-sm" style="cursor:pointer">📷 Photo<input type="file" accept="image/*" onchange="updateContactPhoto(\''+id+'\',this.files[0])" hidden></label>'+(c.photoData?'<button type="button" class="btn btn-outline btn-sm" onclick="removeContactPhoto(\''+id+'\')">Retirer la photo</button>':"")+'<button type="button" class="btn btn-primary btn-sm" data-save="'+id+'">Enregistrer</button><button type="button" class="btn btn-outline btn-sm" data-cancel="'+id+'">Annuler</button></div></div></div>';
+        const id=escapeAttr(c.id), full=[c.firstName,c.name].filter(Boolean).join(" ")||"Intervenant", ph=pgFmtPhone(c.phone);
+        const inner=c.photoData?'<img class="identity-photo" src="'+c.photoData+'" alt="Photo de '+escapeHtml(c.name||"intervenant")+'">':'<div class="identity-photo pg-contact-icon">'+contactIcon(c)+'</div>';
+        const visual='<label class="iv-photo" title="Ajouter ou modifier la photo" style="cursor:pointer">'+inner+'<input type="file" accept="image/*" hidden onchange="updateContactPhoto(\''+id+'\',this.files[0])"></label>';
+        return '<div class="contact-card" id="contact-card-'+id+'"><div class="identity-layout">'+visual+'<div style="flex:1;min-width:0"><div class="iv-namerow"><strong>'+escapeHtml(full)+'</strong><button type="button" class="iv-pencil" data-edit="'+id+'" aria-label="Modifier" title="Modifier">✎</button></div><div class="muted">'+escapeHtml(ph)+'</div><div class="muted">'+escapeHtml(c.email||"")+'</div><div class="form-row" style="margin-top:6px">'
+          +(c.phone?'<button type="button" class="btn btn-secondary btn-sm" onclick="prepareContactAppointment(\''+id+'\',\'sms\')">SMS</button>':"")+(c.email?'<button type="button" class="btn btn-secondary btn-sm" onclick="prepareContactAppointment(\''+id+'\',\'email\')">E-mail</button>':"")+'</div></div></div>'
+          +'<div class="iv-form hidden" data-editbox="'+id+'"><div class="form-row"><label class="info-field">Fonction<input data-f="type" value="'+escapeHtml(c.type||"")+'"></label><label class="info-field">Nom<input data-f="name" value="'+escapeHtml(c.name||"")+'"></label><label class="info-field">Prénom<input data-f="firstName" value="'+escapeHtml(c.firstName||"")+'"></label></div><div class="form-row"><label class="info-field">Téléphone<input data-f="phone" type="tel" value="'+escapeHtml(ph)+'"></label><label class="info-field">E-mail<input data-f="email" type="email" value="'+escapeHtml(c.email||"")+'"></label></div><label class="info-field">Message type (SMS / e-mail)<textarea data-f="template" rows="2">'+escapeHtml(c.template||"")+'</textarea></label><label class="info-field">Commentaires<textarea data-f="comments" rows="2">'+escapeHtml(c.comments||"")+'</textarea></label>'
+          +'<div class="form-row">'+(c.photoData?'<button type="button" class="btn btn-outline btn-sm" onclick="removeContactPhoto(\''+id+'\')">Retirer la photo</button>':"")+'<button type="button" class="btn btn-primary btn-sm" data-save="'+id+'">Enregistrer</button><button type="button" class="btn btn-outline btn-sm" data-cancel="'+id+'">Annuler</button></div></div>'
+          +'<div style="text-align:right"><button type="button" class="iv-trash" aria-label="Supprimer l’intervenant" title="Supprimer" onclick="deletePractitionerContact(\''+id+'\')">🗑️</button></div></div>';
       }
       function coordNode(hid,key,p){
         const box=document.createElement("div"), list=contactsFor(hid,p);
@@ -7002,15 +7010,18 @@ const SUPABASE_TABLE = "equicare_user_data";
       }
       window.pgAddVisitDoc=function(hid,key,vid){ openVisitModal(hid,key,vid); setTimeout(()=>{ const i=$("visit-files-input"); if(i) i.click(); },120); };
       function suiviNode(hid,key,p){
-        const box=document.createElement("div"); const th=Number(state.config.visitAlertDays??15); const info=getPractitionerNextVisitInfo(p), has=p.intervalWeeks>0;
+        const box=document.createElement("div"); box.className="iv-4l"; const th=Number(state.config.visitAlertDays??15); const info=getPractitionerNextVisitInfo(p), has=p.intervalWeeks>0;
         const booked=p.appointmentDate&&signedDaysFromToday(p.appointmentDate)>=0, rem=has&&info.daysLeft<=th&&!booked;
         const badgeClass=booked?"badge-ok":(has&&info.daysLeft<0?"badge-danger":(rem?"badge-warn":"badge-ok"));
         const badgeText=booked?"RDV réservé le "+formatDateFR(p.appointmentDate):(!has?"Intervenant ponctuel (sans fréquence)":(info.daysLeft<0?"RDV à prendre ("+Math.abs(info.daysLeft)+" j de retard)":(rem?"Prendre RDV ("+info.daysLeft+" j)":"Prochaine dans "+info.daysLeft+" j")));
-        const hn=(state.horses.find(x=>x.id===hid)||{}).name||"";
-        box.innerHTML='<h4 class="iv-h">Suivi</h4><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="badge '+badgeClass+'">'+badgeText+'</span>'+((rem||p.appointmentDate)?pgGcalLink("Rendez-vous "+p.label+" ("+hn+")",p.appointmentDate||"","Rendez-vous – PONY GEST"):"")+'</div>'
-          +'<div class="muted">Dernière venue : <strong>'+(info.lastVisit?formatDateFR(info.lastVisit.date):"—")+'</strong> • Prochaine estimée : <strong>'+(info.nextDate?formatDateFR(info.nextDate):"—")+'</strong></div>'
-          +'<div class="form-row" style="margin-top:6px"><label class="info-field" style="min-width:150px">Fréquence (semaines, facultatif)<input type="number" min="1" max="104" step="1" placeholder="Aucune" value="'+(has?info.intervalWeeks:"")+'" onchange="updatePractitionerInterval(\''+escapeAttr(hid)+'\',\''+escapeAttr(key)+'\',this.value)"></label><label class="info-field" style="min-width:150px">Prochain RDV réservé<input type="date" value="'+escapeHtml(p.appointmentDate||"")+'" onchange="updatePractitionerAppointment(\''+escapeAttr(hid)+'\',\''+escapeAttr(key)+'\',this.value)"></label></div>'
-          +'<button type="button" class="btn btn-primary btn-sm" onclick="openVisitModal(\''+escapeAttr(hid)+'\',\''+escapeAttr(key)+'\',null)">+ Ajouter une venue</button>';
+        const hname=hn(state.horses.find(x=>x.id===hid));
+        const H=escapeAttr(hid),K=escapeAttr(key);
+        const weeks=has?info.intervalWeeks:"", days=has?info.intervalWeeks*7:"";
+        box.innerHTML='<div class="iv-l2"><span class="badge '+badgeClass+'">'+badgeText+'</span><button type="button" class="btn btn-primary btn-sm" style="margin-left:auto" onclick="openVisitModal(\''+H+'\',\''+K+'\',null)">+ Ajouter une visite</button></div>'
+          +'<div class="iv-l3"><span>📅</span><input type="date" value="'+escapeHtml(p.appointmentDate||"")+'" onchange="updatePractitionerAppointment(\''+H+'\',\''+K+'\',this.value)" aria-label="Prochain rendez-vous">'
+          +((rem||p.appointmentDate)?pgGcalLink("Rendez-vous "+p.label+" ("+hname+")",p.appointmentDate||info.nextDate||"","Rendez-vous – PONY GEST"):"")
+          +'<span class="muted">Estimé : <strong>'+(info.nextDate?formatDateFR(info.nextDate):"—")+'</strong></span></div>'
+          +'<div class="iv-l4"><span>🔁</span><span>Tous les</span><input type="number" min="1" max="104" step="1" placeholder="—" style="width:64px" value="'+weeks+'" onchange="updatePractitionerInterval(\''+H+'\',\''+K+'\',this.value)"><span>semaines</span>'+(days?'<span class="muted">(≈ '+days+' jours)</span>':'')+'</div>';
         return box;
       }
       function histNode(hid,key,p){ const box=document.createElement("div"); const visits=[...(p.visits||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||"")); box.innerHTML=visits.map(v=>visitHtml(hid,key,v)).join("")||'<div class="muted">Aucune venue enregistrée pour le moment.</div>'; return box; }
@@ -7325,7 +7336,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     const det=q('#horse-profile-content details[data-sec="carnet-chronic"]'); if(!det) return;
     qa("label.chk",det).forEach(l=>{ const tn=Array.from(l.childNodes).find(n=>n.nodeType===3&&/Syndrome métabolique\s*$/.test(n.nodeValue)); if(tn) tn.nodeValue=tn.nodeValue.replace(/Syndrome métabolique\s*$/,"Syndrome métabolique (SME)"); });
     const body=q(":scope > .pg-sec-body",det), note=body&&Array.from(body.querySelectorAll(".muted")).find(m=>/Coche les affections/.test(m.textContent));
-    infoize(det,note,"<b>SME</b> = syndrome métabolique équin : trouble lié à l’excès de poids et à la résistance à l’insuline, avec un risque accru de fourbure.");
+    if(note) note.remove();
     const sum=q(":scope > summary",det); if(sum&&!sum.querySelector(".wx-count-circle")){ const c=document.createElement("span"); c.className="wx-count-circle zero"; const inf=sum.querySelector(".info-i"); if(inf) inf.after(c); else insertAfterTitle(sum,c); }
     updateChronicCount();
   });
@@ -7946,7 +7957,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const bar=document.createElement("div"); bar.className="wx2-ivact";
       const pk=document.createElement("button"); pk.type="button"; pk.className="btn btn-outline btn-sm"; pk.textContent="📇 Importer depuis les contacts"; pk.addEventListener("click",()=>pickPhoneContact(coord));
       bar.append(bi,pk); body.insertBefore(bar,body.firstChild);
-      const s=q(":scope > summary",coord), t=s&&Array.from(s.childNodes).find(n=>n.nodeType===3&&/Intervenant\s*$/.test(n.nodeValue)); if(t) t.nodeValue=t.nodeValue.replace(/Intervenant\s*$/,"Intervenants");
+      const s=q(":scope > summary",coord), t=s&&Array.from(s.childNodes).find(n=>n.nodeType===3&&/Intervenants?\s*$/.test(n.nodeValue)); if(t) t.nodeValue=t.nodeValue.replace(/Intervenants?\s*$/,"Coordonnées");
     });
   });
   // Coordonnées affichées en texte : mêmes raccourcis appel / SMS / e-mail
@@ -8521,7 +8532,7 @@ const SHOE='<svg class="v7-shoe" viewBox="0 0 24 24" role="img" aria-label="Fer 
 /* ---------- [10/31] « Mon [spécialité] » + tête de bonhomme ---------- */
 const monLabel=t=>{ t=String(t||"").replace(/^[^\p{L}]+/u,"").replace(/^Mon\s+/i,"").trim(); return t?"Mon "+t.charAt(0).toLowerCase()+t.slice(1):""; };
 window.v7MonLabel=monLabel;
-window.v7ProvTitle=function(p){ const lab=monLabel(p&&p.label); return "👤 "+lab+(/mar[ée]chal|ferrant/i.test(lab)?" 🔨":""); };
+window.v7ProvTitle=function(p){ const lab=monLabel(p&&p.label), t=String(lab||"").toLowerCase(); const ic=/v[ée]t[ée]rin/.test(t)?"💉":/ost[ée]o/.test(t)?"🦴":/mar[ée]chal|ferrant/.test(t)?"🔨":/dent/.test(t)?"🦷":/kin[ée]|physio|massage/.test(t)?"💆":/moniteur|enseignant|instructeur|coach|cavalier/.test(t)?"🏇":/comportement/.test(t)?"🧠":"🩺"; return ic+" "+lab; };
 
 /* ---------- [8/31] Confirmation avant création d'un contact importé ---------- */
 window.v7ConfirmContact=function(info){
