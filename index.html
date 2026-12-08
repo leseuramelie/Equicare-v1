@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+  <!-- Version 10 (en cours) : cahier des charges PonyGest — points 1, 3, 4, 5, 16 à 21 intégrés -->
   <!-- Version 9 : Informations générales en 3 sous-parties, Alimentation (ration en tableau, UFC cible, bilan IFCE), carnet individuel, affections chroniques, compression, météo -->
   <!-- Version 8 : aliments (liste alphabétique, pastille de stock, documents multiples, fiche compacte, tris) -->
   <!-- Version 7 : Alimentation (Ration/UFC/Poids), Carnet de santé par intervenant, badges d'alertes (alertes vs informations manquantes) -->
@@ -1485,6 +1486,27 @@ table.v7-dt td.go{width:18px;color:var(--muted,#6b7280);text-align:right}
 @keyframes v7flash{0%,40%{background:#fff2b3;box-shadow:0 0 0 3px #f0c93a}100%{background:inherit;box-shadow:none}}
 @media (prefers-reduced-motion:reduce){.v7-flash{animation:none;outline:3px solid #f0c93a}}
 table.v7-dt th:first-child{width:27%!important}table.v7-dt td:first-child{font-size:.76rem}
+
+/* ===== PonyGest v10 : marges réduites (Point 1) + budget ===== */
+main{padding-left:6px!important;padding-right:6px!important;padding-top:6px!important}
+.card{padding:10px!important;margin-bottom:8px!important;border-radius:12px}
+.item-card{padding:8px!important;margin-top:6px!important}
+.sub-section{margin:6px 0!important;padding:6px 0!important}
+details.pg-sec>summary,.v7-bsec>summary{padding:8px 10px!important}
+.pg-sec-body,.v7-bsec-body{padding:6px 8px!important}
+.form-row{gap:6px!important;margin:4px 0!important}
+.card-header{margin-bottom:6px!important;gap:6px}
+header{padding:8px 10px!important}
+.v7-bud{gap:6px!important;margin:4px 0!important}
+.v7-barwrap{height:300px;display:flex;align-items:flex-end}
+.v7-barwrap .v7-bar{width:100%}
+.v7-chips{display:flex;flex-direction:column;gap:2px;font-size:.68rem;color:var(--muted)}
+.v7-chips span{display:flex;justify-content:space-between}
+.v7-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.v7-aibtn{border:1px solid var(--border);background:var(--accent-light);border-radius:50%;width:30px;height:30px;font-size:15px;cursor:pointer;vertical-align:middle;margin-left:6px;padding:0}
+.v7-ai-out{background:var(--surface-soft);border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:.85rem}
+.v7-more{display:block;margin:8px auto 0;background:none;border:0;color:var(--primary);font-weight:700;cursor:pointer;padding:6px}
+.v7-dt{font-size:.78rem}
 </style>
 <style id="v8-css">
 /* ===== Lot 2 · v8 ===== */
@@ -1865,7 +1887,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <!-- TAB 5 : BUDGET -->
     <section id="tab-budget" class="tab-panel hidden">
       <div class="card">
-        <div class="card-header"><div><h2 class="card-title">Budget des chevaux</h2><div class="muted">Compare deux mois ou deux périodes, par poste et par cheval.</div></div></div>
+        <div class="card-header"><div><h2 class="card-title">Budget des chevaux <button type="button" class="v7-aibtn" id="budget-ai-btn" aria-label="Analyse du budget par IA" title="Analyse du budget par IA">✨</button></h2><div class="muted">Compare deux mois ou deux périodes, par poste et par cheval.</div></div></div><div id="budget-ai-out" class="v7-ai-out" hidden></div>
         <div class="form-row" hidden aria-hidden="true" style="display:none"><label class="muted">Année : <select id="budget-year"></select></label><label class="muted">Mois : <select id="budget-month"><option value="all">Toute l’année</option><option value="01">Janvier</option><option value="02">Février</option><option value="03">Mars</option><option value="04">Avril</option><option value="05">Mai</option><option value="06">Juin</option><option value="07">Juillet</option><option value="08">Août</option><option value="09">Septembre</option><option value="10">Octobre</option><option value="11">Novembre</option><option value="12">Décembre</option></select></label><label class="muted">Cheval : <select id="budget-horse"><option value="all">Tous les chevaux</option></select></label></div>
         <div id="budget-content"></div>
       </div>
@@ -2028,6 +2050,12 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0"></script>
+<script>
+/* PonyGest v10 — Point 3 : nom usuel prioritaire */
+window.hn=function(h){try{if(!h)return "";var p=(window.state&&state.horseProfiles&&state.horseProfiles[h.id])||{};return (p.callName&&String(p.callName).trim())||h.name||"";}catch(e){return h&&h.name||"";}};
+window.hnSub=function(h){try{var p=state.horseProfiles[h.id]||{};var c=(p.callName||"").trim();return c&&h.name&&c!==h.name?h.name:"";}catch(e){return "";}};
+</script>
+
   <script>
     // CONFIGURATION SUPABASE : remplacer ces deux valeurs après création du projet.
     // La clé anon/publishable est destinée au navigateur ; la sécurité repose sur les règles RLS SQL.
@@ -2927,7 +2955,7 @@ const SUPABASE_TABLE = "equicare_user_data";
           const nextDate = addDaysISO(item.lastDate, item.intervalDays);
           const daysLeft = signedDaysFromToday(nextDate);
           if (daysLeft <= th) {
-            out.push({ itemId: item.id, horseId: h.id, horseName: h.name, label: item.label, nextDate, daysLeft });
+            out.push({ itemId: item.id, horseId: h.id, horseName: hn(h), label: item.label, nextDate, daysLeft });
           }
         }
       }
@@ -2943,7 +2971,7 @@ const SUPABASE_TABLE = "equicare_user_data";
           const nextDate = addDaysISO(item.lastDate, item.intervalDays);
           const daysLeft = signedDaysFromToday(nextDate);
           if (daysLeft <= th) {
-            out.push({ itemId: item.id, horseId: h.id, horseName: h.name, label: item.label, nextDate, daysLeft });
+            out.push({ itemId: item.id, horseId: h.id, horseName: hn(h), label: item.label, nextDate, daysLeft });
           }
         }
       }
@@ -3004,7 +3032,7 @@ const SUPABASE_TABLE = "equicare_user_data";
 
             reminders.push({
               horseId: h.id,
-              horseName: h.name,
+              horseName: hn(h),
               shortHorse,
               practitionerKey: key,
               practitionerLabel: prac.label,
@@ -3656,7 +3684,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const tabsEl = document.getElementById(tabsId);
       tabsEl.innerHTML = state.horses.map(h => `
         <button class="horse-chip ${h.id === horseId ? "active" : ""}" onclick="selectCareHorse('${categoryKey}', '${escapeAttr(h.id)}')">
-          ${escapeHtml(h.name)}
+          ${escapeHtml(hn(h))}
         </button>
       `).join("");
 
@@ -3967,7 +3995,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     document.getElementById("btn-toggle-add-pharma").addEventListener("click", () => {
       document.getElementById("new-pharma-purchase").value = todayISO(0);
       document.getElementById("new-pharma-expiry").value = todayISO(60);
-      document.getElementById("new-pharma-horse").innerHTML = '<option value="shared">Commun aux chevaux</option>'+state.horses.map(h=>`<option value="${escapeAttr(h.id)}">${escapeHtml(h.name)}</option>`).join("");
+      document.getElementById("new-pharma-horse").innerHTML = '<option value="shared">Commun aux chevaux</option>'+state.horses.map(h=>`<option value="${escapeAttr(h.id)}">${escapeHtml(hn(h))}</option>`).join("");
       document.getElementById("add-pharma-form").classList.toggle("hidden");
     });
 
@@ -4018,7 +4046,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const oldYear=yearSel.value, oldHorse=horseSel.value||"all";
       yearSel.innerHTML=years.map(y=>`<option value="${y}">${y}</option>`).join("");
       yearSel.value=years.includes(Number(oldYear))?oldYear:String(years[0]||new Date().getFullYear());
-      horseSel.innerHTML='<option value="all">Tous les chevaux</option>'+state.horses.map(h=>`<option value="${escapeAttr(h.id)}">${escapeHtml(h.name)}</option>`).join("");
+      horseSel.innerHTML='<option value="all">Tous les chevaux</option>'+state.horses.map(h=>`<option value="${escapeAttr(h.id)}">${escapeHtml(hn(h))}</option>`).join("");
       horseSel.value=state.horses.some(h=>h.id===oldHorse)?oldHorse:"all";
       const y=Number(yearSel.value)||new Date().getFullYear(),hid=horseSel.value||"all";
       const rows=[]; entries.filter(e=>Number((e.date||"").slice(0,4))===y).forEach(e=>{let amount=e.price;if(e.category==="Alimentation"&&hid!=="all")amount=e.price*(Number(e.allocation?.[hid]??0)/100);else if(e.category!=="Alimentation"&&hid!=="all"&&e.horseId!==hid&&e.horseId!=="shared")amount=0;else if(e.category!=="Alimentation"&&hid!=="all"&&e.horseId==="shared")amount=e.price/(state.horses.length||1);if(amount>0)rows.push({...e,amount})});
@@ -4102,7 +4130,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     function renderHorseTabs(containerId, selectedId, callbackName) {
       const el = document.getElementById(containerId);
       if (!el) return;
-      el.innerHTML = state.horses.map(h => `<button class="horse-chip ${h.id === selectedId ? "active" : ""}" onclick="${callbackName}('${escapeAttr(h.id)}')">${escapeHtml(h.name)}</button>`).join("");
+      el.innerHTML = state.horses.map(h => `<button class="horse-chip ${h.id === selectedId ? "active" : ""}" onclick="${callbackName}('${escapeAttr(h.id)}')">${escapeHtml(hn(h))}</button>`).join("");
     }
 
     function selectInfoHorse(id) { activeInfoHorse=id; renderHorseProfile(); }
@@ -4119,11 +4147,11 @@ const SUPABASE_TABLE = "equicare_user_data";
       const h = state.horses.find(x => x.id === activeInfoHorse);
       if (!h) return;
       const d = state.horseProfiles[h.id] || {};
-      const photo = d.photoData ? `<img class="horse-photo" src="${d.photoData}" alt="Photo de ${escapeHtml(h.name)}">` : `<div class="horse-photo profile-placeholder">🐴</div>`;
+      const photo = d.photoData ? `<img class="horse-photo" src="${d.photoData}" alt="Photo de ${escapeHtml(hn(h))}">` : `<div class="horse-photo profile-placeholder">🐴</div>`;
       document.getElementById("horse-profile-content").innerHTML = `
-        <div class="horse-profile">${photo}<div style="flex:1"><strong>${escapeHtml(h.name)}</strong><div class="muted">Fiche individuelle</div><label class="btn btn-secondary btn-sm" style="margin-top:7px;cursor:pointer">📷 Ajouter / modifier la photo<input id="horse-photo-input" type="file" accept="image/*" hidden></label></div></div>
+        <div class="horse-profile">${photo}<div style="flex:1"><strong style="font-size:1.15em">${escapeHtml(hn(h))}</strong>${hnSub(h)?`<div class="muted" style="font-size:.72em;line-height:1.2">${escapeHtml(hnSub(h))}</div>`:""}<div class="muted">Fiche individuelle</div><label class="btn btn-secondary btn-sm" style="margin-top:7px;cursor:pointer">📷 Ajouter / modifier la photo<input id="horse-photo-input" type="file" accept="image/*" hidden></label></div></div>
         <div class="form-row">
-          <label class="info-field">Nom du cheval<input id="profile-name" value="${escapeHtml(h.name)}"></label>
+          <label class="info-field">Nom du cheval<input id="profile-name" value="${escapeHtml(hn(h))}"></label>
           <label class="info-field">Nom usuel<input id="profile-callname" value="${escapeHtml(d.callName || "")}" placeholder="Nom d'écurie"></label>
         </div>
         <div class="form-row">
@@ -4323,7 +4351,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         window.location.href=`sms:${c.phone.replace(/\s/g,"")}?body=${encodeURIComponent(message)}`;
       } else {
         if(!c.email){alert("Ajoute une adresse e-mail à cet intervenant.");return;}
-        window.location.href=`mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent("Demande de rendez-vous – "+h.name)}&body=${encodeURIComponent(message)}`;
+        window.location.href=`mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent("Demande de rendez-vous – "+hn(h))}&body=${encodeURIComponent(message)}`;
       }
     }
 
@@ -4465,7 +4493,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       editingProtocolId=id;
       const existing=state.protocols.find(p=>p.id===id);
       const host=document.getElementById('protocol-editor'); if(!host)return;
-      const horseOptions=state.horses.map(h=>`<option value="${escapeAttr(h.id)}" ${existing?.horseId===h.id?'selected':''}>${escapeHtml(h.name)}</option>`).join('');
+      const horseOptions=state.horses.map(h=>`<option value="${escapeAttr(h.id)}" ${existing?.horseId===h.id?'selected':''}>${escapeHtml(hn(h))}</option>`).join('');
       const steps=existing?.steps?.length?existing.steps:[{product:'',stock:false,comments:''}];
       host.classList.remove('hidden');
       host.innerHTML=`<div class="item-name">${existing?'Modifier le protocole':'Nouveau protocole vétérinaire'}</div>
@@ -4481,7 +4509,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     function closeProtocolForm(){const host=document.getElementById('protocol-editor');if(host){host.classList.add('hidden');host.innerHTML='';}editingProtocolId=null;}
     function saveProtocol(){const problem=document.getElementById('protocol-problem')?.value.trim();const horseId=document.getElementById('protocol-horse')?.value;if(!problem||!horseId){alert('Indique le problème rencontré et le cheval concerné.');return;}const steps=[...document.querySelectorAll('#protocol-steps .item-card')].map(el=>({product:el.querySelector('.protocol-product')?.value.trim()||'',stock:!!el.querySelector('.protocol-stock')?.checked,comments:el.querySelector('.protocol-comments')?.value.trim()||''}));const old=state.protocols.find(p=>p.id===editingProtocolId);const record={id:editingProtocolId||'protocol-'+Date.now(),problem,horseId,steps,updatedAt:new Date().toISOString(),createdAt:old?.createdAt||new Date().toISOString()};if(old)Object.assign(old,record);else state.protocols.unshift(record);saveState();closeProtocolForm();renderProtocolList();alert('Protocole enregistré.');}
     function deleteProtocol(id){if(!confirm('Supprimer définitivement ce protocole ?'))return;state.protocols=state.protocols.filter(p=>p.id!==id);saveState();renderProtocolList();}
-    function renderProtocolList(){const host=document.getElementById('protocol-list');if(!host)return;const filter=document.getElementById('protocol-horse-filter');if(filter){const val=filter.value||'all';filter.innerHTML='<option value="all">Tous les chevaux</option>'+state.horses.map(h=>`<option value="${escapeAttr(h.id)}">${escapeHtml(h.name)}</option>`).join('');filter.value=state.horses.some(h=>h.id===val)?val:'all';}const q=(document.getElementById('protocol-search')?.value||'').trim().toLocaleLowerCase('fr');const horseId=filter?.value||'all';const rows=state.protocols.filter(p=>(horseId==='all'||p.horseId===horseId)&&(!q||[p.problem,...(p.steps||[]).flatMap(st=>[st.product,st.comments])].join(' ').toLocaleLowerCase('fr').includes(q)));host.innerHTML=rows.map(p=>{const horse=state.horses.find(h=>h.id===p.horseId);return `<div class="item-card" style="margin:10px 0"><div class="form-row" style="justify-content:space-between;align-items:flex-start"><div><strong>${escapeHtml(p.problem)}</strong><div class="muted">${escapeHtml(horse?.name||'Cheval supprimé')}</div></div><div><button type="button" class="btn btn-outline btn-sm" onclick="openProtocolForm('${escapeAttr(p.id)}')">Modifier</button> <button type="button" class="btn btn-outline btn-sm" onclick="deleteProtocol('${escapeAttr(p.id)}')">Supprimer</button></div></div>${(p.steps||[]).map((st,i)=>`<div style="border-top:1px solid var(--border);padding-top:8px;margin-top:8px"><strong>Étape ${i+1} — ${escapeHtml(st.product||'Produit non renseigné')}</strong><div class="muted">${st.stock?'✓ En stock':'○ Non en stock'}</div>${st.comments?`<div style="white-space:pre-wrap">${escapeHtml(st.comments)}</div>`:''}</div>`).join('')}</div>`;}).join('')||'<div class="muted" style="padding:12px">Aucun protocole ne correspond à ta recherche.</div>';}
+    function renderProtocolList(){const host=document.getElementById('protocol-list');if(!host)return;const filter=document.getElementById('protocol-horse-filter');if(filter){const val=filter.value||'all';filter.innerHTML='<option value="all">Tous les chevaux</option>'+state.horses.map(h=>`<option value="${escapeAttr(h.id)}">${escapeHtml(hn(h))}</option>`).join('');filter.value=state.horses.some(h=>h.id===val)?val:'all';}const q=(document.getElementById('protocol-search')?.value||'').trim().toLocaleLowerCase('fr');const horseId=filter?.value||'all';const rows=state.protocols.filter(p=>(horseId==='all'||p.horseId===horseId)&&(!q||[p.problem,...(p.steps||[]).flatMap(st=>[st.product,st.comments])].join(' ').toLocaleLowerCase('fr').includes(q)));host.innerHTML=rows.map(p=>{const horse=state.horses.find(h=>h.id===p.horseId);return `<div class="item-card" style="margin:10px 0"><div class="form-row" style="justify-content:space-between;align-items:flex-start"><div><strong>${escapeHtml(p.problem)}</strong><div class="muted">${escapeHtml((horse?hn(horse):"")||'Cheval supprimé')}</div></div><div><button type="button" class="btn btn-outline btn-sm" onclick="openProtocolForm('${escapeAttr(p.id)}')">Modifier</button> <button type="button" class="btn btn-outline btn-sm" onclick="deleteProtocol('${escapeAttr(p.id)}')">Supprimer</button></div></div>${(p.steps||[]).map((st,i)=>`<div style="border-top:1px solid var(--border);padding-top:8px;margin-top:8px"><strong>Étape ${i+1} — ${escapeHtml(st.product||'Produit non renseigné')}</strong><div class="muted">${st.stock?'✓ En stock':'○ Non en stock'}</div>${st.comments?`<div style="white-space:pre-wrap">${escapeHtml(st.comments)}</div>`:''}</div>`).join('')}</div>`;}).join('')||'<div class="muted" style="padding:12px">Aucun protocole ne correspond à ta recherche.</div>';}
 
     function openAddHorseForm(){const host=document.getElementById('add-horse-editor');if(!host)return;host.classList.remove('hidden');host.innerHTML=`<strong>Ajouter un cheval</strong><div class="form-row" style="margin-top:8px"><label class="info-field">Nom du cheval<input id="new-horse-name" placeholder="Nom du cheval"></label><label class="info-field">Nom usuel (facultatif)<input id="new-horse-callname" placeholder="Nom d’écurie"></label></div><div class="form-row"><button type="button" class="btn btn-primary" onclick="createHorse()">Enregistrer le cheval</button><button type="button" class="btn btn-outline" onclick="document.getElementById('add-horse-editor').classList.add('hidden')">Annuler</button></div>`;}
     function createHorse(){const name=document.getElementById('new-horse-name')?.value.trim();const callName=document.getElementById('new-horse-callname')?.value.trim()||'';if(!name){alert('Saisis le nom du cheval.');return;}const id='horse-'+Date.now();state.horses.push({id,name});state.horseProfiles[id]={callName};state.weightRecords[id]=[];state.practitionerContacts[id]=[];state.horseProfiles[id].ration=[];activeInfoHorse=id;activeWeightHorse=id;activeHealthHorse=id;activeActivityHorse=id;saveState();const host=document.getElementById('add-horse-editor');if(host)host.classList.add('hidden');renderHorseProfile();renderProtocolList();renderAllCare();renderHealthVisits();alert(`${name} a été ajouté à la liste des chevaux.`);}
@@ -5042,8 +5070,8 @@ const SUPABASE_TABLE = "equicare_user_data";
         const host=$("my-horses-list"); if(!host) return;
         host.innerHTML=state.horses.map(h=>{
           const d=state.horseProfiles[h.id]||{};
-          const photo=d.photoData?'<img class="mc-photo" src="'+d.photoData+'" alt="Photo de '+escapeHtml(h.name)+'">':'<div class="mc-photo">🐴</div>';
-          return '<button type="button" class="mc-card" onclick="openHorseSheet(\''+escapeAttr(h.id)+'\')">'+photo+'<div style="min-width:0"><div class="mc-name">'+escapeHtml(h.name)+'</div><div class="muted">'+escapeHtml(d.breed||"Race non renseignée")+'</div><div class="muted">'+escapeHtml(pgAge(h,d)||"Âge non renseigné")+'</div></div></button>';
+          const photo=d.photoData?'<img class="mc-photo" src="'+d.photoData+'" alt="Photo de '+escapeHtml(hn(h))+'">':'<div class="mc-photo">🐴</div>';
+          return '<button type="button" class="mc-card" onclick="openHorseSheet(\''+escapeAttr(h.id)+'\')">'+photo+'<div style="min-width:0"><div class="mc-name">'+escapeHtml(hn(h))+'</div>'+(hnSub(h)?'<div class="muted" style="font-size:.7em;line-height:1.15">'+escapeHtml(hnSub(h))+'</div>':'')+'<div class="muted">'+escapeHtml(d.breed||"Race non renseignée")+'</div><div class="muted">'+escapeHtml(pgAge(h,d)||"Âge non renseigné")+'</div></div></button>';
         }).join("")||'<div class="muted">Aucun cheval enregistré.</div>';
       }
       window.renderMyHorses=renderMyHorses;
@@ -5301,7 +5329,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const list=contactsList(), mode=contactsMode();
         const candidates=allContacts().filter(c=>!list.some(x=>x.id===c.id));
         const modeBox='<div class="item-card" style="margin:10px 0"><div class="item-name">Mode des intervenants</div><div class="form-row"><button type="button" class="btn btn-sm '+(mode==="shared"?"btn-primary":"btn-outline")+'" onclick="setContactsMode(\'shared\')">Communs à tous les chevaux</button><button type="button" class="btn btn-sm '+(mode==="individual"?"btn-primary":"btn-outline")+'" onclick="setContactsMode(\'individual\')">Individuels par cheval</button></div><div class="muted">Changer de mode ne supprime ni ne fusionne aucune liste.</div></div>';
-        const chips=(mode==="individual"&&!PG.contactsInFiche)?'<div class="horse-tabs" style="margin:8px 0">'+state.horses.map(h=>'<button class="horse-chip '+(h.id===contactsKey()?"active":"")+'" onclick="selectContactHorse(\''+escapeAttr(h.id)+'\')">'+escapeHtml(h.name)+'</button>').join("")+'</div>':"";
+        const chips=(mode==="individual"&&!PG.contactsInFiche)?'<div class="horse-tabs" style="margin:8px 0">'+state.horses.map(h=>'<button class="horse-chip '+(h.id===contactsKey()?"active":"")+'" onclick="selectContactHorse(\''+escapeAttr(h.id)+'\')">'+escapeHtml(hn(h))+'</button>').join("")+'</div>':"";
         const directory=candidates.length?'<div class="form-row" style="margin-bottom:10px"><label class="info-field" style="flex:1">Réutiliser un intervenant du répertoire<select id="contact-directory"><option value="">Choisir un contact existant…</option>'+candidates.map(c=>'<option value="'+escapeAttr(c.id)+'">'+escapeHtml([c.firstName,c.name].filter(Boolean).join(" ")+" — "+(c.type||""))+'</option>').join("")+'</select></label><button type="button" class="btn btn-secondary btn-sm" onclick="addContactFromDirectory()">Ajouter à cette liste</button></div>':"";
         const cards=list.map(c=>{
           const visual=c.photoData?'<img class="identity-photo" src="'+c.photoData+'" alt="Photo de '+escapeHtml(c.name||"intervenant")+'">':'<div class="identity-photo pg-contact-icon">'+contactIcon(c)+'</div>';
@@ -5480,10 +5508,10 @@ const SUPABASE_TABLE = "equicare_user_data";
       function consumersNode(f,m){
         const box=document.createElement("div"); box.className="consumers-box";
         const sel=Array.isArray(f.consumers)?f.consumers:[]; const all=state.horses.length>0&&state.horses.every(h=>sel.includes(h.id));
-        box.innerHTML='<div style="font-weight:700;margin-bottom:4px">Chevaux consommateurs</div><label class="chk"><input type="checkbox" data-all '+(all?"checked":"")+'> Tous les chevaux</label>'+[...state.horses].sort((a,b)=>a.name.localeCompare(b.name,"fr",{sensitivity:"base"})).map(h=>'<label class="chk"><input type="checkbox" data-h="'+escapeAttr(h.id)+'" '+(sel.includes(h.id)?"checked":"")+'> '+escapeHtml(h.name)+'</label>').join("");
+        box.innerHTML='<div style="font-weight:700;margin-bottom:4px">Chevaux consommateurs</div><label class="chk"><input type="checkbox" data-all '+(all?"checked":"")+'> Tous les chevaux</label>'+[...state.horses].sort((a,b)=>a.name.localeCompare(b.name,"fr",{sensitivity:"base"})).map(h=>'<label class="chk"><input type="checkbox" data-h="'+escapeAttr(h.id)+'" '+(sel.includes(h.id)?"checked":"")+'> '+escapeHtml(hn(h))+'</label>').join("");
         if(!m.consumptionConfigured){
           const withRation=state.horses.filter(h=>{ const p=(state.horseProfiles&&state.horseProfiles[h.id])||{}; return (Array.isArray(p.ration)?p.ration:[]).some(l=>l.foodId===f.id&&Number(l.qty)>0); });
-          box.insertAdjacentHTML("beforeend",'<div class="notice-warn">Consommation non configurée : aucun cheval n’est rattaché à cet aliment, donc aucune consommation n’est supposée.'+(withRation.length?' <button type="button" class="dlink" data-from-rations>Reprendre les chevaux ayant une ration enregistrée ('+withRation.map(h=>escapeHtml(h.name)).join(", ")+')</button>':"")+'</div>');
+          box.insertAdjacentHTML("beforeend",'<div class="notice-warn">Consommation non configurée : aucun cheval n’est rattaché à cet aliment, donc aucune consommation n’est supposée.'+(withRation.length?' <button type="button" class="dlink" data-from-rations>Reprendre les chevaux ayant une ration enregistrée ('+withRation.map(h=>escapeHtml(hn(h))).join(", ")+')</button>':"")+'</div>');
           const b=box.querySelector("[data-from-rations]"); if(b) b.addEventListener("click",()=>setConsumers(f,withRation.map(h=>h.id)));
         }
         box.querySelector("[data-all]").addEventListener("change",e=>setConsumers(f,e.target.checked?state.horses.map(h=>h.id):[]));
@@ -5583,7 +5611,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       /* ---------- Formulaire d'ajout : consommateurs et suivi mensuel ---------- */
       function refreshFoodForm(){
         const extra=$("new-food-extra"); if(!extra) return;
-        extra.innerHTML='<div style="font-weight:700;margin-bottom:4px">Chevaux consommateurs</div><label class="chk"><input type="checkbox" id="new-food-all"> Tous les chevaux</label>'+[...state.horses].sort((a,b)=>a.name.localeCompare(b.name,"fr",{sensitivity:"base"})).map(h=>'<label class="chk"><input type="checkbox" data-nh="'+escapeAttr(h.id)+'"> '+escapeHtml(h.name)+'</label>').join("")+'<div style="margin-top:6px"><label class="chk"><input type="checkbox" id="new-food-monthly"> Activer le suivi graphique de consommation mensuelle</label></div>';
+        extra.innerHTML='<div style="font-weight:700;margin-bottom:4px">Chevaux consommateurs</div><label class="chk"><input type="checkbox" id="new-food-all"> Tous les chevaux</label>'+[...state.horses].sort((a,b)=>a.name.localeCompare(b.name,"fr",{sensitivity:"base"})).map(h=>'<label class="chk"><input type="checkbox" data-nh="'+escapeAttr(h.id)+'"> '+escapeHtml(hn(h))+'</label>').join("")+'<div style="margin-top:6px"><label class="chk"><input type="checkbox" id="new-food-monthly"> Activer le suivi graphique de consommation mensuelle</label></div>';
         extra.querySelector("#new-food-all").addEventListener("change",e=>extra.querySelectorAll("[data-nh]").forEach(c=>{ c.checked=e.target.checked; }));
               }
       (function initFoodForm(){
@@ -5697,7 +5725,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const years=[...new Set([new Date().getFullYear(),...entries.map(e=>Number((e.date||"").slice(0,4))).filter(Boolean)])].sort((a,b)=>b-a);
         const oldY=yearSel.value, oldH=horseSel.value||"all";
         yearSel.innerHTML=years.map(y=>'<option value="'+y+'">'+y+'</option>').join(""); yearSel.value=years.includes(Number(oldY))?oldY:String(years[0]);
-        horseSel.innerHTML='<option value="all">Tous les chevaux</option>'+state.horses.map(h=>'<option value="'+escapeAttr(h.id)+'">'+escapeHtml(h.name)+'</option>').join(""); horseSel.value=state.horses.some(h=>h.id===oldH)?oldH:"all";
+        horseSel.innerHTML='<option value="all">Tous les chevaux</option>'+state.horses.map(h=>'<option value="'+escapeAttr(h.id)+'">'+escapeHtml(hn(h))+'</option>').join(""); horseSel.value=state.horses.some(h=>h.id===oldH)?oldH:"all";
         const y=Number(yearSel.value), hid=horseSel.value||"all", mo=monthSel?monthSel.value:"all";
         const from=($("budget-from")||{}).value||"", to=($("budget-to")||{}).value||""; const period=!!(from||to);
         const inScope=e=>{ const d=e.date||""; if(period) return (!from||d>=from)&&(!to||d<=to); if(Number(d.slice(0,4))!==y) return false; return mo==="all"||d.slice(5,7)===mo; };
@@ -5829,8 +5857,8 @@ const SUPABASE_TABLE = "equicare_user_data";
         const list=[...state.horses].sort((a,b)=>a.name.localeCompare(b.name,"fr",{sensitivity:"base"}));
         host.innerHTML=list.map(h=>{
           const d=state.horseProfiles[h.id]||{}; const n=pgHorseAlerts(h).length;
-          const photo=d.photoData?'<img class="mc-photo" src="'+d.photoData+'" alt="Photo de '+escapeHtml(h.name)+'">':'<div class="mc-photo">🐴</div>';
-          return '<button type="button" class="mc-card" onclick="openHorseSheet(\''+escapeAttr(h.id)+'\')">'+photo+'<div style="min-width:0;flex:1"><div class="mc-name">'+escapeHtml(h.name)+'</div><div class="muted">'+escapeHtml(d.breed||"Race non renseignée")+'</div><div class="muted">'+escapeHtml(pgAgeOf(h,d)||"Âge non renseigné")+'</div></div>'+(n?'<span class="pg-alert-ico" title="'+n+' point(s) à mettre à jour">⚠️ '+n+'</span>':"")+'</button>';
+          const photo=d.photoData?'<img class="mc-photo" src="'+d.photoData+'" alt="Photo de '+escapeHtml(hn(h))+'">':'<div class="mc-photo">🐴</div>';
+          return '<button type="button" class="mc-card" onclick="openHorseSheet(\''+escapeAttr(h.id)+'\')">'+photo+'<div style="min-width:0;flex:1"><div class="mc-name">'+escapeHtml(hn(h))+'</div>'+(hnSub(h)?'<div class="muted" style="font-size:.7em;line-height:1.15">'+escapeHtml(hnSub(h))+'</div>':'')+'<div class="muted">'+escapeHtml(d.breed||"Race non renseignée")+'</div><div class="muted">'+escapeHtml(pgAgeOf(h,d)||"Âge non renseigné")+'</div></div>'+(n?'<span class="pg-alert-ico" title="'+n+' point(s) à mettre à jour">⚠️ '+n+'</span>':"")+'</button>';
         }).join("")||'<div class="muted">Aucun cheval enregistré. Touche + pour en ajouter un.</div>';
       };
       function pgAgeOf(h,d){
@@ -6098,7 +6126,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const secNutri=pgSec("nutri",sum,[nutri],"pg-single");
         const secRation=pgSec("ration","Ration quotidienne",[ration]);
         const secCarnet=pgSec("carnet","🩺 Carnet de santé",mountCarnet(h));
-        const contactsBox=document.createElement("div"); contactsBox.innerHTML='<div class="muted" style="margin-bottom:8px">Intervenants de '+escapeHtml(h.name)+' : configuration complète (coordonnées, photo, SMS, e-mail, répertoire).</div><div id="contacts-content"></div>';
+        const contactsBox=document.createElement("div"); contactsBox.innerHTML='<div class="muted" style="margin-bottom:8px">Intervenants de '+escapeHtml(hn(h))+' : configuration complète (coordonnées, photo, SMS, e-mail, répertoire).</div><div id="contacts-content"></div>';
         const secContacts=pgSec("contacts","📞 Intervenants",[contactsBox]);
         const secNotes=pgSec("notes","Notes",[notes]);
         // Pied : enregistrer + export PDF (le bouton livret SIRE d'origine disparaît)
@@ -6302,9 +6330,9 @@ const SUPABASE_TABLE = "equicare_user_data";
         const list=[...state.horses].sort((a,b)=>byName(a.name,b.name));
         host.innerHTML=list.map(h=>{
           const d=state.horseProfiles[h.id]||{}, al=pgHorseAlerts(h), c={a:al.filter(x=>x.kind==="alert").length,m:al.filter(x=>x.kind==="missing").length};
-          const photo=d.photoData?'<img class="mc-photo" src="'+d.photoData+'" alt="Photo de '+escapeHtml(h.name)+'">':'<div class="mc-photo">🐴</div>';
+          const photo=d.photoData?'<img class="mc-photo" src="'+d.photoData+'" alt="Photo de '+escapeHtml(hn(h))+'">':'<div class="mc-photo">🐴</div>';
           const age=(function(){ if(d.birthDate){ const b=new Date(d.birthDate+"T12:00:00"),n=new Date(); if(!isNaN(b)){ let y=n.getFullYear()-b.getFullYear(); const m=n.getMonth()-b.getMonth(); if(m<0||(m===0&&n.getDate()<b.getDate())) y--; return y>=2?y+" ans":Math.max(0,(n.getFullYear()-b.getFullYear())*12+n.getMonth()-b.getMonth())+" mois"; } } const m=/\((\d+)\s*ans?\)/i.exec(h.name||""); return m?m[1]+" ans":""; })();
-          return '<button type="button" class="mc-card" onclick="openHorseSheet(\''+escapeAttr(h.id)+'\')">'+photo+'<div style="min-width:0;flex:1"><div class="mc-name">'+escapeHtml(h.name)+'</div><div class="muted">'+escapeHtml(d.breed||"Race non renseignée")+'</div><div class="muted">'+escapeHtml(age||"Âge non renseigné")+'</div></div><span class="pg-badges" style="flex-direction:column;align-items:flex-end">'+badgeHtml(c)+'</span></button>';
+          return '<button type="button" class="mc-card" onclick="openHorseSheet(\''+escapeAttr(h.id)+'\')">'+photo+'<div style="min-width:0;flex:1"><div class="mc-name">'+escapeHtml(hn(h))+'</div>'+(hnSub(h)?'<div class="muted" style="font-size:.7em;line-height:1.15">'+escapeHtml(hnSub(h))+'</div>':'')+'<div class="muted">'+escapeHtml(d.breed||"Race non renseignée")+'</div><div class="muted">'+escapeHtml(age||"Âge non renseigné")+'</div></div><span class="pg-badges" style="flex-direction:column;align-items:flex-end">'+badgeHtml(c)+'</span></button>';
         }).join("")||'<div class="muted">Aucun cheval enregistré. Touche + pour en ajouter un.</div>';
       };
 
@@ -6625,7 +6653,7 @@ const SUPABASE_TABLE = "equicare_user_data";
 
       /* ---------- Accès aux intervenants d'un cheval ---------- */
       window.pgProv=(hid,key)=>{ const hv=state.healthVisits||{}; return (hv[hid]&&hv[hid][key])||(hid==="shared"&&hv.shared?hv.shared[key]:null)||null; };
-      window.pgVisitSub=(hid,prac)=>{ const h=(state.horses||[]).find(x=>x.id===hid); return (h?h.name+" • ":"")+(prac.intervalWeeks>0?"Fréquence : toutes les "+prac.intervalWeeks+" semaines.":"Sans fréquence (intervenant ponctuel)."); };
+      window.pgVisitSub=(hid,prac)=>{ const h=(state.horses||[]).find(x=>x.id===hid); return (h?hn(h)+" • ":"")+(prac.intervalWeeks>0?"Fréquence : toutes les "+prac.intervalWeeks+" semaines.":"Sans fréquence (intervenant ponctuel)."); };
       const provs=hid=>{ state.healthVisits=state.healthVisits||{}; state.healthVisits[hid]=state.healthVisits[hid]||{}; return state.healthVisits[hid]; };
       const provEntries=hid=>Object.entries(provs(hid)).filter(([k,p])=>p&&typeof p==="object"&&p.label).sort((a,b)=>byName(a[1].label,b[1].label));
       const provFor=(hid,type)=>{ const f=fw(type); return f?provEntries(hid).find(([k,p])=>fw(p.label)===f):null; };
@@ -6691,7 +6719,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         [...state.horses].sort((a,b)=>byName(a.name,b.name)).forEach(h=>provEntries(h.id).forEach(([key,p])=>{
           if(!(p.intervalWeeks>0)) return; const info=getPractitionerNextVisitInfo(p), booked=p.appointmentDate&&signedDaysFromToday(p.appointmentDate)>=0;
           if(info.daysLeft<=th&&!booked){ const sp=shortPractitionerLabel(p); const timing=info.daysLeft<0?"en retard de "+Math.abs(info.daysLeft)+" j":(info.daysLeft===0?"aujourd'hui":"RDV dans "+info.daysLeft+" j");
-            out.push({horseId:h.id,horseName:h.name,shortHorse:h.name,practitionerKey:key,practitionerLabel:p.label,shortPrac:sp,icon:p.icon||"🧑‍⚕️",nextDate:info.nextDate,daysLeft:info.daysLeft,intervalWeeks:info.intervalWeeks,briefMessage:sp+" — "+h.name+" : "+timing,metaMessage:"Prendre RDV • Prévu le "+formatDateFR(info.nextDate)+" (toutes les "+info.intervalWeeks+" sem.)"}); } }));
+            out.push({horseId:h.id,horseName:hn(h),shortHorse:hn(h),practitionerKey:key,practitionerLabel:p.label,shortPrac:sp,icon:p.icon||"🧑‍⚕️",nextDate:info.nextDate,daysLeft:info.daysLeft,intervalWeeks:info.intervalWeeks,briefMessage:sp+" — "+hn(h)+" : "+timing,metaMessage:"Prendre RDV • Prévu le "+formatDateFR(info.nextDate)+" (toutes les "+info.intervalWeeks+" sem.)"}); } }));
         return out;
       };
       window.pgVisitsTodoFor=function(hid){ const th=Number(state.config.visitAlertDays??15); return provEntries(hid).map(([k,p])=>{ const info=getPractitionerNextVisitInfo(p), booked=p.appointmentDate&&signedDaysFromToday(p.appointmentDate)>=0; return {key:k,label:p.label,date:p.appointmentDate||"",ponctual:!(p.intervalWeeks>0),todo:p.intervalWeeks>0&&!booked&&info.daysLeft<=th}; }); };
@@ -6699,7 +6727,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const host=$("rdv-summary-list"); if(!host) return; let html="";
         [...state.horses].sort((a,b)=>byName(a.name,b.name)).forEach(h=>{
           const rows=pgVisitsTodoFor(h.id); if(!rows.length) return;
-          html+='<div class="rdv-horse">🐴 '+escapeHtml(h.name)+'</div>'+rows.map(r=>'<div class="rdv-row-wrap"><button type="button" class="rdv-row" data-hid="'+escapeAttr(h.id)+'" data-key="'+escapeAttr(r.key)+'"><span>'+escapeHtml(r.label)+'</span><span class="'+(r.todo?"rdv-todo":"rdv-ok")+'">'+(r.todo?"✘ Rendez-vous à prendre":(r.ponctual&&!r.date?"✔ Ponctuel":"✔ OK"))+'</span></button>'+(r.todo?pgGcalLink("Rendez-vous "+r.label+" ("+h.name+")","","Rendez-vous à prendre – PONY GEST"):"")+'</div>').join("");
+          html+='<div class="rdv-horse">🐴 '+escapeHtml(hn(h))+'</div>'+rows.map(r=>'<div class="rdv-row-wrap"><button type="button" class="rdv-row" data-hid="'+escapeAttr(h.id)+'" data-key="'+escapeAttr(r.key)+'"><span>'+escapeHtml(r.label)+'</span><span class="'+(r.todo?"rdv-todo":"rdv-ok")+'">'+(r.todo?"✘ Rendez-vous à prendre":(r.ponctual&&!r.date?"✔ Ponctuel":"✔ OK"))+'</span></button>'+(r.todo?pgGcalLink("Rendez-vous "+r.label+" ("+hn(h)+")","","Rendez-vous à prendre – PONY GEST"):"")+'</div>').join("");
         });
         host.innerHTML=html||'<div class="muted">Aucun intervenant suivi.</div>';
         host.querySelectorAll(".rdv-row").forEach(b=>b.addEventListener("click",()=>pgGoSection(b.dataset.hid,"carnet","carnet-iv-"+b.dataset.key)));
@@ -6803,7 +6831,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const kind=pgFoodKind(f);
         let html='<label class="info-field">Type d’aliment<select id="food-kind-'+escapeAttr(f.id)+'">'+KINDS.map(k=>'<option value="'+k[0]+'"'+(k[0]===kind?" selected":"")+'>'+k[1]+'</option>').join("")+'</select></label>';
         html+=NUT.map(nu=>{ const k=nu[0], v=n[k]; const empty=(v===null||v===undefined||v==="")&&!(isOil(f)&&k!=="fat");
-          const hints=consumers.slice(0,3).map(h=>{ const reco=pgReco(h,k,null); const line=((state.horseProfiles[h.id]||{}).ration||[]).find(l=>l.foodId===f.id); let ap=""; if(!empty&&line&&num(line.qty)>0){ const dens=isOil(f)?num(n.densityKgL):1; const kgMS=num(line.qty)*(dens||0)*num(n.msPercent)/100; ap=" · apport de cet aliment : "+(kgMS*Number(v)).toFixed(1)+" "+nu[3]+"/j"; } return reco?escapeHtml(h.name)+" : recommandé "+(reco[1]!==null?reco[0].toFixed(1)+"–"+reco[1].toFixed(1):"≥ "+reco[0].toFixed(1))+" "+reco[2]+ap:""; }).filter(Boolean);
+          const hints=consumers.slice(0,3).map(h=>{ const reco=pgReco(h,k,null); const line=((state.horseProfiles[h.id]||{}).ration||[]).find(l=>l.foodId===f.id); let ap=""; if(!empty&&line&&num(line.qty)>0){ const dens=isOil(f)?num(n.densityKgL):1; const kgMS=num(line.qty)*(dens||0)*num(n.msPercent)/100; ap=" · apport de cet aliment : "+(kgMS*Number(v)).toFixed(1)+" "+nu[3]+"/j"; } return reco?escapeHtml(hn(h))+" : recommandé "+(reco[1]!==null?reco[0].toFixed(1)+"–"+reco[1].toFixed(1):"≥ "+reco[0].toFixed(1))+" "+reco[2]+ap:""; }).filter(Boolean);
           return '<label class="info-field">'+(empty&&used?'<span class="fld-ico fld-missing" title="Valeur manquante">ℹ️</span>':"")+nu[1]+' ('+nu[2]+')<input id="food-nut-'+k+'-'+escapeAttr(f.id)+'" type="number" min="0" step="0.01" value="'+(empty?"":escapeHtml(String(v)))+'" placeholder="—"/>'+(hints.length?'<span class="muted nut-reco">Reco. IFCE : '+hints.join(" ‖ ")+'</span>':"")+'</label>'; }).join("");
         box.innerHTML='<div class="muted" style="margin:6px 0">Valeurs ci-dessous : de préférence par kg de matière sèche (MS). Les recommandations IFCE sont calculées pour chaque cheval consommateur (poids, ration).</div>'+html; return box;
       };
@@ -7067,7 +7095,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const poidsWrap=document.createElement("div"); poidsWrap.append(ufcHead,nutri,ufcBlock); const wTitle=document.createElement("div"); wTitle.className="iv-h"; wTitle.textContent="Pesées et état corporel"; poidsWrap.appendChild(wTitle); const poidsPanel=movePanel("sub-weight"); if(poidsPanel) poidsWrap.appendChild(poidsPanel);
         const secAlim=pgSec("alim","🌾 Alimentation",[pgSec("alim-ration","Ration",[ration],"pg-nested",{grp:"alim"}),pgSec("alim-weight","⚖️ Poids",[poidsWrap],"pg-nested pg-single",{grp:"alim"})]);
         // Carnet de santé
-        const bar=document.createElement("div"); bar.className="iv-bar"; bar.innerHTML='<div class="muted" style="flex:1;font-size:.9rem">Intervenants, vaccins, vermifuges et protocoles de <strong>'+escapeHtml(h.name)+'</strong>.</div><button type="button" class="plus-mini" id="btn-add-intervenant" aria-label="Ajouter un intervenant" title="Ajouter un intervenant">+</button>';
+        const bar=document.createElement("div"); bar.className="iv-bar"; bar.innerHTML='<div class="muted" style="flex:1;font-size:.9rem">Intervenants, vaccins, vermifuges et protocoles de <strong>'+escapeHtml(hn(h))+'</strong>.</div><button type="button" class="plus-mini" id="btn-add-intervenant" aria-label="Ajouter un intervenant" title="Ajouter un intervenant">+</button>';
         const ap=addPanel(h.id); bar.querySelector("#btn-add-intervenant").addEventListener("click",()=>ap.classList.toggle("hidden"));
         const vacc=movePanel("sub-vaccines"), deworm=movePanel("sub-deworm"), proto=movePanel("sub-protocols");
         const ivs=pgProvEntries(h.id).map(([k,p])=>pgSec("carnet-iv-"+k,window.v7ProvTitle(p),[ivBody(h.id,k)],"pg-nested",{grp:"carnet"}));
@@ -8121,7 +8149,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     const opt=(v,l,cur)=>'<option value="'+escapeAttr(String(v))+'"'+(String(v)===String(cur)?" selected":"")+'>'+escapeHtml(l)+'</option>';
     col.innerHTML='<div class="wx3-bsel"><label>Année<select data-f="y">'+years.map(y=>opt(y,y,S.y)).join("")+'</select></label>'+
       '<label>Mois<select data-f="mo">'+opt("all","Toute l’année",S.mo)+MO.map((m,i)=>opt(String(i+1).padStart(2,"0"),m,S.mo)).join("")+'</select></label>'+
-      '<label>Cheval<select data-f="hid">'+opt("all","Tous",S.hid)+(state.horses||[]).map(h=>opt(h.id,h.name,S.hid)).join("")+'</select></label></div>'+
+      '<label>Cheval<select data-f="hid">'+opt("all","Tous",S.hid)+(state.horses||[]).map(h=>opt(h.id,hn(h),S.hid)).join("")+'</select></label></div>'+
       '<div class="wx3-btot">Total : '+eur(total)+'</div>'+
       (cats.length?'<div class="wx3-bar">'+cats.map((c,i)=>'<button type="button" class="wx3-seg'+(S.cat===c.c?" on":"")+'" data-c="'+escapeAttr(c.c)+'" style="flex-grow:'+c.t+';background:'+COL[i%COL.length]+'"><span>'+escapeHtml(c.c)+'</span><span>'+eur(c.t)+'</span></button>').join("")+'</div>':'<div class="muted">Aucune dépense sur cette période.</div>')+
       '<div class="wx3-bdet">'+(S.cat?'<b>'+escapeHtml(S.cat)+'</b>'+rows.filter(r=>r.cat===S.cat).sort((a,b)=>b.date.localeCompare(a.date)).map(r=>'<div><span>'+formatDateFR(r.date)+'</span><span>'+escapeHtml(r.name)+'</span><strong>'+eur(r.a)+'</strong></div>').join(""):(cats.length?'<span class="muted">Touche un segment pour voir le détail.</span>':""))+'</div>';
@@ -8302,7 +8330,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       // 18 · chevaux consommateurs avec leur pourcentage, renvoi vers la ration
       const cb=card.querySelector(".consumers-box"); if(cb&&!cb.querySelector(".wx3-cons")){
         const list=pct(f), d=document.createElement("div"); d.className="wx3-cons";
-        d.innerHTML=list.length?list.map(x=>'<div>🐴 <button type="button" data-fr="'+escapeAttr(id)+'">'+escapeHtml(x.h.name)+'</button> ('+x.p+' %)</div>').join(""):'<span class="muted">Aucune ration enregistrée avec cet aliment.</span>';
+        d.innerHTML=list.length?list.map(x=>'<div>🐴 <button type="button" data-fr="'+escapeAttr(id)+'">'+escapeHtml(hn(x.h))+'</button> ('+x.p+' %)</div>').join(""):'<span class="muted">Aucune ration enregistrée avec cet aliment.</span>';
         d.querySelectorAll("[data-fr]").forEach(b=>b.addEventListener("click",()=>openFoodRation(id)));
         const first=cb.firstElementChild; first?first.after(d):cb.prepend(d);
       }
@@ -8835,7 +8863,8 @@ const eur=v=>Number(v).toFixed(2).replace(".",",")+" €";
 const ym=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
 const cm=off=>{ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()+off); return ym(d); };
 const monthLabel=k=>{ const p=String(k).split("-"); return (MO[+p[1]-1]||"?")+" "+p[0]; };
-const BS={L:{mode:"month",month:cm(0),from:cm(-2),to:cm(0),hid:"all",cat:"all"},R:{mode:"month",month:cm(-1),from:cm(-5),to:cm(-3),hid:"all",cat:"all"},sel:null,price:{cat:"all",prod:""}, openPrice:false, openRecl:false};
+const _Y=Number(cm(0).slice(0,4));
+const BS={L:{mode:"period",month:cm(0),from:_Y+"-01",to:cm(0),hid:"all",cat:"all",sub:"all"},R:{mode:"period",month:cm(-1),from:(_Y-1)+"-01",to:(_Y-1)+"-12",hid:"all",cat:"all",sub:"all"},sel:null,price:{cat:"all",prod:"",n:10}, openPrice:false, openRecl:false, max:0};
 const OTHER_SHARE=0.05;
 
 /* ----- Données ----- */
@@ -8849,7 +8878,28 @@ function budgetData(){
   Object.keys(hv).filter(k=>k!=="shared").forEach(owner=>Object.entries(hv[owner]||{}).forEach(([key,pr])=>(pr&&pr.visits||[]).forEach(v=>{
     if(!(Number(v.price||0)>0)) return; const k=v.id||(v.date+"|"+(v.provider||"")+"|"+v.price);
     if(!seen.has(k)) seen.set(k,{kind:"visit",date:v.date||"",cat:v.budgetCategory||pr.label||"Soins vétérinaires",name:v.provider||pr.label||"Visite",price:Number(v.price),horseId:owner,owner,key,vid:v.id,ref:v}); })));
-  return out.concat([...seen.values()]);
+  return out.concat([...seen.values()]).map(enrichEntry);
+}
+const POSTES=["Alimentation","Soins","Équipement"];
+function enrichEntry(e){
+  const c=String(e.cat||"");
+  e.poste=/[ée]quipement/i.test(c)?"Équipement":(e.kind==="food"?"Alimentation":"Soins");
+  e.sub=e.poste==="Alimentation"?e.name:(e.kind==="pharma"?"Pharmacie":c);
+  e.who=entryHorses(e); e.label=entryLabel(e); return e;
+}
+function entryHorses(e){
+  const hs=state.horses||[], nm=id=>{ const h=hs.find(x=>x.id===id); return h?hn(h):""; };
+  if(e.kind==="food"){ const al=e.allocation||{}, ids=Object.keys(al).filter(k=>Number(al[k])>0);
+    if(ids.length) return ids.map(nm).filter(Boolean).join(", ");
+    const f=(state.foods||[]).find(x=>x.id===e.fid), cons=(f&&Array.isArray(f.consumers)&&f.consumers.length)?f.consumers:hs.map(h=>h.id);
+    return cons.map(nm).filter(Boolean).join(", "); }
+  if(!e.horseId||e.horseId==="shared") return "Tous";
+  return nm(e.horseId)||"—";
+}
+function entryLabel(e){
+  if(e.kind!=="visit") return e.name;
+  const p=String(e.name||"").trim().split(/\s+/); if(p.length<2) return e.name;
+  return p[0].charAt(0).toUpperCase()+". "+p.slice(1).join(" ");
 }
 function amountFor(e,hid){
   if(hid==="all") return e.price;
@@ -8863,7 +8913,7 @@ function amountFor(e,hid){
 function rangeOf(S){ if(S.mode==="month") return [S.month,S.month]; let a=S.from,b=S.to; if(a>b){ const t=a; a=b; b=t; } return [a,b]; }
 const nMonths=(a,b)=>{ const x=a.split("-").map(Number), y=b.split("-").map(Number); return Math.max(1,(y[0]-x[0])*12+y[1]-x[1]+1); };
 function monthOptions(all){
-  const ds=all.map(e=>(e.date||"").slice(0,7)).filter(Boolean); let lo=cm(-11), hi=cm(0);
+  const ds=all.map(e=>(e.date||"").slice(0,7)).filter(Boolean); let lo=(_Y-1)+"-01", hi=cm(0); if(cm(-11)<lo) lo=cm(-11); if((_Y-1)+"-12">hi) hi=(_Y-1)+"-12";
   ds.forEach(k=>{ if(k<lo) lo=k; if(k>hi) hi=k; });
   const out=[]; let [y,m]=lo.split("-").map(Number); const [ey,em]=hi.split("-").map(Number);
   while(y<ey||(y===ey&&m<=em)){ out.push(y+"-"+String(m).padStart(2,"0")); m++; if(m>12){ m=1; y++; } }
@@ -8872,13 +8922,16 @@ function monthOptions(all){
 /* [29/31] regroupement des petits postes sous « Autres » */
 function compute(S,all){
   const [a,b]=rangeOf(S);
-  const rows=all.filter(e=>{ const k=(e.date||"").slice(0,7); return k>=a&&k<=b; }).map(e=>({...e,a:amountFor(e,S.hid)})).filter(r=>r.a>0&&(S.cat==="all"||r.cat===S.cat));
+  const inRange=all.filter(e=>{ const k=(e.date||"").slice(0,7); return k>=a&&k<=b; }).map(e=>({...e,a:amountFor(e,S.hid)})).filter(r=>r.a>0);
+  const byPoste={}; POSTES.forEach(p=>byPoste[p]=inRange.filter(r=>r.poste===p).reduce((x,r)=>x+r.a,0));
+  const rows=inRange.filter(r=>(S.cat==="all"||r.poste===S.cat)&&(!S.sub||S.sub==="all"||r.sub===S.sub)).map(r=>({...r,seg:(S.cat==="Alimentation"?r.name:(r.kind==="pharma"?"Pharmacie":r.cat))}));
+  rows.forEach(r=>{ r.cat=r.seg; });
   const total=rows.reduce((x,r)=>x+r.a,0), n=nMonths(a,b);
   const cats=[...new Set(rows.map(r=>r.cat))].map(c=>({name:c,t:rows.filter(r=>r.cat===c).reduce((x,r)=>x+r.a,0)})).sort((x,y)=>y.t-x.t);
   const big=cats.filter(c=>total>0&&c.t/total>=OTHER_SHARE), small=cats.filter(c=>!(total>0&&c.t/total>=OTHER_SHARE));
   let segs=cats.map(c=>({name:c.name,t:c.t,cats:[c.name]}));
   if(small.length&&big.length) segs=[...big.map(c=>({name:c.name,t:c.t,cats:[c.name]})),{name:"Autres",t:small.reduce((x,c)=>x+c.t,0),cats:small.map(c=>c.name),other:true}];
-  return {rows,total,n,avg:total/n,segs,a,b};
+  return {rows,total,n,avg:total/n,segs,a,b,byPoste};
 }
 const catPool=all=>[...new Set(["Alimentation","Pharmacie","Maréchal-ferrant","Vétérinaire","Ostéopathe","Dentiste équin",...all.map(e=>e.cat)])];
 
@@ -8905,27 +8958,32 @@ function goSource(e){
 
 /* ----- Rendu ----- */
 const opt=(v,l,cur)=>'<option value="'+esc(v)+'"'+(String(v)===String(cur)?" selected":"")+'>'+esc(l)+'</option>';
+function subList(all,poste){ const l=all.filter(e=>poste==="all"||e.poste===poste).map(e=>e.sub); return [...new Set(l)].filter(Boolean).sort((x,y)=>x.localeCompare(y,"fr")); }
 function colHtml(side,all,C,months,cats){
   const S=BS[side];
   const modeBox='<div class="v7-bmode"><label class="v7-chk"><input type="checkbox" data-mode="month"'+(S.mode==="month"?" checked":"")+'> Mois</label><label class="v7-chk"><input type="checkbox" data-mode="period"'+(S.mode==="period"?" checked":"")+'> Période</label></div>';
   const when=S.mode==="month"
     ?'<label class="f">Mois à analyser<select data-f="month">'+months.map(m=>opt(m,monthLabel(m),S.month)).join("")+'</select></label>'
     :'<div class="v7-pair"><label class="f">Début de période<select data-f="from">'+months.map(m=>opt(m,monthLabel(m),S.from)).join("")+'</select></label><label class="f">Fin de période<select data-f="to">'+months.map(m=>opt(m,monthLabel(m),S.to)).join("")+'</select></label></div>';
-  const filt='<label class="f">Cheval<select data-f="hid">'+opt("all","Tous",S.hid)+(state.horses||[]).map(h=>opt(h.id,h.name,S.hid)).join("")+'</select></label>'+
-    '<label class="f">Poste<select data-f="cat">'+opt("all","Tous les postes",S.cat)+cats.map(c=>opt(c,c,S.cat)).join("")+'</select></label>';
+  const filt='<label class="f">Cheval<select data-f="hid">'+opt("all","Tous",S.hid)+(state.horses||[]).map(h=>opt(h.id,hn(h),S.hid)).join("")+'</select></label>'+
+    '<div class="v7-pair"><label class="f">Poste<select data-f="cat">'+opt("all","Tous les postes",S.cat)+POSTES.map(c=>opt(c,c,S.cat)).join("")+'</select></label>'+
+    '<label class="f">Sous-poste<select data-f="sub">'+opt("all","Tous",S.sub)+(S.cat==="all"?"":(S.cat==="Équipement"?"":subList(all,S.cat).map(c=>opt(c,c,S.sub)).join("")))+'</select></label></div>';
   const kpis='<div class="v7-kpis"><div class="v7-kpi"><span class="k">Total de la période</span><b>'+eur(C.total)+'</b></div><div class="v7-kpi"><span class="k">Moyenne mensuelle sur la période</span><b>'+eur(C.avg)+'</b></div></div>';
-  const bar=C.segs.length?'<div class="v7-bar">'+C.segs.map((g,i)=>'<button type="button" class="v7-seg'+(BS.sel&&BS.sel.side===side&&BS.sel.name===g.name?" on":"")+'" data-i="'+i+'" style="flex-grow:'+Math.max(g.t,0.0001)+';background:'+(g.other?"#9ca3af":COL[i%COL.length])+'"><span>'+esc(g.name)+'</span><span>'+eur(g.t)+'</span></button>').join("")+'</div>'
+  const barH=BS.max>0?Math.max(34,Math.round(300*C.total/BS.max)):300;
+  const chips='<div class="v7-chips">'+POSTES.map(p=>'<span>'+p+' <b>'+eur(C.byPoste[p]||0)+'</b></span>').join("")+'</div>';
+  const bar=C.segs.length?'<div class="v7-barwrap"><div class="v7-bar" style="height:'+barH+'px">'+C.segs.map((g,i)=>'<button type="button" class="v7-seg'+(BS.sel&&BS.sel.side===side&&BS.sel.name===g.name?" on":"")+'" data-i="'+i+'" style="flex-grow:'+Math.max(g.t,0.0001)+';background:'+(g.other?"#9ca3af":COL[i%COL.length])+'"><span>'+esc(g.name)+'</span><span>'+eur(g.t)+'</span></button>').join("")+'</div></div>'
     :'<div class="v7-empty muted">Aucune dépense sur cette période.</div>';
-  return '<div class="v7-bcol" data-s="'+side+'">'+modeBox+when+filt+kpis+bar+'</div>';
+  return '<div class="v7-bcol" data-s="'+side+'">'+modeBox+when+filt+kpis+chips+bar+'</div>';
 }
 function detailHtml(all,res){
   const sel=BS.sel; if(!sel) return '<div class="muted" style="margin:6px 0">Touche un segment pour voir le détail des dépenses.</div>';
   const C=res[sel.side], g=C.segs.find(x=>x.name===sel.name); if(!g){ BS.sel=null; return ""; }
   const rows=C.rows.filter(r=>g.cats.includes(r.cat)).sort((x,y)=>(y.date||"").localeCompare(x.date||""));
   const ex=g.other;
-  return '<div class="v7-detail"><h4>'+esc(g.name)+' — '+(sel.side==="L"?"colonne de gauche":"colonne de droite")+' · '+eur(g.t)+'</h4><div class="muted" style="margin-bottom:6px">Touche une ligne pour ouvrir l’endroit où la dépense a été saisie.</div>'+
-    '<table class="v7-dt"><thead><tr><th style="width:'+(ex?"20":"23")+'%">Date</th><th>Libellé'+(ex?" / poste":"")+'</th><th style="width:24%;text-align:right">Montant</th><th style="width:18px"></th></tr></thead><tbody>'+
-    rows.map((r,i)=>'<tr data-r="'+i+'" tabindex="0" role="button" aria-label="Ouvrir la source : '+esc(r.name)+'"><td>'+formatDateFR(r.date)+'</td><td>'+esc(r.name)+(ex?'<br><span class="muted">'+esc(r.cat)+'</span>':'')+'</td><td class="m">'+eur(r.a)+'</td><td class="go">›</td></tr>').join("")+'</tbody></table></div>';
+  const S_=BS[sel.side], per=S_.mode==="month"?monthLabel(S_.month):(S_.from===S_.to?monthLabel(S_.from):monthLabel(rangeOf(S_)[0])+" → "+monthLabel(rangeOf(S_)[1]));
+  return '<div class="v7-detail"><h4>'+esc(g.name)+' — '+esc(per)+' · '+eur(g.t)+'</h4><div class="muted" style="margin-bottom:6px">Touche une ligne pour ouvrir l’endroit où la dépense a été saisie.</div>'+
+    '<table class="v7-dt"><thead><tr><th style="width:'+(ex?"20":"23")+'%">Date</th><th>Libellé'+(ex?" / poste":"")+'</th><th>Cheval</th><th style="width:22%;text-align:right">Montant</th><th style="width:18px"></th></tr></thead><tbody>'+
+    rows.map((r,i)=>'<tr data-r="'+i+'" tabindex="0" role="button" aria-label="Ouvrir la source : '+esc(r.name)+'"><td>'+formatDateFR(r.date)+'</td><td>'+esc(r.label||r.name)+(ex?'<br><span class="muted">'+esc(r.cat)+'</span>':'')+'</td><td>'+esc(r.who||"")+'</td><td class="m">'+eur(r.a)+'</td><td class="go">›</td></tr>').join("")+'</tbody></table></div>';
 }
 function priceHtml(all){
   const withU=all.filter(e=>e.unitPrice); const cats=[...new Set(withU.map(e=>e.cat))];
@@ -8935,37 +8993,69 @@ function priceHtml(all){
   const hist=withU.filter(e=>e.name===P.prod).sort((x,y)=>(x.date||"").localeCompare(y.date||""));
   let tbl='<div class="muted">Aucun achat avec prix enregistré.</div>';
   if(hist.length){
-    const spark=(()=>{ if(hist.length<2) return ""; const v=hist.map(h=>h.unitPrice), mn=Math.min(...v), mx=Math.max(...v), W=300,H=60,pad=6; const pts=v.map((y,i)=>[pad+i*(W-2*pad)/(v.length-1),H-pad-((mx===mn?.5:(y-mn)/(mx-mn))*(H-2*pad))]);
-      return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Évolution du prix unitaire" style="width:100%;height:60px"><polyline fill="none" stroke="#b45309" stroke-width="2.2" points="'+pts.map(p=>p.join(",")).join(" ")+'"/>'+pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="#b45309"/>').join("")+'</svg>'; })();
+    const spark=(()=>{ if(hist.length<2) return ""; const v=hist.map(h=>h.unitPrice), mn=Math.min(...v), mx=Math.max(...v), W=320,H=150,L=44,R=8,T=10,B=30;
+      const X=i=>L+i*(W-L-R)/(v.length-1), Y=y=>H-B-((mx===mn?.5:(y-mn)/(mx-mn))*(H-B-T)); const pts=v.map((y,i)=>[X(i),Y(y)]);
+      const yl=[mn,(mn+mx)/2,mx].map(t=>'<text x="'+(L-4)+'" y="'+(Y(t)+3)+'" text-anchor="end" font-size="9" fill="#5d6860">'+t.toFixed(2).replace(".",",")+'</text><line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(t)+'" y2="'+Y(t)+'" stroke="#e2ddd3" stroke-dasharray="2 3"/>').join("");
+      const step=Math.max(1,Math.ceil(v.length/5)); const xl=hist.map((h,i)=>(i%step===0||i===v.length-1)?'<text x="'+X(i)+'" y="'+(H-14)+'" text-anchor="middle" font-size="8.5" fill="#5d6860">'+String(h.date||"").slice(8,10)+"/"+String(h.date||"").slice(5,7)+'</text><text x="'+X(i)+'" y="'+(H-4)+'" text-anchor="middle" font-size="8" fill="#8a948d">'+String(h.date||"").slice(0,4)+'</text>':"").join("");
+      return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Évolution du prix unitaire" style="width:100%;height:auto">'+yl+xl+'<polyline fill="none" stroke="#b45309" stroke-width="2.2" points="'+pts.map(p=>p.join(",")).join(" ")+'"/>'+pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="#b45309"/>').join("")+'</svg>'; })();
+    const rev=hist.slice().reverse(), shown=rev.slice(0,P.n||10);
     tbl=spark+'<table class="v7-dt"><thead><tr><th style="width:24%">Date</th><th>Prix</th><th>Prix unitaire</th><th style="width:20%;text-align:right">Écart</th></tr></thead><tbody>'+
-      hist.slice().reverse().map(h=>{ const i=hist.indexOf(h), prev=hist[i-1], d=prev?((h.unitPrice-prev.unitPrice)/prev.unitPrice*100):null;
-        return '<tr data-pr="'+all.indexOf(h)+'"><td>'+formatDateFR(h.date)+'</td><td>'+eur(h.price)+'<br><span class="muted">'+Number(h.qty).toFixed(0)+" "+h.unit+'</span></td><td><b>'+h.unitPrice.toFixed(2).replace(".",",")+' €/'+h.unit+'</b></td><td class="m" style="color:'+(d===null?"inherit":(d>0?"#b91c1c":"#1e7a46"))+'">'+(d===null?"—":(d>0?"+":"")+d.toFixed(1).replace(".",",")+" %")+'</td></tr>'; }).join("")+'</tbody></table>';
+      shown.map(h=>{ const i=hist.indexOf(h), prev=hist[i-1], d=prev?((h.unitPrice-prev.unitPrice)/prev.unitPrice*100):null;
+        return '<tr data-pr="'+all.indexOf(h)+'"><td>'+formatDateFR(h.date)+'</td><td>'+eur(h.price)+'<br><span class="muted">'+Number(h.qty).toFixed(0)+" "+h.unit+'</span></td><td><b>'+h.unitPrice.toFixed(2).replace(".",",")+' €/'+h.unit+'</b></td><td class="m" style="color:'+(d===null?"inherit":(d>0?"#b91c1c":"#1e7a46"))+'">'+(d===null?"—":(d>0?"+":"")+d.toFixed(1).replace(".",",")+" %")+'</td></tr>'; }).join("")+'</tbody></table>'+
+      (rev.length>shown.length?'<button type="button" class="v7-more" data-more="1">+ suite</button>':"");
   }
-  return '<details class="v7-bsec" id="v7-prices"'+(BS.openPrice?" open":"")+'><summary>Suivi des prix</summary><div class="v7-bsec-body"><label class="f">Poste<select data-p="cat">'+opt("all","Tous les postes",P.cat)+cats.map(c=>opt(c,c,P.cat)).join("")+'</select></label><label class="f">Produit<select data-p="prod">'+prods.map(p=>opt(p,p,P.prod)).join("")+'</select></label>'+tbl+'</div></details>';
+  return '<details class="v7-bsec" id="v7-prices"'+(BS.openPrice?" open":"")+'><summary>Suivi des prix</summary><div class="v7-bsec-body"><div class="v7-pair"><label class="f">Poste<select data-p="cat">'+opt("all","Tous les postes",P.cat)+cats.map(c=>opt(c,c,P.cat)).join("")+'</select></label><label class="f">Produit<select data-p="prod">'+prods.map(p=>opt(p,p,P.prod)).join("")+'</select></label></div>'+tbl+'</div></details>';
 }
-function reclHtml(all,res){
-  const seen=new Set(), rows=[]; ["L","R"].forEach(s=>res[s].rows.forEach(r=>{ if(r.ref&&!seen.has(r.ref)){ seen.add(r.ref); rows.push(r); } }));
-  const pool=catPool(all);
-  return '<details class="v7-bsec" id="v7-recl"'+(BS.openRecl?" open":"")+'><summary>Reclasser une dépense</summary><div class="v7-bsec-body">'+(rows.length?rows.sort((x,y)=>(y.date||"").localeCompare(x.date||"")).map((r,i)=>'<label class="f">'+formatDateFR(r.date)+' · '+esc(r.name)+' · '+eur(r.price)+'<select data-rc="'+i+'">'+pool.map(c=>opt(c,c,r.cat)).join("")+'</select></label>').join(""):'<div class="muted">Aucune dépense sur les périodes affichées.</div>')+'</div></details>';
+
+/* ===== Point 20 : analyse budgétaire IA ===== */
+function budgetAnalysisLocal(){
+  const all=budgetData(), Y=_Y, yr=y=>all.filter(e=>(e.date||"").slice(0,4)===String(y)), sum=l=>l.reduce((x,e)=>x+e.price,0);
+  const cur=yr(Y), prev=yr(Y-1), tc=sum(cur), tp=sum(prev);
+  if(!all.length) return "Aucune dépense avec un prix n’est encore enregistrée : l’analyse sera disponible dès les premiers achats et visites chiffrés.";
+  const by=(l,k)=>{ const m={}; l.forEach(e=>m[e[k]]=(m[e[k]]||0)+e.price); return m; };
+  const pc=by(cur,"poste"), pp=by(prev,"poste"), sc=by(cur,"sub"), sp=by(prev,"sub");
+  const f=v=>eur(v), pct=(a,b)=>b>0?((a-b)/b*100):null;
+  let out="1. Synthèse globale\n• "+Y+" : "+f(tc)+(tp?" contre "+f(tp)+" en "+(Y-1)+(pct(tc,tp)!==null?" ("+(tc>=tp?"+":"")+pct(tc,tp).toFixed(0)+" %)":""):"")+".\n"+POSTES.map(p=>"• "+p+" : "+f(pc[p]||0)+(tc>0?" ("+Math.round((pc[p]||0)/tc*100)+" %)":"")).join("\n");
+  const inc=Object.keys(sc).map(k=>({k,d:sc[k]-(sp[k]||0),p:pct(sc[k],sp[k]||0)})).filter(x=>x.d>0).sort((a,b)=>b.d-a.d).slice(0,4);
+  out+="\n\n2. Points de vigilance\n";
+  const top=Object.entries(sc).sort((a,b)=>b[1]-a[1])[0];
+  out+=(top&&tc>0?"• Premier poste de dépense : "+top[0]+" ("+Math.round(top[1]/tc*100)+" % du total).":"• Pas de poste dominant.");
+  const noPrice=(state.foods||[]).filter(x=>!(x.purchases||[]).length).length; if(noPrice) out+="\n• "+noPrice+" aliment(s) sans achat chiffré : le budget est sous-estimé.";
+  out+="\n\n3. Principales augmentations\n"+(inc.length?inc.map(x=>"• "+x.k+" : +"+f(x.d)+(x.p!==null?" ("+x.p.toFixed(0)+" %)":" (nouveau)")).join("\n"):"• Aucune augmentation constatée par rapport à "+(Y-1)+".");
+  out+="\n\n4. Conseils pour réduire le budget\n• Comparer le prix au kg/L des aliments dans « Suivi des prix » et regrouper les achats chez le fournisseur le moins cher.\n• Acheter les aliments consommés régulièrement en plus grand conditionnement quand le prix unitaire baisse.\n• Grouper les visites des intervenants (même jour pour plusieurs chevaux) pour mutualiser les frais de déplacement.\n• Vérifier les dates de péremption de la pharmacie avant de racheter.";
+  return out;
 }
+(function(){
+  document.addEventListener("click",async function(ev){
+    const b=ev.target.closest&&ev.target.closest("#budget-ai-btn"); if(!b) return;
+    const out=document.getElementById("budget-ai-out"); if(!out) return;
+    if(!out.hidden&&out.dataset.done){ out.hidden=true; out.dataset.done=""; return; }
+    out.hidden=false; out.style.whiteSpace="pre-wrap"; out.textContent="Analyse en cours…";
+    let txt=null;
+    try{ if(typeof EQUICARE_AI_ENDPOINT!=="undefined"&&EQUICARE_AI_ENDPOINT){
+      const all=budgetData().map(e=>({date:e.date,poste:e.poste,sub:e.sub,price:e.price,horse:e.who}));
+      const r=await fetch(EQUICARE_AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task:"budget_analysis",expenses:all,sections:["synthèse globale","points de vigilance","principales augmentations","conseils personnalisés pour réduire le budget"]})});
+      if(r.ok){ const ct=r.headers.get("content-type")||""; txt=ct.includes("json")?((await r.json()).summary||null):await r.text(); } }
+    }catch(e){ txt=null; }
+    out.textContent=txt||budgetAnalysisLocal(); out.dataset.done="1";
+  });
+})();
 function drawBudget(){
   const host=$("budget-content"); if(!host) return;
   const all=budgetData(), months=monthOptions(all), cats=catPool(all).filter(c=>all.some(e=>e.cat===c));
-  const res={L:compute(BS.L,all),R:compute(BS.R,all)};
-  host.innerHTML='<div class="v7-bud">'+colHtml("L",all,res.L,months,cats)+colHtml("R",all,res.R,months,cats)+'</div><div id="v7-detail">'+detailHtml(all,res)+'</div>'+priceHtml(all)+reclHtml(all,res);
+  const res={L:compute(BS.L,all),R:compute(BS.R,all)}; BS.max=Math.max(res.L.total,res.R.total);
+  host.innerHTML='<div class="v7-bud">'+colHtml("L",all,res.L,months,cats)+colHtml("R",all,res.R,months,cats)+'</div><div id="v7-detail">'+detailHtml(all,res)+'</div>'+priceHtml(all);
   qa(".v7-bcol",host).forEach(col=>{ const side=col.dataset.s, S=BS[side];
     qa("[data-mode]",col).forEach(c=>c.addEventListener("change",()=>{ S.mode=c.dataset.mode; BS.sel=null; drawBudget(); }));   // [27/31] choix exclusif Mois / Période
-    qa("select[data-f]",col).forEach(s=>s.addEventListener("change",()=>{ S[s.dataset.f]=s.value; BS.sel=null; drawBudget(); }));
+    qa("select[data-f]",col).forEach(s=>s.addEventListener("change",()=>{ S[s.dataset.f]=s.value; if(s.dataset.f==="cat") S.sub="all"; BS.sel=null; drawBudget(); }));
     qa(".v7-seg",col).forEach(b=>b.addEventListener("click",()=>{ const g=res[side].segs[Number(b.dataset.i)]; if(!g) return; BS.sel=(BS.sel&&BS.sel.side===side&&BS.sel.name===g.name)?null:{side,name:g.name}; drawBudget(); if(BS.sel){ const d=$("v7-detail"); if(d) d.scrollIntoView({behavior:"smooth",block:"nearest"}); } }));   // index → plus de souci d'accents/tirets (31/31)
   });
   const det=$("v7-detail"); if(det&&BS.sel){ const C=res[BS.sel.side], g=C.segs.find(x=>x.name===BS.sel.name);
     if(g){ const rows=C.rows.filter(r=>g.cats.includes(r.cat)).sort((x,y)=>(y.date||"").localeCompare(x.date||""));
       qa("tr[data-r]",det).forEach(tr=>{ const go=()=>goSource(rows[Number(tr.dataset.r)]); tr.addEventListener("click",go); tr.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); }); } }
-  qa("select[data-p]",host).forEach(s=>s.addEventListener("change",()=>{ BS.price[s.dataset.p]=s.value; BS.openPrice=true; drawBudget(); }));
+  qa("select[data-p]",host).forEach(s=>s.addEventListener("change",()=>{ BS.price[s.dataset.p]=s.value; BS.price.n=10; BS.openPrice=true; drawBudget(); }));
+  qa("button[data-more]",host).forEach(b=>b.addEventListener("click",()=>{ BS.price.n=(BS.price.n||10)+10; BS.openPrice=true; drawBudget(); }));
   const pr=$("v7-prices"); if(pr) pr.addEventListener("toggle",()=>{ BS.openPrice=pr.open; });
-  const rc=$("v7-recl"); if(rc){ rc.addEventListener("toggle",()=>{ BS.openRecl=rc.open; });
-    const seen=new Set(), rows=[]; ["L","R"].forEach(s=>res[s].rows.forEach(r=>{ if(r.ref&&!seen.has(r.ref)){ seen.add(r.ref); rows.push(r); } })); rows.sort((x,y)=>(y.date||"").localeCompare(x.date||""));
-    qa("select[data-rc]",rc).forEach(s=>s.addEventListener("change",()=>{ const r=rows[Number(s.dataset.rc)]; if(r&&r.ref){ r.ref.budgetCategory=s.value; saveState(); BS.openRecl=true; drawBudget(); } })); }
 }
 safe("25/31",()=>{ renderBudget=function(){ try{ drawBudget(); }catch(e){ console.error("[v7 budget]",e); } }; window.renderBudget=renderBudget; });
 
