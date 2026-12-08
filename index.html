@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <!-- Version 10 (en cours) : cahier des charges PonyGest — points 1-25 intégrés -->
+  <!-- Version 10 (en cours) : cahier des charges PonyGest — points 1, 3, 4, 5, 16 à 21 intégrés -->
   <!-- Version 9 : Informations générales en 3 sous-parties, Alimentation (ration en tableau, UFC cible, bilan IFCE), carnet individuel, affections chroniques, compression, météo -->
   <!-- Version 8 : aliments (liste alphabétique, pastille de stock, documents multiples, fiche compacte, tris) -->
   <!-- Version 7 : Alimentation (Ration/UFC/Poids), Carnet de santé par intervenant, badges d'alertes (alertes vs informations manquantes) -->
@@ -1507,50 +1507,6 @@ header{padding:8px 10px!important}
 .v7-ai-out{background:var(--surface-soft);border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:.85rem}
 .v7-more{display:block;margin:8px auto 0;background:none;border:0;color:var(--primary);font-weight:700;cursor:pointer;padding:6px}
 .v7-dt{font-size:.78rem}
-
-.lvl{display:flex;align-items:center;gap:8px;margin:5px 0;padding:5px 8px;border-radius:8px;font-size:.82rem;border-left:4px solid}
-.lvl-r{border-color:#b91c1c;background:#fee2e2;color:#7f1d1d}.lvl-y{border-color:#b45309;background:#fef3c7;color:#78350f}.lvl-g{border-color:#15803d;background:#dcfce7;color:#14532d}
-.sq{width:12px;height:12px;border-radius:3px;flex:none;display:inline-block}.sq-r{background:#b91c1c}.sq-y{background:#d97706}.sq-g{background:#15803d}
-.lvl-title{font-weight:700;font-size:.8rem;margin:8px 0 2px;color:var(--primary)}
-
-.iv-4l{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
-.iv-l2,.iv-l3,.iv-l4{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.iv-l3 input[type=date]{width:auto;min-width:130px}
-.iv-namerow{display:flex;align-items:center;gap:6px}.iv-pencil,.iv-trash{border:0;background:none;cursor:pointer;font-size:1rem;padding:2px 4px}
-.iv-photo{display:block;flex:none}
-
-.care3{display:flex;flex-direction:column;gap:4px}
-.care-l1{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.care-date{border:0;background:none;padding:2px 0;font:inherit;font-weight:700;color:var(--primary);cursor:pointer;text-align:left;text-decoration:underline dotted}
-.care-hrow{align-items:center}
-
-.v10-ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:flex-end;justify-content:center}
-.v10-box{background:var(--surface);width:100%;max-width:520px;max-height:85vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px}
-.v10-row{display:flex;align-items:center;gap:8px;margin:5px 0}.v10-grp{margin:8px 0;padding:6px 8px;background:var(--surface-soft);border-radius:10px}
-.v10-det{margin-top:8px}.v10-cart{border:1px solid var(--border);background:var(--surface-soft);border-radius:50%;width:30px;height:30px;padding:0;cursor:pointer;font-size:15px;margin-left:6px;vertical-align:middle}.v10-cart.on{background:var(--accent-light);border-color:var(--accent)}
-.v10-top{display:flex;justify-content:flex-end;margin:0 0 6px}.v10-cartbtn{border:1px solid var(--border);background:var(--surface);border-radius:20px;padding:6px 12px;font-weight:700;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
-.v10-badge{background:var(--danger);color:#fff;border-radius:10px;min-width:18px;height:18px;font-size:.7rem;align-items:center;justify-content:center;padding:0 5px}
-.v10-fld{display:inline-flex;align-items:center;gap:4px}.v10-fld i{font-style:normal;color:var(--muted);font-size:.8rem}
-
-#weather-card>*:not(.card-header):not(#v10-wxwrap){display:none!important}
-#weather-card>.card-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.v10-sun{border:1px solid var(--border);background:var(--accent-light);border-radius:50%;width:38px;height:38px;font-size:20px;cursor:pointer;padding:0;margin-left:auto}
-#v10-wxwrap.hidden{display:none!important}
-.v10-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.v10-tile{border:1px solid var(--border);background:var(--surface-soft);border-radius:12px;padding:10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;font:inherit;color:inherit}
-.v10-tt{font-size:.74rem;color:var(--muted)}.v10-tv{font-size:1.15rem;font-weight:800}.v10-ti{min-height:1.3em;font-size:.95rem}
-.v10-back{border:0;background:none;color:var(--primary);font-weight:700;cursor:pointer;padding:4px 0}
-#v10-wxdetail{margin-top:8px}
-
-.v10-hide{display:none!important}
-.v10-ref{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:6px;white-space:nowrap}
-.v10-avgline{display:flex;flex-direction:column;gap:2px;width:100%;background:var(--surface-soft);border:1px solid var(--border);border-radius:10px;padding:6px 8px;font-size:.82rem;margin:6px 0}
-.v10-cons{border:1px solid var(--border);border-radius:10px;padding:6px 8px;margin:6px 0;background:var(--surface)}.v10-cons>summary{font-weight:700;cursor:pointer}.v10-cons ul{margin:4px 0 0 18px;padding:0}
-.v10-aimenu{display:flex;flex-direction:column;gap:6px;margin:6px 0}
-.v10-total{font-size:.85rem;margin:4px 0}.v10-sub{margin:4px 0;border:1px solid var(--border);border-radius:8px;padding:4px 8px}.v10-sub>summary{cursor:pointer;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.v10-nav-cart{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--border);background:var(--surface-soft);cursor:pointer;margin:0 4px}
-.v10-nav-cart.on{background:var(--accent-light);border-color:var(--accent)}
-details.wx3-nut:not([open]){display:none!important}
 </style>
 <style id="v8-css">
 /* ===== Lot 2 · v8 ===== */
@@ -1735,16 +1691,16 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
               <option value="round">Round de foin (180 kg)</option>
               <option value="L">Litres (L)</option>
             </select>
-            <span class="v10-fld"><input type="number" id="new-food-bags" placeholder="Nombre" min="1" step="1" style="width:92px;" /><i id="v10-u-nb">sacs</i></span>
+            <input type="number" id="new-food-bags" placeholder="Nb" min="1" step="1" style="width:74px;" />
             <span id="foin-kg-conversion" class="muted"></span>
-            <span class="v10-fld"><input type="number" id="new-food-bag-qty" placeholder="Qté / unité" step="0.5" style="width:108px;" /><i id="v10-u-q">kg</i></span>
+            <input type="number" id="new-food-bag-qty" placeholder="Qté / unité" step="0.5" style="width:108px;" />
             <input type="date" id="new-food-date" />
-            <span class="v10-fld"><input type="number" id="new-food-price" placeholder="Prix total" min="0" step="0.01" style="width:110px;" /><i>€</i></span>
+            <input type="number" id="new-food-price" placeholder="Prix total (€)" min="0" step="0.01" style="width:130px;" />
           </div>
-          <input type="number" id="new-food-daily-rate" hidden aria-hidden="true" />
-          <div class="form-row" style="flex-wrap:nowrap">
-            <button class="btn btn-primary btn-sm" id="btn-create-food" style="flex:1">Enregistrer</button>
-            <button class="btn btn-outline btn-sm" id="btn-cancel-food" style="flex:1">Annuler</button>
+          <div class="form-row">
+            <input type="number" id="new-food-daily-rate" placeholder="Conso / j (kg ou mL)" step="1" style="width:185px;" />
+            <button class="btn btn-primary btn-sm" id="btn-create-food">Ajouter</button>
+            <button class="btn btn-outline btn-sm" id="btn-cancel-food">Annuler</button>
           </div>
         </div>
 
@@ -1877,7 +1833,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
           <div class="sub-section">
             <h3 class="sub-section-title">Réglages des seuils d'alerte</h3>
             <p class="muted">Personnalise ici les seuils utilisés pour les alertes météo, les stocks, la pharmacie, les soins et les rendez-vous. Ces réglages ne sont plus affichés dans l'onglet Alertes &amp; Météo.</p>
-            <div class="cfg-group"><h4>Informations</h4><div class="muted">Aucun seuil pour le moment.</div></div><div class="cfg-group"><h4>🌾 Aliments <span class="muted" style="font-weight:400">· unité : jours de stock estimés restants</span></h4><div class="lvl lvl-r"><span class="sq sq-r"></span><span>Critique : stock restant &lt; <input type="number" id="cfg-stock-days" min="1" max="60" step="1" style="width:64px;" /> j</span></div><div class="lvl lvl-y"><span class="sq sq-y"></span><span>Vigilance (à racheter) : entre les deux seuils</span></div><div class="lvl lvl-g"><span class="sq sq-g"></span><span>Normal : stock restant &gt; <input type="number" id="cfg-stock-green" min="2" max="120" step="1" style="width:64px;" /> j</span></div></div><div class="cfg-group"><h4>🩺 Santé <span class="muted" style="font-weight:400">· unité : jours avant échéance</span></h4><div class="lvl-title">💉 Vaccin</div><div class="lvl lvl-r"><span class="sq sq-r"></span><span>Critique : échéance dépassée (retard)</span></div><div class="lvl lvl-y"><span class="sq sq-y"></span><span>Vigilance : échéance dans ≤ <input type="number" id="cfg-vaccine-days" min="1" max="120" step="1" style="width:64px;" /> j</span></div><div class="lvl lvl-g"><span class="sq sq-g"></span><span>À jour : échéance dans plus de ce délai</span></div><div class="lvl-title">🪱 Vermifuge</div><div class="lvl lvl-r"><span class="sq sq-r"></span><span>Critique : échéance dépassée (retard)</span></div><div class="lvl lvl-y"><span class="sq sq-y"></span><span>Vigilance : échéance dans ≤ <input type="number" id="cfg-deworm-days" min="1" max="60" step="1" style="width:64px;" /> j</span></div><div class="lvl lvl-g"><span class="sq sq-g"></span><span>À jour : échéance dans plus de ce délai</span></div><div class="lvl-title">📅 Rendez-vous intervenant</div><div class="lvl lvl-r"><span class="sq sq-r"></span><span>Critique : rendez-vous en retard</span></div><div class="lvl lvl-y"><span class="sq sq-y"></span><span>Vigilance : rendez-vous à prendre dans ≤ <input type="number" id="cfg-visit-days" min="1" max="90" step="1" style="width:64px;" /> j</span></div><div class="lvl lvl-g"><span class="sq sq-g"></span><span>Normal : rendez-vous dans plus de ce délai</span></div></div><div class="cfg-group"><h4>💊 Pharmacie <span class="muted" style="font-weight:400">· unité : jours avant péremption</span></h4><div class="lvl lvl-r"><span class="sq sq-r"></span><span>Critique : produit périmé</span></div><div class="lvl lvl-y"><span class="sq sq-y"></span><span>Vigilance : péremption dans ≤ <input type="number" id="cfg-pharma-days" min="1" max="120" step="1" style="width:64px;" /> j</span></div><div class="lvl lvl-g"><span class="sq sq-g"></span><span>Normal : péremption dans plus de ce délai</span></div></div><div class="cfg-group"><h4>Météo / Alertes</h4><div class="form-row"><label class="muted">Seuil journée 10h–21h : <input type="number" id="cfg-day-th" step="0.5" style="width:74px;" /> °C</label><label class="muted">Seuil nuit/matin 21h–10h : <input type="number" id="cfg-cold-th" step="0.5" style="width:74px;" /> °C</label><label class="muted">Seuil UV masque : <input type="number" id="cfg-uv-th" min="1" max="12" step="1" style="width:74px;" /> </label></div></div><div class="cfg-group"><h4>Budget</h4><div class="muted">Aucun seuil pour le moment.</div></div><div class="form-row"><button class="btn btn-primary btn-sm" id="btn-save-cfg">Enregistrer</button></div>
+            <div class="cfg-group"><h4>Informations</h4><div class="muted">Aucun seuil pour le moment.</div></div><div class="cfg-group"><h4>Aliments</h4><div class="form-row"><label class="muted">Stock rouge si < <input type="number" id="cfg-stock-days" min="1" max="60" step="1" style="width:74px;" /> j</label><label class="muted">Stock vert si > <input type="number" id="cfg-stock-green" min="2" max="120" step="1" style="width:74px;" /> j</label></div></div><div class="cfg-group"><h4>Santé</h4><div class="form-row"><label class="muted">Vermifuge ≤ <input type="number" id="cfg-deworm-days" min="1" max="60" step="1" style="width:74px;" /> j</label><label class="muted">Vaccin ≤ <input type="number" id="cfg-vaccine-days" min="1" max="120" step="1" style="width:74px;" /> j</label><label class="muted">RDV intervenant ≤ <input type="number" id="cfg-visit-days" min="1" max="90" step="1" style="width:74px;" /> j</label></div></div><div class="cfg-group"><h4>Pharmacie</h4><div class="form-row"><label class="muted">Péremption pharma ≤ <input type="number" id="cfg-pharma-days" min="1" max="120" step="1" style="width:74px;" /> j</label></div></div><div class="cfg-group"><h4>Météo / Alertes</h4><div class="form-row"><label class="muted">Seuil journée 10h–21h : <input type="number" id="cfg-day-th" step="0.5" style="width:74px;" /> °C</label><label class="muted">Seuil nuit/matin 21h–10h : <input type="number" id="cfg-cold-th" step="0.5" style="width:74px;" /> °C</label><label class="muted">Seuil UV masque : <input type="number" id="cfg-uv-th" min="1" max="12" step="1" style="width:74px;" /> </label></div></div><div class="cfg-group"><h4>Budget</h4><div class="muted">Aucun seuil pour le moment.</div></div><div class="form-row"><button class="btn btn-primary btn-sm" id="btn-save-cfg">Enregistrer</button></div>
           </div>
         </div>
       </div>
@@ -3069,7 +3025,7 @@ const SUPABASE_TABLE = "equicare_user_data";
           const appointmentAlreadyBooked = bookedDate && signedDaysFromToday(bookedDate) >= 0;
           if (info.daysLeft <= th && !appointmentAlreadyBooked) {
             const shortPrac = shortPractitionerLabel(prac);
-            const shortHorse = shortHorseLabel(hn(h));
+            const shortHorse = shortHorseLabel(h.name);
             const timingBrief = info.daysLeft < 0
               ? `en retard de ${Math.abs(info.daysLeft)} j`
               : (info.daysLeft === 0 ? `aujourd'hui` : `RDV dans ${info.daysLeft} j`);
@@ -3743,26 +3699,26 @@ const SUPABASE_TABLE = "equicare_user_data";
         const daysLeft = signedDaysFromToday(nextDate);
         const badgeClass = daysLeft < 0 ? "badge-danger" : (daysLeft <= alertThreshold ? "badge-warn" : "badge-ok");
         const badgeText = daysLeft < 0 ? `En retard (${Math.abs(daysLeft)} j)` : `Dans ${daysLeft} j`;
-        const C = escapeAttr(categoryKey), H = escapeAttr(horseId), I = escapeAttr(item.id);
-        const hist = (item.history || []).slice().sort((x, y) => String(y.date).localeCompare(String(x.date)));
+
         return `
-          <div class="item-card care3" id="care-card-${I}">
-            <div class="care-l1"><div class="item-name">${escapeHtml(item.label)}</div><button type="button" class="iv-pencil" aria-label="Modifier" title="Modifier" onclick="careToggle('${I}','edit')">✎</button></div>
-            <div class="item-top care-l2"><span class="badge ${badgeClass}">${badgeText}</span></div>
-            <div class="care-l3"><button type="button" class="care-date" onclick="careToggle('${I}','hist')" title="Historique des administrations">📅 ${formatDateFR(item.lastDate)} <span class="muted">· prochain ${formatDateFR(nextDate)}</span></button></div>
-            <div class="care-edit hidden" data-care-edit="${I}"><div class="form-row"><label class="info-field">Nom<input id="ce-l-${I}" value="${escapeAttr(item.label)}"></label><label class="info-field">Fréquence (jours)<input id="ce-i-${I}" type="number" min="1" value="${Number(item.intervalDays) || ''}"></label></div><div class="form-row"><button type="button" class="btn btn-primary btn-sm" onclick="careSaveEdit('${C}','${H}','${I}')">Enregistrer</button><button type="button" class="btn btn-outline btn-sm" onclick="careToggle('${I}','edit')">Annuler</button></div></div>
-            <div class="care-hist hidden" data-care-hist="${I}">
-              <div class="form-row"><label class="muted" style="font-size:0.78rem;">Dernière administration :<input type="date" value="${item.lastDate}" onchange="updateCareDate('${C}','${H}','${I}',this.value)" /></label><button class="btn btn-secondary btn-sm" onclick="updateCareDate('${C}','${H}','${I}','${todayISO(0)}',true)">Fait aujourd'hui</button></div>
-              ${hist.map((e, k) => `<div class="form-row care-hrow"><input type="date" value="${escapeAttr(e.date)}" onchange="careHistSet('${C}','${H}','${I}','${escapeAttr(e.id)}',this.value)"><button type="button" class="btn btn-outline btn-sm" onclick="careHistDel('${C}','${H}','${I}','${escapeAttr(e.id)}')" aria-label="Supprimer">🗑️</button></div>`).join("") || '<div class="muted">Aucune administration antérieure enregistrée.</div>'}
+          <div class="item-card" id="care-card-${escapeAttr(item.id)}">
+            <div class="item-top">
+              <div>
+                <div class="item-name">${escapeHtml(item.label)}</div>
+                <div class="muted">Dernier : <strong>${formatDateFR(item.lastDate)}</strong> • Prochain : <strong>${formatDateFR(nextDate)}</strong> (tous les ${item.intervalDays} j)</div>
+              </div>
+              <span class="badge ${badgeClass}">${badgeText}</span>
+            </div>
+            <div class="form-row">
+              <label class="muted" style="font-size:0.78rem;">Date effectuée :
+                <input type="date" value="${item.lastDate}" onchange="updateCareDate('${categoryKey}', '${escapeAttr(horseId)}', '${escapeAttr(item.id)}', this.value)" />
+              </label>
+              <button class="btn btn-secondary btn-sm" onclick="updateCareDate('${categoryKey}', '${escapeAttr(horseId)}', '${escapeAttr(item.id)}', '${todayISO(0)}')">Fait aujourd'hui</button>
             </div>
           </div>
         `;
       }).join("");
     }
-    window.careToggle=function(id,kind){ const el=document.querySelector('[data-care-'+kind+'="'+id+'"]'); if(el) el.classList.toggle("hidden"); };
-    window.careSaveEdit=function(cat,hid,id){ const it=((state[cat]||{})[hid]||[]).find(x=>x.id===id); if(!it) return; const l=(document.getElementById("ce-l-"+id).value||"").trim(), n=parseInt(document.getElementById("ce-i-"+id).value,10); if(l) it.label=l; if(n>0) it.intervalDays=n; saveState(); renderAllCare(); };
-    window.careHistSet=function(cat,hid,id,hidn,v){ const it=((state[cat]||{})[hid]||[]).find(x=>x.id===id); const e=it&&(it.history||[]).find(x=>x.id===hidn); if(e&&v){ e.date=v; saveState(); renderAllCare(); } };
-    window.careHistDel=function(cat,hid,id,hidn){ const it=((state[cat]||{})[hid]||[]).find(x=>x.id===id); if(!it) return; if(!confirm("Supprimer cette administration de l’historique ?")) return; it.history=(it.history||[]).filter(x=>x.id!==hidn); saveState(); renderAllCare(); };
 
     function selectCareHorse(categoryKey, horseId) {
       if (categoryKey === "dewormings") activeDewormHorse = horseId;
@@ -3770,12 +3726,11 @@ const SUPABASE_TABLE = "equicare_user_data";
       renderAllCare();
     }
 
-    function updateCareDate(categoryKey, horseId, itemId, newDate, asNew) {
+    function updateCareDate(categoryKey, horseId, itemId, newDate) {
       if (!newDate) return;
       const list = state[categoryKey][horseId] || [];
       const entry = list.find(x => x.id === itemId);
       if (!entry) return;
-      if (asNew && entry.lastDate && entry.lastDate !== newDate) { entry.history = entry.history || []; entry.history.push({ id: "h" + Date.now() + Math.random().toString(36).slice(2, 5), date: entry.lastDate }); }
       entry.lastDate = newDate;
       saveState();
       renderAllCare();
@@ -3996,7 +3951,7 @@ const SUPABASE_TABLE = "equicare_user_data";
                 <div id="pharma-ai-info-${escapeAttr(item.id)}" class="muted hidden" style="margin-top:8px;padding:10px;border-left:3px solid #789b8a;background:var(--surface-2,rgba(120,155,138,.10));border-radius:6px;white-space:normal"></div>
                 <div class="muted">Achat : <strong>${formatDateFR(item.purchaseDate||"")}</strong> • Péremption : <strong>${formatDateFR(item.expiryDate)}</strong>${item.qty ? ` • ${escapeHtml(item.qty)}` : ""}</div>
                 ${item.notes ? `<div class="muted" style="margin-top:3px;">${escapeHtml(item.notes)}</div>` : ""}
-                <div class="muted">Achat : ${Number(item.price||0).toFixed(2)} € • ${item.horseId && item.horseId!="shared" ? escapeHtml(hn(state.horses.find(h=>h.id===item.horseId))||"") : "Commun"}</div>
+                <div class="muted">Achat : ${Number(item.price||0).toFixed(2)} € • ${item.horseId && item.horseId!="shared" ? escapeHtml(state.horses.find(h=>h.id===item.horseId)?.name||"") : "Commun"}</div>
               </div>
               <span class="badge ${badgeClass}">${badgeText}</span>
             </div>
@@ -4183,7 +4138,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     function selectWeightHorse(id) { activeWeightHorse=id; renderWeight(); }
 
     function showNutritionProfileHelp() {
-      alert("Le dernier poids enregistré est repris automatiquement. Ces critères servent à déterminer les besoins énergétiques et protéiques ; le niveau de travail s’apprécie sur l’ensemble de la semaine, pas sur une seule séance.");
+      alert("Le dernier poids enregistré est repris automatiquement. Ces critères servent à déterminer les besoins énergétiques et protéiques ; le niveau de travail s’apprécie sur l’ensemble de la semaine, pas sur une seule séance.\n\nRéférentiel indicatif : l’IFCE distingue notamment le travail léger (environ 1–3 h/semaine) et l’activité modérée à intense (environ 5 à 6–7 h/semaine). Les besoins dépendent aussi du format, de la race, de l’âge et du stade physiologique. La note d’état corporel aide à vérifier l’adéquation réelle de la ration.");
     }
 
     function renderHorseProfile() {
@@ -4194,7 +4149,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const d = state.horseProfiles[h.id] || {};
       const photo = d.photoData ? `<img class="horse-photo" src="${d.photoData}" alt="Photo de ${escapeHtml(hn(h))}">` : `<div class="horse-photo profile-placeholder">🐴</div>`;
       document.getElementById("horse-profile-content").innerHTML = `
-        <div class="horse-profile">${photo}<div style="flex:1"><strong style="font-size:1.15em">${escapeHtml(hn(h))}</strong><div class="muted">Fiche individuelle</div><label class="btn btn-secondary btn-sm" style="margin-top:7px;cursor:pointer">📷 Ajouter / modifier la photo<input id="horse-photo-input" type="file" accept="image/*" hidden></label></div></div>
+        <div class="horse-profile">${photo}<div style="flex:1"><strong style="font-size:1.15em">${escapeHtml(hn(h))}</strong>${hnSub(h)?`<div class="muted" style="font-size:.72em;line-height:1.2">${escapeHtml(hnSub(h))}</div>`:""}<div class="muted">Fiche individuelle</div><label class="btn btn-secondary btn-sm" style="margin-top:7px;cursor:pointer">📷 Ajouter / modifier la photo<input id="horse-photo-input" type="file" accept="image/*" hidden></label></div></div>
         <div class="form-row">
           <label class="info-field">Nom du cheval<input id="profile-name" value="${escapeHtml(hn(h))}"></label>
           <label class="info-field">Nom usuel<input id="profile-callname" value="${escapeHtml(d.callName || "")}" placeholder="Nom d'écurie"></label>
@@ -4390,7 +4345,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const c=state.practitionerContacts[activeContactHorse].find(x=>x.id===id);
       const h=state.horses.find(x=>x.id===activeContactHorse);
       if(!c||!h)return;
-      const message=(c.template||"Bonjour, je souhaiterais convenir d'un rendez-vous pour {cheval}. Quelles seraient vos prochaines disponibilités ?").replaceAll("{cheval}",hn(h));
+      const message=(c.template||"Bonjour, je souhaiterais convenir d'un rendez-vous pour {cheval}. Quelles seraient vos prochaines disponibilités ?").replaceAll("{cheval}",h.name);
       if(mode==="sms") {
         if(!c.phone){alert("Ajoute un numéro de téléphone à cet intervenant.");return;}
         window.location.href=`sms:${c.phone.replace(/\s/g,"")}?body=${encodeURIComponent(message)}`;
@@ -5417,7 +5372,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       window.deletePractitionerContact=function(id){ if(!confirm("Supprimer cet intervenant de cette liste ?")) return; const k=contactsKey(); state.practitionerContacts[k]=contactsList().filter(c=>c.id!==id); saveState(); renderContacts(); };
       window.prepareContactAppointment=function(id,mode){
         const c=allContacts().find(x=>x.id===id); if(!c) return;
-        const names=contactsMode()==="individual"?window.hn(state.horses.find(h=>h.id===contactsKey())||{}):state.horses.map(h=>window.hn(h)).join(" et ");
+        const names=contactsMode()==="individual"?((state.horses.find(h=>h.id===contactsKey())||{}).name||""):state.horses.map(h=>h.name).join(" et ");
         const message=(c.template||"Bonjour, je souhaiterais convenir d’un rendez-vous pour "+names+".").split("{cheval}").join(names);
         if(mode==="sms"){ if(!c.phone){ alert("Ajoute un numéro de téléphone."); return; } location.href="sms:"+c.phone.replace(/\s/g,"")+"?body="+encodeURIComponent(message); }
         else{ if(!c.email){ alert("Ajoute une adresse e-mail."); return; } location.href="mailto:"+encodeURIComponent(c.email)+"?subject="+encodeURIComponent("Demande de rendez-vous")+"&body="+encodeURIComponent(message); }
@@ -5656,7 +5611,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       /* ---------- Formulaire d'ajout : consommateurs et suivi mensuel ---------- */
       function refreshFoodForm(){
         const extra=$("new-food-extra"); if(!extra) return;
-        extra.innerHTML='<input type="checkbox" id="new-food-all" hidden><label class="chk"><input type="checkbox" id="new-food-monthly"> Afficher dans le graphique de consommation</label>';
+        extra.innerHTML='<div style="font-weight:700;margin-bottom:4px">Chevaux consommateurs</div><label class="chk"><input type="checkbox" id="new-food-all"> Tous les chevaux</label>'+[...state.horses].sort((a,b)=>a.name.localeCompare(b.name,"fr",{sensitivity:"base"})).map(h=>'<label class="chk"><input type="checkbox" data-nh="'+escapeAttr(h.id)+'"> '+escapeHtml(hn(h))+'</label>').join("")+'<div style="margin-top:6px"><label class="chk"><input type="checkbox" id="new-food-monthly"> Activer le suivi graphique de consommation mensuelle</label></div>';
         extra.querySelector("#new-food-all").addEventListener("change",e=>extra.querySelectorAll("[data-nh]").forEach(c=>{ c.checked=e.target.checked; }));
               }
       (function initFoodForm(){
@@ -6215,8 +6170,8 @@ const SUPABASE_TABLE = "equicare_user_data";
         const visits=Object.values((state.healthVisits&&state.healthVisits.shared)||{}).filter(p=>p&&p.label).map(p=>{ const info=getPractitionerNextVisitInfo(p); return '<h3>'+e(p.label)+'</h3><p>Prochain rendez-vous réservé : '+fr(p.appointmentDate)+' · Fréquence : '+e(String(p.intervalWeeks||""))+' semaines</p>'+((p.visits||[]).length?'<ul>'+[...p.visits].sort((a,b)=>b.date.localeCompare(a.date)).map(v=>'<li>'+fr(v.date)+(v.provider?" — "+e(v.provider):"")+(v.details?" : "+e(v.details):"")+'</li>').join("")+'</ul>':'<p>Aucune venue enregistrée.</p>'); }).join("");
         const contacts=(contactsMode()==="individual"?(state.practitionerContacts[hid]||[]):(state.practitionerContacts.shared||[])).map(c=>'<tr><td>'+e(c.type||"")+'</td><td>'+e([c.firstName,c.name].filter(Boolean).join(" "))+'</td><td>'+e(c.phone||"")+'</td><td>'+e(c.email||"")+'</td></tr>').join("")||'<tr><td colspan="4">Aucun intervenant</td></tr>';
         const weights=rs.slice(0,12).map(x=>'<tr><td>'+fr(x.date)+'</td><td>'+(getEstimatedWeightRecord(x)?getEstimatedWeightRecord(x).toFixed(1)+" kg":"—")+'</td><td>'+(x.bodyConditionScore!==undefined&&x.bodyConditionScore!==null&&x.bodyConditionScore!==""?x.bodyConditionScore+"/5":"—")+'</td></tr>').join("")||'<tr><td colspan="3">Aucune pesée</td></tr>';
-        const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche – '+e(window.hn(h))+'</title><style>@page{size:A4;margin:14mm}body{font-family:Arial,Helvetica,sans-serif;color:#1f2937;font-size:12px}h1{color:#1e3a2f;margin:0}h2{color:#1e3a2f;border-bottom:2px solid #1e3a2f;padding-bottom:3px;margin-top:18px}h3{margin:10px 0 2px}table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border:1px solid #d1d5db;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef3ef;width:34%}.head{display:flex;gap:14px;align-items:center}.head img{width:110px;height:110px;object-fit:cover;border-radius:10px}.pg{page-break-before:always}.pg img{max-width:100%}</style></head><body>'
-          +'<div class="head">'+(d.photoData?'<img src="'+d.photoData+'" alt="">':"")+'<div><h1>'+e(window.hn(h))+'</h1><div>Fiche cheval – PONY GEST – éditée le '+fr(todayISO(0))+'</div><div>Propriétaire : '+e([o.lastName,o.firstName].filter(Boolean).join(" ")||"non renseigné")+'</div></div></div>'
+        const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche – '+e(h.name)+'</title><style>@page{size:A4;margin:14mm}body{font-family:Arial,Helvetica,sans-serif;color:#1f2937;font-size:12px}h1{color:#1e3a2f;margin:0}h2{color:#1e3a2f;border-bottom:2px solid #1e3a2f;padding-bottom:3px;margin-top:18px}h3{margin:10px 0 2px}table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border:1px solid #d1d5db;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef3ef;width:34%}.head{display:flex;gap:14px;align-items:center}.head img{width:110px;height:110px;object-fit:cover;border-radius:10px}.pg{page-break-before:always}.pg img{max-width:100%}</style></head><body>'
+          +'<div class="head">'+(d.photoData?'<img src="'+d.photoData+'" alt="">':"")+'<div><h1>'+e(h.name)+'</h1><div>Fiche cheval – PONY GEST – éditée le '+fr(todayISO(0))+'</div><div>Propriétaire : '+e([o.lastName,o.firstName].filter(Boolean).join(" ")||"non renseigné")+'</div></div></div>'
           +'<h2>Informations générales</h2><table>'+row("Nom usuel",d.callName)+row("Race",d.breed)+row("Sexe",d.sex)+row("Date de naissance",d.birthDate?formatDateFR(d.birthDate):"")+row("Hauteur au garrot (cm)",d.heightAtWithers)+row("N° SIRE",d.sireNumber)+row("N° transpondeur",d.chipNumber)+row("Père",d.father)+row("Mère",d.mother)+'</table>'
           +'<h2>Propriétaire</h2><table>'+row("Nom",o.lastName)+row("Prénom",o.firstName)+row("Adresse",[o.address,o.postalCode,o.city].filter(Boolean).join(", "))+row("Téléphone",o.phone)+row("E-mail",o.email)+row("Commentaire",o.comment)+'</table>'
           +'<h2>Profil nutritionnel</h2><table>'+row("Poids (dernière pesée)",w?w.toFixed(1)+" kg ("+fr(rs[0].date)+")":"Aucune pesée")+row("Format",d.format)+row("Niveau d’activité",d.activityLevel)+row("Heures de travail / semaine",d.weeklyWorkHours)+row("État physiologique",d.physiologicalStage)+row("Besoin énergétique cible (UFC/j)",d.targetUfcPerDay)+row("Apport calculé (UFC/j)",r.total.toFixed(2))+'</table>'
@@ -6237,7 +6192,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         _rcl(categoryKey,horseId,containerId,tabsId);
         try{
           const th=categoryKey==="dewormings"?Number(state.config.dewormAlertDays??7):Number(state.config.vaccineAlertDays??30);
-          ((state[categoryKey]||{})[horseId]||[]).forEach(it=>{ const card=$("care-card-"+it.id); if(!card||!it.lastDate||!it.intervalDays) return; const nx=addDays(it.lastDate,it.intervalDays); if(diffDays(todayISO(0),nx)<=th){ const badge=card.querySelector(".item-top .badge"); const hnm=window.hn(state.horses.find(x=>x.id===horseId))||""; if(badge&&!card.querySelector(".gcal-btn")) badge.insertAdjacentHTML("afterend",pgGcalLink((categoryKey==="dewormings"?"Vermifuge":"Vaccin")+" – "+hnm+" – "+(it.label||""),nx,"Rappel PONY GEST")); } });
+          ((state[categoryKey]||{})[horseId]||[]).forEach(it=>{ const card=$("care-card-"+it.id); if(!card||!it.lastDate||!it.intervalDays) return; const nx=addDays(it.lastDate,it.intervalDays); if(diffDays(todayISO(0),nx)<=th){ const badge=card.querySelector(".item-top .badge"); const hn=(state.horses.find(x=>x.id===horseId)||{}).name||""; if(badge&&!card.querySelector(".gcal-btn")) badge.insertAdjacentHTML("afterend",pgGcalLink((categoryKey==="dewormings"?"Vermifuge":"Vaccin")+" – "+hn+" – "+(it.label||""),nx,"Rappel PONY GEST")); } });
         }catch(e){ console.error(e); }
       };
       const _rhv=renderHealthVisits;
@@ -6265,7 +6220,7 @@ const SUPABASE_TABLE = "equicare_user_data";
           }else{
             const m=/goTo(\w+)Alert\('([^']*)',\s*'([^']*)'\)/.exec(oc); if(!m) return;
             const cat=/Vaccine/i.test(m[1])?"vaccines":"dewormings"; const e=((state[cat]||{})[m[2]]||[]).find(x=>x.id===m[3]); if(!e||!e.lastDate||!e.intervalDays) return;
-            date=addDays(e.lastDate,e.intervalDays); const hnm=window.hn(state.horses.find(h=>h.id===m[2]))||""; title=(cat==="vaccines"?"Vaccin":"Vermifuge")+" – "+hnm+" – "+(e.label||"");
+            date=addDays(e.lastDate,e.intervalDays); const hn=(state.horses.find(h=>h.id===m[2])||{}).name||""; title=(cat==="vaccines"?"Vaccin":"Vermifuge")+" – "+hn+" – "+(e.label||"");
           }
           const wrap=document.createElement("div"); wrap.className="alert-gcal-wrap"; btn.parentNode.insertBefore(wrap,btn); wrap.appendChild(btn);
           wrap.insertAdjacentHTML("beforeend",pgGcalLink(title,date,"Rappel PONY GEST"));
@@ -6434,7 +6389,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const info=getPractitionerNextVisitInfo(p), booked=p.appointmentDate&&signedDaysFromToday(p.appointmentDate)>=0, rem=info.daysLeft<=th&&!booked;
         const badgeClass=booked?"badge-ok":(info.daysLeft<0?"badge-danger":(rem?"badge-warn":"badge-ok"));
         const badgeText=booked?"RDV réservé le "+formatDateFR(p.appointmentDate):(info.daysLeft<0?"RDV à prendre ("+Math.abs(info.daysLeft)+" j de retard)":(rem?"Prendre RDV ("+info.daysLeft+" j)":"Prochaine dans "+info.daysLeft+" j"));
-        const horseNames=state.horses.map(x=>window.hn(x)).join(", ");
+        const horseNames=state.horses.map(x=>x.name).join(", ");
         const visits=[...(p.visits||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
         const docs=visits.flatMap(v=>(v.documents||[]).map((d,i)=>({v,i}))); let n=0;
         box.innerHTML='<h4 class="iv-h">Suivi</h4><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="badge '+badgeClass+'">'+badgeText+'</span>'+((rem||p.appointmentDate)?pgGcalLink("Rendez-vous "+p.label+" ("+horseNames+")",p.appointmentDate||"","Rendez-vous – PONY GEST"):"")+'</div>'
@@ -6744,7 +6699,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       window.removeContactPhoto=function(id){ const c=contactById(id); if(c){ c.photoData=""; saveState(); pgRefreshIv(); } };
       window.deletePractitionerContact=function(id){ if(!confirm("Supprimer cet intervenant de la liste de ce cheval ?")) return; state.practitionerContacts[contactsKey()]=contactsList().filter(c=>c.id!==id); saveState(); pgRefreshIv(); };
       window.prepareContactAppointment=function(id,mode){
-        const c=contactById(id); if(!c) return; const h=state.horses.find(x=>x.id===contactsKey()); const names=h?window.hn(h):"";
+        const c=contactById(id); if(!c) return; const h=state.horses.find(x=>x.id===contactsKey()); const names=h?h.name:"";
         const message=(c.template||"Bonjour, je souhaiterais convenir d’un rendez-vous pour "+names+".").split("{cheval}").join(names);
         if(mode==="sms"){ if(!c.phone){ alert("Ajoute un numéro de téléphone."); return; } location.href="sms:"+c.phone.replace(/\s/g,"")+"?body="+encodeURIComponent(message); }
         else{ if(!c.email){ alert("Ajoute une adresse e-mail."); return; } location.href="mailto:"+encodeURIComponent(c.email)+"?subject="+encodeURIComponent("Demande de rendez-vous")+"&body="+encodeURIComponent(message); }
@@ -6806,7 +6761,7 @@ const SUPABASE_TABLE = "equicare_user_data";
           '<details class="pg-ufc-detail"><summary class="dlink">Détail du calcul</summary><div class="muted">UFC entretien = 4,1 × ('+f1(r.PV)+' / 500)^0,75 = '+f2(r.ent)+'<br>Coefficient de type = '+r.kType+' · Travail = +'+f2(r.tw)+' × entretien · Physiologie = +'+f2(r.phys)+' × entretien<br>Note d’état corporel : '+(r.nec?r.nec+" → ×"+r.kNec:"non renseignée (×1)")+'<br>UFC cible = (entretien × type + travail + physiologie) × NEC'+(r.physNote?'<br><span class="fld-ico fld-missing">ℹ️</span> '+escapeHtml(r.physNote):"")+'</div></details></div>';
       };
 
-      /* ---------- Éléments nutritionnels : champs, reco IFCE, bilan ---------- */
+      /* ---------- Éléments nutritionnels : champs, recommandations IFCE, bilan ---------- */
       const NUT=[["madc","MADC","g/kg MS","g"],["starch","Amidon","g/kg MS","g"],["sugar","Sucres solubles","% de la MS","%"],["fat","Matières grasses brutes","% de la MS","%"],
         ["vitA","Vitamine A","UI/kg MS","UI"],["vitD3","Vitamine D3","UI/kg MS","UI"],["vitE","Vitamine E","UI/kg MS","UI"],
         ["ca","Calcium (Ca)","g/kg MS","g"],["p","Phosphore (P)","g/kg MS","g"],["k","Potassium (K)","g/kg MS","g"],["mg","Magnésium (Mg)","g/kg MS","g"],["na","Sodium (Na)","g/kg MS","g"],
@@ -6878,7 +6833,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         html+=NUT.map(nu=>{ const k=nu[0], v=n[k]; const empty=(v===null||v===undefined||v==="")&&!(isOil(f)&&k!=="fat");
           const hints=consumers.slice(0,3).map(h=>{ const reco=pgReco(h,k,null); const line=((state.horseProfiles[h.id]||{}).ration||[]).find(l=>l.foodId===f.id); let ap=""; if(!empty&&line&&num(line.qty)>0){ const dens=isOil(f)?num(n.densityKgL):1; const kgMS=num(line.qty)*(dens||0)*num(n.msPercent)/100; ap=" · apport de cet aliment : "+(kgMS*Number(v)).toFixed(1)+" "+nu[3]+"/j"; } return reco?escapeHtml(hn(h))+" : recommandé "+(reco[1]!==null?reco[0].toFixed(1)+"–"+reco[1].toFixed(1):"≥ "+reco[0].toFixed(1))+" "+reco[2]+ap:""; }).filter(Boolean);
           return '<label class="info-field">'+(empty&&used?'<span class="fld-ico fld-missing" title="Valeur manquante">ℹ️</span>':"")+nu[1]+' ('+nu[2]+')<input id="food-nut-'+k+'-'+escapeAttr(f.id)+'" type="number" min="0" step="0.01" value="'+(empty?"":escapeHtml(String(v)))+'" placeholder="—"/>'+(hints.length?'<span class="muted nut-reco">Reco. IFCE : '+hints.join(" ‖ ")+'</span>':"")+'</label>'; }).join("");
-        box.innerHTML='<div class="muted" style="margin:6px 0">Valeurs ci-dessous : de préférence par kg de matière sèche (MS). Les reco IFCE sont calculées pour chaque cheval consommateur (poids, ration).</div>'+html; return box;
+        box.innerHTML='<div class="muted" style="margin:6px 0">Valeurs ci-dessous : de préférence par kg de matière sèche (MS). Les recommandations IFCE sont calculées pour chaque cheval consommateur (poids, ration).</div>'+html; return box;
       };
       const _rf9=renderFoods;
       renderFoods=function(){
@@ -6936,7 +6891,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         else{ const r=calculateHorseRation(h.id), miss=r.details.filter(x=>x.missing).map(x=>x.name); if(miss.length) M("Valeurs nutritionnelles manquantes : "+miss.join(", "),"alim","alim-ration"); }
         const tg=pgUfcTarget(h); if(!tg.ok) tg.missing.forEach(m=>M(m.text+" à renseigner (UFC cible)","alim","alim-weight",m.focus));
         else if(lines.length){ const r=calculateHorseRation(h.id); if(r.complete){ const ec=(r.total-tg.value)/tg.value*100; if(Math.abs(ec)>10) A("Ration hors tolérance UFC ("+(ec>0?"+":"")+Math.round(ec)+" %)","alim","alim-ration"); } }
-        if(lines.length){ const b=pgBilanAlerts(h); b.bad.forEach(r=>A("IFCE : "+r.label+" hors reco","alim","alim-ration")); }
+        if(lines.length){ const b=pgBilanAlerts(h); b.bad.forEach(r=>A("IFCE : "+r.label+" hors recommandation","alim","alim-ration")); }
         const rs=[...((state.weightRecords&&state.weightRecords[h.id])||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
         if(!rs.length) M("Aucune pesée enregistrée","alim","alim-weight","weight-add-section"); else if(rs[0].date&&diffDays(rs[0].date,t)>60) A("Dernière pesée il y a plus de 60 jours","alim","alim-weight","weight-add-section");
         [["vaccines","Vaccin",Number(cfg.vaccineAlertDays??30),"carnet-vaccines"],["dewormings","Vermifuge",Number(cfg.dewormAlertDays??7),"carnet-deworm"]].forEach(([key,label,th,sub])=>{
@@ -6966,7 +6921,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       function loadImage(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=src; }); }
       async function compressDataUrl(src,maxSide,q){ const img=await loadImage(src); const sc=Math.min(1,maxSide/Math.max(img.width,img.height)); const c=document.createElement("canvas"); c.width=Math.max(1,Math.round(img.width*sc)); c.height=Math.max(1,Math.round(img.height*sc)); const ctx=c.getContext("2d"); ctx.fillStyle="#fff"; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(img,0,0,c.width,c.height); let out=c.toDataURL("image/webp",q); if(!out.startsWith("data:image/webp")) out=c.toDataURL("image/jpeg",q); return out; }
       window.pgCompressDataUrl=compressDataUrl;
-      resizeImageFile=async function(file,maxSide,quality){ const md=(maxSide||1000)<=900?560:1000; const src=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); }); return compressDataUrl(src,md,0.5); };
+      resizeImageFile=async function(file,maxSide,quality){ const md=(maxSide||1000)<=900?640:1200; const src=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); }); return compressDataUrl(src,md,0.6); };
       window.pgCompressFileObj=async function(file){ if(!file||!/^image\//.test(file.type)) return file; try{ const du=await resizeImageFile(file,1200,.6); const bin=atob(du.split(",")[1]); const arr=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i); const mime=(/data:([^;]+)/.exec(du)||[])[1]||"image/jpeg"; return new File([arr],file.name.replace(/\.[a-z0-9]+$/i,"")+(mime==="image/webp"?".webp":".jpg"),{type:mime}); }catch(e){ return file; } };
       const _uvd=uploadVisitDocuments; uploadVisitDocuments=async function(files,horseId,visitId){ const out=[]; for(const f of (files||[])) out.push(await pgCompressFileObj(f)); return _uvd(out,horseId,visitId); };
       window.pgPrepareDoc=async function(file){
@@ -7014,24 +6969,23 @@ const SUPABASE_TABLE = "equicare_user_data";
       /* ---------- Contacts d'un intervenant ---------- */
       const contactsFor=(hid,p)=>((state.practitionerContacts&&state.practitionerContacts[hid])||[]).filter(c=>fw(c.type)===fw(p.label)).sort((a,b)=>byName(a.name,b.name));
       const keyOf=c=>normT((c.name||"")+"|"+(c.phone||"")+"|"+(c.type||""));
-      window.pgFmtPhone=function(v){ let d=String(v||"").replace(/[^\d+]/g,""); if(d.startsWith("+33")) d="0"+d.slice(3); else if(d.startsWith("0033")) d="0"+d.slice(4); d=d.replace(/\D/g,""); return d.length===10?d.replace(/(\d{2})(?=\d)/g,"$1-"):String(v||""); };
       function contactCard(hid,c){
-        const id=escapeAttr(c.id), full=[c.firstName,c.name].filter(Boolean).join(" ")||"Intervenant", ph=pgFmtPhone(c.phone);
-        const inner=c.photoData?'<img class="identity-photo" src="'+c.photoData+'" alt="Photo de '+escapeHtml(c.name||"intervenant")+'">':'<div class="identity-photo pg-contact-icon">'+contactIcon(c)+'</div>';
-        const visual='<label class="iv-photo" title="Ajouter ou modifier la photo" style="cursor:pointer">'+inner+'<input type="file" accept="image/*" hidden onchange="updateContactPhoto(\''+id+'\',this.files[0])"></label>';
-        return '<div class="contact-card" id="contact-card-'+id+'"><div class="identity-layout">'+visual+'<div style="flex:1;min-width:0"><div class="iv-namerow"><strong>'+escapeHtml(full)+'</strong><button type="button" class="iv-pencil" data-edit="'+id+'" aria-label="Modifier" title="Modifier">✎</button></div><div class="muted">'+escapeHtml(ph)+'</div><div class="muted">'+escapeHtml(c.email||"")+'</div><div class="form-row" style="margin-top:6px">'
-          +(c.phone?'<button type="button" class="btn btn-secondary btn-sm" onclick="prepareContactAppointment(\''+id+'\',\'sms\')">SMS</button>':"")+(c.email?'<button type="button" class="btn btn-secondary btn-sm" onclick="prepareContactAppointment(\''+id+'\',\'email\')">E-mail</button>':"")+'</div></div></div>'
-          +'<div class="iv-form hidden" data-editbox="'+id+'"><div class="form-row"><label class="info-field">Fonction<input data-f="type" value="'+escapeHtml(c.type||"")+'"></label><label class="info-field">Nom<input data-f="name" value="'+escapeHtml(c.name||"")+'"></label><label class="info-field">Prénom<input data-f="firstName" value="'+escapeHtml(c.firstName||"")+'"></label></div><div class="form-row"><label class="info-field">Téléphone<input data-f="phone" type="tel" value="'+escapeHtml(ph)+'"></label><label class="info-field">E-mail<input data-f="email" type="email" value="'+escapeHtml(c.email||"")+'"></label></div><label class="info-field">Message type (SMS / e-mail)<textarea data-f="template" rows="2">'+escapeHtml(c.template||"")+'</textarea></label><label class="info-field">Commentaires<textarea data-f="comments" rows="2">'+escapeHtml(c.comments||"")+'</textarea></label>'
-          +'<div class="form-row">'+(c.photoData?'<button type="button" class="btn btn-outline btn-sm" onclick="removeContactPhoto(\''+id+'\')">Retirer la photo</button>':"")+'<button type="button" class="btn btn-primary btn-sm" data-save="'+id+'">Enregistrer</button><button type="button" class="btn btn-outline btn-sm" data-cancel="'+id+'">Annuler</button></div></div>'
-          +'<div style="text-align:right"><button type="button" class="iv-trash" aria-label="Supprimer l’intervenant" title="Supprimer" onclick="deletePractitionerContact(\''+id+'\')">🗑️</button></div></div>';
+        const id=escapeAttr(c.id), full=[c.firstName,c.name].filter(Boolean).join(" ")||"Intervenant";
+        const visual=c.photoData?'<img class="identity-photo" src="'+c.photoData+'" alt="Photo de '+escapeHtml(c.name||"intervenant")+'">':'<div class="identity-photo pg-contact-icon">'+contactIcon(c)+'</div>';
+        return '<div class="contact-card" id="contact-card-'+id+'"><div class="identity-layout">'+visual+'<div style="flex:1;min-width:0"><strong>'+escapeHtml(full)+'</strong><div class="muted">'+escapeHtml(c.phone||"")+'</div><div class="muted">'+escapeHtml(c.email||"")+'</div><div class="form-row" style="margin-top:8px">'
+          +(c.phone?'<button type="button" class="btn btn-secondary btn-sm" onclick="prepareContactAppointment(\''+id+'\',\'sms\')">SMS</button>':"")+(c.email?'<button type="button" class="btn btn-secondary btn-sm" onclick="prepareContactAppointment(\''+id+'\',\'email\')">E-mail</button>':"")
+          +'<button type="button" class="btn btn-outline btn-sm" data-edit="'+id+'">✎ Modifier / compléter</button><button type="button" class="btn btn-outline btn-sm" onclick="deletePractitionerContact(\''+id+'\')">Supprimer</button></div></div></div>'
+          +'<div class="iv-form hidden" data-editbox="'+id+'"><div class="form-row"><label class="info-field">Fonction<input data-f="type" value="'+escapeHtml(c.type||"")+'"></label><label class="info-field">Nom<input data-f="name" value="'+escapeHtml(c.name||"")+'"></label><label class="info-field">Prénom<input data-f="firstName" value="'+escapeHtml(c.firstName||"")+'"></label></div><div class="form-row"><label class="info-field">Téléphone<input data-f="phone" type="tel" value="'+escapeHtml(c.phone||"")+'"></label><label class="info-field">E-mail<input data-f="email" type="email" value="'+escapeHtml(c.email||"")+'"></label></div><label class="info-field">Message type (SMS / e-mail)<textarea data-f="template" rows="2">'+escapeHtml(c.template||"")+'</textarea></label><label class="info-field">Commentaires<textarea data-f="comments" rows="2">'+escapeHtml(c.comments||"")+'</textarea></label>'
+          +'<div class="form-row"><label class="btn btn-outline btn-sm" style="cursor:pointer">📷 Photo<input type="file" accept="image/*" onchange="updateContactPhoto(\''+id+'\',this.files[0])" hidden></label>'+(c.photoData?'<button type="button" class="btn btn-outline btn-sm" onclick="removeContactPhoto(\''+id+'\')">Retirer la photo</button>':"")+'<button type="button" class="btn btn-primary btn-sm" data-save="'+id+'">Enregistrer</button><button type="button" class="btn btn-outline btn-sm" data-cancel="'+id+'">Annuler</button></div></div></div>';
       }
       function coordNode(hid,key,p){
         const box=document.createElement("div"), list=contactsFor(hid,p);
         const mine=new Set(((state.practitionerContacts[hid])||[]).map(keyOf)); const seen=new Set();
         const cand=[]; state.horses.filter(x=>x.id!==hid).forEach(x=>((state.practitionerContacts[x.id])||[]).forEach(c=>{ const k=keyOf(c); if(fw(c.type)===fw(p.label)&&!mine.has(k)&&!seen.has(k)){ seen.add(k); cand.push(c); } }));
-        box.innerHTML='<details class="iv-addc"><summary class="btn btn-secondary btn-sm" style="display:inline-block;list-style:none;cursor:pointer">+ Ajouter un intervenant</summary><div class="iv-form">'
+        box.innerHTML=(list.map(c=>contactCard(hid,c)).join("")||'<div class="muted">Aucune coordonnée enregistrée pour cet intervenant.</div>')
+          +'<details class="iv-addc"><summary class="dlink">+ Ajouter des coordonnées</summary><div class="iv-form">'
           +(cand.length?'<label class="info-field">Appeler un intervenant déjà connu<select data-rep><option value="">Choisir…</option>'+cand.map((c,i)=>'<option value="'+i+'">'+escapeHtml([c.firstName,c.name].filter(Boolean).join(" ")||c.type)+'</option>').join("")+'</select></label><button type="button" class="btn btn-secondary btn-sm" data-rep-ok>Ajouter ce contact</button><div class="muted" style="margin:6px 0">ou saisir un nouveau contact :</div>':"")
-          +'<div class="form-row"><label class="info-field">Nom<input data-f="name"></label><label class="info-field">Prénom<input data-f="firstName"></label></div><div class="form-row"><label class="info-field">Téléphone<input data-f="phone" type="tel"></label><label class="info-field">E-mail<input data-f="email" type="email"></label></div><label class="info-field">Commentaires<textarea data-f="comments" rows="2"></textarea></label><button type="button" class="btn btn-primary btn-sm" data-ok>Enregistrer les coordonnées</button></div></details>'+(list.map(c=>contactCard(hid,c)).join("")||'<div class="muted">Aucune coordonnée enregistrée pour cet intervenant.</div>');
+          +'<div class="form-row"><label class="info-field">Nom<input data-f="name"></label><label class="info-field">Prénom<input data-f="firstName"></label></div><div class="form-row"><label class="info-field">Téléphone<input data-f="phone" type="tel"></label><label class="info-field">E-mail<input data-f="email" type="email"></label></div><label class="info-field">Commentaires<textarea data-f="comments" rows="2"></textarea></label><button type="button" class="btn btn-primary btn-sm" data-ok>Enregistrer les coordonnées</button></div></details>';
         box.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>{ const eb=box.querySelector('[data-editbox="'+b.dataset.edit+'"]'); if(eb) eb.classList.toggle("hidden"); }));
         box.querySelectorAll("[data-cancel]").forEach(b=>b.addEventListener("click",()=>box.querySelector('[data-editbox="'+b.dataset.cancel+'"]').classList.add("hidden")));
         box.querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>pgSaveContactEdit(b.dataset.save,box.querySelector('[data-editbox="'+b.dataset.save+'"]'))));
@@ -7048,18 +7002,15 @@ const SUPABASE_TABLE = "equicare_user_data";
       }
       window.pgAddVisitDoc=function(hid,key,vid){ openVisitModal(hid,key,vid); setTimeout(()=>{ const i=$("visit-files-input"); if(i) i.click(); },120); };
       function suiviNode(hid,key,p){
-        const box=document.createElement("div"); box.className="iv-4l"; const th=Number(state.config.visitAlertDays??15); const info=getPractitionerNextVisitInfo(p), has=p.intervalWeeks>0;
+        const box=document.createElement("div"); const th=Number(state.config.visitAlertDays??15); const info=getPractitionerNextVisitInfo(p), has=p.intervalWeeks>0;
         const booked=p.appointmentDate&&signedDaysFromToday(p.appointmentDate)>=0, rem=has&&info.daysLeft<=th&&!booked;
         const badgeClass=booked?"badge-ok":(has&&info.daysLeft<0?"badge-danger":(rem?"badge-warn":"badge-ok"));
         const badgeText=booked?"RDV réservé le "+formatDateFR(p.appointmentDate):(!has?"Intervenant ponctuel (sans fréquence)":(info.daysLeft<0?"RDV à prendre ("+Math.abs(info.daysLeft)+" j de retard)":(rem?"Prendre RDV ("+info.daysLeft+" j)":"Prochaine dans "+info.daysLeft+" j")));
-        const hname=hn(state.horses.find(x=>x.id===hid));
-        const H=escapeAttr(hid),K=escapeAttr(key);
-        const weeks=has?info.intervalWeeks:"", days=has?info.intervalWeeks*7:"";
-        box.innerHTML='<div class="iv-l2"><span class="badge '+badgeClass+'">'+badgeText+'</span><button type="button" class="btn btn-primary btn-sm" style="margin-left:auto" onclick="openVisitModal(\''+H+'\',\''+K+'\',null)">+ Ajouter une visite</button></div>'
-          +'<div class="iv-l3"><span>📅</span><input type="date" value="'+escapeHtml(p.appointmentDate||"")+'" onchange="updatePractitionerAppointment(\''+H+'\',\''+K+'\',this.value)" aria-label="Prochain rendez-vous">'
-          +((rem||p.appointmentDate)?pgGcalLink("Rendez-vous "+p.label+" ("+hname+")",p.appointmentDate||"","Rendez-vous – PONY GEST"):"")
-          +'<span class="muted">Estimé : <strong>'+(info.nextDate?formatDateFR(info.nextDate):"—")+'</strong></span></div>'
-          +'<div class="iv-l4"><span>🔁</span><span>Tous les</span><input type="number" min="1" max="104" step="1" placeholder="—" style="width:64px" value="'+weeks+'" onchange="updatePractitionerInterval(\''+H+'\',\''+K+'\',this.value)"><span>semaines</span>'+(days?'<span class="muted">(≈ '+days+' jours)</span>':'')+'</div>';
+        const hn=(state.horses.find(x=>x.id===hid)||{}).name||"";
+        box.innerHTML='<h4 class="iv-h">Suivi</h4><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="badge '+badgeClass+'">'+badgeText+'</span>'+((rem||p.appointmentDate)?pgGcalLink("Rendez-vous "+p.label+" ("+hn+")",p.appointmentDate||"","Rendez-vous – PONY GEST"):"")+'</div>'
+          +'<div class="muted">Dernière venue : <strong>'+(info.lastVisit?formatDateFR(info.lastVisit.date):"—")+'</strong> • Prochaine estimée : <strong>'+(info.nextDate?formatDateFR(info.nextDate):"—")+'</strong></div>'
+          +'<div class="form-row" style="margin-top:6px"><label class="info-field" style="min-width:150px">Fréquence (semaines, facultatif)<input type="number" min="1" max="104" step="1" placeholder="Aucune" value="'+(has?info.intervalWeeks:"")+'" onchange="updatePractitionerInterval(\''+escapeAttr(hid)+'\',\''+escapeAttr(key)+'\',this.value)"></label><label class="info-field" style="min-width:150px">Prochain RDV réservé<input type="date" value="'+escapeHtml(p.appointmentDate||"")+'" onchange="updatePractitionerAppointment(\''+escapeAttr(hid)+'\',\''+escapeAttr(key)+'\',this.value)"></label></div>'
+          +'<button type="button" class="btn btn-primary btn-sm" onclick="openVisitModal(\''+escapeAttr(hid)+'\',\''+escapeAttr(key)+'\',null)">+ Ajouter une venue</button>';
         return box;
       }
       function histNode(hid,key,p){ const box=document.createElement("div"); const visits=[...(p.visits||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||"")); box.innerHTML=visits.map(v=>visitHtml(hid,key,v)).join("")||'<div class="muted">Aucune venue enregistrée pour le moment.</div>'; return box; }
@@ -7174,8 +7125,8 @@ const SUPABASE_TABLE = "equicare_user_data";
         const visits=pgProvEntries(hid).map(([k,p])=>{ const cs=contacts.filter(c=>fw(c.type)===fw(p.label)); return '<h3>'+e(p.label)+'</h3>'+(cs.length?'<p>'+cs.map(c=>e([c.firstName,c.name].filter(Boolean).join(" "))+(c.phone?" · "+e(c.phone):"")+(c.email?" · "+e(c.email):"")).join("<br>")+'</p>':"")+'<p>Prochain rendez-vous réservé : '+fr(p.appointmentDate)+' · Fréquence : '+(p.intervalWeeks>0?p.intervalWeeks+" semaines":"ponctuel")+'</p>'+((p.visits||[]).length?'<ul>'+[...p.visits].sort((a,b)=>b.date.localeCompare(a.date)).map(v=>'<li>'+fr(v.date)+(v.provider?" — "+e(v.provider):"")+(v.details?" : "+e(v.details):"")+'</li>').join("")+'</ul>':'<p>Aucune venue enregistrée.</p>'); }).join("");
         const weights=rs.slice(0,12).map(x=>'<tr><td>'+fr(x.date)+'</td><td>'+(getEstimatedWeightRecord(x)?getEstimatedWeightRecord(x).toFixed(1)+" kg":"—")+'</td><td>'+(x.bodyConditionScore!==undefined&&x.bodyConditionScore!==null&&x.bodyConditionScore!==""?x.bodyConditionScore+"/5":"—")+'</td></tr>').join("")||'<tr><td colspan="3">Aucune pesée</td></tr>';
         const protos=(state.protocols||[]).filter(p=>p.horseId===hid).map(p=>'<h3>'+e(p.problem)+'</h3><ol>'+(p.steps||[]).map(st=>'<li>'+e(st.product||"")+(st.comments?" — "+e(st.comments):"")+'</li>').join("")+'</ol>').join("")||"<p>Aucun protocole.</p>";
-        const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche – '+e(window.hn(h))+'</title><style>@page{size:A4;margin:14mm}body{font-family:Arial,Helvetica,sans-serif;color:#1f2937;font-size:12px}h1{color:#1e3a2f;margin:0}h2{color:#1e3a2f;border-bottom:2px solid #1e3a2f;padding-bottom:3px;margin-top:18px}h3{margin:10px 0 2px}table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border:1px solid #d1d5db;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef3ef;width:34%}.head{display:flex;gap:14px;align-items:center}.head img{width:110px;height:110px;object-fit:cover;border-radius:10px}.pg{page-break-before:always}.pg img{max-width:100%}</style></head><body>'
-          +'<div class="head">'+(d.photoData?'<img src="'+d.photoData+'" alt="">':"")+'<div><h1>'+e(window.hn(h))+'</h1><div>Fiche cheval – PONY GEST – éditée le '+fr(todayISO(0))+'</div><div>Propriétaire : '+e([o.lastName,o.firstName].filter(Boolean).join(" ")||"non renseigné")+'</div><div>Affections chroniques : '+e((pgChronicOf(hid).conditions.map(id=>(PG_CHRONIC.find(x=>x[0]===id)||[id,id])[1]).concat((pgChronicOf(hid).other||"").trim()?[pgChronicOf(hid).other.trim()]:[])).join(", ")||"aucune")+'</div></div></div>'
+        const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche – '+e(h.name)+'</title><style>@page{size:A4;margin:14mm}body{font-family:Arial,Helvetica,sans-serif;color:#1f2937;font-size:12px}h1{color:#1e3a2f;margin:0}h2{color:#1e3a2f;border-bottom:2px solid #1e3a2f;padding-bottom:3px;margin-top:18px}h3{margin:10px 0 2px}table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border:1px solid #d1d5db;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef3ef;width:34%}.head{display:flex;gap:14px;align-items:center}.head img{width:110px;height:110px;object-fit:cover;border-radius:10px}.pg{page-break-before:always}.pg img{max-width:100%}</style></head><body>'
+          +'<div class="head">'+(d.photoData?'<img src="'+d.photoData+'" alt="">':"")+'<div><h1>'+e(h.name)+'</h1><div>Fiche cheval – PONY GEST – éditée le '+fr(todayISO(0))+'</div><div>Propriétaire : '+e([o.lastName,o.firstName].filter(Boolean).join(" ")||"non renseigné")+'</div><div>Affections chroniques : '+e((pgChronicOf(hid).conditions.map(id=>(PG_CHRONIC.find(x=>x[0]===id)||[id,id])[1]).concat((pgChronicOf(hid).other||"").trim()?[pgChronicOf(hid).other.trim()]:[])).join(", ")||"aucune")+'</div></div></div>'
           +'<h2>Informations générales</h2><table>'+row("Nom usuel",d.callName)+row("Race",d.breed)+row("Sexe",d.sex)+row("Date de naissance",d.birthDate?formatDateFR(d.birthDate):"")+row("Hauteur au garrot (cm)",d.heightAtWithers)+row("N° SIRE",d.sireNumber)+row("N° transpondeur",d.chipNumber)+row("Père",d.father)+row("Mère",d.mother)+'</table>'
           +'<h2>Propriétaire</h2><table>'+row("Nom",o.lastName)+row("Prénom",o.firstName)+row("Adresse",[o.address,o.postalCode,o.city].filter(Boolean).join(", "))+row("Téléphone",o.phone)+row("E-mail",o.email)+row("Commentaire",o.comment)+'</table>'
           +'<h2>Alimentation</h2><table>'+row("Poids (dernière pesée)",w?w.toFixed(1)+" kg ("+fr(rs[0].date)+")":"Aucune pesée")+row("UFC cible",tg.ok?f2(tg.value)+" UFC/j":"non calculable")+row("Apport calculé",r.total.toFixed(2)+" UFC/j")+'</table><table><tr><th></th><th>Matin</th><th>Midi</th><th>Soir</th><th>Total / jour</th></tr>'+(rationRows||'<tr><td colspan="5">Aucun aliment</td></tr>')+'</table>'
@@ -7294,7 +7245,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       +'<div class="wx-body hidden"><div id="weight-help-panel" class="item-card hidden">'+WEIGHT_HELP+'</div>'
       +'<div class="wx-grid2"><div class="info-field"><label for="weight-date" class="wx-lbl">Date</label><input id="weight-date" type="date" value="'+todayISO(0)+'"></div>'
       +'<div class="info-field"><label for="weight-height" class="wx-lbl">Hauteur au garrot (cm)</label><input id="weight-height" type="number" value="'+esc(height)+'" readonly></div>'
-      +'<div class="info-field"><span class="wx-lbl"><label for="weight-girth">P. Thor (cm)</label><button type="button" class="info-i wx-i" data-wx-target="wx-pt-note" aria-label="Périmètre thoracique : comment mesurer">i</button></span><input id="weight-girth" type="number" min="50" max="300" step=".5" placeholder="Ex. 185" oninput="updateWeightEstimatePreview()"></div>'
+      +'<div class="info-field"><span class="wx-lbl"><label for="weight-girth">Périmètre thoracique (cm)</label><button type="button" class="info-i wx-i" data-wx-target="wx-pt-note" aria-label="Comment mesurer le périmètre thoracique">i</button></span><input id="weight-girth" type="number" min="50" max="300" step=".5" placeholder="Ex. 185" oninput="updateWeightEstimatePreview()"></div>'
       +'<div class="info-field"><span class="wx-lbl"><label for="weight-nec">NEC (0 à 5)</label><button type="button" class="info-i wx-i" data-wx-target="weight-nec-help" aria-label="Comprendre la note d’état corporel">i</button></span><input id="weight-nec" type="number" min="0" max="5" step="0.25" placeholder="Ex. 3" value="'+(lastNec!==null?lastNec:'')+'"></div></div>'
       +'<div id="wx-pt-note" class="muted wx-note hidden">'+PT_NOTE+'</div>'
       +'<div id="weight-estimate-preview" class="item-card wx-prev hidden"></div>'
@@ -7374,7 +7325,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     const det=q('#horse-profile-content details[data-sec="carnet-chronic"]'); if(!det) return;
     qa("label.chk",det).forEach(l=>{ const tn=Array.from(l.childNodes).find(n=>n.nodeType===3&&/Syndrome métabolique\s*$/.test(n.nodeValue)); if(tn) tn.nodeValue=tn.nodeValue.replace(/Syndrome métabolique\s*$/,"Syndrome métabolique (SME)"); });
     const body=q(":scope > .pg-sec-body",det), note=body&&Array.from(body.querySelectorAll(".muted")).find(m=>/Coche les affections/.test(m.textContent));
-    if(note) note.remove();
+    infoize(det,note,"<b>SME</b> = syndrome métabolique équin : trouble lié à l’excès de poids et à la résistance à l’insuline, avec un risque accru de fourbure.");
     const sum=q(":scope > summary",det); if(sum&&!sum.querySelector(".wx-count-circle")){ const c=document.createElement("span"); c.className="wx-count-circle zero"; const inf=sum.querySelector(".info-i"); if(inf) inf.after(c); else insertAfterTitle(sum,c); }
     updateChronicCount();
   });
@@ -7390,7 +7341,7 @@ const SUPABASE_TABLE = "equicare_user_data";
 
   /* ===================== §4.3 Spécialités et intervenants ===================== */
   reg(function intervenants(){
-    const h=sheetHorse(); const hn=h?window.hn(h):"";
+    const h=sheetHorse(); const hn=h?h.name:"";
     qa('#horse-profile-content details[data-sec^="carnet-iv-"]').forEach(det=>{
       const body=q(":scope > .pg-sec-body",det), frag=body&&body.firstElementChild, box=frag&&frag.firstElementChild; if(!box||box.dataset.wx) return; box.dataset.wx="1";
       qa(".gcal-btn",box).forEach(g=>g.remove());
@@ -7813,7 +7764,7 @@ const SUPABASE_TABLE = "equicare_user_data";
   });
 
   /* ---------- §4 UFC / Poids ---------- */
-  const PROFILE_HELP="Le dernier poids enregistré est repris automatiquement. Ces critères servent à déterminer les besoins énergétiques et protéiques ; le niveau de travail s’apprécie sur l’ensemble de la semaine, pas sur une seule séance.";
+  const PROFILE_HELP="Le dernier poids enregistré est repris automatiquement. Ces critères servent à déterminer les besoins énergétiques et protéiques ; le niveau de travail s’apprécie sur l’ensemble de la semaine, pas sur une seule séance.<br><br>Référentiel indicatif : l’IFCE distingue notamment le travail léger (environ 1–3 h/semaine) et l’activité modérée à intense (environ 5 à 6–7 h/semaine). Les besoins dépendent aussi du format, de la race, de l’âge et du stade physiologique. La note d’état corporel aide à vérifier l’adéquation réelle de la ration.";
   const fmtN=v=>(v===null||v===undefined||v==="")?"—":String(Number(v)).replace(".",",");
   const lastWeight=hid=>{ const r=[...((state.weightRecords||{})[hid]||[])].sort((a,b)=>a.date.localeCompare(b.date)); return r.length?r[r.length-1]:null; };
 
@@ -8152,10 +8103,10 @@ const SUPABASE_TABLE = "equicare_user_data";
   }
   // 27 · thèmes de seuils
   const GR=[["🕐 Plages horaires",[["dayStartH","Début de journée (h)",10],["dayEndH","Fin de journée (h)",21]]],
-    ["❄️ Froid",[["coldT1","❄️ si ≤ (°C)",5],["coldT2","❄️❄️ si ≤ (°C)",0],["coldT3","❄️❄️❄️ si ≤ (°C)",-5]]],
-    ["🌡️ Chaleur",[["heatT1","🌡️ si ≥ (°C)",25],["heatT2","🌡️🌡️ si ≥ (°C)",30],["heatT3","🌡️🌡️🌡️ si ≥ (°C)",35]]],
-    ["🌬️ Vent",[["windG1","🌬️ si rafales ≥ (km/h)",40],["windG2","🌬️🌬️ si rafales ≥ (km/h)",60],["windG3","🌬️🌬️🌬️ si rafales ≥ (km/h)",80]]],
-    ["💧 Pluie",[["rainM1","💧 si ≥ (mm/h)",1],["rainM2","💧💧 si ≥ (mm/h)",4],["rainM3","💧💧💧 si ≥ (mm/h)",8]]]];
+    ["❄️ Froid — flocons",[["coldT1","1 flocon si ≤ (°C)",5],["coldT2","2 flocons si ≤ (°C)",0],["coldT3","3 flocons si ≤ (°C)",-5]]],
+    ["🌡️ Chaleur — thermomètres",[["heatT1","1 thermomètre si ≥ (°C)",25],["heatT2","2 thermomètres si ≥ (°C)",30],["heatT3","3 thermomètres si ≥ (°C)",35]]],
+    ["🌬️ Vent — manches à air",[["windG1","1 manche si rafales ≥ (km/h)",40],["windG2","2 manches si ≥ (km/h)",60],["windG3","3 manches si ≥ (km/h)",80]]],
+    ["💧 Pluie — gouttes",[["rainM1","1 goutte si ≥ (mm/h)",1],["rainM2","2 gouttes si ≥ (mm/h)",4],["rainM3","3 gouttes si ≥ (mm/h)",8]]]];
   function settings(){
     const host=document.querySelector("#info-alert-settings .sub-section"); if(!host||host.dataset.wx3w) return; host.dataset.wx3w="1";
     GR.forEach(([t,f])=>{ const g=document.createElement("div"); g.className="cfg-group"; g.innerHTML="<h4>"+t+"</h4>"+f.map(([k,l,d])=>'<div class="form-row"><label class="muted">'+l+' : <input type="number" data-k="'+k+'" value="'+C(k,d)+'" style="width:80px"></label></div>').join("");
@@ -8570,7 +8521,7 @@ const SHOE='<svg class="v7-shoe" viewBox="0 0 24 24" role="img" aria-label="Fer 
 /* ---------- [10/31] « Mon [spécialité] » + tête de bonhomme ---------- */
 const monLabel=t=>{ t=String(t||"").replace(/^[^\p{L}]+/u,"").replace(/^Mon\s+/i,"").trim(); return t?"Mon "+t.charAt(0).toLowerCase()+t.slice(1):""; };
 window.v7MonLabel=monLabel;
-window.v7ProvTitle=function(p){ const lab=monLabel(p&&p.label), t=String(lab||"").toLowerCase(); const ic=/v[ée]t[ée]rin/.test(t)?"💉":/ost[ée]o/.test(t)?"🦴":/mar[ée]chal|ferrant/.test(t)?"🔨":/dent/.test(t)?"🦷":/kin[ée]|physio|massage/.test(t)?"💆":/moniteur|enseignant|instructeur|coach|cavalier/.test(t)?"🏇":/comportement/.test(t)?"🧠":"🩺"; return ic+" "+lab; };
+window.v7ProvTitle=function(p){ const lab=monLabel(p&&p.label); return "👤 "+lab+(/mar[ée]chal|ferrant/i.test(lab)?" 🔨":""); };
 
 /* ---------- [8/31] Confirmation avant création d'un contact importé ---------- */
 window.v7ConfirmContact=function(info){
@@ -8746,7 +8697,7 @@ const IFCE_V7={
   };
 const f2=v=>Number(v).toFixed(2).replace(".",","), nfmt=(x,ratio)=>x===null||x===undefined?"":(ratio?Number(x).toFixed(2).replace(".",","):(Math.abs(x)>=100?String(Math.round(x)):Number(x).toFixed(1).replace(".",",")));
 const devOf=r=>{ if(r.ap===null||r.ap===undefined) return 0; let e=0; if(r.lo!==null&&r.lo!==undefined&&r.ap<r.lo) e=(r.lo-r.ap)/(r.lo||1)*100; else if(r.hi!==null&&r.hi!==undefined&&r.ap>r.hi) e=(r.ap-r.hi)/(r.hi||1)*100; return e<=1e-9?0:(e<=5?1:2); };
-const recoOf=r=>{ const g=x=>nfmt(x,r.ratio); const lo=r.lo!==null&&r.lo!==undefined, hi=r.hi!==null&&r.hi!==undefined; return lo&&hi?'<span class="v11-reco"><span>'+g(r.lo)+'</span><span>'+g(r.hi)+'</span></span>':(hi?"≤ "+g(r.hi):(lo?"≥ "+g(r.lo):"—")); };
+const recoOf=r=>{ const g=x=>nfmt(x,r.ratio); const lo=r.lo!==null&&r.lo!==undefined, hi=r.hi!==null&&r.hi!==undefined; return lo&&hi?g(r.lo)+" – "+g(r.hi):(hi?"≤ "+g(r.hi):(lo?"≥ "+g(r.lo):"—")); };
 function nameOf(r){ const u=(r.unit||"").replace(/\/j$/,""); return {n:r.label,u}; }
 function contribHtml(h,r){
   const d=state.horseProfiles[h.id]||{}, out=[];
@@ -8794,11 +8745,11 @@ function buildBilan(h,B,res){
   const rowHtml=r=>{ const nm=nameOf(r), isRatio=!!r.ratio, hasInfo=!!IFCE_V7[r.key];
     const info=hasInfo?'<button type="button" class="v7-q" data-i="'+r.key+'" aria-label="Informations : '+esc(nm.n)+'">?</button>':"";
     const clickable=isRatio||(!/^(sugar|fat|starchMeal|conc)$/.test(r.key)&&r.status!=="never");
-    const zmsg=r.zero?"Valeur non renseignée : comptée comme 0.":(r.status==="missing"?"Valeur manquante.":""); const note=""; const zi=zmsg?'<button type="button" class="v11-zi" aria-expanded="false" aria-label="Information : valeur manquante ou zéro">ℹ️</button><span class="v11-zt hidden">'+zmsg+'</span>':"";
+    const note=r.zero?'<small>ℹ️ non renseignée : comptée comme 0</small>':(r.status==="missing"?'<small>ℹ️ valeur manquante</small>':"");
     return '<tr class="dev'+devOf(r)+'" data-k="'+r.key+'"><td class="c1"><span class="nm">'+esc(nm.n)+'</span>'+info+(nm.u?'<small>'+esc(nm.u)+'</small>':"")+note+'</td>'
-      +'<td class="c2'+(clickable?" click":"")+(r.zero?" zero":"")+'">'+nfmt(r.ap,isRatio)+zi+'</td><td class="c3">'+recoOf(r)+'</td></tr><tr class="v7-info hidden" data-for="'+r.key+'"><td colspan="3"></td></tr>'; };
+      +'<td class="c2'+(clickable?" click":"")+(r.zero?" zero":"")+'">'+nfmt(r.ap,isRatio)+'</td><td class="c3">'+recoOf(r)+'</td></tr><tr class="v7-info hidden" data-for="'+r.key+'"><td colspan="3"></td></tr>'; };
   const tbl=rows=>{ const w=document.createElement("div"); w.className="v7-bilan-wrap v7-scroll-x";
-    w.innerHTML='<table class="v7-bilan"><thead><tr><th>Composant</th><th>Calcul</th><th>Reco</th></tr></thead><tbody>'+(rows.map(rowHtml).join("")||'<tr><td colspan="3" class="muted">Aucune donnée.</td></tr>')+'</tbody></table>'; return w; };
+    w.innerHTML='<table class="v7-bilan"><thead><tr><th>Composant</th><th>Calcul</th><th>Recommandation</th></tr></thead><tbody>'+(rows.map(rowHtml).join("")||'<tr><td colspan="3" class="muted">Aucune donnée.</td></tr>')+'</tbody></table>'; return w; };
   const allRows={}; raw.concat(ratios).forEach(r=>allRows[r.key]=r);
   const wire=wrap=>{
     const toggle=(key,kind)=>{ const row=wrap.querySelector('tr.v7-info[data-for="'+key+'"]'); if(!row) return; const td=row.firstElementChild; const same=!row.classList.contains("hidden")&&row.dataset.kind===kind;
@@ -8809,7 +8760,6 @@ function buildBilan(h,B,res){
       else td.innerHTML='<b>Contribution par aliment</b><br>'+contribHtml(h,byKey[key]||r);
       row.classList.remove("hidden"); };
     qa(".v7-q",wrap).forEach(b=>b.addEventListener("click",()=>toggle(b.dataset.i,"i")));
-    qa(".v11-zi",wrap).forEach(b=>b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); const tip=b.nextElementSibling; const open=tip.classList.contains("hidden"); qa(".v11-zt",wrap).forEach(x=>x.classList.add("hidden")); qa(".v11-zi",wrap).forEach(x=>x.setAttribute("aria-expanded","false")); if(open){ tip.classList.remove("hidden"); b.setAttribute("aria-expanded","true"); } }));
     qa("td.c2.click",wrap).forEach(td=>td.addEventListener("click",()=>toggle(td.closest("tr").dataset.k,"c")));
     return wrap; };
   const acc=(id,title,rows)=>{ const d=document.createElement("details"); d.className="v8-acc"; d.dataset.acc=id; d.open=!!V8ACC[id];
@@ -8826,7 +8776,7 @@ function rationUpgrade(){
   const h=(state.horses||[]).find(x=>x.id===activeInfoHorse); if(!h) return;
   const B=pgBilan(h), tgt=pgUfcTarget(h), res=calculateHorseRation(h.id);
   if(oldU){ const box=buildUfc2(h,res,tgt);
-    if(!tgt.ok&&tgt.missing&&tgt.missing.length){ const m=document.createElement("div"); m.className="v7-ufc-note v11-ufc-alert"; m.innerHTML="ℹ️ UFC cible non calculable : "+tgt.missing.map(x=>esc(x.text)).join(", "); m.title=m.textContent; box.appendChild(m); }
+    if(!tgt.ok&&tgt.missing&&tgt.missing.length){ const m=document.createElement("div"); m.className="v7-ufc-note"; m.innerHTML="ℹ️ UFC cible non calculable : "+tgt.missing.map(x=>esc(x.text)).join(", "); box.appendChild(m); }
     oldU.replaceWith(box);
     /* [7/15] l'alerte de conformité IFCE quitte le dessous des encarts et s'affiche en bas de « UFC calculée » */
     const slot=box.querySelector(".v8-ifce");
@@ -9187,8 +9137,7 @@ function paramsPass(){
   const fmt=$("profile-format"); if(!fmt) return; const card=fmt.closest(".item-card"); if(!card) return;
   let det=card.querySelector(":scope > details.v8-params");
   if(!det){ det=document.createElement("details"); det.className="v8-params"; det.open=V8.paramsOpen;
-    det.innerHTML='<summary><span>Paramètres</span><button type="button" class="info-i v11-par-i" aria-expanded="false" aria-label="Information sur les paramètres">i</button></summary><div class="v8-params-body"><div class="muted v11-par-note hidden">Référentiel indicatif : l’IFCE distingue notamment le travail léger (environ 1–3 h/semaine) et l’activité modérée à intense (environ 5 à 6–7 h/semaine). Les besoins dépendent aussi du format, de la race, de l’âge et du stade physiologique. La note d’état corporel aide à vérifier l’adéquation réelle de la ration.</div></div>';
-    det.querySelector(".v11-par-i").addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); const nt=det.querySelector(".v11-par-note"); if(!det.open){ det.open=true; V8.paramsOpen=true; nt.classList.remove("hidden"); } else nt.classList.toggle("hidden"); e.currentTarget.setAttribute("aria-expanded",String(!nt.classList.contains("hidden"))); });
+    det.innerHTML='<summary>Paramètres</summary><div class="v8-params-body"></div>';
     det.addEventListener("toggle",()=>{ V8.paramsOpen=det.open; }); card.prepend(det); }
   const body=det.querySelector(".v8-params-body");
   Array.from(card.children).forEach(c=>{ if(c!==det) body.appendChild(c); });
@@ -9196,12 +9145,7 @@ function paramsPass(){
   if(hrs&&mon&&!hrs.closest(".v8-pair")){
     const lh=hrs.closest("label"), lm=mon.closest("label"), rowM=lm.closest(".form-row");
     const setL=(l,t)=>{ const tn=Array.from(l.childNodes).find(n=>n.nodeType===3&&n.nodeValue.trim()); if(tn) tn.nodeValue=t; };
-    setL(lh,"Trav. (h/sem.)"); setL(lm,"gest / lact (mois)"); hrs.placeholder="2,5"; mon.placeholder="Si concerné";
-    if(!lm.querySelector(".v11-gl-i")){ const gi=document.createElement("button"); gi.type="button"; gi.className="info-i v11-gl-i"; gi.textContent="i"; gi.setAttribute("aria-label","Information sur gest / lact (mois)"); gi.setAttribute("aria-expanded","false");
-      const gn=document.createElement("span"); gn.className="muted v11-gl-note hidden"; gn.textContent="mois de gestation ou lactation si concerné";
-      gi.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); const o=gn.classList.toggle("hidden")===false; gi.setAttribute("aria-expanded",String(o)); });
-      const tn=Array.from(lm.childNodes).find(n=>n.nodeType===3&&n.nodeValue.trim()); const lab=document.createElement("span"); lab.className="v11-gl-lab";
-      if(tn){ tn.replaceWith(lab); lab.appendChild(tn); } lab.appendChild(gi); lab.after(gn); }
+    setL(lh,"Trav. (h/sem.)"); setL(lm,"Gest./Lact. (mois)"); hrs.placeholder="2,5"; mon.placeholder="Si concerné";
     const pair=document.createElement("div"); pair.className="v8-pair"; pair.append(lh,lm);
     (rowM||lm.parentNode).after(pair);
   }
@@ -9234,15 +9178,17 @@ function chartHtml(recs){
   const wT=22,wB=158,nT=200,nB=272;
   const kmin=Math.min(...pts.map(p=>p.kg)), kmax=Math.max(...pts.map(p=>p.kg)), pad=Math.max(10,(kmax-kmin)*.25);
   const lo=Math.floor((kmin-pad)/10)*10, hi=Math.ceil((kmax+pad)/10)*10, yW=v=>wB-(v-lo)/(hi-lo||1)*(wB-wT);
-  const necs=pts.filter(p=>p.nec!==null).map(p=>p.nec), nlo=0, nhi=5, yN=v=>nB-(v-nlo)/((nhi-nlo)||1)*(nB-nT);
+  const necs=pts.filter(p=>p.nec!==null).map(p=>p.nec), nlo=necs.length?Math.max(0,Math.floor(Math.min(...necs)-.5)):0, nhi=necs.length?Math.min(5,Math.ceil(Math.max(...necs)+.5)):5, yN=v=>nB-(v-nlo)/((nhi-nlo)||1)*(nB-nT);
   let g='';
   [0,1,2].forEach(i=>{ const v=hi-(hi-lo)*i/2, y=yW(v); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#ddd6ca" stroke-dasharray="3 3"/><text x="'+(L-5)+'" y="'+(y+3.5)+'" text-anchor="end" font-size="10" fill="#5d6860">'+Math.round(v).toLocaleString("fr-FR")+' kg</text>'; });
-  
-  g+='<text x="'+L+'" y="14" font-size="10" font-weight="700" fill="#2f6b4a">Poids (kg)</text><text x="'+L+'" y="'+(nT-12)+'" font-size="10" font-weight="700" fill="#b45309">NEC</text>';
-  const step=n>7?2:1, bw=Math.max(8,Math.min(30,(n===1?60:pw/n)*.6));
+  [0,1].forEach(i=>{ const v=nhi-(nhi-nlo)*i, y=yN(v); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#ddd6ca" stroke-dasharray="3 3"/><text x="'+(L-5)+'" y="'+(y+3.5)+'" text-anchor="end" font-size="10" fill="#9a5a14">'+fN(v)+'</text>'; });
+  g+='<text x="'+L+'" y="14" font-size="10" font-weight="700" fill="#2f6b4a">Poids (kg)</text><text x="'+L+'" y="'+(nT-12)+'" font-size="10" font-weight="700" fill="#b45309">NEC (0 à 5)</text>';
+  const wl=pts.map((p,i)=>(i?"L":"M")+x(i).toFixed(1)+","+yW(p.kg).toFixed(1)).join(" ");
+  g+='<path d="'+wl+'" fill="none" stroke="#2f6b4a" stroke-width="2.4" stroke-linejoin="round"/>';
+  const step=n>7?2:1;
   pts.forEach((p,i)=>{ const cx=x(i), cy=yW(p.kg); const tip=formatDateFR(p.d)+" : "+fKg(p.kg)+(p.nec!==null?" · NEC "+fN(p.nec):"");
-    g+='<rect x="'+(cx-bw/2).toFixed(1)+'" y="'+cy.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(1,wB-cy).toFixed(1)+'" rx="3" fill="#2f6b4a" opacity=".88"><title>'+tip+'</title></rect>';
-    if(i%step===0||i===n-1) g+='<text x="'+cx+'" y="'+(cy-6)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="#245a3c">'+fKg(p.kg)+'</text>'; });
+    g+='<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="#2f6b4a"><title>'+tip+'</title></circle>';
+    if(i%step===0||i===n-1) g+='<text x="'+cx+'" y="'+(cy-9)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="#245a3c">'+fKg(p.kg)+'</text>'; });
   const np=pts.map((p,i)=>({i,p})).filter(o=>o.p.nec!==null);
   if(np.length){ g+='<path d="'+np.map((o,j)=>(j?"L":"M")+x(o.i).toFixed(1)+","+yN(o.p.nec).toFixed(1)).join(" ")+'" fill="none" stroke="#b45309" stroke-width="2.2" stroke-dasharray="5 3" stroke-linejoin="round"/>';
     np.forEach(o=>{ const cx=x(o.i), cy=yN(o.p.nec); g+='<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="#b45309"><title>'+formatDateFR(o.p.d)+' : NEC '+fN(o.p.nec)+'</title></circle><text x="'+cx+'" y="'+(cy-9)+'" text-anchor="middle" font-size="10" font-weight="700" fill="#8a4208">'+fN(o.p.nec)+'</text>'; }); }
@@ -9250,7 +9196,7 @@ function chartHtml(recs){
   const yr=pts.length>1&&pts[0].d.slice(0,4)!==pts[n-1].d.slice(0,4);
   pts.forEach((p,i)=>{ if(i%step&&i!==n-1) return; g+='<text x="'+x(i)+'" y="'+(nB+20)+'" text-anchor="middle" font-size="9.5" fill="#5d6860">'+formatDateFR(p.d).slice(0,yr?10:5)+'</text>'; });
   return '<svg class="v8-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Évolution du poids en kg et de la note d’état corporel">'+g+'</svg>'
-    +'<div class="v8-legend"><span><i style="background:#2f6b4a"></i>Poids estimé (kg)</span><span><i style="background:#b45309"></i>NEC</span></div>';
+    +'<div class="v8-legend"><span><i style="background:#2f6b4a"></i>Poids estimé (kg)</span><span><i style="background:#b45309"></i>NEC (sans unité)</span></div>';
 }
 function histRows(recs){
   const rs=[...recs].sort((a,b)=>b.date.localeCompare(a.date));
@@ -9276,13 +9222,13 @@ renderWeight=function(){
       +'<div class="v8-wbar"><span data-wx-toggle><button type="button" class="v8-abtn primary" id="v8-new-btn" aria-expanded="false">＋ Nouvelle pesée</button></span>'
       +'<button type="button" class="v8-abtn" id="v8-hist-btn" aria-expanded="'+V8.hist+'">Historique ('+recs.length+') ›</button></div>'
       +'<div class="wx-body hidden" style="padding:0">'
-        +'<div class="item-card"><div class="form-row v11-wtitle" style="align-items:center;flex-wrap:nowrap;gap:8px"><strong id="v8-form-title" style="flex:1;white-space:nowrap">Nouvelle pesée</strong><label for="weight-photo-input" class="wx-cam" title="Ajouter une photo de la pesée" aria-label="Ajouter une photo">📷</label><button type="button" class="info-i wx-help" aria-label="Aide : comment mesurer" onclick="toggleWeightHelp()">?</button></div>'
+        +'<div class="item-card"><div class="form-row" style="align-items:center"><strong id="v8-form-title" style="flex:1">Nouvelle pesée</strong><label for="weight-photo-input" class="wx-cam" title="Ajouter une photo de la pesée" aria-label="Ajouter une photo">📷</label><button type="button" class="info-i wx-help" aria-label="Aide : comment mesurer" onclick="toggleWeightHelp()">?</button></div>'
         +'<div id="weight-help-panel" class="item-card hidden">'+V8.cache.help+'</div>'
         +'<div class="wx-grid2"><div class="info-field"><label for="weight-date" class="wx-lbl">Date</label><input id="weight-date" type="date" value="'+todayISO(0)+'"></div>'
         +'<div class="info-field"><label for="weight-height" class="wx-lbl">Hauteur au garrot (cm)</label><input id="weight-height" type="number" value="'+esc(height)+'" readonly></div>'
-        +'<div class="info-field"><span class="wx-lbl"><label for="weight-girth">P. Thor (cm)</label><button type="button" class="info-i wx-i" data-wx-target="wx-pt-note" aria-label="Périmètre thoracique : comment mesurer">i</button></span><input id="weight-girth" type="number" min="50" max="300" step=".5" placeholder="Ex. 185" oninput="updateWeightEstimatePreview()"></div>'
+        +'<div class="info-field"><span class="wx-lbl"><label for="weight-girth">Périmètre thoracique (cm)</label><button type="button" class="info-i wx-i" data-wx-target="wx-pt-note" aria-label="Comment mesurer le périmètre thoracique">i</button></span><input id="weight-girth" type="number" min="50" max="300" step=".5" placeholder="Ex. 185" oninput="updateWeightEstimatePreview()"></div>'
         +'<div class="info-field"><span class="wx-lbl"><label for="weight-nec">NEC (0 à 5)</label><button type="button" class="info-i wx-i" data-wx-target="weight-nec-help" aria-label="Comprendre la note d’état corporel">i</button></span><input id="weight-nec" type="number" min="0" max="5" step=".25" placeholder="Ex. 3" value="'+(lastNec!==null?lastNec:'')+'"></div></div>'
-        +'<div id="wx-pt-note" class="muted wx-note hidden"><strong>Périmètre thoracique</strong> — '+esc(String(V8.cache.pt).replace(/^P[ée]rim[èe]tre thoracique\s*:\s*/i,""))+'</div>'
+        +'<div id="wx-pt-note" class="muted wx-note hidden">'+esc(V8.cache.pt)+'</div>'
         +'<div id="weight-nec-help" class="item-card hidden">'+V8.cache.nec+'</div>'
         +'<div id="weight-estimate-preview" class="item-card wx-prev hidden"></div>'
         +'<div class="info-field" style="margin-bottom:8px"><label for="weight-note" class="wx-lbl">Commentaire (facultatif)</label><input id="weight-note" placeholder="Ex. mesure du matin…"></div>'
@@ -9323,257 +9269,6 @@ addWeightRecord=async function(){
 let tm=null;
 const run=()=>{ safe("3/15",cleanInfoIcons); safe("6/15",sireIcon); safe("10/15",paramsPass); safe("11/15",suiviPass); };
 new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(run,140); }).observe(document.body,{childList:true,subtree:true}); run();
-})();
-</script>
-<script>
-/* ===== PonyGest v10 — Stock : fournisseurs, caddie « À racheter » (Point 14), assistant ration (Point 15) ===== */
-(function(){
-  const $=id=>document.getElementById(id), E=s=>escapeHtml(String(s==null?"":s)), A=s=>escapeAttr(String(s==null?"":s));
-  const DEF=["Coopérative Kramer","Équitation","Agradi","Decathlon"];
-  function sup(){ state.suppliers=Array.isArray(state.suppliers)?state.suppliers:[]; if(!state.suppliers.length){ state.suppliers=DEF.map((n,i)=>({id:"sup-"+i,name:n})); } return state.suppliers; }
-  function supName(id){ const s=sup().find(x=>x.id===id); return s?s.name:""; }
-  function find(kind,id){ return kind==="food"?(state.foods||[]).find(x=>x.id===id):(state.pharmacy||[]).find(x=>x.id===id); }
-  function unitOf(kind,it){ return kind==="pharma"?"":(it.unit==="L"?"L":(it.unit==="round"?"round":"sac")); }
-  function pending(){ const out=[]; (state.foods||[]).forEach(f=>{ if(f.restock&&f.restock.need) out.push({kind:"food",it:f}); }); (state.pharmacy||[]).forEach(p=>{ if(p.restock&&p.restock.need) out.push({kind:"pharma",it:p}); }); return out; }
-  function modal(html){ closeModal(); const o=document.createElement("div"); o.id="v10-modal"; o.className="v10-ov"; o.innerHTML='<div class="v10-box">'+html+'</div>'; o.addEventListener("click",e=>{ if(e.target===o) closeModal(); }); document.body.appendChild(o); return o; }
-  function closeModal(){ const m=$("v10-modal"); if(m) m.remove(); }
-  /* panneau rapide sur un élément */
-  function openCart(kind,id){
-    const it=find(kind,id); if(!it) return; it.restock=it.restock||{}; it.supplierIds=Array.isArray(it.supplierIds)?it.supplierIds:[];
-    const all=sup(); const pre=it.restock.supplier||it.lastSupplier||it.supplierIds[0]||"";
-    const o=modal('<h3 style="margin:0 0 8px">🛒 '+E(it.name)+'</h3>'
-      +'<label class="v10-row"><input type="checkbox" id="v10-need"'+(it.restock.need?" checked":"")+'> À racheter</label>'
-      +'<label class="info-field">Quantité à racheter'+(unitOf(kind,it)?" ("+unitOf(kind,it)+"(s))":"")+'<input id="v10-qty" type="number" min="1" step="1" value="'+A(it.restock.qty||1)+'"></label>'
-      +'<label class="info-field">Fournisseur<select id="v10-sup"><option value="">— Choisir —</option>'+all.map(s=>'<option value="'+A(s.id)+'"'+(s.id===pre?" selected":"")+'>'+E(s.name)+'</option>').join("")+'</select></label>'
-      +'<details class="v10-det"><summary>Lieux d’achat de cet élément</summary><div id="v10-assoc">'+all.map(s=>'<label class="v10-row"><input type="checkbox" data-s="'+A(s.id)+'"'+(it.supplierIds.includes(s.id)?" checked":"")+'> '+E(s.name)+'</label>').join("")
-      +'</div><div class="form-row"><input id="v10-newsup" placeholder="Nouveau fournisseur" style="flex:1"><button type="button" class="btn btn-outline btn-sm" id="v10-addsup">Ajouter</button></div></details>'
-      +'<div class="form-row" style="margin-top:8px"><button type="button" class="btn btn-primary btn-sm" id="v10-ok">Enregistrer</button><button type="button" class="btn btn-outline btn-sm" id="v10-cancel">Annuler</button></div>');
-    o.querySelector("#v10-cancel").onclick=closeModal;
-    o.querySelector("#v10-addsup").onclick=()=>{ const v=(o.querySelector("#v10-newsup").value||"").trim(); if(!v) return; if(!sup().some(s=>s.name.toLowerCase()===v.toLowerCase())) sup().push({id:"sup-"+Date.now(),name:v}); saveState(); it.restock.supplier=o.querySelector("#v10-sup").value; openCart(kind,id); };
-    o.querySelector("#v10-ok").onclick=()=>{
-      const need=o.querySelector("#v10-need").checked, qty=Math.max(1,parseInt(o.querySelector("#v10-qty").value,10)||1), s=o.querySelector("#v10-sup").value;
-      it.supplierIds=[...o.querySelectorAll("#v10-assoc input:checked")].map(x=>x.dataset.s); if(s&&!it.supplierIds.includes(s)) it.supplierIds.push(s);
-      it.restock={need,qty,supplier:s}; if(s) it.lastSupplier=s;
-      saveState(); closeModal(); const _k=$("v10-restock"); if(_k) _k.dataset.k=""; decorate(); badge(); if(typeof equicareToast==="function") equicareToast(need?"Ajouté à la liste de courses.":"Retiré de la liste de courses.");
-    };
-  }
-  /* caddie global : liste de courses par fournisseur */
-  function openShopping(){
-    const list=pending(); const groups={}; list.forEach(x=>{ const n=supName(x.it.restock.supplier)||"Sans fournisseur"; (groups[n]=groups[n]||[]).push(x); });
-    const html='<h3 style="margin:0 0 8px">🛒 Liste de courses</h3>'+(list.length?Object.keys(groups).sort((a,b)=>a.localeCompare(b,"fr")).map(n=>'<div class="v10-grp"><b>'+E(n)+'</b>'+groups[n].map(x=>'<label class="v10-row"><input type="checkbox" data-k="'+x.kind+'" data-i="'+A(x.it.id)+'"> <span>'+E(x.it.name)+' — '+(x.it.restock.qty||1)+' '+E(unitOf(x.kind,x.it)||"u.")+'</span></label>').join("")+'</div>').join(""):'<div class="muted">Rien à racheter pour le moment.</div>')
-      +'<div class="muted" style="margin-top:6px">Coche un article pour le retirer de la liste (acheté).</div><div class="form-row" style="margin-top:8px"><button type="button" class="btn btn-outline btn-sm" id="v10-close">Fermer</button></div>';
-    const o=modal(html); o.querySelector("#v10-close").onclick=closeModal;
-    o.querySelectorAll("input[data-i]").forEach(c=>c.addEventListener("change",()=>{ const it=find(c.dataset.k,c.dataset.i); if(it&&it.restock){ it.restock.need=false; saveState(); badge(); decorate(); c.closest("label").style.opacity=".4"; c.closest("label").style.textDecoration="line-through"; } }));
-  }
-  function badge(){ const n=pending().length; const btn=$("btn-shopping-list"); if(btn){ let b=btn.querySelector(".v10-badge"); if(!b){ b=document.createElement("span"); b.className="v10-badge"; btn.appendChild(b); } b.textContent=n; b.style.display=n?"inline-flex":"none"; } }
-  function restockPanel(){
-    const panel=$("v7-shopping-panel"); if(!panel) return; let box=$("v10-restock"); const list=pending();
-    if(!box){ box=document.createElement("div"); box.id="v10-restock"; const t=panel.querySelector(".sub-section-title"); (t?t:panel).insertAdjacentElement(t?"afterend":"afterbegin",box); box.addEventListener("change",e=>{ const c=e.target.closest("input[data-i]"); if(!c) return; const it=find(c.dataset.k,c.dataset.i); if(it&&it.restock){ it.restock.need=false; saveState(); badge(); decorate(); } }); }
-    const groups={}; list.forEach(x=>{ const n=supName(x.it.restock.supplier)||"Sans fournisseur"; (groups[n]=groups[n]||[]).push(x); });
-    const key=JSON.stringify(list.map(x=>[x.it.id,x.it.restock.qty,x.it.restock.supplier])); if(box.dataset.k===key) return; box.dataset.k=key;
-    box.innerHTML='<div class="sub-section"><h3>À racheter (aliments et pharmacie)</h3>'+(list.length?Object.keys(groups).sort((a,b)=>a.localeCompare(b,"fr")).map(n=>'<div class="v10-grp"><b>'+E(n)+'</b>'+groups[n].map(x=>'<label class="v10-row"><input type="checkbox" data-k="'+x.kind+'" data-i="'+A(x.it.id)+'"> <span>'+E(x.it.name)+' — '+(x.it.restock.qty||1)+' '+E(unitOf(x.kind,x.it)||"u.")+'</span></label>').join("")+'</div>').join(""):'<div class="muted">Rien à racheter. Utilise le 🛒 d’un aliment ou d’un produit.</div>')+'<div class="muted">Coche un article quand il est acheté.</div></div>';
-  }
-  function decorate(){
-    restockPanel(); badge();
-    document.querySelectorAll('[id^="food-card-"],[id^="pharma-card-"]').forEach(card=>{
-      const isFood=card.id.startsWith("food-card-"), id=card.id.replace(isFood?"food-card-":"pharma-card-",""); let nm=card.querySelector(".item-name");
-      if(isFood){ const nav=card.previousElementSibling; if(!nav||!nav.classList.contains("food-nav-btn")) return; let sp=nav.querySelector(".v10-nav-cart"); const it0=find("food",id), on0=!!(it0&&it0.restock&&it0.restock.need);
-        if(!sp){ sp=document.createElement("span"); sp.className="v10-nav-cart"; sp.setAttribute("role","button"); sp.setAttribute("aria-label","À racheter"); sp.onclick=ev=>{ ev.preventDefault(); ev.stopPropagation(); openCart("food",id); }; const ref=[...nav.children].find(c=>/ℹ️/.test(c.textContent)||c.textContent.trim()==="✎"); nav.insertBefore(sp,ref||null); }
-        sp.textContent="🛒"; sp.classList.toggle("on",on0); sp.title=on0?"À racheter : "+(it0.restock.qty||1)+(supName(it0.restock.supplier)?" · "+supName(it0.restock.supplier):""):"Ajouter à la liste de courses"; return; }
-      if(!nm) return;
-      let btn=card.querySelector(".v10-cart"); const it=find(isFood?"food":"pharma",id), on=!!(it&&it.restock&&it.restock.need);
-      if(!btn){ btn=document.createElement("button"); btn.type="button"; btn.className="v10-cart"; btn.setAttribute("aria-label","À racheter"); btn.onclick=ev=>{ ev.preventDefault(); ev.stopPropagation(); openCart(isFood?"food":"pharma",id); }; nm.insertAdjacentElement("afterend",btn); }
-      btn.textContent="🛒"; btn.classList.toggle("on",on); btn.title=on?"À racheter : "+(it.restock.qty||1)+(supName(it.restock.supplier)?" · "+supName(it.restock.supplier):""):"Ajouter à la liste de courses";
-    });
-  }
-  /* Point 15 : « Comment améliorer ma ration ? » sous l'UFC */
-  function rationBtn(){
-    const host=$("horse-ration-summary"); if(!host||host.querySelector("#v10-ration-ai")) return;
-    const stats=host.querySelector(".stats-grid"); if(!stats) return;
-    const b=document.createElement("button"); b.type="button"; b.id="v10-ration-ai"; b.className="btn btn-primary"; b.style.cssText="width:100%;margin-top:8px"; b.textContent="✨ Comment améliorer ma ration ?";
-    const out=document.createElement("div"); out.id="v10-ration-out"; out.className="v7-ai-out"; out.hidden=true; out.style.whiteSpace="pre-wrap";
-    stats.insertAdjacentElement("afterend",out); stats.insertAdjacentElement("afterend",b);
-    b.onclick=async()=>{
-      out.hidden=false; out.textContent="Analyse de la ration selon les normes IFCE…"; const hid=(typeof activeInfoHorse!=="undefined"?activeInfoHorse:null);
-      const horse=(state.horses||[]).find(h=>h.id===hid), prof=(state.horseProfiles||{})[hid]||{}, res=(typeof calculateHorseRation==="function")?calculateHorseRation(hid):null;
-      const payload={task:"ration_advice",norms:"IFCE / INRAE",horse:{name:horse?hn(horse):"",profile:{weight:prof.weight,breed:prof.breed,birthDate:prof.birthDate,targetUfcPerDay:prof.targetUfcPerDay},ration:prof.ration||[],computed:res&&{total:res.total,details:res.details}}};
-      try{ if(typeof EQUICARE_AI_ENDPOINT!=="undefined"&&EQUICARE_AI_ENDPOINT){ const r=await fetch(EQUICARE_AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}); if(r.ok){ const ct=r.headers.get("content-type")||""; out.textContent=String(ct.includes("json")?((await r.json()).summary||"Aucune réponse."):await r.text()); return; } } }catch(e){}
-      const t=Number(prof.targetUfcPerDay)||0, tot=res?res.total:0, lines=(prof.ration||[]).length, miss=res?(res.details||[]).filter(x=>x.missing).map(x=>x.name):[]; const adv=[];
-      if(!lines) adv.push("• Aucune ration saisie : renseigne les aliments et quantités quotidiennes pour obtenir une analyse.");
-      if(miss.length) adv.push("• Compléter les valeurs nutritionnelles de : "+miss.join(", ")+" (nécessaire au calcul).");
-      if(t>0&&tot>0){ const p=(tot-t)/t*100; adv.push(Math.abs(p)<=5?"• Apport énergétique conforme à l’objectif IFCE (±5 %).":(p<0?"• Apport énergétique inférieur de "+Math.abs(p).toFixed(0)+" % à l’objectif : augmenter le fourrage en priorité (norme IFCE : fourrage à volonté, au moins 1,5 % du poids vif en MS), puis ajuster le concentré.":"• Apport énergétique supérieur de "+p.toFixed(0)+" % à l’objectif : réduire le concentré et vérifier le risque de surpoids.")); }
-      else if(!t) adv.push("• Renseigne l’objectif UFC/j (calcul IFCE selon poids, activité et état physiologique).");
-      adv.push("• Fractionner la distribution en au moins 2 à 3 repas et privilégier le fourrage avant le concentré.","• Vérifier l’apport en sel et en minéraux (complément minéral adapté à la ration) et l’accès permanent à l’eau.");
-      out.textContent=adv.join("\n")+"\n\n(Conseils généraux : service IA non connecté. Consulte un vétérinaire ou un nutritionniste équin pour un plan personnalisé.)";
-    };
-  }
-  let tm=null; const run=()=>{ if(tm) return; tm=setTimeout(()=>{ tm=null; try{ sup(); decorate(); rationBtn(); }catch(e){ console.error(e); } },300); };
-  new MutationObserver(run).observe(document.body,{childList:true,subtree:true}); run();
-})();
-
-/* unités dynamiques du formulaire d'aliment (Point 13) */
-(function(){ function u(){ const sel=document.getElementById("new-food-unit"); if(!sel) return; const v=sel.value, nb=document.getElementById("v10-u-nb"), q=document.getElementById("v10-u-q"); if(nb) nb.textContent=v==="L"?"bidons":(v==="round"?"rounds":"sacs"); if(q) q.textContent=v==="L"?"L":(v==="round"?"rounds":"kg"); } document.addEventListener("change",e=>{ if(e.target&&e.target.id==="new-food-unit") u(); }); setTimeout(u,500); })();
-</script>
-<script>
-/* ===== PonyGest v10 — Point 22 : bouton météo (☀️) + panneau dépliable 2x2 ===== */
-(function(){
-  const $=id=>document.getElementById(id), C=(k,d)=>{ const v=state.config&&state.config[k]; return (v===undefined||v===null||isNaN(v))?d:Number(v); };
-  const lv=(v,a,b,c,dir)=>dir>0?(v>=c?3:v>=b?2:v>=a?1:0):(v<=c?3:v<=b?2:v<=a?1:0);
-  function icons(t,g,r){
-    const out=[]; const cold=lv(t,C("coldT1",5),C("coldT2",0),C("coldT3",-5),-1), heat=lv(t,C("heatT1",25),C("heatT2",30),C("heatT3",35),1), wind=lv(g,C("windG1",40),C("windG2",60),C("windG3",80),1), rain=lv(r,C("rainM1",1),C("rainM2",4),C("rainM3",8),1);
-    if(cold) out.push("❄️".repeat(cold)); if(heat) out.push("🌡️".repeat(heat)); if(wind) out.push("🌬️".repeat(wind)); if(rain) out.push("💧".repeat(rain));
-    return out.join(" ")||"✓";
-  }
-  function hours(){ const h=weatherData&&weatherData.hourly; if(!h||!h.time) return []; return h.time.map((t,i)=>({d:new Date(t),t:Number(h.temperature_2m[i]),g:Number(h.wind_gusts_10m?h.wind_gusts_10m[i]:0)||0,r:Number(h.precipitation[i])||0})); }
-  const f1=x=>Math.round(x*10)/10, hh=d=>String(d.getHours()).padStart(2,"0")+"h", dayLbl=d=>d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"});
-  function slot(kind){
-    const H=hours(), now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-    if(kind==="now") return H.filter(x=>x.d>=new Date(now.getTime()-3600e3)).slice(0,12);
-    const base=new Date(today); 
-    if(kind==="morning"){ let s=new Date(base.getTime()+6*3600e3), e=new Date(base.getTime()+10*3600e3); if(now>e){ s=new Date(s.getTime()+864e5); e=new Date(e.getTime()+864e5); } return H.filter(x=>x.d>=s&&x.d<=e); }
-    if(kind==="night"){ let s=new Date(base.getTime()+21*3600e3); if(now.getHours()<6) s=new Date(s.getTime()-864e5); const e=new Date(s.getTime()+9*3600e3); return H.filter(x=>x.d>=s&&x.d<=e); }
-    return H;
-  }
-  function sum(arr){ if(!arr.length) return null; return {tmin:Math.min(...arr.map(x=>x.t)),tmax:Math.max(...arr.map(x=>x.t)),g:Math.max(...arr.map(x=>x.g)),r:Math.max(...arr.map(x=>x.r))}; }
-  function tile(id,title,body,ic){ return '<button type="button" class="v10-tile" data-k="'+id+'"><div class="v10-tt">'+title+'</div><div class="v10-tv">'+body+'</div><div class="v10-ti">'+ic+'</div></button>'; }
-  function build(){
-    const wrap=$("v10-wxbody"); if(!wrap) return;
-    if(!weatherData){ wrap.innerHTML='<div class="muted">Chargement de la météo…</div>'; return; }
-    const cur=weatherData.current||{}, now=sum(slot("now")), mo=sum(slot("morning")), ni=sum(slot("night")), dl=weatherData.daily||{};
-    const n7=(dl.time||[]).length;
-    wrap.innerHTML='<div class="v10-grid">'
-      +tile("now","Actuel",f1(Number(cur.temperature_2m))+" °C",icons(Number(cur.temperature_2m),Number(cur.wind_gusts_10m)||0,Number(cur.precipitation)||0))
-      +tile("morning","Matin (6h–10h)",mo?f1(mo.tmin)+" °C":"—",mo?icons(mo.tmin,mo.g,mo.r):"")
-      +tile("night","Nuit (21h–6h)",ni?f1(ni.tmin)+" °C":"—",ni?icons(ni.tmin,ni.g,ni.r):"")
-      +tile("week","Prévisions 7 jours",n7?f1(Math.min(...dl.temperature_2m_min))+"° / "+f1(Math.max(...dl.temperature_2m_max))+"°":"—",n7?icons(Math.min(...dl.temperature_2m_min),Math.max(...dl.wind_gusts_10m_max||[0]),Math.max(...(dl.precipitation_sum||[0]))/8):"")
-      +'</div><div id="v10-wxdetail"></div>';
-    wrap.querySelectorAll(".v10-tile").forEach(b=>b.onclick=()=>detail(b.dataset.k));
-  }
-  function rows(list){ return '<table class="v7-dt"><thead><tr><th>Heure</th><th>Temp.</th><th>Rafales</th><th>Pluie</th><th></th></tr></thead><tbody>'+list.map(x=>'<tr><td>'+hh(x.d)+'</td><td>'+f1(x.t)+' °C</td><td>'+Math.round(x.g)+' km/h</td><td>'+f1(x.r)+' mm</td><td>'+icons(x.t,x.g,x.r)+'</td></tr>').join("")+'</tbody></table>'; }
-  function detail(k,dayIdx){
-    const box=$("v10-wxdetail"); if(!box) return; let html="";
-    if(k==="week"){
-      const dl=weatherData.daily||{}, H=hours();
-      if(dayIdx!==undefined){ const day=dl.time[dayIdx]; html='<button type="button" class="v10-back" data-back>‹ 7 jours</button><h4>'+dayLbl(new Date(day+"T12:00:00"))+' — heure par heure</h4>'+rows(H.filter(x=>x.d.getFullYear()+"-"+String(x.d.getMonth()+1).padStart(2,"0")+"-"+String(x.d.getDate()).padStart(2,"0")===day)); }
-      else html='<h4>Prévisions 7 jours</h4><table class="v7-dt"><tbody>'+(dl.time||[]).map((d,i)=>'<tr data-day="'+i+'" tabindex="0"><td>'+dayLbl(new Date(d+"T12:00:00"))+'</td><td>'+f1(dl.temperature_2m_min[i])+"° / "+f1(dl.temperature_2m_max[i])+'°</td><td>'+icons(dl.temperature_2m_min[i],(dl.wind_gusts_10m_max||[])[i]||0,((dl.precipitation_sum||[])[i]||0)/8)+'</td><td class="go">›</td></tr>').join("")+'</tbody></table><div class="muted">Touche un jour pour le détail heure par heure.</div>';
-    } else html='<h4>'+({now:"Actuel — prochaines heures",morning:"Matin — heure par heure",night:"Nuit — heure par heure"})[k]+'</h4>'+rows(slot(k));
-    box.innerHTML=html; box.querySelectorAll("[data-day]").forEach(tr=>tr.onclick=()=>detail("week",Number(tr.dataset.day))); const bk=box.querySelector("[data-back]"); if(bk) bk.onclick=()=>detail("week");
-  }
-  async function refresh(){ try{ if(typeof fetchWeather==="function") await fetchWeather(); }catch(e){} build(); }
-  function init(){
-    const wc=$("weather-card"); if(!wc||$("v10-wxbtn")) return;
-    const hd=wc.querySelector(".card-header"); if(!hd) return;
-    const b=document.createElement("button"); b.type="button"; b.id="v10-wxbtn"; b.className="v10-sun"; b.setAttribute("aria-label","Météo"); b.textContent="☀️"; hd.appendChild(b);
-    const w=document.createElement("div"); w.id="v10-wxwrap"; w.className="hidden"; w.innerHTML='<div id="v10-wxbody"></div>'; wc.appendChild(w);
-    b.onclick=()=>{ w.classList.toggle("hidden"); if(!w.classList.contains("hidden")) refresh(); };
-  }
-  document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest(".nav-btn")) setTimeout(()=>{ init(); refresh(); },250); });
-  setInterval(init,1500); init(); setTimeout(refresh,1500);
-})();
-</script>
-<script>
-/* ===== PonyGest v10 — Point 25 : « Structure » aux couleurs de la fiche d'identité (sections dépliables) ===== */
-(function(){
-  const _rs=renderStructure;
-  renderStructure=function(){
-    _rs.apply(this,arguments);
-    try{
-      const host=document.getElementById("structure-content"); if(!host) return;
-      const card=host.querySelector(":scope > .card"); if(!card||card.dataset.v10) return; card.dataset.v10="1";
-      const mk=(title,nodes,nested)=>{ const d=document.createElement("details"); d.className="pg-sec"+(nested?" pg-nested":""); d.open=!nested; const s=document.createElement("summary"); s.textContent=title; d.appendChild(s); const b=document.createElement("div"); b.className="pg-sec-body"; nodes.forEach(n=>b.appendChild(n)); d.appendChild(b); return d; };
-      const subs=[...card.querySelectorAll(":scope > .sub-section")], save=card.querySelector(":scope > .form-row");
-      const children=subs.map(sub=>{ const h=sub.querySelector(":scope > .sub-section-title"); const t=h?h.textContent:"Section"; if(h) h.remove(); const icon=/identit|local/i.test(t)?"📍 ":/h[ée]berg|liti/i.test(t)?"🛏️ ":/eau/i.test(t)?"💧 ":""; const items=[...sub.children]; return mk(icon+t,items,true); });
-      const top=mk("🏡 Fiche descriptive de la structure",[...children],false);
-      const body=top.querySelector(".pg-sec-body"); if(save) body.appendChild(save);
-      host.innerHTML=""; host.appendChild(top);
-      host.querySelectorAll(".item-card").forEach(c=>{ c.style.margin="4px 0"; });
-    }catch(e){ console.error("structure v10",e); }
-  };
-})();
-</script>
-<script>
-/* ===== PonyGest v10 — Points 10, 11, 12 : fiche Aliment compacte (post-traitement idempotent) ===== */
-(function(){
-  const E=s=>escapeHtml(String(s==null?"":s));
-  const eur=v=>(Math.round(v*100)/100).toFixed(2).replace(".",",")+" €";
-  function food(card){ return (state.foods||[]).find(x=>"food-card-"+x.id===card.id); }
-  function hide(el){ if(el) el.classList.add("v10-hide"); }
-  function fix(card){
-    const f=food(card); if(!f) return;
-    /* --- Point 10 : consommation de référence sur une ligne --- */
-    const ref=card.querySelector(":scope > .ref-row");
-    if(ref){ const sp=ref.querySelector(":scope > span"); if(sp&&sp.textContent.trim()!=="⚖️ Conso") sp.textContent="⚖️ Conso"; ref.classList.add("v10-ref"); }
-    /* --- Point 10 : plus de distinction sac ouvert / fermé --- */
-    const stats=[...card.querySelectorAll(":scope > .stats-grid > .stat-mini")];
-    let avg=null,tot=null;
-    stats.forEach(st=>{ const k=st.querySelector(".k"), kt=k?k.textContent:"", btn=k&&k.querySelector("button");
-      if(/ouvert|ferm/i.test(kt)) hide(st);
-      else if(/Total achet/i.test(kt)) tot=st;
-      else if(/Moyenne/i.test(kt)||(btn&&/moyenne/i.test(btn.getAttribute("aria-label")||""))) avg=st; });
-    card.querySelectorAll(".bag-banner").forEach(hide);
-    /* moyenne + total acheté (avec €) sur une seule ligne pleine largeur */
-    if(avg&&tot){
-      const sum=(f.purchases||[]).reduce((x,p)=>x+Number(p.totalPrice||0),0);
-      const av=(avg.querySelector(".v")||{}).textContent||"—", tv=(tot.querySelector(".v")||{}).textContent||"—";
-      let line=card.querySelector(":scope > .v10-avgline"); if(!line){ line=document.createElement("div"); line.className="v10-avgline"; tot.parentElement.insertAdjacentElement("afterend",line); }
-      line.innerHTML='<span>📊 Moy. <b>'+E(av.trim())+'</b></span><span>🧾 Total acheté <b>'+E(tv.trim())+'</b>'+(sum>0?' · <b>'+eur(sum)+'</b>':'')+'</span>';
-      hide(avg); hide(tot);
-    }
-    /* --- Point 10 : consommateurs dépliable, issus des rations (sans cases à cocher) --- */
-    const cb=card.querySelector(":scope > .consumers-box");
-    if(cb){ hide(cb);
-      const names=(state.horses||[]).filter(h=>{ const p=(state.horseProfiles||{})[h.id]||{}; return (Array.isArray(p.ration)?p.ration:[]).some(l=>l.foodId===f.id&&Number(l.qty)>0); }).map(h=>hn(h));
-      let d=card.querySelector(":scope > .v10-cons"); if(!d){ d=document.createElement("details"); d.className="v10-cons"; cb.insertAdjacentElement("beforebegin",d); }
-      const open=d.open; d.innerHTML='<summary>🐴 Chevaux consommateurs ('+names.length+')</summary>'+(names.length?'<ul>'+names.map(n=>'<li>'+E(n)+'</li>').join("")+'</ul>':'<div class="muted">Aucune ration enregistrée avec cet aliment (section « Ration » de la fiche cheval).</div>'); d.open=open;
-    }
-    /* --- Point 11 : miniature unique cliquable + Information nutritionnelle + IA --- */
-    const dz=card.querySelector(":scope > .docs-zone");
-    if(dz){
-      const docs=f.productDocs||[], thumbs=dz.querySelector(".docs-thumbs"), act=dz.querySelector(".docs-actions");
-      if(thumbs){ const ts=[...thumbs.querySelectorAll(".doc-thumb")]; ts.forEach((t,i)=>{ if(i>0) hide(t); else t.onclick=ev=>{ ev.stopPropagation(); try{ pgOpenFoodDoc(f.id,0); }catch(e){} }; });
-        if(!ts.length){ let ic=thumbs.querySelector(".v10-docicon"); if(!ic){ thumbs.innerHTML=""; ic=document.createElement("button"); ic.type="button"; ic.className="doc-thumb v10-docicon"; ic.setAttribute("aria-label","Ajouter un document"); ic.innerHTML='<span class="doc-ico">📄</span>'; ic.onclick=()=>{ const inp=act&&act.querySelector('input[type=file]'); if(inp) inp.click(); }; thumbs.appendChild(ic); } } }
-      if(act){ [...act.children].forEach(c=>{ if(!c.classList.contains("wx3-nutbtn")&&!c.classList.contains("v10-ai")) hide(c); });
-        if(!act.querySelector(".v10-ai")){ const ai=document.createElement("button"); ai.type="button"; ai.className="btn btn-outline btn-sm v10-ai"; ai.textContent="✨ IA"; ai.setAttribute("aria-label","Remplir les informations nutritionnelles avec l’IA"); act.appendChild(ai);
-          ai.onclick=()=>aiMenu(card,f,act); } }
-      /* ordre : miniature et boutons en haut de fiche */
-      if(card.firstElementChild!==dz) card.insertBefore(dz,card.firstElementChild);
-    }
-    /* --- Point 12 : Suivi des consommations puis Historique --- */
-    const monthly=[...card.querySelectorAll(":scope > details")].find(d=>{ const s=d.querySelector(":scope > summary"); return s&&/Consommation mensuelle|Suivi des consommations/.test(s.textContent); });
-    const log=card.querySelector(":scope > details.purchase-log");
-    if(monthly){ const s=monthly.querySelector(":scope > summary"); if(s&&!s.querySelector(".v10-tip")){ s.textContent="Suivi des consommations"; const tip=document.createElement("button"); tip.type="button"; tip.className="info-i v10-tip"; tip.textContent="i"; tip.setAttribute("aria-label","Explication"); tip.onclick=ev=>{ ev.preventDefault(); ev.stopPropagation(); alert("Quantités mises en service chaque mois (« Par mois ») ou chaque année (« Par année »), d’après les ouvertures de sacs enregistrées. Un mois sans ouverture est signalé « pas de donnée » et n’est pas compté comme zéro."); }; s.appendChild(tip); } }
-    if(log){
-      if(monthly&&monthly.nextElementSibling!==log) monthly.insertAdjacentElement("afterend",log);
-      if(monthly) log.className=monthly.className+" purchase-log";
-      if(!log.dataset.v10){ log.dataset.v10="1"; const body=log.querySelector(":scope > div"); if(body){ const kids=[...body.children];
-          const unit=f.unit==="L"?"bidons":(f.unit==="round"||f.id==="foin"?"rounds":"sacs");
-          const mk=(title,nodes)=>{ const d=document.createElement("details"); d.className="v10-sub"; const sm=document.createElement("summary"); sm.textContent=title; d.appendChild(sm); const w=document.createElement("div"); nodes.forEach(n=>w.appendChild(n)); d.appendChild(w); return d; };
-          const a=kids.slice(0,2), o=kids.slice(2,4); body.innerHTML="";
-          const sum=(f.purchases||[]).reduce((x,p)=>x+Number(p.totalPrice||0),0), n=(f.purchases||[]).reduce((x,p)=>x+Number(p.bags||1),0);
-          const t=document.createElement("div"); t.className="v10-total"; t.innerHTML='🧾 Total acheté cumulé : <b>'+n+' '+unit+'</b>'+(sum>0?' · <b>'+eur(sum)+'</b>':''); body.appendChild(t);
-          if(a.length) body.appendChild(mk("Derniers "+unit+" achetés",a.slice(1))); if(o.length) body.appendChild(mk("Derniers "+unit+" ouverts",o.slice(1))); } }
-    }
-    /* encarts vides */
-    [...card.children].forEach(c=>{ if(c.classList.contains("v10-hide")) return; if(!c.textContent.trim()&&!c.querySelector("img,input,button,select,svg,canvas")) hide(c); });
-  }
-  function aiMenu(card,f,act){
-    let m=card.querySelector(".v10-aimenu"); if(m){ m.remove(); return; }
-    m=document.createElement("div"); m.className="v10-aimenu";
-    m.innerHTML='<button type="button" class="btn btn-secondary btn-sm" data-o="1">📄 Extraire depuis le document joint</button><button type="button" class="btn btn-secondary btn-sm" data-o="2">🌐 Rechercher les valeurs moyennes sur internet</button><div class="muted v10-aimsg"></div>';
-    act.insertAdjacentElement("afterend",m); const msg=m.querySelector(".v10-aimsg");
-    m.querySelector('[data-o="1"]').onclick=()=>{
-      if(!(f.productDocs||[]).length){ msg.textContent="Aucun document joint : ajoute d’abord une photo ou un PDF de l’étiquette."; return; }
-      const ex=[...card.querySelectorAll("button")].find(b=>/Extraire les informations/i.test(b.getAttribute("aria-label")||b.title||""));
-      if(ex){ ex.click(); msg.textContent="Extraction lancée depuis le document joint."; } else msg.textContent="Extraction indisponible pour le moment (service IA non connecté).";
-    };
-    m.querySelector('[data-o="2"]').onclick=async()=>{
-      if(typeof EQUICARE_AI_ENDPOINT==="undefined"||!EQUICARE_AI_ENDPOINT){ msg.textContent="Le service IA n’est pas encore connecté (EQUICARE_AI_ENDPOINT) : la recherche de valeurs moyennes sur internet est indisponible pour le moment."; return; }
-      msg.textContent="Recherche en cours…";
-      try{ const r=await fetch(EQUICARE_AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task:"food_nutrition_lookup",name:f.name,unit:f.unit})}); const j=r.ok?await r.json():null; msg.textContent=j?(j.summary||j.text||"Valeurs reçues : saisis-les dans « Informations nutritionnelles »."):"Recherche impossible pour le moment."; }catch(e){ msg.textContent="Recherche impossible pour le moment."; }
-    };
-  }
-  let tm=null; const run=()=>{ if(tm) return; tm=setTimeout(()=>{ tm=null; try{ document.querySelectorAll('[id^="food-card-"]').forEach(fix); }catch(e){ console.error("v10 food",e); } },300); };
-  new MutationObserver(run).observe(document.body,{childList:true,subtree:true}); run();
 })();
 </script>
 </body>
