@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <!-- Version 10 (en cours) : cahier des charges PonyGest — points 1, 3, 4, 5, 16 à 21 intégrés -->
+  <!-- Version 10 (en cours) : cahier des charges PonyGest — points 1, 3-9, 13-25 intégrés -->
   <!-- Version 9 : Informations générales en 3 sous-parties, Alimentation (ration en tableau, UFC cible, bilan IFCE), carnet individuel, affections chroniques, compression, météo -->
   <!-- Version 8 : aliments (liste alphabétique, pastille de stock, documents multiples, fiche compacte, tris) -->
   <!-- Version 7 : Alimentation (Ration/UFC/Poids), Carnet de santé par intervenant, badges d'alertes (alertes vs informations manquantes) -->
@@ -1507,6 +1507,40 @@ header{padding:8px 10px!important}
 .v7-ai-out{background:var(--surface-soft);border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:.85rem}
 .v7-more{display:block;margin:8px auto 0;background:none;border:0;color:var(--primary);font-weight:700;cursor:pointer;padding:6px}
 .v7-dt{font-size:.78rem}
+
+.lvl{display:flex;align-items:center;gap:8px;margin:5px 0;padding:5px 8px;border-radius:8px;font-size:.82rem;border-left:4px solid}
+.lvl-r{border-color:#b91c1c;background:#fee2e2;color:#7f1d1d}.lvl-y{border-color:#b45309;background:#fef3c7;color:#78350f}.lvl-g{border-color:#15803d;background:#dcfce7;color:#14532d}
+.sq{width:12px;height:12px;border-radius:3px;flex:none;display:inline-block}.sq-r{background:#b91c1c}.sq-y{background:#d97706}.sq-g{background:#15803d}
+.lvl-title{font-weight:700;font-size:.8rem;margin:8px 0 2px;color:var(--primary)}
+
+.iv-4l{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.iv-l2,.iv-l3,.iv-l4{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.iv-l3 input[type=date]{width:auto;min-width:130px}
+.iv-namerow{display:flex;align-items:center;gap:6px}.iv-pencil,.iv-trash{border:0;background:none;cursor:pointer;font-size:1rem;padding:2px 4px}
+.iv-photo{display:block;flex:none}
+
+.care3{display:flex;flex-direction:column;gap:4px}
+.care-l1{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.care-date{border:0;background:none;padding:2px 0;font:inherit;font-weight:700;color:var(--primary);cursor:pointer;text-align:left;text-decoration:underline dotted}
+.care-hrow{align-items:center}
+
+.v10-ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.v10-box{background:var(--surface);width:100%;max-width:520px;max-height:85vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px}
+.v10-row{display:flex;align-items:center;gap:8px;margin:5px 0}.v10-grp{margin:8px 0;padding:6px 8px;background:var(--surface-soft);border-radius:10px}
+.v10-det{margin-top:8px}.v10-cart{border:1px solid var(--border);background:var(--surface-soft);border-radius:50%;width:30px;height:30px;padding:0;cursor:pointer;font-size:15px;margin-left:6px;vertical-align:middle}.v10-cart.on{background:var(--accent-light);border-color:var(--accent)}
+.v10-top{display:flex;justify-content:flex-end;margin:0 0 6px}.v10-cartbtn{border:1px solid var(--border);background:var(--surface);border-radius:20px;padding:6px 12px;font-weight:700;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.v10-badge{background:var(--danger);color:#fff;border-radius:10px;min-width:18px;height:18px;font-size:.7rem;align-items:center;justify-content:center;padding:0 5px}
+.v10-fld{display:inline-flex;align-items:center;gap:4px}.v10-fld i{font-style:normal;color:var(--muted);font-size:.8rem}
+
+#weather-card>*:not(.card-header):not(#v10-wxwrap){display:none!important}
+#weather-card>.card-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.v10-sun{border:1px solid var(--border);background:var(--accent-light);border-radius:50%;width:38px;height:38px;font-size:20px;cursor:pointer;padding:0;margin-left:auto}
+#v10-wxwrap.hidden{display:none!important}
+.v10-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.v10-tile{border:1px solid var(--border);background:var(--surface-soft);border-radius:12px;padding:10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;font:inherit;color:inherit}
+.v10-tt{font-size:.74rem;color:var(--muted)}.v10-tv{font-size:1.15rem;font-weight:800}.v10-ti{min-height:1.3em;font-size:.95rem}
+.v10-back{border:0;background:none;color:var(--primary);font-weight:700;cursor:pointer;padding:4px 0}
+#v10-wxdetail{margin-top:8px}
 </style>
 <style id="v8-css">
 /* ===== Lot 2 · v8 ===== */
@@ -1691,16 +1725,16 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
               <option value="round">Round de foin (180 kg)</option>
               <option value="L">Litres (L)</option>
             </select>
-            <input type="number" id="new-food-bags" placeholder="Nb" min="1" step="1" style="width:74px;" />
+            <span class="v10-fld"><input type="number" id="new-food-bags" placeholder="Nombre" min="1" step="1" style="width:92px;" /><i id="v10-u-nb">sacs</i></span>
             <span id="foin-kg-conversion" class="muted"></span>
-            <input type="number" id="new-food-bag-qty" placeholder="Qté / unité" step="0.5" style="width:108px;" />
+            <span class="v10-fld"><input type="number" id="new-food-bag-qty" placeholder="Qté / unité" step="0.5" style="width:108px;" /><i id="v10-u-q">kg</i></span>
             <input type="date" id="new-food-date" />
-            <input type="number" id="new-food-price" placeholder="Prix total (€)" min="0" step="0.01" style="width:130px;" />
+            <span class="v10-fld"><input type="number" id="new-food-price" placeholder="Prix total" min="0" step="0.01" style="width:110px;" /><i>€</i></span>
           </div>
-          <div class="form-row">
-            <input type="number" id="new-food-daily-rate" placeholder="Conso / j (kg ou mL)" step="1" style="width:185px;" />
-            <button class="btn btn-primary btn-sm" id="btn-create-food">Ajouter</button>
-            <button class="btn btn-outline btn-sm" id="btn-cancel-food">Annuler</button>
+          <input type="number" id="new-food-daily-rate" hidden aria-hidden="true" />
+          <div class="form-row" style="flex-wrap:nowrap">
+            <button class="btn btn-primary btn-sm" id="btn-create-food" style="flex:1">Enregistrer</button>
+            <button class="btn btn-outline btn-sm" id="btn-cancel-food" style="flex:1">Annuler</button>
           </div>
         </div>
 
@@ -1833,7 +1867,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
           <div class="sub-section">
             <h3 class="sub-section-title">Réglages des seuils d'alerte</h3>
             <p class="muted">Personnalise ici les seuils utilisés pour les alertes météo, les stocks, la pharmacie, les soins et les rendez-vous. Ces réglages ne sont plus affichés dans l'onglet Alertes &amp; Météo.</p>
-            <div class="cfg-group"><h4>Informations</h4><div class="muted">Aucun seuil pour le moment.</div></div><div class="cfg-group"><h4>Aliments</h4><div class="form-row"><label class="muted">Stock rouge si < <input type="number" id="cfg-stock-days" min="1" max="60" step="1" style="width:74px;" /> j</label><label class="muted">Stock vert si > <input type="number" id="cfg-stock-green" min="2" max="120" step="1" style="width:74px;" /> j</label></div></div><div class="cfg-group"><h4>Santé</h4><div class="form-row"><label class="muted">Vermifuge ≤ <input type="number" id="cfg-deworm-days" min="1" max="60" step="1" style="width:74px;" /> j</label><label class="muted">Vaccin ≤ <input type="number" id="cfg-vaccine-days" min="1" max="120" step="1" style="width:74px;" /> j</label><label class="muted">RDV intervenant ≤ <input type="number" id="cfg-visit-days" min="1" max="90" step="1" style="width:74px;" /> j</label></div></div><div class="cfg-group"><h4>Pharmacie</h4><div class="form-row"><label class="muted">Péremption pharma ≤ <input type="number" id="cfg-pharma-days" min="1" max="120" step="1" style="width:74px;" /> j</label></div></div><div class="cfg-group"><h4>Météo / Alertes</h4><div class="form-row"><label class="muted">Seuil journée 10h–21h : <input type="number" id="cfg-day-th" step="0.5" style="width:74px;" /> °C</label><label class="muted">Seuil nuit/matin 21h–10h : <input type="number" id="cfg-cold-th" step="0.5" style="width:74px;" /> °C</label><label class="muted">Seuil UV masque : <input type="number" id="cfg-uv-th" min="1" max="12" step="1" style="width:74px;" /> </label></div></div><div class="cfg-group"><h4>Budget</h4><div class="muted">Aucun seuil pour le moment.</div></div><div class="form-row"><button class="btn btn-primary btn-sm" id="btn-save-cfg">Enregistrer</button></div>
+            <div class="cfg-group"><h4>Informations</h4><div class="muted">Aucun seuil pour le moment.</div></div><div class="cfg-group"><h4>🌾 Aliments <span class="muted" style="font-weight:400">· unité : jours de stock estimés restants</span></h4><div class="lvl lvl-r"><span class="sq sq-r"></span><span>Critique : stock restant &lt; <input type="number" id="cfg-stock-days" min="1" max="60" step="1" style="width:64px;" /> j</span></div><div class="lvl lvl-y"><span class="sq sq-y"></span><span>Vigilance (à racheter) : entre les deux seuils</span></div><div class="lvl lvl-g"><span class="sq sq-g"></span><span>Normal : stock restant &gt; <input type="number" id="cfg-stock-green" min="2" max="120" step="1" style="width:64px;" /> j</span></div></div><div class="cfg-group"><h4>🩺 Santé <span class="muted" style="font-weight:400">· unité : jours avant échéance</span></h4><div class="lvl-title">💉 Vaccin</div><div class="lvl lvl-r"><span class="sq sq-r"></span><span>Critique : échéance dépassée (retard)</span></div><div class="lvl lvl-y"><span class="sq sq-y"></span><span>Vigilance : échéance dans ≤ <input type="number" id="cfg-vaccine-days" min="1" max="120" step="1" style="width:64px;" /> j</span></div><div class="lvl lvl-g"><span class="sq sq-g"></span><span>À jour : échéance dans plus de ce délai</span></div><div class="lvl-title">🪱 Vermifuge</div><div class="lvl lvl-r"><span class="sq sq-r"></span><span>Critique : échéance dépassée (retard)</span></div><div class="lvl lvl-y"><span class="sq sq-y"></span><span>Vigilance : échéance dans ≤ <input type="number" id="cfg-deworm-days" min="1" max="60" step="1" style="width:64px;" /> j</span></div><div class="lvl lvl-g"><span class="sq sq-g"></span><span>À jour : échéance dans plus de ce délai</span></div><div class="lvl-title">📅 Rendez-vous intervenant</div><div class="lvl lvl-r"><span class="sq sq-r"></span><span>Critique : rendez-vous en retard</span></div><div class="lvl lvl-y"><span class="sq sq-y"></span><span>Vigilance : rendez-vous à prendre dans ≤ <input type="number" id="cfg-visit-days" min="1" max="90" step="1" style="width:64px;" /> j</span></div><div class="lvl lvl-g"><span class="sq sq-g"></span><span>Normal : rendez-vous dans plus de ce délai</span></div></div><div class="cfg-group"><h4>💊 Pharmacie <span class="muted" style="font-weight:400">· unité : jours avant péremption</span></h4><div class="lvl lvl-r"><span class="sq sq-r"></span><span>Critique : produit périmé</span></div><div class="lvl lvl-y"><span class="sq sq-y"></span><span>Vigilance : péremption dans ≤ <input type="number" id="cfg-pharma-days" min="1" max="120" step="1" style="width:64px;" /> j</span></div><div class="lvl lvl-g"><span class="sq sq-g"></span><span>Normal : péremption dans plus de ce délai</span></div></div><div class="cfg-group"><h4>Météo / Alertes</h4><div class="form-row"><label class="muted">Seuil journée 10h–21h : <input type="number" id="cfg-day-th" step="0.5" style="width:74px;" /> °C</label><label class="muted">Seuil nuit/matin 21h–10h : <input type="number" id="cfg-cold-th" step="0.5" style="width:74px;" /> °C</label><label class="muted">Seuil UV masque : <input type="number" id="cfg-uv-th" min="1" max="12" step="1" style="width:74px;" /> </label></div></div><div class="cfg-group"><h4>Budget</h4><div class="muted">Aucun seuil pour le moment.</div></div><div class="form-row"><button class="btn btn-primary btn-sm" id="btn-save-cfg">Enregistrer</button></div>
           </div>
         </div>
       </div>
@@ -3699,26 +3733,26 @@ const SUPABASE_TABLE = "equicare_user_data";
         const daysLeft = signedDaysFromToday(nextDate);
         const badgeClass = daysLeft < 0 ? "badge-danger" : (daysLeft <= alertThreshold ? "badge-warn" : "badge-ok");
         const badgeText = daysLeft < 0 ? `En retard (${Math.abs(daysLeft)} j)` : `Dans ${daysLeft} j`;
-
+        const C = escapeAttr(categoryKey), H = escapeAttr(horseId), I = escapeAttr(item.id);
+        const hist = (item.history || []).slice().sort((x, y) => String(y.date).localeCompare(String(x.date)));
         return `
-          <div class="item-card" id="care-card-${escapeAttr(item.id)}">
-            <div class="item-top">
-              <div>
-                <div class="item-name">${escapeHtml(item.label)}</div>
-                <div class="muted">Dernier : <strong>${formatDateFR(item.lastDate)}</strong> • Prochain : <strong>${formatDateFR(nextDate)}</strong> (tous les ${item.intervalDays} j)</div>
-              </div>
-              <span class="badge ${badgeClass}">${badgeText}</span>
-            </div>
-            <div class="form-row">
-              <label class="muted" style="font-size:0.78rem;">Date effectuée :
-                <input type="date" value="${item.lastDate}" onchange="updateCareDate('${categoryKey}', '${escapeAttr(horseId)}', '${escapeAttr(item.id)}', this.value)" />
-              </label>
-              <button class="btn btn-secondary btn-sm" onclick="updateCareDate('${categoryKey}', '${escapeAttr(horseId)}', '${escapeAttr(item.id)}', '${todayISO(0)}')">Fait aujourd'hui</button>
+          <div class="item-card care3" id="care-card-${I}">
+            <div class="care-l1"><div class="item-name">${escapeHtml(item.label)}</div><button type="button" class="iv-pencil" aria-label="Modifier" title="Modifier" onclick="careToggle('${I}','edit')">✎</button></div>
+            <div class="item-top care-l2"><span class="badge ${badgeClass}">${badgeText}</span></div>
+            <div class="care-l3"><button type="button" class="care-date" onclick="careToggle('${I}','hist')" title="Historique des administrations">📅 ${formatDateFR(item.lastDate)} <span class="muted">· prochain ${formatDateFR(nextDate)}</span></button></div>
+            <div class="care-edit hidden" data-care-edit="${I}"><div class="form-row"><label class="info-field">Nom<input id="ce-l-${I}" value="${escapeAttr(item.label)}"></label><label class="info-field">Fréquence (jours)<input id="ce-i-${I}" type="number" min="1" value="${Number(item.intervalDays) || ''}"></label></div><div class="form-row"><button type="button" class="btn btn-primary btn-sm" onclick="careSaveEdit('${C}','${H}','${I}')">Enregistrer</button><button type="button" class="btn btn-outline btn-sm" onclick="careToggle('${I}','edit')">Annuler</button></div></div>
+            <div class="care-hist hidden" data-care-hist="${I}">
+              <div class="form-row"><label class="muted" style="font-size:0.78rem;">Dernière administration :<input type="date" value="${item.lastDate}" onchange="updateCareDate('${C}','${H}','${I}',this.value)" /></label><button class="btn btn-secondary btn-sm" onclick="updateCareDate('${C}','${H}','${I}','${todayISO(0)}',true)">Fait aujourd'hui</button></div>
+              ${hist.map((e, k) => `<div class="form-row care-hrow"><input type="date" value="${escapeAttr(e.date)}" onchange="careHistSet('${C}','${H}','${I}','${escapeAttr(e.id)}',this.value)"><button type="button" class="btn btn-outline btn-sm" onclick="careHistDel('${C}','${H}','${I}','${escapeAttr(e.id)}')" aria-label="Supprimer">🗑️</button></div>`).join("") || '<div class="muted">Aucune administration antérieure enregistrée.</div>'}
             </div>
           </div>
         `;
       }).join("");
     }
+    window.careToggle=function(id,kind){ const el=document.querySelector('[data-care-'+kind+'="'+id+'"]'); if(el) el.classList.toggle("hidden"); };
+    window.careSaveEdit=function(cat,hid,id){ const it=((state[cat]||{})[hid]||[]).find(x=>x.id===id); if(!it) return; const l=(document.getElementById("ce-l-"+id).value||"").trim(), n=parseInt(document.getElementById("ce-i-"+id).value,10); if(l) it.label=l; if(n>0) it.intervalDays=n; saveState(); renderAllCare(); };
+    window.careHistSet=function(cat,hid,id,hidn,v){ const it=((state[cat]||{})[hid]||[]).find(x=>x.id===id); const e=it&&(it.history||[]).find(x=>x.id===hidn); if(e&&v){ e.date=v; saveState(); renderAllCare(); } };
+    window.careHistDel=function(cat,hid,id,hidn){ const it=((state[cat]||{})[hid]||[]).find(x=>x.id===id); if(!it) return; if(!confirm("Supprimer cette administration de l’historique ?")) return; it.history=(it.history||[]).filter(x=>x.id!==hidn); saveState(); renderAllCare(); };
 
     function selectCareHorse(categoryKey, horseId) {
       if (categoryKey === "dewormings") activeDewormHorse = horseId;
@@ -3726,11 +3760,12 @@ const SUPABASE_TABLE = "equicare_user_data";
       renderAllCare();
     }
 
-    function updateCareDate(categoryKey, horseId, itemId, newDate) {
+    function updateCareDate(categoryKey, horseId, itemId, newDate, asNew) {
       if (!newDate) return;
       const list = state[categoryKey][horseId] || [];
       const entry = list.find(x => x.id === itemId);
       if (!entry) return;
+      if (asNew && entry.lastDate && entry.lastDate !== newDate) { entry.history = entry.history || []; entry.history.push({ id: "h" + Date.now() + Math.random().toString(36).slice(2, 5), date: entry.lastDate }); }
       entry.lastDate = newDate;
       saveState();
       renderAllCare();
@@ -5611,7 +5646,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       /* ---------- Formulaire d'ajout : consommateurs et suivi mensuel ---------- */
       function refreshFoodForm(){
         const extra=$("new-food-extra"); if(!extra) return;
-        extra.innerHTML='<div style="font-weight:700;margin-bottom:4px">Chevaux consommateurs</div><label class="chk"><input type="checkbox" id="new-food-all"> Tous les chevaux</label>'+[...state.horses].sort((a,b)=>a.name.localeCompare(b.name,"fr",{sensitivity:"base"})).map(h=>'<label class="chk"><input type="checkbox" data-nh="'+escapeAttr(h.id)+'"> '+escapeHtml(hn(h))+'</label>').join("")+'<div style="margin-top:6px"><label class="chk"><input type="checkbox" id="new-food-monthly"> Activer le suivi graphique de consommation mensuelle</label></div>';
+        extra.innerHTML='<input type="checkbox" id="new-food-all" hidden><label class="chk"><input type="checkbox" id="new-food-monthly"> Afficher dans le graphique de consommation</label>';
         extra.querySelector("#new-food-all").addEventListener("change",e=>extra.querySelectorAll("[data-nh]").forEach(c=>{ c.checked=e.target.checked; }));
               }
       (function initFoodForm(){
@@ -6969,23 +7004,24 @@ const SUPABASE_TABLE = "equicare_user_data";
       /* ---------- Contacts d'un intervenant ---------- */
       const contactsFor=(hid,p)=>((state.practitionerContacts&&state.practitionerContacts[hid])||[]).filter(c=>fw(c.type)===fw(p.label)).sort((a,b)=>byName(a.name,b.name));
       const keyOf=c=>normT((c.name||"")+"|"+(c.phone||"")+"|"+(c.type||""));
+      window.pgFmtPhone=function(v){ let d=String(v||"").replace(/[^\d+]/g,""); if(d.startsWith("+33")) d="0"+d.slice(3); else if(d.startsWith("0033")) d="0"+d.slice(4); d=d.replace(/\D/g,""); return d.length===10?d.replace(/(\d{2})(?=\d)/g,"$1-"):String(v||""); };
       function contactCard(hid,c){
-        const id=escapeAttr(c.id), full=[c.firstName,c.name].filter(Boolean).join(" ")||"Intervenant";
-        const visual=c.photoData?'<img class="identity-photo" src="'+c.photoData+'" alt="Photo de '+escapeHtml(c.name||"intervenant")+'">':'<div class="identity-photo pg-contact-icon">'+contactIcon(c)+'</div>';
-        return '<div class="contact-card" id="contact-card-'+id+'"><div class="identity-layout">'+visual+'<div style="flex:1;min-width:0"><strong>'+escapeHtml(full)+'</strong><div class="muted">'+escapeHtml(c.phone||"")+'</div><div class="muted">'+escapeHtml(c.email||"")+'</div><div class="form-row" style="margin-top:8px">'
-          +(c.phone?'<button type="button" class="btn btn-secondary btn-sm" onclick="prepareContactAppointment(\''+id+'\',\'sms\')">SMS</button>':"")+(c.email?'<button type="button" class="btn btn-secondary btn-sm" onclick="prepareContactAppointment(\''+id+'\',\'email\')">E-mail</button>':"")
-          +'<button type="button" class="btn btn-outline btn-sm" data-edit="'+id+'">✎ Modifier / compléter</button><button type="button" class="btn btn-outline btn-sm" onclick="deletePractitionerContact(\''+id+'\')">Supprimer</button></div></div></div>'
-          +'<div class="iv-form hidden" data-editbox="'+id+'"><div class="form-row"><label class="info-field">Fonction<input data-f="type" value="'+escapeHtml(c.type||"")+'"></label><label class="info-field">Nom<input data-f="name" value="'+escapeHtml(c.name||"")+'"></label><label class="info-field">Prénom<input data-f="firstName" value="'+escapeHtml(c.firstName||"")+'"></label></div><div class="form-row"><label class="info-field">Téléphone<input data-f="phone" type="tel" value="'+escapeHtml(c.phone||"")+'"></label><label class="info-field">E-mail<input data-f="email" type="email" value="'+escapeHtml(c.email||"")+'"></label></div><label class="info-field">Message type (SMS / e-mail)<textarea data-f="template" rows="2">'+escapeHtml(c.template||"")+'</textarea></label><label class="info-field">Commentaires<textarea data-f="comments" rows="2">'+escapeHtml(c.comments||"")+'</textarea></label>'
-          +'<div class="form-row"><label class="btn btn-outline btn-sm" style="cursor:pointer">📷 Photo<input type="file" accept="image/*" onchange="updateContactPhoto(\''+id+'\',this.files[0])" hidden></label>'+(c.photoData?'<button type="button" class="btn btn-outline btn-sm" onclick="removeContactPhoto(\''+id+'\')">Retirer la photo</button>':"")+'<button type="button" class="btn btn-primary btn-sm" data-save="'+id+'">Enregistrer</button><button type="button" class="btn btn-outline btn-sm" data-cancel="'+id+'">Annuler</button></div></div></div>';
+        const id=escapeAttr(c.id), full=[c.firstName,c.name].filter(Boolean).join(" ")||"Intervenant", ph=pgFmtPhone(c.phone);
+        const inner=c.photoData?'<img class="identity-photo" src="'+c.photoData+'" alt="Photo de '+escapeHtml(c.name||"intervenant")+'">':'<div class="identity-photo pg-contact-icon">'+contactIcon(c)+'</div>';
+        const visual='<label class="iv-photo" title="Ajouter ou modifier la photo" style="cursor:pointer">'+inner+'<input type="file" accept="image/*" hidden onchange="updateContactPhoto(\''+id+'\',this.files[0])"></label>';
+        return '<div class="contact-card" id="contact-card-'+id+'"><div class="identity-layout">'+visual+'<div style="flex:1;min-width:0"><div class="iv-namerow"><strong>'+escapeHtml(full)+'</strong><button type="button" class="iv-pencil" data-edit="'+id+'" aria-label="Modifier" title="Modifier">✎</button></div><div class="muted">'+escapeHtml(ph)+'</div><div class="muted">'+escapeHtml(c.email||"")+'</div><div class="form-row" style="margin-top:6px">'
+          +(c.phone?'<button type="button" class="btn btn-secondary btn-sm" onclick="prepareContactAppointment(\''+id+'\',\'sms\')">SMS</button>':"")+(c.email?'<button type="button" class="btn btn-secondary btn-sm" onclick="prepareContactAppointment(\''+id+'\',\'email\')">E-mail</button>':"")+'</div></div></div>'
+          +'<div class="iv-form hidden" data-editbox="'+id+'"><div class="form-row"><label class="info-field">Fonction<input data-f="type" value="'+escapeHtml(c.type||"")+'"></label><label class="info-field">Nom<input data-f="name" value="'+escapeHtml(c.name||"")+'"></label><label class="info-field">Prénom<input data-f="firstName" value="'+escapeHtml(c.firstName||"")+'"></label></div><div class="form-row"><label class="info-field">Téléphone<input data-f="phone" type="tel" value="'+escapeHtml(ph)+'"></label><label class="info-field">E-mail<input data-f="email" type="email" value="'+escapeHtml(c.email||"")+'"></label></div><label class="info-field">Message type (SMS / e-mail)<textarea data-f="template" rows="2">'+escapeHtml(c.template||"")+'</textarea></label><label class="info-field">Commentaires<textarea data-f="comments" rows="2">'+escapeHtml(c.comments||"")+'</textarea></label>'
+          +'<div class="form-row">'+(c.photoData?'<button type="button" class="btn btn-outline btn-sm" onclick="removeContactPhoto(\''+id+'\')">Retirer la photo</button>':"")+'<button type="button" class="btn btn-primary btn-sm" data-save="'+id+'">Enregistrer</button><button type="button" class="btn btn-outline btn-sm" data-cancel="'+id+'">Annuler</button></div></div>'
+          +'<div style="text-align:right"><button type="button" class="iv-trash" aria-label="Supprimer l’intervenant" title="Supprimer" onclick="deletePractitionerContact(\''+id+'\')">🗑️</button></div></div>';
       }
       function coordNode(hid,key,p){
         const box=document.createElement("div"), list=contactsFor(hid,p);
         const mine=new Set(((state.practitionerContacts[hid])||[]).map(keyOf)); const seen=new Set();
         const cand=[]; state.horses.filter(x=>x.id!==hid).forEach(x=>((state.practitionerContacts[x.id])||[]).forEach(c=>{ const k=keyOf(c); if(fw(c.type)===fw(p.label)&&!mine.has(k)&&!seen.has(k)){ seen.add(k); cand.push(c); } }));
-        box.innerHTML=(list.map(c=>contactCard(hid,c)).join("")||'<div class="muted">Aucune coordonnée enregistrée pour cet intervenant.</div>')
-          +'<details class="iv-addc"><summary class="dlink">+ Ajouter des coordonnées</summary><div class="iv-form">'
+        box.innerHTML='<details class="iv-addc"><summary class="btn btn-secondary btn-sm" style="display:inline-block;list-style:none;cursor:pointer">+ Ajouter un intervenant</summary><div class="iv-form">'
           +(cand.length?'<label class="info-field">Appeler un intervenant déjà connu<select data-rep><option value="">Choisir…</option>'+cand.map((c,i)=>'<option value="'+i+'">'+escapeHtml([c.firstName,c.name].filter(Boolean).join(" ")||c.type)+'</option>').join("")+'</select></label><button type="button" class="btn btn-secondary btn-sm" data-rep-ok>Ajouter ce contact</button><div class="muted" style="margin:6px 0">ou saisir un nouveau contact :</div>':"")
-          +'<div class="form-row"><label class="info-field">Nom<input data-f="name"></label><label class="info-field">Prénom<input data-f="firstName"></label></div><div class="form-row"><label class="info-field">Téléphone<input data-f="phone" type="tel"></label><label class="info-field">E-mail<input data-f="email" type="email"></label></div><label class="info-field">Commentaires<textarea data-f="comments" rows="2"></textarea></label><button type="button" class="btn btn-primary btn-sm" data-ok>Enregistrer les coordonnées</button></div></details>';
+          +'<div class="form-row"><label class="info-field">Nom<input data-f="name"></label><label class="info-field">Prénom<input data-f="firstName"></label></div><div class="form-row"><label class="info-field">Téléphone<input data-f="phone" type="tel"></label><label class="info-field">E-mail<input data-f="email" type="email"></label></div><label class="info-field">Commentaires<textarea data-f="comments" rows="2"></textarea></label><button type="button" class="btn btn-primary btn-sm" data-ok>Enregistrer les coordonnées</button></div></details>'+(list.map(c=>contactCard(hid,c)).join("")||'<div class="muted">Aucune coordonnée enregistrée pour cet intervenant.</div>');
         box.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>{ const eb=box.querySelector('[data-editbox="'+b.dataset.edit+'"]'); if(eb) eb.classList.toggle("hidden"); }));
         box.querySelectorAll("[data-cancel]").forEach(b=>b.addEventListener("click",()=>box.querySelector('[data-editbox="'+b.dataset.cancel+'"]').classList.add("hidden")));
         box.querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>pgSaveContactEdit(b.dataset.save,box.querySelector('[data-editbox="'+b.dataset.save+'"]'))));
@@ -7002,15 +7038,18 @@ const SUPABASE_TABLE = "equicare_user_data";
       }
       window.pgAddVisitDoc=function(hid,key,vid){ openVisitModal(hid,key,vid); setTimeout(()=>{ const i=$("visit-files-input"); if(i) i.click(); },120); };
       function suiviNode(hid,key,p){
-        const box=document.createElement("div"); const th=Number(state.config.visitAlertDays??15); const info=getPractitionerNextVisitInfo(p), has=p.intervalWeeks>0;
+        const box=document.createElement("div"); box.className="iv-4l"; const th=Number(state.config.visitAlertDays??15); const info=getPractitionerNextVisitInfo(p), has=p.intervalWeeks>0;
         const booked=p.appointmentDate&&signedDaysFromToday(p.appointmentDate)>=0, rem=has&&info.daysLeft<=th&&!booked;
         const badgeClass=booked?"badge-ok":(has&&info.daysLeft<0?"badge-danger":(rem?"badge-warn":"badge-ok"));
         const badgeText=booked?"RDV réservé le "+formatDateFR(p.appointmentDate):(!has?"Intervenant ponctuel (sans fréquence)":(info.daysLeft<0?"RDV à prendre ("+Math.abs(info.daysLeft)+" j de retard)":(rem?"Prendre RDV ("+info.daysLeft+" j)":"Prochaine dans "+info.daysLeft+" j")));
-        const hn=(state.horses.find(x=>x.id===hid)||{}).name||"";
-        box.innerHTML='<h4 class="iv-h">Suivi</h4><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="badge '+badgeClass+'">'+badgeText+'</span>'+((rem||p.appointmentDate)?pgGcalLink("Rendez-vous "+p.label+" ("+hn+")",p.appointmentDate||"","Rendez-vous – PONY GEST"):"")+'</div>'
-          +'<div class="muted">Dernière venue : <strong>'+(info.lastVisit?formatDateFR(info.lastVisit.date):"—")+'</strong> • Prochaine estimée : <strong>'+(info.nextDate?formatDateFR(info.nextDate):"—")+'</strong></div>'
-          +'<div class="form-row" style="margin-top:6px"><label class="info-field" style="min-width:150px">Fréquence (semaines, facultatif)<input type="number" min="1" max="104" step="1" placeholder="Aucune" value="'+(has?info.intervalWeeks:"")+'" onchange="updatePractitionerInterval(\''+escapeAttr(hid)+'\',\''+escapeAttr(key)+'\',this.value)"></label><label class="info-field" style="min-width:150px">Prochain RDV réservé<input type="date" value="'+escapeHtml(p.appointmentDate||"")+'" onchange="updatePractitionerAppointment(\''+escapeAttr(hid)+'\',\''+escapeAttr(key)+'\',this.value)"></label></div>'
-          +'<button type="button" class="btn btn-primary btn-sm" onclick="openVisitModal(\''+escapeAttr(hid)+'\',\''+escapeAttr(key)+'\',null)">+ Ajouter une venue</button>';
+        const hname=hn(state.horses.find(x=>x.id===hid));
+        const H=escapeAttr(hid),K=escapeAttr(key);
+        const weeks=has?info.intervalWeeks:"", days=has?info.intervalWeeks*7:"";
+        box.innerHTML='<div class="iv-l2"><span class="badge '+badgeClass+'">'+badgeText+'</span><button type="button" class="btn btn-primary btn-sm" style="margin-left:auto" onclick="openVisitModal(\''+H+'\',\''+K+'\',null)">+ Ajouter une visite</button></div>'
+          +'<div class="iv-l3"><span>📅</span><input type="date" value="'+escapeHtml(p.appointmentDate||"")+'" onchange="updatePractitionerAppointment(\''+H+'\',\''+K+'\',this.value)" aria-label="Prochain rendez-vous">'
+          +((rem||p.appointmentDate)?pgGcalLink("Rendez-vous "+p.label+" ("+hname+")",p.appointmentDate||"","Rendez-vous – PONY GEST"):"")
+          +'<span class="muted">Estimé : <strong>'+(info.nextDate?formatDateFR(info.nextDate):"—")+'</strong></span></div>'
+          +'<div class="iv-l4"><span>🔁</span><span>Tous les</span><input type="number" min="1" max="104" step="1" placeholder="—" style="width:64px" value="'+weeks+'" onchange="updatePractitionerInterval(\''+H+'\',\''+K+'\',this.value)"><span>semaines</span>'+(days?'<span class="muted">(≈ '+days+' jours)</span>':'')+'</div>';
         return box;
       }
       function histNode(hid,key,p){ const box=document.createElement("div"); const visits=[...(p.visits||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||"")); box.innerHTML=visits.map(v=>visitHtml(hid,key,v)).join("")||'<div class="muted">Aucune venue enregistrée pour le moment.</div>'; return box; }
@@ -7325,7 +7364,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     const det=q('#horse-profile-content details[data-sec="carnet-chronic"]'); if(!det) return;
     qa("label.chk",det).forEach(l=>{ const tn=Array.from(l.childNodes).find(n=>n.nodeType===3&&/Syndrome métabolique\s*$/.test(n.nodeValue)); if(tn) tn.nodeValue=tn.nodeValue.replace(/Syndrome métabolique\s*$/,"Syndrome métabolique (SME)"); });
     const body=q(":scope > .pg-sec-body",det), note=body&&Array.from(body.querySelectorAll(".muted")).find(m=>/Coche les affections/.test(m.textContent));
-    infoize(det,note,"<b>SME</b> = syndrome métabolique équin : trouble lié à l’excès de poids et à la résistance à l’insuline, avec un risque accru de fourbure.");
+    if(note) note.remove();
     const sum=q(":scope > summary",det); if(sum&&!sum.querySelector(".wx-count-circle")){ const c=document.createElement("span"); c.className="wx-count-circle zero"; const inf=sum.querySelector(".info-i"); if(inf) inf.after(c); else insertAfterTitle(sum,c); }
     updateChronicCount();
   });
@@ -8103,10 +8142,10 @@ const SUPABASE_TABLE = "equicare_user_data";
   }
   // 27 · thèmes de seuils
   const GR=[["🕐 Plages horaires",[["dayStartH","Début de journée (h)",10],["dayEndH","Fin de journée (h)",21]]],
-    ["❄️ Froid — flocons",[["coldT1","1 flocon si ≤ (°C)",5],["coldT2","2 flocons si ≤ (°C)",0],["coldT3","3 flocons si ≤ (°C)",-5]]],
-    ["🌡️ Chaleur — thermomètres",[["heatT1","1 thermomètre si ≥ (°C)",25],["heatT2","2 thermomètres si ≥ (°C)",30],["heatT3","3 thermomètres si ≥ (°C)",35]]],
-    ["🌬️ Vent — manches à air",[["windG1","1 manche si rafales ≥ (km/h)",40],["windG2","2 manches si ≥ (km/h)",60],["windG3","3 manches si ≥ (km/h)",80]]],
-    ["💧 Pluie — gouttes",[["rainM1","1 goutte si ≥ (mm/h)",1],["rainM2","2 gouttes si ≥ (mm/h)",4],["rainM3","3 gouttes si ≥ (mm/h)",8]]]];
+    ["❄️ Froid",[["coldT1","❄️ si ≤ (°C)",5],["coldT2","❄️❄️ si ≤ (°C)",0],["coldT3","❄️❄️❄️ si ≤ (°C)",-5]]],
+    ["🌡️ Chaleur",[["heatT1","🌡️ si ≥ (°C)",25],["heatT2","🌡️🌡️ si ≥ (°C)",30],["heatT3","🌡️🌡️🌡️ si ≥ (°C)",35]]],
+    ["🌬️ Vent",[["windG1","🌬️ si rafales ≥ (km/h)",40],["windG2","🌬️🌬️ si rafales ≥ (km/h)",60],["windG3","🌬️🌬️🌬️ si rafales ≥ (km/h)",80]]],
+    ["💧 Pluie",[["rainM1","💧 si ≥ (mm/h)",1],["rainM2","💧💧 si ≥ (mm/h)",4],["rainM3","💧💧💧 si ≥ (mm/h)",8]]]];
   function settings(){
     const host=document.querySelector("#info-alert-settings .sub-section"); if(!host||host.dataset.wx3w) return; host.dataset.wx3w="1";
     GR.forEach(([t,f])=>{ const g=document.createElement("div"); g.className="cfg-group"; g.innerHTML="<h4>"+t+"</h4>"+f.map(([k,l,d])=>'<div class="form-row"><label class="muted">'+l+' : <input type="number" data-k="'+k+'" value="'+C(k,d)+'" style="width:80px"></label></div>').join("");
@@ -8521,7 +8560,7 @@ const SHOE='<svg class="v7-shoe" viewBox="0 0 24 24" role="img" aria-label="Fer 
 /* ---------- [10/31] « Mon [spécialité] » + tête de bonhomme ---------- */
 const monLabel=t=>{ t=String(t||"").replace(/^[^\p{L}]+/u,"").replace(/^Mon\s+/i,"").trim(); return t?"Mon "+t.charAt(0).toLowerCase()+t.slice(1):""; };
 window.v7MonLabel=monLabel;
-window.v7ProvTitle=function(p){ const lab=monLabel(p&&p.label); return "👤 "+lab+(/mar[ée]chal|ferrant/i.test(lab)?" 🔨":""); };
+window.v7ProvTitle=function(p){ const lab=monLabel(p&&p.label), t=String(lab||"").toLowerCase(); const ic=/v[ée]t[ée]rin/.test(t)?"💉":/ost[ée]o/.test(t)?"🦴":/mar[ée]chal|ferrant/.test(t)?"🔨":/dent/.test(t)?"🦷":/kin[ée]|physio|massage/.test(t)?"💆":/moniteur|enseignant|instructeur|coach|cavalier/.test(t)?"🏇":/comportement/.test(t)?"🧠":"🩺"; return ic+" "+lab; };
 
 /* ---------- [8/31] Confirmation avant création d'un contact importé ---------- */
 window.v7ConfirmContact=function(info){
@@ -9269,6 +9308,161 @@ addWeightRecord=async function(){
 let tm=null;
 const run=()=>{ safe("3/15",cleanInfoIcons); safe("6/15",sireIcon); safe("10/15",paramsPass); safe("11/15",suiviPass); };
 new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(run,140); }).observe(document.body,{childList:true,subtree:true}); run();
+})();
+</script>
+<script>
+/* ===== PonyGest v10 — Stock : fournisseurs, caddie « À racheter » (Point 14), assistant ration (Point 15) ===== */
+(function(){
+  const $=id=>document.getElementById(id), E=s=>escapeHtml(String(s==null?"":s)), A=s=>escapeAttr(String(s==null?"":s));
+  const DEF=["Coopérative Kramer","Équitation","Agradi","Decathlon"];
+  function sup(){ state.suppliers=Array.isArray(state.suppliers)?state.suppliers:[]; if(!state.suppliers.length){ state.suppliers=DEF.map((n,i)=>({id:"sup-"+i,name:n})); } return state.suppliers; }
+  function supName(id){ const s=sup().find(x=>x.id===id); return s?s.name:""; }
+  function find(kind,id){ return kind==="food"?(state.foods||[]).find(x=>x.id===id):(state.pharmacy||[]).find(x=>x.id===id); }
+  function unitOf(kind,it){ return kind==="pharma"?"":(it.unit==="L"?"L":(it.unit==="round"?"round":"sac")); }
+  function pending(){ const out=[]; (state.foods||[]).forEach(f=>{ if(f.restock&&f.restock.need) out.push({kind:"food",it:f}); }); (state.pharmacy||[]).forEach(p=>{ if(p.restock&&p.restock.need) out.push({kind:"pharma",it:p}); }); return out; }
+  function modal(html){ closeModal(); const o=document.createElement("div"); o.id="v10-modal"; o.className="v10-ov"; o.innerHTML='<div class="v10-box">'+html+'</div>'; o.addEventListener("click",e=>{ if(e.target===o) closeModal(); }); document.body.appendChild(o); return o; }
+  function closeModal(){ const m=$("v10-modal"); if(m) m.remove(); }
+  /* panneau rapide sur un élément */
+  function openCart(kind,id){
+    const it=find(kind,id); if(!it) return; it.restock=it.restock||{}; it.supplierIds=Array.isArray(it.supplierIds)?it.supplierIds:[];
+    const all=sup(); const pre=it.restock.supplier||it.lastSupplier||it.supplierIds[0]||"";
+    const o=modal('<h3 style="margin:0 0 8px">🛒 '+E(it.name)+'</h3>'
+      +'<label class="v10-row"><input type="checkbox" id="v10-need"'+(it.restock.need?" checked":"")+'> À racheter</label>'
+      +'<label class="info-field">Quantité à racheter'+(unitOf(kind,it)?" ("+unitOf(kind,it)+"(s))":"")+'<input id="v10-qty" type="number" min="1" step="1" value="'+A(it.restock.qty||1)+'"></label>'
+      +'<label class="info-field">Fournisseur<select id="v10-sup"><option value="">— Choisir —</option>'+all.map(s=>'<option value="'+A(s.id)+'"'+(s.id===pre?" selected":"")+'>'+E(s.name)+'</option>').join("")+'</select></label>'
+      +'<details class="v10-det"><summary>Lieux d’achat de cet élément</summary><div id="v10-assoc">'+all.map(s=>'<label class="v10-row"><input type="checkbox" data-s="'+A(s.id)+'"'+(it.supplierIds.includes(s.id)?" checked":"")+'> '+E(s.name)+'</label>').join("")
+      +'</div><div class="form-row"><input id="v10-newsup" placeholder="Nouveau fournisseur" style="flex:1"><button type="button" class="btn btn-outline btn-sm" id="v10-addsup">Ajouter</button></div></details>'
+      +'<div class="form-row" style="margin-top:8px"><button type="button" class="btn btn-primary btn-sm" id="v10-ok">Enregistrer</button><button type="button" class="btn btn-outline btn-sm" id="v10-cancel">Annuler</button></div>');
+    o.querySelector("#v10-cancel").onclick=closeModal;
+    o.querySelector("#v10-addsup").onclick=()=>{ const v=(o.querySelector("#v10-newsup").value||"").trim(); if(!v) return; if(!sup().some(s=>s.name.toLowerCase()===v.toLowerCase())) sup().push({id:"sup-"+Date.now(),name:v}); saveState(); it.restock.supplier=o.querySelector("#v10-sup").value; openCart(kind,id); };
+    o.querySelector("#v10-ok").onclick=()=>{
+      const need=o.querySelector("#v10-need").checked, qty=Math.max(1,parseInt(o.querySelector("#v10-qty").value,10)||1), s=o.querySelector("#v10-sup").value;
+      it.supplierIds=[...o.querySelectorAll("#v10-assoc input:checked")].map(x=>x.dataset.s); if(s&&!it.supplierIds.includes(s)) it.supplierIds.push(s);
+      it.restock={need,qty,supplier:s}; if(s) it.lastSupplier=s;
+      saveState(); closeModal(); decorate(); badge(); if(typeof equicareToast==="function") equicareToast(need?"Ajouté à la liste de courses.":"Retiré de la liste de courses.");
+    };
+  }
+  /* caddie global : liste de courses par fournisseur */
+  function openShopping(){
+    const list=pending(); const groups={}; list.forEach(x=>{ const n=supName(x.it.restock.supplier)||"Sans fournisseur"; (groups[n]=groups[n]||[]).push(x); });
+    const html='<h3 style="margin:0 0 8px">🛒 Liste de courses</h3>'+(list.length?Object.keys(groups).sort((a,b)=>a.localeCompare(b,"fr")).map(n=>'<div class="v10-grp"><b>'+E(n)+'</b>'+groups[n].map(x=>'<label class="v10-row"><input type="checkbox" data-k="'+x.kind+'" data-i="'+A(x.it.id)+'"> <span>'+E(x.it.name)+' — '+(x.it.restock.qty||1)+' '+E(unitOf(x.kind,x.it)||"u.")+'</span></label>').join("")+'</div>').join(""):'<div class="muted">Rien à racheter pour le moment.</div>')
+      +'<div class="muted" style="margin-top:6px">Coche un article pour le retirer de la liste (acheté).</div><div class="form-row" style="margin-top:8px"><button type="button" class="btn btn-outline btn-sm" id="v10-close">Fermer</button></div>';
+    const o=modal(html); o.querySelector("#v10-close").onclick=closeModal;
+    o.querySelectorAll("input[data-i]").forEach(c=>c.addEventListener("change",()=>{ const it=find(c.dataset.k,c.dataset.i); if(it&&it.restock){ it.restock.need=false; saveState(); badge(); decorate(); c.closest("label").style.opacity=".4"; c.closest("label").style.textDecoration="line-through"; } }));
+  }
+  function badge(){ const n=pending().length; const b=$("v10-cartbadge"); if(b){ b.textContent=n; b.style.display=n?"inline-flex":"none"; } }
+  function decorate(){
+    const top=$("tab-foods"); if(top&&!$("v10-top")){ const d=document.createElement("div"); d.id="v10-top"; d.className="v10-top"; d.innerHTML='<button type="button" class="v10-cartbtn" id="v10-opencart" aria-label="Liste de courses">🛒 Liste de courses <span id="v10-cartbadge" class="v10-badge" style="display:none">0</span></button>'; top.insertBefore(d,top.firstChild); d.querySelector("#v10-opencart").onclick=openShopping; badge(); }
+    document.querySelectorAll('[id^="food-card-"],[id^="pharma-card-"]').forEach(card=>{
+      const isFood=card.id.startsWith("food-card-"), id=card.id.replace(isFood?"food-card-":"pharma-card-",""); const nm=card.querySelector(".item-name"); if(!nm) return;
+      let btn=card.querySelector(".v10-cart"); const it=find(isFood?"food":"pharma",id), on=!!(it&&it.restock&&it.restock.need);
+      if(!btn){ btn=document.createElement("button"); btn.type="button"; btn.className="v10-cart"; btn.setAttribute("aria-label","À racheter"); btn.onclick=ev=>{ ev.preventDefault(); ev.stopPropagation(); openCart(isFood?"food":"pharma",id); }; nm.insertAdjacentElement("afterend",btn); }
+      btn.textContent="🛒"; btn.classList.toggle("on",on); btn.title=on?"À racheter : "+(it.restock.qty||1)+(supName(it.restock.supplier)?" · "+supName(it.restock.supplier):""):"Ajouter à la liste de courses";
+    });
+  }
+  /* Point 15 : « Comment améliorer ma ration ? » sous l'UFC */
+  function rationBtn(){
+    const host=$("horse-ration-summary"); if(!host||host.querySelector("#v10-ration-ai")) return;
+    const stats=host.querySelector(".stats-grid"); if(!stats) return;
+    const b=document.createElement("button"); b.type="button"; b.id="v10-ration-ai"; b.className="btn btn-primary"; b.style.cssText="width:100%;margin-top:8px"; b.textContent="✨ Comment améliorer ma ration ?";
+    const out=document.createElement("div"); out.id="v10-ration-out"; out.className="v7-ai-out"; out.hidden=true; out.style.whiteSpace="pre-wrap";
+    stats.insertAdjacentElement("afterend",out); stats.insertAdjacentElement("afterend",b);
+    b.onclick=async()=>{
+      out.hidden=false; out.textContent="Analyse de la ration selon les normes IFCE…"; const hid=(typeof activeInfoHorse!=="undefined"?activeInfoHorse:null);
+      const horse=(state.horses||[]).find(h=>h.id===hid), prof=(state.horseProfiles||{})[hid]||{}, res=(typeof calculateHorseRation==="function")?calculateHorseRation(hid):null;
+      const payload={task:"ration_advice",norms:"IFCE / INRAE",horse:{name:horse?hn(horse):"",profile:{weight:prof.weight,breed:prof.breed,birthDate:prof.birthDate,targetUfcPerDay:prof.targetUfcPerDay},ration:prof.ration||[],computed:res&&{total:res.total,details:res.details}}};
+      try{ if(typeof EQUICARE_AI_ENDPOINT!=="undefined"&&EQUICARE_AI_ENDPOINT){ const r=await fetch(EQUICARE_AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}); if(r.ok){ const ct=r.headers.get("content-type")||""; out.textContent=String(ct.includes("json")?((await r.json()).summary||"Aucune réponse."):await r.text()); return; } } }catch(e){}
+      const t=Number(prof.targetUfcPerDay)||0, tot=res?res.total:0, lines=(prof.ration||[]).length, miss=res?(res.details||[]).filter(x=>x.missing).map(x=>x.name):[]; const adv=[];
+      if(!lines) adv.push("• Aucune ration saisie : renseigne les aliments et quantités quotidiennes pour obtenir une analyse.");
+      if(miss.length) adv.push("• Compléter les valeurs nutritionnelles de : "+miss.join(", ")+" (nécessaire au calcul).");
+      if(t>0&&tot>0){ const p=(tot-t)/t*100; adv.push(Math.abs(p)<=5?"• Apport énergétique conforme à l’objectif IFCE (±5 %).":(p<0?"• Apport énergétique inférieur de "+Math.abs(p).toFixed(0)+" % à l’objectif : augmenter le fourrage en priorité (norme IFCE : fourrage à volonté, au moins 1,5 % du poids vif en MS), puis ajuster le concentré.":"• Apport énergétique supérieur de "+p.toFixed(0)+" % à l’objectif : réduire le concentré et vérifier le risque de surpoids.")); }
+      else if(!t) adv.push("• Renseigne l’objectif UFC/j (calcul IFCE selon poids, activité et état physiologique).");
+      adv.push("• Fractionner la distribution en au moins 2 à 3 repas et privilégier le fourrage avant le concentré.","• Vérifier l’apport en sel et en minéraux (complément minéral adapté à la ration) et l’accès permanent à l’eau.");
+      out.textContent=adv.join("\n")+"\n\n(Conseils généraux : service IA non connecté. Consulte un vétérinaire ou un nutritionniste équin pour un plan personnalisé.)";
+    };
+  }
+  let tm=null; const run=()=>{ clearTimeout(tm); tm=setTimeout(()=>{ try{ sup(); decorate(); rationBtn(); }catch(e){ console.error(e); } },200); };
+  new MutationObserver(run).observe(document.body,{childList:true,subtree:true}); run();
+})();
+
+/* unités dynamiques du formulaire d'aliment (Point 13) */
+(function(){ function u(){ const sel=document.getElementById("new-food-unit"); if(!sel) return; const v=sel.value, nb=document.getElementById("v10-u-nb"), q=document.getElementById("v10-u-q"); if(nb) nb.textContent=v==="L"?"bidons":(v==="round"?"rounds":"sacs"); if(q) q.textContent=v==="L"?"L":(v==="round"?"rounds":"kg"); } document.addEventListener("change",e=>{ if(e.target&&e.target.id==="new-food-unit") u(); }); setTimeout(u,500); })();
+</script>
+<script>
+/* ===== PonyGest v10 — Point 22 : bouton météo (☀️) + panneau dépliable 2x2 ===== */
+(function(){
+  const $=id=>document.getElementById(id), C=(k,d)=>{ const v=state.config&&state.config[k]; return (v===undefined||v===null||isNaN(v))?d:Number(v); };
+  const lv=(v,a,b,c,dir)=>dir>0?(v>=c?3:v>=b?2:v>=a?1:0):(v<=c?3:v<=b?2:v<=a?1:0);
+  function icons(t,g,r){
+    const out=[]; const cold=lv(t,C("coldT1",5),C("coldT2",0),C("coldT3",-5),-1), heat=lv(t,C("heatT1",25),C("heatT2",30),C("heatT3",35),1), wind=lv(g,C("windG1",40),C("windG2",60),C("windG3",80),1), rain=lv(r,C("rainM1",1),C("rainM2",4),C("rainM3",8),1);
+    if(cold) out.push("❄️".repeat(cold)); if(heat) out.push("🌡️".repeat(heat)); if(wind) out.push("🌬️".repeat(wind)); if(rain) out.push("💧".repeat(rain));
+    return out.join(" ")||"✓";
+  }
+  function hours(){ const h=weatherData&&weatherData.hourly; if(!h||!h.time) return []; return h.time.map((t,i)=>({d:new Date(t),t:Number(h.temperature_2m[i]),g:Number(h.wind_gusts_10m?h.wind_gusts_10m[i]:0)||0,r:Number(h.precipitation[i])||0})); }
+  const f1=x=>Math.round(x*10)/10, hh=d=>String(d.getHours()).padStart(2,"0")+"h", dayLbl=d=>d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"});
+  function slot(kind){
+    const H=hours(), now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    if(kind==="now") return H.filter(x=>x.d>=new Date(now.getTime()-3600e3)).slice(0,12);
+    const base=new Date(today); 
+    if(kind==="morning"){ let s=new Date(base.getTime()+6*3600e3), e=new Date(base.getTime()+10*3600e3); if(now>e){ s=new Date(s.getTime()+864e5); e=new Date(e.getTime()+864e5); } return H.filter(x=>x.d>=s&&x.d<=e); }
+    if(kind==="night"){ let s=new Date(base.getTime()+21*3600e3); if(now.getHours()<6) s=new Date(s.getTime()-864e5); const e=new Date(s.getTime()+9*3600e3); return H.filter(x=>x.d>=s&&x.d<=e); }
+    return H;
+  }
+  function sum(arr){ if(!arr.length) return null; return {tmin:Math.min(...arr.map(x=>x.t)),tmax:Math.max(...arr.map(x=>x.t)),g:Math.max(...arr.map(x=>x.g)),r:Math.max(...arr.map(x=>x.r))}; }
+  function tile(id,title,body,ic){ return '<button type="button" class="v10-tile" data-k="'+id+'"><div class="v10-tt">'+title+'</div><div class="v10-tv">'+body+'</div><div class="v10-ti">'+ic+'</div></button>'; }
+  function build(){
+    const wrap=$("v10-wxbody"); if(!wrap) return;
+    if(!weatherData){ wrap.innerHTML='<div class="muted">Chargement de la météo…</div>'; return; }
+    const cur=weatherData.current||{}, now=sum(slot("now")), mo=sum(slot("morning")), ni=sum(slot("night")), dl=weatherData.daily||{};
+    const n7=(dl.time||[]).length;
+    wrap.innerHTML='<div class="v10-grid">'
+      +tile("now","Actuel",f1(Number(cur.temperature_2m))+" °C",icons(Number(cur.temperature_2m),Number(cur.wind_gusts_10m)||0,Number(cur.precipitation)||0))
+      +tile("morning","Matin (6h–10h)",mo?f1(mo.tmin)+" °C":"—",mo?icons(mo.tmin,mo.g,mo.r):"")
+      +tile("night","Nuit (21h–6h)",ni?f1(ni.tmin)+" °C":"—",ni?icons(ni.tmin,ni.g,ni.r):"")
+      +tile("week","Prévisions 7 jours",n7?f1(Math.min(...dl.temperature_2m_min))+"° / "+f1(Math.max(...dl.temperature_2m_max))+"°":"—",n7?icons(Math.min(...dl.temperature_2m_min),Math.max(...dl.wind_gusts_10m_max||[0]),Math.max(...(dl.precipitation_sum||[0]))/8):"")
+      +'</div><div id="v10-wxdetail"></div>';
+    wrap.querySelectorAll(".v10-tile").forEach(b=>b.onclick=()=>detail(b.dataset.k));
+  }
+  function rows(list){ return '<table class="v7-dt"><thead><tr><th>Heure</th><th>Temp.</th><th>Rafales</th><th>Pluie</th><th></th></tr></thead><tbody>'+list.map(x=>'<tr><td>'+hh(x.d)+'</td><td>'+f1(x.t)+' °C</td><td>'+Math.round(x.g)+' km/h</td><td>'+f1(x.r)+' mm</td><td>'+icons(x.t,x.g,x.r)+'</td></tr>').join("")+'</tbody></table>'; }
+  function detail(k,dayIdx){
+    const box=$("v10-wxdetail"); if(!box) return; let html="";
+    if(k==="week"){
+      const dl=weatherData.daily||{}, H=hours();
+      if(dayIdx!==undefined){ const day=dl.time[dayIdx]; html='<button type="button" class="v10-back" data-back>‹ 7 jours</button><h4>'+dayLbl(new Date(day+"T12:00:00"))+' — heure par heure</h4>'+rows(H.filter(x=>x.d.getFullYear()+"-"+String(x.d.getMonth()+1).padStart(2,"0")+"-"+String(x.d.getDate()).padStart(2,"0")===day)); }
+      else html='<h4>Prévisions 7 jours</h4><table class="v7-dt"><tbody>'+(dl.time||[]).map((d,i)=>'<tr data-day="'+i+'" tabindex="0"><td>'+dayLbl(new Date(d+"T12:00:00"))+'</td><td>'+f1(dl.temperature_2m_min[i])+"° / "+f1(dl.temperature_2m_max[i])+'°</td><td>'+icons(dl.temperature_2m_min[i],(dl.wind_gusts_10m_max||[])[i]||0,((dl.precipitation_sum||[])[i]||0)/8)+'</td><td class="go">›</td></tr>').join("")+'</tbody></table><div class="muted">Touche un jour pour le détail heure par heure.</div>';
+    } else html='<h4>'+({now:"Actuel — prochaines heures",morning:"Matin — heure par heure",night:"Nuit — heure par heure"})[k]+'</h4>'+rows(slot(k));
+    box.innerHTML=html; box.querySelectorAll("[data-day]").forEach(tr=>tr.onclick=()=>detail("week",Number(tr.dataset.day))); const bk=box.querySelector("[data-back]"); if(bk) bk.onclick=()=>detail("week");
+  }
+  async function refresh(){ try{ if(typeof fetchWeather==="function") await fetchWeather(); }catch(e){} build(); }
+  function init(){
+    const wc=$("weather-card"); if(!wc||$("v10-wxbtn")) return;
+    const hd=wc.querySelector(".card-header"); if(!hd) return;
+    const b=document.createElement("button"); b.type="button"; b.id="v10-wxbtn"; b.className="v10-sun"; b.setAttribute("aria-label","Météo"); b.textContent="☀️"; hd.appendChild(b);
+    const w=document.createElement("div"); w.id="v10-wxwrap"; w.className="hidden"; w.innerHTML='<div id="v10-wxbody"></div>'; wc.appendChild(w);
+    b.onclick=()=>{ w.classList.toggle("hidden"); if(!w.classList.contains("hidden")) refresh(); };
+  }
+  document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest(".nav-btn")) setTimeout(()=>{ init(); refresh(); },250); });
+  setInterval(init,1500); init(); setTimeout(refresh,1500);
+})();
+</script>
+<script>
+/* ===== PonyGest v10 — Point 25 : « Structure » aux couleurs de la fiche d'identité (sections dépliables) ===== */
+(function(){
+  const _rs=renderStructure;
+  renderStructure=function(){
+    _rs.apply(this,arguments);
+    try{
+      const host=document.getElementById("structure-content"); if(!host) return;
+      const card=host.querySelector(":scope > .card"); if(!card||card.dataset.v10) return; card.dataset.v10="1";
+      const mk=(title,nodes,nested)=>{ const d=document.createElement("details"); d.className="pg-sec"+(nested?" pg-nested":""); d.open=!nested; const s=document.createElement("summary"); s.textContent=title; d.appendChild(s); const b=document.createElement("div"); b.className="pg-sec-body"; nodes.forEach(n=>b.appendChild(n)); d.appendChild(b); return d; };
+      const subs=[...card.querySelectorAll(":scope > .sub-section")], save=card.querySelector(":scope > .form-row");
+      const children=subs.map(sub=>{ const h=sub.querySelector(":scope > .sub-section-title"); const t=h?h.textContent:"Section"; if(h) h.remove(); const icon=/identit|local/i.test(t)?"📍 ":/h[ée]berg|liti/i.test(t)?"🛏️ ":/eau/i.test(t)?"💧 ":""; const items=[...sub.children]; return mk(icon+t,items,true); });
+      const top=mk("🏡 Fiche descriptive de la structure",[...children],false);
+      const body=top.querySelector(".pg-sec-body"); if(save) body.appendChild(save);
+      host.innerHTML=""; host.appendChild(top);
+      host.querySelectorAll(".item-card").forEach(c=>{ c.style.margin="4px 0"; });
+    }catch(e){ console.error("structure v10",e); }
+  };
 })();
 </script>
 </body>
