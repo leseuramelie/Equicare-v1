@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V60 — Gestion Chevaux</title>
+  <title>PONY GEST V61 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V60</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V61</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11063,11 +11063,12 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) [id^="food-c
 (function(){
   const PGS=window.PG_stockOpen=window.PG_stockOpen||{};
   const SEL=[".pg-consos",".v7-last",".stats-grid"];
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".food-nav-btn"); if(!b||!b.dataset.food) return; delete PGS[b.dataset.food]; const hd=document.querySelector("#food-card-"+CSS.escape(b.dataset.food)+" > details.pg-stockhd"); if(hd&&!hd.open) hd.open=true; },true);
   function pass(){
     document.querySelectorAll('[id^="food-card-"]').forEach(card=>{
       const fid=card.id.replace("food-card-",""); const dz=card.querySelector(":scope > .docs-zone"); if(!dz) return;
       let hd=card.querySelector(":scope > details.pg-stockhd");
-      if(!hd){ hd=document.createElement("details"); hd.className="pg-sec pg-nested pg-stockhd"; hd.innerHTML='<summary>📦 Stock</summary><div class="pg-sec-body"></div>'; hd.open=!!PGS[fid];
+      if(!hd){ hd=document.createElement("details"); hd.className="pg-sec pg-nested pg-stockhd"; hd.innerHTML='<summary>📦 Stock</summary><div class="pg-sec-body"></div>'; hd.open=PGS[fid]!==false;
         hd.addEventListener("toggle",()=>{ PGS[fid]=hd.open; card.classList.toggle("pg-stock-closed",!hd.open); }); }
       if(dz.nextElementSibling!==hd) dz.after(hd);
       card.classList.toggle("pg-stock-closed",!hd.open);
