@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V66 — Gestion Chevaux</title>
+  <title>PONY GEST V67 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V66</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V67</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11340,6 +11340,42 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   let sp=S.find(x=>x.name.toLowerCase()===nm.toLowerCase()); if(!sp){ sp={id:"sup-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:nm}; S.push(sp); }
   f.pgSuppliers=Array.isArray(f.pgSuppliers)?f.pgSuppliers:[]; if(!f.pgSuppliers.includes(sp.id)) f.pgSuppliers.push(sp.id);
   saveState(); try{ renderFoods(); }catch(_){} },true);
+</script>
+<style id="pg-v67-nuttable">
+/* Ponygest V67 — infos nutritionnelles en tableau 2 colonnes ; « i » si valeur manquante */
+details.wx3-nut .form-row:has(>label.info-field){display:block!important}
+details.wx3-nut label.info-field.pg-nrow{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,44%);align-items:center;column-gap:10px;margin:0!important;padding:5px 0!important;border-bottom:1px solid #efe8da;width:100%!important;max-width:none!important;flex:none!important;font-size:clamp(11.5px,3.3vw,13.5px)}
+details.wx3-nut label.info-field.pg-nrow>.pg-fl{display:flex;align-items:center;gap:6px;min-width:0;line-height:1.25;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+details.wx3-nut label.info-field.pg-nrow{white-space:normal!important;overflow:visible!important}
+details.wx3-nut label.info-field.pg-nrow>:is(input,select){width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box}
+details.wx3-nut label.info-field.pg-nrow .fld-ico{display:none!important}
+details.wx3-nut .pg-mi3{display:none;flex:none;cursor:pointer;line-height:0;position:relative;background:none;border:0;padding:0}
+details.wx3-nut label.pg-nrow.pg-empty .pg-mi3{display:inline-block}
+@media (max-width:440px){main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6) :is(#tab-horses,.tab-panel) details details.wx3-nut>summary{font-size:12.8px!important}}
+@media (max-width:380px){main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6) :is(#tab-horses,.tab-panel) details details.wx3-nut>summary{font-size:11px!important}}
+.pg-tip{position:absolute;z-index:50;left:-4px;bottom:calc(100% + 6px);background:#1f2937;color:#fff;font-size:11px;line-height:1;padding:6px 8px;border-radius:6px;white-space:nowrap;pointer-events:none}
+.pg-tip::after{content:"";position:absolute;left:6px;top:100%;border:5px solid transparent;border-top-color:#1f2937}
+</style>
+<script>
+/* Ponygest V67 */
+(function(){
+  const ICON='<svg viewBox="4 0 16 24" width="11" height="17" aria-hidden="true"><g transform="translate(1.1,1.1)" fill="#111827"><use href="#pgiS"/></g><g transform="translate(.55,.55)" fill="#111827" opacity=".7"><use href="#pgiS"/></g><g fill="url(#pgiC)" stroke="rgba(0,0,0,.25)" stroke-width=".3"><use href="#pgiS"/></g><g fill="url(#pgiH)" opacity=".75" transform="translate(.2,.1) scale(.96)"><use href="#pgiS"/></g></svg>';
+  function upd(l){ const f=l.querySelector("input,select"); const empty=f&&f.tagName==="INPUT"&&!/^food-density-/.test(f.id||"")&&String(f.value).trim()===""; l.classList.toggle("pg-empty",!!empty); }
+  function pass(){
+    document.querySelectorAll("details.wx3-nut label.info-field").forEach(l=>{
+      if(!l.classList.contains("pg-nrow")){ const f=l.querySelector("input,select"); if(!f) return; l.classList.add("pg-nrow");
+        const fl=document.createElement("span"); fl.className="pg-fl"; [...l.childNodes].forEach(n=>{ if(n!==f) fl.appendChild(n); });
+        const ic=document.createElement("button"); ic.type="button"; ic.className="pg-mi3"; ic.setAttribute("aria-label","Valeur manquante"); ic.innerHTML=ICON; fl.prepend(ic);
+        l.insertBefore(fl,f); f.addEventListener("input",()=>upd(l)); }
+      upd(l);
+    });
+  }
+  document.addEventListener("click",e=>{ const ic=e.target.closest&&e.target.closest("details.wx3-nut .pg-mi3"); if(!ic) return; e.preventDefault(); e.stopPropagation();
+    document.querySelectorAll(".pg-tip").forEach(t=>t.remove()); const t=document.createElement("span"); t.className="pg-tip"; t.textContent="Valeur manquante"; ic.appendChild(t); setTimeout(()=>t.remove(),2200); },true);
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,80); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
 </script>
 </body>
 </html>
