@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V64 — Gestion Chevaux</title>
+  <title>PONY GEST V65 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V64</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V65</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -1669,7 +1669,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
             <input type="text" id="new-food-name" placeholder="Nom (ex. Foin de prairie ou Huile de lin)" style="flex:1;min-width:180px;" />
             <select id="new-food-unit" style="width:110px;">
               <option value="kg">kg (solide)</option>
-              <option value="round">Round de foin (180 kg)</option>
+              <option value="round">Round de foin</option>
               <option value="L">Litres (L)</option>
             </select>
             <input type="number" id="new-food-bags" placeholder="Nb" min="1" step="1" style="width:74px;" />
@@ -3485,7 +3485,7 @@ const SUPABASE_TABLE = "equicare_user_data";
               <div style="margin-top:10px">
                 <div style="font-weight:600">Achats enregistrés :</div>
                 <div class="purchase-pills">
-                  ${m.purchases.map((p, idx) => `<span class="p-pill">${formatDateFR(p.date)} • ${p.bags} ${m.containerWord}(s)${food.unit === "round" || food.id === "foin" ? ` (${Number(p.bags)*180} kg)` : ` × ${p.kgPerBag} ${m.unitLabel}`} • ${Number(p.totalPrice||0).toFixed(2)} € <button class="btn btn-outline btn-sm" onclick="editFoodPurchase('${escapeAttr(food.id)}',${idx})">✎</button><button class="btn btn-outline btn-sm" onclick="deleteFoodPurchase('${escapeAttr(food.id)}',${idx})">×</button></span>`).join("") || '<span class="muted">Aucun achat enregistré.</span>'}
+                  ${m.purchases.map((p, idx) => `<span class="p-pill">${formatDateFR(p.date)} • ${p.bags} ${m.containerWord}(s)${food.unit === "round" || food.id === "foin" ? ` (${Number(p.bags)*Number(p.kgPerBag||food.bagKg||0)} kg)` : ` × ${p.kgPerBag} ${m.unitLabel}`} • ${Number(p.totalPrice||0).toFixed(2)} € <button class="btn btn-outline btn-sm" onclick="editFoodPurchase('${escapeAttr(food.id)}',${idx})">✎</button><button class="btn btn-outline btn-sm" onclick="deleteFoodPurchase('${escapeAttr(food.id)}',${idx})">×</button></span>`).join("") || '<span class="muted">Aucun achat enregistré.</span>'}
                 </div>
                 <div style="margin-top:10px;font-weight:600">${m.oil ? `Ouvertures enregistrées (${m.consumedCount} bidon(s) consommé(s)) :` : (food.unit === "round" || food.id === "foin" ? `Ouvertures enregistrées (${m.consumedCount} round(s) consommé(s)) :` : `Ouvertures enregistrées (${m.consumedCount} sac(s) consommé(s)) :`)}</div>
                 <div class="purchase-pills">
@@ -3498,11 +3498,13 @@ const SUPABASE_TABLE = "equicare_user_data";
       }).join("");
     }
 
+    function pgRoundKg(food,date){ const P=[...(food.purchases||[])].filter(p=>Number(p.kgPerBag)>0).sort((a,b)=>String(a.date).localeCompare(String(b.date))); let k=0; P.forEach(p=>{ if(!date||String(p.date)<=String(date)) k=Number(p.kgPerBag); }); if(!k&&P.length) k=Number(P[P.length-1].kgPerBag); return k||Number(food.bagKg)||0; }
+    window.pgRoundKg=pgRoundKg;
     function editFoodPurchase(foodId, idx) {
       const f=state.foods.find(x=>x.id===foodId), p=f?.purchases?.[idx]; if(!p)return;
       const date=prompt("Date de l'achat (AAAA-MM-JJ)",p.date); if(date===null)return;
       const bags=prompt(f.unit==="round"||f.id==="foin"?"Nombre de rounds":"Nombre de sacs/bidons",p.bags); if(bags===null)return;
-      const isHay=f.unit==="round"||f.id==="foin";const qty=isHay?180:prompt("Contenance par sac/bidon",p.kgPerBag); if(qty===null)return;
+      const isHay=f.unit==="round"||f.id==="foin";const qty=prompt(isHay?"Poids d’un round (kg)":"Contenance par sac/bidon",p.kgPerBag); if(qty===null)return;
       const price=prompt("Prix total payé (€)",p.totalPrice??0); if(price===null)return;
       p.date=date; p.bags=Math.max(1,Number(bags)||1); p.kgPerBag=Math.max(.01,Number(qty)||p.kgPerBag); p.totalPrice=Math.max(0,Number(price)||0);
       const h1=state.horses[0],h2=state.horses[1];
@@ -3513,7 +3515,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       f.purchases.sort((a,b)=>a.date.localeCompare(b.date)); saveState(); renderFoods(); renderBudget();
     }
     function deleteFoodPurchase(foodId,idx){const f=state.foods.find(x=>x.id===foodId);if(!f||!confirm("Supprimer cet achat de l'historique ?"))return;f.purchases.splice(idx,1);saveState();renderFoods();renderBudget();}
-    function editFoodOpening(foodId,idx){const f=state.foods.find(x=>x.id===foodId),o=f?.openedBags?.[idx];if(!o)return;const d=prompt("Date d'ouverture (AAAA-MM-JJ)",o.date);if(d===null)return;const isHay=f.unit==="round"||f.id==="foin";const q=prompt(isHay?"Nombre de rounds ouverts (180 kg par round)":"Contenance",isHay?(o.rounds||Math.max(1,Math.round(Number(o.kgPerBag||180)/180))):o.kgPerBag);if(q===null)return;o.date=d;if(isHay){o.rounds=Math.max(1,Math.floor(Number(q)||1));o.kgPerBag=o.rounds*180;}else{o.kgPerBag=Math.max(.01,Number(q)||o.kgPerBag);}saveState();renderFoods();}
+    function editFoodOpening(foodId,idx){const f=state.foods.find(x=>x.id===foodId),o=f?.openedBags?.[idx];if(!o)return;const d=prompt("Date d'ouverture (AAAA-MM-JJ)",o.date);if(d===null)return;const isHay=f.unit==="round"||f.id==="foin";const rk=(o.rounds&&o.kgPerBag)?Number(o.kgPerBag)/o.rounds:pgRoundKg(f,o.date);const q=prompt(isHay?"Nombre de rounds ouverts":"Contenance",isHay?(o.rounds||1):o.kgPerBag);if(q===null)return;o.date=d;if(isHay){o.rounds=Math.max(1,Math.floor(Number(q)||1));o.kgPerBag=o.rounds*rk;}else{o.kgPerBag=Math.max(.01,Number(q)||o.kgPerBag);}saveState();renderFoods();}
     function deleteFoodOpening(foodId,idx){const f=state.foods.find(x=>x.id===foodId);if(!f||!confirm("Supprimer cette ouverture ?"))return;f.openedBags.splice(idx,1);saveState();renderFoods();}
 
     function openFoodRation(foodId) {
@@ -3560,17 +3562,17 @@ const SUPABASE_TABLE = "equicare_user_data";
       document.getElementById("buy-modal-title").textContent = `Nouvel achat — ${food.name}`;
       document.getElementById("buy-modal-sub").textContent = oil
         ? "Indiquez la date d'achat, le nombre de bidons et la contenance en litres (L)."
-        : (food.unit === "round" || food.id === "foin" ? "Saisis le nombre de rounds : 1 round = 180 kg. Le poids total sera calculé automatiquement." : "Indiquez la date d'achat, le nombre de sacs achetés et le poids d'un sac en kg.");
+        : (food.unit === "round" || food.id === "foin" ? "Saisis le nombre de rounds et le poids d’un round (kg). Le poids total sera calculé automatiquement." : "Indiquez la date d'achat, le nombre de sacs achetés et le poids d'un sac en kg.");
       document.getElementById("buy-count-label").textContent = oil ? "Nombre de bidons" : (food.unit === "round" || food.id === "foin" ? "Nombre de rounds" : "Nombre de sacs");
-      document.getElementById("buy-qty-label").textContent = oil ? "Litres / bidon (L)" : (food.unit === "round" || food.id === "foin" ? "Nombre de rounds (180 kg chacun)" : "Poids / sac (kg)");
+      document.getElementById("buy-qty-label").textContent = oil ? "Litres / bidon (L)" : (food.unit === "round" || food.id === "foin" ? "Poids / round (kg)" : "Poids / sac (kg)");
       const lastPurchase = latestFoodPurchase(food);
       const defaults = state.foodEntryDefaults || {};
       document.getElementById("buy-date-input").value = todayISO(0);
       document.getElementById("buy-bags-input").value = lastPurchase?.bags ?? defaults.bags ?? 1;
-      const roundConv=document.getElementById("buy-round-conversion"); if(roundConv){roundConv.textContent=(food.unit === "round" || food.id === "foin")?"(180 kg)":"";}
-      document.getElementById("buy-qty-input").value = (food.unit === "round" || food.id === "foin") ? 180 : (lastPurchase?.kgPerBag ?? food.bagKg ?? defaults.kgPerBag ?? (oil ? 5 : 20));
-      if(food.unit === "round" || food.id === "foin"){document.getElementById("buy-qty-input").readOnly=true;document.getElementById("buy-qty-label").textContent="Poids fixe par round (kg)";}else{document.getElementById("buy-qty-input").readOnly=false;}
-      if(roundConv && (food.unit === "round" || food.id === "foin")){document.getElementById("buy-bags-input").oninput=()=>{roundConv.textContent=`(${Number(document.getElementById("buy-bags-input").value||0)*180} kg)`;};document.getElementById("buy-bags-input").oninput();}
+      const roundConv=document.getElementById("buy-round-conversion"); if(roundConv){roundConv.textContent="";}
+      document.getElementById("buy-qty-input").value = (food.unit === "round" || food.id === "foin") ? (lastPurchase?.kgPerBag ?? food.bagKg ?? "") : (lastPurchase?.kgPerBag ?? food.bagKg ?? defaults.kgPerBag ?? (oil ? 5 : 20));
+      document.getElementById("buy-qty-input").readOnly=false;
+      if(roundConv && (food.unit === "round" || food.id === "foin")){const _rcu=()=>{const t=Number(document.getElementById("buy-bags-input").value||0)*Number(document.getElementById("buy-qty-input").value||0);roundConv.textContent=t?`(${t.toLocaleString("fr-FR")} kg au total)`:"";};document.getElementById("buy-bags-input").oninput=_rcu;document.getElementById("buy-qty-input").oninput=_rcu;_rcu();document.getElementById("buy-bags-input").oninput();}
       document.getElementById("buy-price-input").value = lastPurchase?.totalPrice ?? defaults.totalPrice ?? "";
       document.getElementById("buy-modal").classList.add("open");
     }
@@ -3586,7 +3588,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       if (!buyingFoodId) return;
       const dateVal = document.getElementById("buy-date-input").value;
       const bagsVal = Math.max(1, parseInt(document.getElementById("buy-bags-input").value, 10) || 1);
-      const qtyVal = (state.foods.find(f=>f.id===buyingFoodId)?.unit === "round" || buyingFoodId === "foin") ? 180 : parseFloat(document.getElementById("buy-qty-input").value);
+      const qtyVal = parseFloat(document.getElementById("buy-qty-input").value);
       if (!dateVal || !qtyVal || qtyVal <= 0) return;
 
       const food = state.foods.find(f => f.id === buyingFoodId);
@@ -3616,7 +3618,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         ? `Nouveau bidon ouvert — ${food.name}`
         : hay ? `Ouverture de rounds — ${food.name}` : `Nouveau sac ouvert — ${food.name}`;
       document.getElementById("open-bag-modal-sub").textContent = hay
-        ? "Indique le nombre de rounds ouverts. La conversion est calculée automatiquement sur la base de 180 kg par round."
+        ? "Indique le nombre de rounds ouverts. Le poids est calculé d’après le poids des derniers rounds achetés."
         : "Enregistrez la date d'ouverture pour mettre à jour le stock et la moyenne de consommation.";
       document.getElementById("open-qty-label").textContent = oil ? "Contenance (L)" : hay ? "Nombre de rounds ouverts" : "Poids du sac (kg)";
       document.getElementById("open-bag-date-input").value = todayISO(0);
@@ -3627,8 +3629,8 @@ const SUPABASE_TABLE = "equicare_user_data";
       qtyInput.readOnly = false;
       const conversion = document.getElementById("open-round-conversion");
       if (conversion) {
-        conversion.textContent = hay ? "= 180 kg" : "";
-        qtyInput.oninput = hay ? () => { conversion.textContent = `= ${(Math.max(0, Number(qtyInput.value) || 0) * 180).toLocaleString("fr-FR")} kg`; } : null;
+        const _rk=hay?pgRoundKg(food,todayISO(0)):0; conversion.textContent = hay&&_rk ? "= "+_rk.toLocaleString("fr-FR")+" kg" : "";
+        qtyInput.oninput = hay ? () => { conversion.textContent = _rk ? `= ${(Math.max(0, Number(qtyInput.value) || 0) * _rk).toLocaleString("fr-FR")} kg` : ""; } : null;
       }
       document.getElementById("open-bag-modal").classList.add("open");
     }
@@ -3652,7 +3654,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const isHay = food.unit === "round" || food.id === "foin";
       const rounds = isHay ? Math.max(1, Math.floor(qtyVal)) : null;
       food.openedBags = food.openedBags || [];
-      food.openedBags.push(isHay ? { date: dateVal, rounds, kgPerBag: rounds * 180 } : { date: dateVal, kgPerBag: qtyVal });
+      food.openedBags.push(isHay ? { date: dateVal, rounds, kgPerBag: rounds * pgRoundKg(food,dateVal) } : { date: dateVal, kgPerBag: qtyVal });
       food.openedBags.sort((a, b) => a.date.localeCompare(b.date));
 
       saveState();
@@ -4584,7 +4586,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const name = document.getElementById("new-food-name").value.trim();
       const unit = document.getElementById("new-food-unit").value;
       const bags = Math.max(1, parseInt(document.getElementById("new-food-bags").value, 10) || 1);
-      const qtyPerUnit = unit === "round" ? 180 : (parseFloat(document.getElementById("new-food-bag-qty").value) || (unit === "L" ? 5 : 20));
+      const qtyPerUnit = parseFloat(document.getElementById("new-food-bag-qty").value) || (unit === "L" ? 5 : (unit === "round" ? 0 : 20));
       const dateVal = document.getElementById("new-food-date").value || todayISO(0);
       const purchasePrice = Math.max(0, Number(document.getElementById("new-food-price").value) || 0);
       const horsesNow = state.horses || [];
@@ -4722,11 +4724,11 @@ const SUPABASE_TABLE = "equicare_user_data";
     const _equicareSyncStateToCloud = syncStateToCloud;
     syncStateToCloud = async function(){ const ok=await _equicareSyncStateToCloud(); if(ok) equicareToast('Modification enregistrée et synchronisée avec Supabase.'); else if(supabaseClient&&cloudUser) equicareToast('La synchronisation a échoué : consulte le message de statut.',true); return ok; };
 
-    // Foin : nombre de rounds converti en kilos (base 180 kg / round).
+    // Foin : nombre de rounds × poids d’un round saisi.
     const foodUnitSelect=document.getElementById('new-food-unit');
     const foodBagsInput=document.getElementById('new-food-bags');
     const foinConversion=document.getElementById('foin-kg-conversion');
-    function updateFoinConversion(){ if(!foinConversion)return; const isRound=foodUnitSelect?.value==='round'; foinConversion.textContent=isRound?`${(Number(foodBagsInput?.value||0)*180).toLocaleString('fr-FR')} kg au total (180 kg / round)`:''; }
+    function updateFoinConversion(){ if(!foinConversion)return; const isRound=foodUnitSelect?.value==='round'; const _q=Number(document.getElementById('new-food-bag-qty')?.value||0); foinConversion.textContent=isRound&&_q?`${(Number(foodBagsInput?.value||0)*_q).toLocaleString('fr-FR')} kg au total`:''; }
     foodUnitSelect?.addEventListener('change',updateFoinConversion);foodBagsInput?.addEventListener('input',updateFoinConversion);
 
 
@@ -4942,8 +4944,8 @@ const SUPABASE_TABLE = "equicare_user_data";
     window.toggleShoppingItem=toggleShoppingItem; window.deleteShoppingItem=deleteShoppingItem;
     const _switchTabShopping=switchTab;
     switchTab=function(tabId,scroll=true){_switchTabShopping(tabId,scroll);if(tabId==='tab-shopping')renderShoppingList();};
-    // Harmonise the foin reference as rounds; one round is 180 kg. Older quantities are converted where possible.
-    const hay=state.foods.find(f=>f.id==='foin'||/foin/i.test(f.name||''));if(hay){hay.unit='round';hay.bagKg=180;hay.name=hay.name||'Foin de prairie';}
+    // Harmonise the foin reference as rounds (poids d’un round saisi à chaque achat).
+    const hay=state.foods.find(f=>f.id==='foin'||/foin/i.test(f.name||''));if(hay){hay.unit='round';if(!hay.bagKg)hay.bagKg=180;hay.name=hay.name||'Foin de prairie';}
     const hartog=state.foods.find(f=>f.id==='hartog'||/hartog/i.test(f.name||''));if(hartog&&!hartog.name)hartog.name='HARTOG HAYCOBS';
     // Keep labels on horse selectors tied to actual horse names, never generic horse numbers.
     document.querySelectorAll('input[placeholder*="cheval 1"],input[placeholder*="cheval 2"]').forEach((el,i)=>{el.placeholder=i===0?`Part ${state.horses[0]?.name||'Sacramento'} (%)`:`Part ${state.horses[1]?.name||'Bella'} (%)`;});
@@ -9531,7 +9533,7 @@ details.wx3-nut:not([open]){display:none!important}
       if(log&&!card.querySelector(":scope > details.pg-hist")){
         const pills=qa(".purchase-pills",log), buys=pills[0], opens=pills[1];
         const P=f.purchases||[], O=f.openedBags||[];
-        const totU=P.reduce((s,p)=>s+Number(p.bags||1),0), totQ=P.reduce((s,p)=>s+Number(p.bags||1)*Number(isHay(f)?180:(p.kgPerBag||f.bagKg||0)),0), totE=P.reduce((s,p)=>s+Number(p.totalPrice||0),0);
+        const totU=P.reduce((s,p)=>s+Number(p.bags||1),0), totQ=P.reduce((s,p)=>s+Number(p.bags||1)*Number(p.kgPerBag||f.bagKg||0),0), totE=P.reduce((s,p)=>s+Number(p.totalPrice||0),0);
         const last=a=>a.length?formatDateFR([...a].sort((x,y)=>String(y.date).localeCompare(String(x.date)))[0].date):"—";
         const h=document.createElement("details"); h.className="pg-sec pg-hist";
         h.innerHTML='<summary>🧾 Historique</summary><div class="pg-sec-body"><div class="pg-histtot">Total acheté cumulé : <b>'+nf(totU,0)+' '+word(f,totU>1)+'</b> · <b>'+nf(totQ)+' '+(isOilFood(f)?"L":"kg")+'</b>'+(totE>0?' · <b>'+eur(totE)+'</b>':'')+'</div>'
@@ -9569,7 +9571,7 @@ details.wx3-nut:not([open]){display:none!important}
     const ub=wrap(bags,"sacs"), uq=wrap(qty,"kg / sac"); wrap(price,"€",true);
     bags.placeholder="Nb"; qty.placeholder="Qté"; price.placeholder="Prix total";
     if(date){ const l=document.createElement("label"); l.className="pg-unitf"; l.style.paddingLeft="8px"; date.replaceWith(l); l.innerHTML='<span class="u">Achat</span>'; l.appendChild(date); date.style.border="0"; }
-    const upd=()=>{ const u=unit.value; ub.textContent=u==="round"?"rounds":(u==="L"?"bidons":"sacs"); uq.textContent=u==="round"?"× 180 kg":(u==="L"?"L / bidon":"kg / sac"); qty.disabled=u==="round"; };
+    const upd=()=>{ const u=unit.value; ub.textContent=u==="round"?"rounds":(u==="L"?"bidons":"sacs"); uq.textContent=u==="round"?"kg / round":(u==="L"?"L / bidon":"kg / sac"); qty.disabled=false; };
     unit.addEventListener("change",upd); upd();
     const ex=$("new-food-extra"); if(ex) ex.classList.add("pg-ff");
     const row=create.closest(".form-row"); if(row){ row.classList.add("pg-ffbtns"); row.appendChild(cancel); row.appendChild(create); }
@@ -11096,7 +11098,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) [id^="food-c
     $("buy-date-input").value=p.date||"";
     $("buy-bags-input").value=p.bags??1;
     const hay=f.unit==="round"||f.id==="foin"; if(!hay) $("buy-qty-input").value=p.kgPerBag??f.bagKg??"";
-    const rc=$("buy-round-conversion"); if(rc&&hay) rc.textContent="("+(Number(p.bags||0)*180)+" kg)";
+    const rc=$("buy-round-conversion"); if(rc&&hay){ $("buy-qty-input").value=p.kgPerBag??f.bagKg??""; rc.textContent="("+(Number(p.bags||0)*Number(p.kgPerBag||0)).toLocaleString("fr-FR")+" kg au total)"; }
     $("buy-price-input").value=p.totalPrice??"";
     const sup=$("buy-supplier-input"); if(sup){ sup.value=p.supplierId&&[...sup.options].some(o=>o.value===p.supplierId)?p.supplierId:""; }
     btn.textContent="Enregistrer les modifications";
@@ -11106,7 +11108,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) [id^="food-c
     if(!ED) return; e.stopImmediatePropagation(); e.preventDefault();
     const f=(state.foods||[]).find(x=>x.id===ED.fid), p=ED.p; if(!f||!p){ reset(); return; }
     const hay=f.unit==="round"||f.id==="foin";
-    const date=$("buy-date-input").value, bags=Math.max(1,parseInt($("buy-bags-input").value,10)||1), qty=hay?180:parseFloat($("buy-qty-input").value);
+    const date=$("buy-date-input").value, bags=Math.max(1,parseInt($("buy-bags-input").value,10)||1), qty=parseFloat($("buy-qty-input").value);
     if(!date||!qty||qty<=0) return;
     p.date=date; p.bags=bags; p.kgPerBag=qty; p.totalPrice=Math.max(0,Number($("buy-price-input").value)||0);
     const sup=$("buy-supplier-input"); if(sup){ const v=sup.value&&sup.value!=="__new"?sup.value:""; if(v) p.supplierId=v; else delete p.supplierId; }
