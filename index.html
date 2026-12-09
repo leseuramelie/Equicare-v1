@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V30 — Gestion Chevaux</title>
+  <title>PONY GEST V31 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V30</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V31</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10398,7 +10398,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:
     const host=document.getElementById("horse-profile-content"); if(!host) return;
     /* En-tête : export PDF puis disquette, à droite du nom */
     const hp=host.querySelector(".horse-profile");
-    if(hp&&!hp.querySelector(".pg-headacts")){
+    if(hp&&!hp.querySelector(".pg-headacts")&&!document.querySelector("#horse-sheet>.pg-headacts")){
       const a=document.createElement("div"); a.className="pg-headacts";
       const ex=document.createElement("button"); ex.type="button"; ex.title="Exporter la fiche en PDF"; ex.setAttribute("aria-label","Exporter la fiche en PDF"); ex.innerHTML=SVG_EXP;
       ex.onclick=e=>{ e.preventDefault(); const h=hid(); if(h&&window.pgExportPdf) pgExportPdf(h); };
@@ -10539,6 +10539,24 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:
     busy=false;
   }
   document.addEventListener("toggle",e=>{ const d=e.target; if(d&&d.tagName==="DETAILS"&&d.open&&d.dataset&&/^carnet-iv-/.test(d.dataset.sec||"")) check(d); },true);
+})();
+</script>
+
+<style id="pg-v31-headacts">
+#horse-sheet{position:relative}
+#horse-sheet>.pg-headacts{position:absolute;right:10px;top:0;z-index:2}
+#horse-profile-content .horse-profile>div[style*="flex"]{padding-right:0!important}
+</style>
+<script>
+/* Ponygest V31 — export + disquette à la hauteur du bouton « ← Mes chevaux » */
+(function(){
+  function pass(){ const sh=document.getElementById("horse-sheet"); if(!sh) return; const a=sh.querySelector(".horse-profile .pg-headacts")||sh.querySelector(":scope>.pg-headacts"); if(!a) return;
+    if(a.parentElement!==sh) sh.appendChild(a);
+    const back=[...sh.querySelectorAll("button,a")].find(b=>/Mes chevaux/.test(b.textContent)&&b.offsetParent);
+    if(back){ const t=back.getBoundingClientRect().top-sh.getBoundingClientRect().top+(back.offsetHeight-a.offsetHeight)/2; a.style.top=Math.round(t)+"px"; } }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,60); }).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener("click",()=>setTimeout(pass,120)); pass();
 })();
 </script>
 </body>
