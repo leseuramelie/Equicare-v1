@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V96 — Gestion Chevaux</title>
+  <title>PONY GEST V97 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V96</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V97</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11782,6 +11782,7 @@ table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!im
   function indent(){ document.querySelectorAll(SEL).forEach(el=>{ if(!el.offsetParent) return; const a=barAnc(el); if(!a) return;
     const ar=a.getBoundingClientRect(), target=ar.left+parseFloat(getComputedStyle(a).borderLeftWidth)+2; const er=el.getBoundingClientRect(); const diff=er.left-target;
     if(Math.abs(diff)>=0.5){ const cur=parseFloat(getComputedStyle(el).marginLeft)||0; el.style.setProperty("margin-left",(cur-diff).toFixed(1)+"px","important"); }
+    { const tr=a.getBoundingClientRect().right-parseFloat(getComputedStyle(a).borderRightWidth), dr=tr-el.getBoundingClientRect().right; if(Math.abs(dr)>=0.5&&Math.abs(dr)<60){ const cr=parseFloat(getComputedStyle(el).marginRight)||0; el.style.setProperty("margin-right",(cr-dr).toFixed(1)+"px","important"); el.style.setProperty("width","auto","important"); el.style.setProperty("max-width","none","important"); } }
     /* dernière sous-section : plus d'espace entre son bas et le bas de la section */
     let last=true, x=el; while(x&&x!==a){ let n=x.nextElementSibling; while(n){ if(n.offsetParent&&n.getBoundingClientRect().height>0){ last=false; break; } n=n.nextElementSibling; } if(!last) break; x=x.parentElement; }
     const prevMb=el.style.getPropertyValue("margin-bottom"); if(prevMb) el.style.removeProperty("margin-bottom");
@@ -11793,7 +11794,7 @@ table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!im
   function pass(){ try{ raw(); }catch(e){} try{ nmq(); }catch(e){} try{ indent(); }catch(e){} }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   document.addEventListener("toggle",()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,40); },true);
-  window.addEventListener("resize",()=>{ document.querySelectorAll(SEL).forEach(el=>{ el.style.removeProperty("margin-left"); el.style.removeProperty("margin-bottom"); }); clearTimeout(pass.t); pass.t=setTimeout(pass,60); });
+  window.addEventListener("resize",()=>{ document.querySelectorAll(SEL).forEach(el=>{ el.style.removeProperty("margin-left"); el.style.removeProperty("margin-bottom"); el.style.removeProperty("margin-right"); }); clearTimeout(pass.t); pass.t=setTimeout(pass,60); });
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,140); }).observe(document.body,{childList:true,subtree:true});
   pass();
 })();
