@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V117 — Gestion Chevaux</title>
+  <title>PONY GEST V118 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V117</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V118</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -12365,6 +12365,36 @@ details[data-sec^="carnet-iv-"]>summary>.pg-badges{margin-left:10px!important;or
     g.dataset.d=v; g.innerHTML=pgGcalLink("Rendez-vous "+(p.label||"intervenant")+(hn?" – "+hn:""),v,"Rendez-vous "+(p.label||"")+(hn?" pour "+hn:"")+" – PONY GEST"); }); }
   document.addEventListener("input",e=>{ if(e.target.closest&&e.target.closest(".iv-l3.pg-rdvline")) setTimeout(pass,30); });
   document.addEventListener("change",e=>{ if(e.target.closest&&e.target.closest(".iv-l3.pg-rdvline")) setTimeout(pass,30); });
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,150); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<style>
+/* Ponygest V118 : ligne « Prochain rendez-vous réservé le » + ligne « Prochain rendez-vous estimé le » */
+.iv-l3.pg-rdvline>.muted{display:none!important}
+.iv-l3.pg-rdvline .pg-rdvlbl.pg-rdvon{background:var(--ok-light,#e6f4ea);color:var(--ok,#1f7a45);border-radius:999px;padding:4px 9px}
+.iv-4l .iv-l2 .badge.wx-lv-green.pg-rdvbadge{display:none!important}
+.iv-4l .iv-l2.pg-l2empty{display:none!important}
+.iv-4l .pg-rdvest{font-size:12.5px;color:#5d6860;margin:2px 0 4px;grid-column:1/-1;white-space:nowrap}
+.iv-4l .pg-rdvest strong{color:#1f2937}
+</style>
+<script>
+/* Ponygest V118 */
+(function(){
+  function pass(){ document.querySelectorAll(".iv-4l").forEach(box=>{ const l3=box.querySelector(".iv-l3.pg-rdvline"); if(!l3) return;
+    const lbl=l3.querySelector(".pg-rdvlbl"), inp=l3.querySelector('input[type="date"]');
+    if(lbl&&lbl.dataset.v118!=="1"){ lbl.dataset.v118="1"; lbl.innerHTML="Prochain rendez-vous<br>réservé le"; }
+    if(lbl) lbl.classList.toggle("pg-rdvon",!!(inp&&inp.value));
+    box.querySelectorAll(".iv-l2 .badge.wx-lv-green").forEach(b=>{ if(/RDV réservé/i.test(b.textContent)) b.classList.add("pg-rdvbadge"); });
+    const l2=box.querySelector(".iv-l2"); if(l2){ const vis=[...l2.children].some(c=>getComputedStyle(c).display!=="none"); l2.classList.toggle("pg-l2empty",!vis); }
+    const st=l3.querySelector(":scope > .muted strong"), est=st?st.textContent.trim():"";
+    let e=box.querySelector(":scope > .pg-rdvest");
+    if(!est||est==="—"){ if(e) e.remove(); return; }
+    if(!e){ e=document.createElement("div"); e.className="pg-rdvest"; }
+    if(e.previousElementSibling!==l3) l3.after(e);
+    const html="Prochain rendez-vous estimé le <strong>"+est+"</strong>"; if(e.innerHTML!==html) e.innerHTML=html; }); }
+  document.addEventListener("input",e=>{ if(e.target.closest&&e.target.closest(".iv-l3.pg-rdvline")) setTimeout(pass,40); });
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,150); }).observe(document.body,{childList:true,subtree:true});
   pass();
