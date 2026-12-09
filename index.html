@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V162 — Gestion Chevaux</title>
+  <title>PONY GEST V163 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V162</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V163</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -8995,7 +8995,7 @@ function colHtml(side,all,C,months,cats){
     '<div class="v7-pair"><label class="f">Poste<select data-f="cat">'+opt("all","Tous les postes",S.cat)+POSTES.map(c=>opt(c,c,S.cat)).join("")+'</select></label>'+
     '<label class="f">Sous-poste<select data-f="sub">'+opt("all","Tous",S.sub)+(S.cat==="all"?"":(S.cat==="Équipement"?"":subList(all,S.cat).map(c=>opt(c,c,S.sub)).join("")))+'</select></label></div>';
   const kpis='<div class="v7-kpis"><div class="v7-kpi"><span class="k">Total de la période</span><b>'+eur(C.total)+'</b></div><div class="v7-kpi"><span class="k">Moyenne mensuelle sur la période</span><b>'+eur(C.avg)+'</b></div></div>';
-  const barH=BS.max>0?Math.max(34,Math.round(300*C.total/BS.max)):300;
+  const barH=BS.max>0?Math.max(34,Math.round(200*C.total/BS.max)):200;
   const chips='<div class="v7-chips">'+POSTES.map(p=>'<span>'+p+' <b>'+eur(C.byPoste[p]||0)+'</b></span>').join("")+'</div>';
   const bar=C.segs.length?'<div class="v7-barwrap"><div class="v7-bar" style="height:'+barH+'px">'+C.segs.map((g,i)=>'<button type="button" class="v7-seg'+(BS.sel&&BS.sel.side===side&&BS.sel.name===g.name?" on":"")+'" data-i="'+i+'" style="flex-grow:'+Math.max(g.t,0.0001)+';background:'+(g.other?"#9ca3af":COL[i%COL.length])+'"><span>'+esc(g.name)+'</span><span>'+eur(g.t)+'</span></button>').join("")+'</div></div>'
     :'<div class="v7-empty muted">Aucune dépense sur cette période.</div>';
@@ -12807,11 +12807,11 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget .v7-pair>
 main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget .v7-pair select{width:100%!important}
 main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget .v7-chips{display:none!important}
 main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget .v7-barwrap .v7-bar{width:96px!important;margin:0 auto!important}
-#tab-budget .v7-barwrap{justify-content:center;flex-wrap:wrap;height:324px!important;align-content:flex-end;align-items:flex-end;border-bottom:2px solid #8a8f88;padding-bottom:0}
+#tab-budget .v7-barwrap{justify-content:center;flex-wrap:wrap;height:224px!important;align-content:flex-end;align-items:flex-end;border-bottom:2px solid #8a8f88;padding-bottom:0}
 #tab-budget .v7-barwrap{position:relative}
 main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget .v7-barwrap::before{position:absolute;top:0;left:0;right:0;margin:0}
 main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget .v7-barwrap .v7-bar{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
-main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget .v7-bcol>.v7-empty{height:324px!important;box-sizing:border-box;display:flex!important;align-items:flex-end;justify-content:center;border:0!important;border-bottom:2px solid #8a8f88!important;border-radius:0!important;padding:0 0 10px!important;margin:0!important;background:none!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget .v7-bcol>.v7-empty{height:224px!important;box-sizing:border-box;display:flex!important;align-items:flex-end;justify-content:center;border:0!important;border-bottom:2px solid #8a8f88!important;border-radius:0!important;padding:0 0 10px!important;margin:0!important;background:none!important}
 #tab-budget .v7-barwrap::before{content:"Montants en euros (€)";display:block;flex:0 0 100%;width:100%;text-align:center;font-size:.78rem;color:#5d6860;margin:2px 0 4px}
 </style>
 <style>/* Ponygest V123 : Budget = intitulé et champ sur la même ligne */
