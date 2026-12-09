@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V33 — Gestion Chevaux</title>
+  <title>PONY GEST V34 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V33</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V34</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10495,7 +10495,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:
 
 <style id="pg-v29-rdv">
 .iv-l3.pg-rdvline{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:3px;font-size:clamp(9.5px,2.7vw,13px)!important;min-width:0}
-.iv-l3.pg-rdvline .pg-rdvlbl{font-weight:600;white-space:nowrap;font-size:inherit}
+.iv-l3.pg-rdvline .pg-rdvlbl{font-weight:600;white-space:nowrap;font-size:inherit;line-height:1.15}
 .iv-l3.pg-rdvline input[type=date]{min-width:0!important;width:clamp(82px,23vw,118px)!important;flex:none;padding:3px 4px!important;font-size:inherit!important;height:30px}
 .iv-l3.pg-rdvline .gcal-btn{flex:none;width:22px;height:22px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
 .iv-l3.pg-rdvline .gcal-btn svg{width:16px!important;height:16px!important}
@@ -10505,7 +10505,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:
 /* Ponygest V29 — ligne « Prochain rendez-vous » */
 (function(){
   function pass(){ document.querySelectorAll(".iv-l3:not(.pg-rdvline)").forEach(l=>{ const f=l.firstElementChild; if(!f||f.tagName!=="SPAN"||!/📅/.test(f.textContent)) return;
-    l.classList.add("pg-rdvline"); f.textContent="Prochain rendez-vous"; f.className="pg-rdvlbl"; }); }
+    l.classList.add("pg-rdvline"); f.innerHTML="Prochain<br>rendez-vous"; f.className="pg-rdvlbl"; }); }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,60); }).observe(document.body,{childList:true,subtree:true});
   pass();
@@ -10564,5 +10564,57 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:
 #horse-profile-content .v7-ai-box>.btn[data-ai],#horse-profile-content .v7-ai-box>.pg-carnet-exp{background:#fff!important;color:#1f7a45!important;border:1px solid rgb(226,221,211)!important;box-shadow:0 1px 2px rgba(0,0,0,.05)!important;font-weight:700!important;font-size:.82rem!important;padding:7px 12px!important;border-radius:18px!important;display:inline-flex;align-items:center;gap:6px;height:34px}
 #horse-profile-content details[data-sec="carnet"]>summary>.info-i{display:none!important}
 </style>
+
+<style id="pg-v34-del">
+.pg-cu-del{border:0!important;background:none!important;padding:2px 4px!important;margin-left:4px;cursor:pointer;color:#111;display:inline-flex;align-items:center;box-shadow:none!important;width:auto!important;height:auto!important}
+.pg-cu-del svg{width:17px;height:17px}
+</style>
+<script>
+/* Ponygest V34 — suppression des affections personnalisées + confirmation avant toute suppression */
+(function(){
+  const TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v6M14 11v6"/></svg>';
+  /* 1. Poubelle sur les affections chroniques personnalisées */
+  function pass(){
+    const cu=(state.config&&state.config.customChronic)||[];
+    document.querySelectorAll('#horse-profile-content input[data-c^="cu-"]').forEach(inp=>{ const lab=inp.closest("label"); if(!lab||lab.querySelector(".pg-cu-del")) return; const id=inp.dataset.c; const it=cu.find(x=>x[0]===id); if(!it) return;
+      const b=document.createElement("button"); b.type="button"; b.className="pg-cu-del"; b.title="Supprimer cette affection"; b.setAttribute("aria-label","Supprimer l’affection "+it[1]); b.innerHTML=TRASH;
+      b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation();
+        if(!confirm("Supprimer l’affection « "+it[1]+" » ?\n\nElle sera retirée de la liste et décochée pour tous les chevaux.")) return;
+        state.config.customChronic=cu.filter(x=>x[0]!==id); const L=window.PG_CHRONIC||[]; const i=L.findIndex(x=>x[0]===id); if(i>-1) L.splice(i,1);
+        Object.values(state.chronic||{}).forEach(c=>{ if(c&&Array.isArray(c.conditions)) c.conditions=c.conditions.filter(x=>x!==id); });
+        const box=lab.parentElement; lab.remove(); try{ saveState(); }catch(err){}
+        const any=box&&box.querySelector("[data-c]"); if(any) any.dispatchEvent(new Event("change"));
+        const ch=document.querySelector("#horse-profile-content .chronic-chips"); if(ch&&window.pgChipsHtml&&typeof activeInfoHorse!=="undefined") ch.innerHTML=pgChipsHtml(activeInfoHorse);
+      });
+      lab.appendChild(b); });
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,80); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+  /* 2. Confirmation sur toutes les suppressions qui n'en avaient pas */
+  const MSG={deleteActivityRecord:"Supprimer cette activité réalisée ?",deleteFood:"Supprimer définitivement cet aliment ?\n\nSes achats, son stock et ses documents seront aussi supprimés.",deleteHealthVisit:"Supprimer cette visite de l’historique ?",
+    deletePharmaItem:"Supprimer ce produit de la pharmacie ?",deletePlannedActivity:"Supprimer cette activité planifiée ?",deleteShoppingItem:"Retirer cet article de la liste de courses ?",deleteWeightRecord:"Supprimer cette pesée ?",
+    removeHorseRationLine:"Retirer cet aliment de la ration ?",removeProtocolStep:"Supprimer cette étape du protocole ?",removeVisitDocument:"Retirer ce document ?",removeContactPhoto:"Retirer la photo de l’intervenant ?"};
+  Object.keys(MSG).forEach(n=>{ const o=window[n]; if(typeof o!=="function"||o.__pgc) return; const w=function(){ if(!confirm(MSG[n])) return false; return o.apply(this,arguments); }; w.__pgc=1; try{ window[n]=w; }catch(e){} });
+})();
+</script>
+
+<style id="pg-v34-addvisit">
+.pg-histadd{display:flex;justify-content:flex-end;margin:6px 10px 6px}
+.iv-l2.pg-noadd{min-height:0}
+</style>
+<script>
+/* Ponygest V34 — « + Ajouter une visite » en haut de l'historique */
+(function(){
+  function pass(){ document.querySelectorAll('details[data-sec^="carnet-iv-"]').forEach(det=>{ const key=det.dataset.sec.replace("carnet-iv-","");
+    const hist=det.querySelector('details[data-sec="iv-hist-'+key+'"]'); if(!hist) return; const body=hist.querySelector(":scope>.pg-sec-body")||hist.lastElementChild; if(!body) return;
+    const btn=[...det.querySelectorAll(".iv-l2 button")].find(b=>/Ajouter une visite/.test(b.textContent)); if(!btn) return;
+    let w=body.querySelector(":scope>.pg-histadd"); if(!w){ w=document.createElement("div"); w.className="pg-histadd"; body.prepend(w); } else if(w!==body.firstElementChild) body.prepend(w);
+    if(btn.parentElement!==w){ btn.style.marginLeft="0"; w.replaceChildren(btn); const l2=det.querySelector(".iv-l2"); if(l2) l2.classList.add("pg-noadd"); } }); }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,60); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
 </body>
 </html>
