@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V135 — Gestion Chevaux</title>
+  <title>PONY GEST V136 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V135</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V136</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -12178,7 +12178,7 @@ main:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not
   function pass(){ document.querySelectorAll("summary").forEach(sm=>{ if(!sm.offsetParent) return;
     const nodes=[...sm.childNodes]; let last=-1; nodes.forEach((n,i)=>{ if((n.nodeType===3&&n.nodeValue.trim())||(n.nodeType===1&&n.classList.contains("pg-ivname"))) last=i; });
     if(last<0) return; let push=sm.querySelector(":scope > .pg-ivcard");   /* V115 : intervenants = cloche/i collées au nom, carte à droite */
-    if(!push) for(let i=last+1;i<nodes.length;i++){ const n=nodes[i]; if(n.nodeType!==1) continue; const cs=getComputedStyle(n); if(cs.display==="none"||cs.position==="absolute"||cs.position==="fixed") continue; push=n; break; }
+    if(!push) for(let i=last+1;i<nodes.length;i++){ const n=nodes[i]; if(n.nodeType!==1||n.classList.contains("pg-x")) continue; const cs=getComputedStyle(n); if(cs.display==="none"||cs.position==="absolute"||cs.position==="fixed") continue; push=n; break; }
     sm.querySelectorAll(":scope > .pg-push").forEach(x=>{ if(x!==push){ x.classList.remove("pg-push"); x.style.removeProperty("margin-left"); } });
     if(push){ push.classList.add("pg-push"); if(push.style.getPropertyValue("margin-left")!=="auto") push.style.setProperty("margin-left","auto","important"); } }); }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
@@ -12929,5 +12929,27 @@ details.pg-oldfood>summary .pg-oldfico svg{position:absolute;inset:0;width:100%;
 <style>/* Ponygest V135 : colonne Date plus étroite dans le détail des dépenses */
 main:not(#u1):not(#u2):not(#u3) #v7-detail table.v7-dt th:first-child,main:not(#u1):not(#u2):not(#u3) #v7-detail table.v7-dt td:first-child{width:17%!important;white-space:nowrap!important;padding-left:4px!important;padding-right:2px!important;letter-spacing:-.01em}
 </style>
+<style>/* Ponygest V136 : croix de repli à côté du titre des sections ouvertes */
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) summary>.pg-x{flex:none!important;display:inline-flex!important;align-items:center;justify-content:center;width:22px;height:22px;margin:0 0 0 8px!important;padding:0!important;border:1.5px solid #1f7a45;border-radius:50%;background:#fff;color:#1f7a45;cursor:pointer;vertical-align:middle;box-sizing:border-box}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) summary>.pg-x::before{content:"";width:10px;height:10px;background:linear-gradient(45deg,transparent 43%,currentColor 43%,currentColor 57%,transparent 57%),linear-gradient(-45deg,transparent 43%,currentColor 43%,currentColor 57%,transparent 57%)}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) details:not([open])>summary>.pg-x{display:none!important}
+</style>
+<script>/* Ponygest V136 */
+(function(){
+  function pass(){ document.querySelectorAll("details>summary").forEach(sm=>{
+    const nodes=[...sm.childNodes]; let last=-1;
+    nodes.forEach((n,i)=>{ if((n.nodeType===3&&n.nodeValue.trim())||(n.nodeType===1&&n.classList.contains("pg-ivname"))) last=i; });
+    let x=sm.querySelector(":scope > .pg-x");
+    if(last<0){ return; }
+    if(!x){ x=document.createElement("span"); x.className="pg-x"; x.setAttribute("role","button"); x.setAttribute("aria-label","Replier"); x.title="Replier"; }
+    let ref=nodes[last].nextSibling; if(ref===x) return;
+    sm.insertBefore(x,ref); }); }
+  document.addEventListener("click",e=>{ const x=e.target.closest&&e.target.closest("summary>.pg-x"); if(!x) return;
+    e.preventDefault(); e.stopPropagation(); const d=x.parentElement.parentElement; if(d&&d.open) d.open=false; },true);
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,90); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
 </body>
 </html>
