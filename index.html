@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V115 — Gestion Chevaux</title>
+  <title>PONY GEST V116 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V115</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V116</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -9163,7 +9163,7 @@ function chartHtml(recs){   /* V110 : poids en barres (axe gauche, depuis 0) + N
   const pts=recs.map(r=>({d:r.date,kg:getEstimatedWeightRecord(r),nec:(r.bodyConditionScore===undefined||r.bodyConditionScore===null||r.bodyConditionScore==="")?null:Number(r.bodyConditionScore)}))
     .filter(p=>p.kg!==null&&Number.isFinite(p.kg)).sort((a,b)=>a.d.localeCompare(b.d));
   if(!pts.length) return '<div class="muted">Aucun poids estimé disponible. Renseigne une hauteur au garrot dans la fiche du cheval et un périmètre thoracique à chaque pesée.</div>';
-  const W=360,H=270,L=50,R=30,T=16,B=226,n=pts.length,pw=W-L-R,slot=pw/n,x=i=>L+slot*(i+.5),bw=Math.max(6,Math.min(30,slot*.6));
+  const W=360,H=270,L=50,R=30,T=16,B=226,n=pts.length,pw=W-L-R,slot=pw/n,x=i=>L+slot*(i+.5),bw=slot;   /* V116 : barres jointives */
   const kmax=Math.max(...pts.map(p=>p.kg)); const stepK=kmax>600?200:100; const hi=Math.max(stepK,Math.ceil(kmax*1.08/stepK)*stepK);
   const yW=v=>B-v/hi*(B-T), yN=v=>B-v/5*(B-T);
   let g='';
@@ -9173,7 +9173,7 @@ function chartHtml(recs){   /* V110 : poids en barres (axe gauche, depuis 0) + N
   g+='<text x="'+(L-5)+'" y="10" text-anchor="end" font-size="9.5" font-weight="700" fill="#2f6b4a">kg</text><text x="'+(W-R+7)+'" y="10" font-size="9.5" font-weight="700" fill="#b45309">NEC</text>';
   const lbl=n<=8, step=n>8?Math.ceil(n/8):1;
   pts.forEach((p,i)=>{ const y=yW(p.kg), tip=formatDateFR(p.d)+" : "+fKg(p.kg)+(p.nec!==null?" · NEC "+fN(p.nec):"");
-    g+='<rect x="'+(x(i)-bw/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(B-y).toFixed(1)+'" rx="3" fill="#2f6b4a" opacity=".82"><title>'+tip+'</title></rect>';
+    g+='<rect x="'+(x(i)-bw/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(B-y).toFixed(1)+'" fill="#2f6b4a" fill-opacity=".82" stroke="#faf7f0" stroke-width="1"><title>'+tip+'</title></rect>';
     if(lbl&&B-y>16) g+='<text x="'+x(i).toFixed(1)+'" y="'+((y+B)/2+3.5).toFixed(1)+'" text-anchor="middle" font-size="'+(bw<22?8.5:10)+'" font-weight="700" fill="#fff">'+Math.round(p.kg)+'</text>'; });
   const np=pts.map((p,i)=>({i,p})).filter(o=>o.p.nec!==null);
   if(np.length){ g+='<path d="'+np.map((o,j)=>(j?"L":"M")+x(o.i).toFixed(1)+","+yN(o.p.nec).toFixed(1)).join(" ")+'" fill="none" stroke="#d97706" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
