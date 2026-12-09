@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V54 — Gestion Chevaux</title>
+  <title>PONY GEST V55 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V54</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V55</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -9483,7 +9483,9 @@ details.wx3-nut:not([open]){display:none!important}
   /* ---------- Point 12 : graphique annuel (même modèle que le mensuel) ---------- */
   const MSH=["jan","fév","mar","avr","mai","juin","juil","août","sep","oct","nov","déc"];
   function yearCombo(f,monthly){
-    const by={}; (f.openedBags||[]).forEach(o=>{ if(!o||!o.date) return; const y=o.date.slice(0,monthly?7:4); by[y]=(by[y]||0)+Number(o.kgPerBag||f.bagKg||0); });
+    const by={}; { const ob=(f.openedBags||[]).filter(o=>o&&o.date).sort((a,b)=>String(a.date).localeCompare(String(b.date))); const today=new Date(); today.setHours(12,0,0,0);
+      ob.forEach((o,i)=>{ const kg=Number(o.kgPerBag||f.bagKg||0); const st=new Date(o.date+"T12:00:00"); let en=i+1<ob.length?new Date(ob[i+1].date+"T12:00:00"):today; if(en<=st) en=new Date(st.getTime()+86400000); const n=Math.max(1,Math.round((en-st)/86400000)); const per=kg/n;
+        for(let k=0;k<n;k++){ const d=new Date(st.getTime()+k*86400000); const key=monthly?d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"):String(d.getFullYear()); by[key]=(by[key]||0)+per; } }); }
     const ys=Object.keys(by).sort(); if(!ys.length) return null;
     const cy=new Date().getFullYear(); const Y=[];
     if(monthly){ const now=new Date(); for(let i=11;i>=0;i--){ const d=new Date(now.getFullYear(),now.getMonth()-i,1); Y.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")); } }
@@ -9493,18 +9495,18 @@ details.wx3-nut:not([open]){display:none!important}
     if(oil) daily/=1000;
     const doy=y=>{ if(monthly){ const [a,b]=String(y).split("-").map(Number); const n=new Date(); return (a===n.getFullYear()&&b===n.getMonth()+1)?n.getDate():new Date(a,b,0).getDate(); } if(y<cy) return ((y%4===0&&y%100!==0)||y%400===0)?366:365; const s=new Date(cy,0,1); return Math.floor((new Date()-s)/86400000)+1; };
     const theo=Y.map(y=>daily*doy(y)), real=Y.map(y=>by[y]===undefined?null:by[y]);
-    const W=320,H=190,pl=40,pr=8,pt=10,pb=26, max=Math.max(...theo,...real.filter(v=>v!==null),1)*1.1, n=Y.length, bw=(W-pl-pr)/n, ch=H-pt-pb;
+    const W=320,H=190,pl=50,pr=8,pt=10,pb=26, max=Math.max(...theo,...real.filter(v=>v!==null),1)*1.1, n=Y.length, bw=(W-pl-pr)/n, ch=H-pt-pb;
     const X=i=>pl+i*bw+bw/2, YY=v=>pt+ch-(v/max)*ch; let g="";
-    [0,.5,1].forEach(t=>{ const v=max/1.1*t; g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+YY(v)+'" y2="'+YY(v)+'" stroke="#e2ddd3"/><text x="'+(pl-4)+'" y="'+(YY(v)+3)+'" font-size="9" text-anchor="end" fill="#6b7280">'+Math.round(v)+'</text>'; });
+    [0,.5,1].forEach(t=>{ const v=max/1.1*t; g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+YY(v)+'" y2="'+YY(v)+'" stroke="#e2ddd3"/><text x="'+(pl-4)+'" y="'+(YY(v)+3)+'" font-size="9" text-anchor="end" fill="#6b7280">'+Math.round(v)+' '+(oil?"L":"kg")+'</text>'; });
     theo.forEach((v,i)=>{ g+='<rect x="'+(pl+i*bw+bw*.2)+'" y="'+YY(v)+'" width="'+(bw*.6)+'" height="'+Math.max(0,ch-(YY(v)-pt))+'" fill="#b9d3c4"><title>'+Y[i]+' : '+Math.round(v)+' théorique</title></rect>'; });
     let d="",pen=false; real.forEach((v,i)=>{ if(v===null){ pen=false; return; } d+=(pen?"L":"M")+X(i)+" "+YY(v)+" "; pen=true; });
     g+='<path d="'+d+'" fill="none" stroke="#b45309" stroke-width="2.2"/>'; real.forEach((v,i)=>{ if(v!==null) g+='<circle cx="'+X(i)+'" cy="'+YY(v)+'" r="3.2" fill="#b45309"><title>'+Y[i]+' : '+Math.round(v)+' réel</title></circle>'; });
     Y.forEach((y,i)=>{ let t; if(monthly){ const [a,b]=String(y).split("-").map(Number); if(i%2) return; t=MSH[b-1]+(b===1||i===0?" "+String(a).slice(2):""); } else t=y+(y===cy?"*":""); g+='<text x="'+X(i)+'" y="'+(H-10)+'" font-size="9" text-anchor="middle" fill="#6b7280">'+t+'</text>'; });
     const box=document.createElement("div"); box.className="wx3-combo";
-    box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Consommation théorique et réelle par année">'+g+'</svg><div class="lg"><span><span style="color:#8fb8a0">▮</span> Théorique (ration × jours)</span><span><span style="color:#b45309">●━</span> Réelle ('+word(f,true)+' ouverts)</span><span class="muted">en '+(oil?"L":"kg")+(monthly?' · 12 derniers mois':' · * année en cours, jusqu’à aujourd’hui')+'</span></div>';
+    box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Consommation théorique et réelle par année">'+g+'</svg><div class="lg"><span><span style="color:#8fb8a0">▮</span> Théorique (ration × jours)</span><span><span style="color:#b45309">●━</span> Réelle (d’après les '+word(f,true)+' ouverts)</span><span class="muted">'+(monthly?'12 derniers mois':'* année en cours, jusqu’à aujourd’hui')+'</span></div>';
     return box;
   }
-  const NOTE='Le graphique compare, mois par mois ou année par année, la consommation <b>théorique</b> (somme des rations quotidiennes des chevaux × nombre de jours, barres vertes) et la consommation <b>réelle</b> (quantité des sacs ouverts, courbe orange). Une période sans ouverture enregistrée n’est pas comptée comme zéro.';
+  const NOTE='Le graphique compare, mois par mois ou année par année, la consommation <b>théorique</b> (somme des rations quotidiennes des chevaux × nombre de jours, barres vertes) et la consommation <b>réelle</b> (quantité des sacs ouverts, courbe orange). Chaque sac ouvert est réparti jour par jour jusqu’à l’ouverture suivante.';
 
   function foodCards(){
     qa('[id^="food-card-"]').forEach(card=>{
