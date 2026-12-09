@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V153 — Gestion Chevaux</title>
+  <title>PONY GEST V154 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V153</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V154</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -13652,6 +13652,27 @@ body:has(details.iv-addc[open]) .modal-backdrop.open{z-index:10200!important}
   new MutationObserver(()=>{ clearTimeout(fix.t); fix.t=setTimeout(fix,60); }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden","open"]});
   document.addEventListener("click",()=>setTimeout(fix,120),true);
   if(window.wxApi&&wxApi.reg) wxApi.reg(fix);
+})();
+</script>
+<style id="pg-v154-ivx">
+/* Ponygest V154 : croix ronde qui referme les coordonnées d'un intervenant, sur la ligne Importer / Saisir */
+.wx2-ivact>.pg-ivx{flex:0 0 40px;width:40px;height:40px;align-self:center;border-radius:50%;border:1px solid #d8d2c4;background:#fff;color:#1e3a2f;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;line-height:0}
+.wx2-ivact>.pg-ivx svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round}
+</style>
+<script>
+/* Ponygest V154 */
+(function(){
+  function pass(){ document.querySelectorAll('details[data-sec^="carnet-iv-"] .wx2-ivact').forEach(bar=>{
+    if(bar.querySelector(":scope > .pg-ivx")) return;
+    const x=document.createElement("span"); x.className="pg-ivx"; x.setAttribute("role","button"); x.tabIndex=0; x.title="Fermer les coordonnées"; x.setAttribute("aria-label","Fermer les coordonnées");
+    x.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'; bar.appendChild(x); }); }
+  function close(e){ const x=e.target.closest&&e.target.closest(".wx2-ivact > .pg-ivx"); if(!x) return; if(e.type==="keydown"&&e.key!=="Enter"&&e.key!==" ") return;
+    e.preventDefault(); e.stopPropagation(); const det=x.closest('details[data-sec^="carnet-iv-"]'); const card=det&&det.querySelector(":scope > summary .pg-ivcard");
+    if(card&&det.classList.contains("pg-ivc-on")) card.click(); }
+  document.addEventListener("click",close,true); document.addEventListener("keydown",close,true);
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,100); }).observe(document.body,{childList:true,subtree:true});
+  pass();
 })();
 </script>
 </body>
