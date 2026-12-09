@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V5 — Gestion Chevaux</title>
+  <title>PONY GEST V6 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V5</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V6</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -9725,9 +9725,10 @@ details.wx3-nut:not([open]){display:none!important}
 
 <style id="pg-v4-css">
 /* ===== Ponygest V4 — Alerte / Météo (22), seuils (23, 24) ===== */
-#tab-home.pg-alert-v4 > :not(.pg-alertcard){display:none!important}
+#tab-home.pg-alert-v4 > *{display:none!important}
+.pg-wxdrop{position:fixed;left:6px;right:6px;max-width:560px;margin:0 auto;z-index:900;background:var(--surface,#fff);border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:8px;max-height:calc(100vh - 150px);overflow:auto}
 .pg-alertcard .card-header{display:flex;align-items:center;justify-content:space-between}
-.pg-sunbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:#fff7d6;font-size:20px;cursor:pointer;line-height:1}
+.pg-sunbtn{font-size:17px;line-height:1}
 .pg-sunbtn[aria-expanded="true"]{background:#fde68a;border-color:#d97706}
 .pg-wxgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 .pg-wxb{border:1px solid var(--border);border-radius:12px;padding:8px;background:var(--surface);text-align:left;cursor:pointer;font:inherit;color:inherit;min-width:0}
@@ -9738,7 +9739,7 @@ details.wx3-nut:not([open]){display:none!important}
 .pg-ics{font-size:.85rem;letter-spacing:-1px;min-height:1em}
 .pg-d7{display:flex;justify-content:space-between;gap:4px;font-size:.74rem;padding:1px 0;border-bottom:1px dashed var(--border)}
 .pg-d7:last-child{border-bottom:0}
-.pg-hh{width:100%;border-collapse:collapse;font-size:.8rem}.pg-hh th,.pg-hh td{padding:4px 3px;border-bottom:1px solid var(--border);text-align:left}
+.pg-hh{width:100%;border-collapse:collapse;font-size:.8rem}.pg-hh th,.pg-hh td{white-space:nowrap;padding:4px 3px;border-bottom:1px solid var(--border);text-align:left}
 .pg-wxmeta{font-size:.74rem;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between;align-items:center;gap:6px}
 .pg-lvrow{display:block;line-height:1.9;border:1px solid var(--border);border-left-width:5px;border-radius:8px;padding:5px 8px;margin:4px 0;font-size:.84rem;background:var(--surface)}
 .pg-lvrow input{width:64px!important;padding:3px 6px!important}
@@ -9778,7 +9779,8 @@ details.wx3-nut:not([open]){display:none!important}
     return {morning,night,mLabel:(mDay===t0?"ce matin":"demain")+" "+M0+"h–"+dS+"h",nLabel:(nDay===t0||now.getHours()<M0?"cette nuit":"")+" "+dE+"h–"+M0+"h"};
   }
   function hourTable(h,ix,title){
-    const rows=ix.map(i=>'<tr><td>'+formatDateFR(h.time[i].slice(0,10)).slice(0,5)+' '+h.time[i].slice(11,16)+'</td><td>'+fm(h.temperature_2m[i])+' °C</td><td>'+fm(h.precipitation[i]||0)+' mm</td><td>'+Math.round(h.wind_gusts_10m[i]||0)+' km/h</td><td>'+(h.uv_index?fm(h.uv_index[i]||0):"")+'</td><td>'+icons(levels({min:+h.temperature_2m[i],max:+h.temperature_2m[i],gust:+h.wind_gusts_10m[i]||0,rainMax:+h.precipitation[i]||0}))+'</td></tr>').join("");
+    const multi=ix.length&&h.time[ix[0]].slice(0,10)!==h.time[ix[ix.length-1]].slice(0,10);
+    const rows=ix.map(i=>'<tr><td>'+(multi?formatDateFR(h.time[i].slice(0,10)).slice(0,5)+' ':'')+h.time[i].slice(11,16)+'</td><td>'+fm(h.temperature_2m[i])+' °C</td><td>'+fm(h.precipitation[i]||0)+' mm</td><td>'+Math.round(h.wind_gusts_10m[i]||0)+' km/h</td><td>'+(h.uv_index?fm(h.uv_index[i]||0):"")+'</td><td>'+icons(levels({min:+h.temperature_2m[i],max:+h.temperature_2m[i],gust:+h.wind_gusts_10m[i]||0,rainMax:+h.precipitation[i]||0}))+'</td></tr>').join("");
     const ov=document.createElement("div"); ov.className="wx3-ov";
     ov.innerHTML='<button class="wx3-x" aria-label="Fermer">×</button><h2>'+E(title)+'</h2><p class="muted">Détail heure par heure</p><table class="pg-hh"><tr><th>Heure</th><th>Temp.</th><th>Pluie</th><th>Rafales</th><th>UV</th><th></th></tr>'+(rows||'<tr><td colspan="6">Aucune donnée.</td></tr>')+'</table>';
     ov.querySelector(".wx3-x").onclick=()=>ov.remove(); document.body.appendChild(ov);
@@ -9812,14 +9814,20 @@ details.wx3-nut:not([open]){display:none!important}
     }));
   }
   function buildAlertTab(){
-    const tab=$("tab-home"); if(!tab||tab.querySelector(".pg-alertcard")) return;
-    tab.classList.add("pg-alert-v4");
-    const c=document.createElement("div"); c.className="card pg-alertcard";
-    c.innerHTML='<div class="card-header"><h2 class="card-title">Alerte</h2><button type="button" class="pg-sunbtn" id="pg-sunbtn" aria-expanded="false" aria-controls="pg-wxpanel" title="Météo" aria-label="Afficher la météo">☀️</button></div><div id="pg-wxpanel" hidden></div>';
-    tab.prepend(c);
-    const b=$("pg-sunbtn"), p=$("pg-wxpanel");
-    b.addEventListener("click",()=>{ p.hidden=!p.hidden; b.setAttribute("aria-expanded",String(!p.hidden)); try{ localStorage.setItem("pg_wx_open",p.hidden?"0":"1"); }catch(e){} if(!p.hidden) renderPanel(); });
-    let wo=null; try{ wo=localStorage.getItem("pg_wx_open"); }catch(e){} if(wo==="1"){ p.hidden=false; b.setAttribute("aria-expanded","true"); }
+    /* Onglet Alerte : vide (l’ancien contenu reste dans le code, simplement masqué — retirer la classe pg-alert-v4 pour le réafficher) */
+    const tab=$("tab-home"); if(tab) tab.classList.add("pg-alert-v4");
+    /* Bouton ☀️ dans la barre du haut, à côté du compte */
+    if($("pg-sunbtn")) return;
+    const acts=document.querySelector("header .header-actions"), prof=$("btn-profile"); if(!acts) return;
+    const b=document.createElement("button"); b.type="button"; b.className="icon-btn pg-sunbtn"; b.id="pg-sunbtn"; b.title="Météo"; b.setAttribute("aria-label","Afficher la météo"); b.setAttribute("aria-expanded","false"); b.setAttribute("aria-controls","pg-wxpanel"); b.textContent="☀️";
+    if(prof) acts.insertBefore(b,prof); else acts.appendChild(b);
+    const p=document.createElement("div"); p.id="pg-wxpanel"; p.className="pg-wxdrop"; p.hidden=true; p.setAttribute("role","dialog"); p.setAttribute("aria-label","Météo");
+    document.body.appendChild(p);
+    const place=()=>{ const h=document.querySelector("header"); p.style.top=((h?h.getBoundingClientRect().bottom:56)+4)+"px"; };
+    const close=()=>{ p.hidden=true; b.setAttribute("aria-expanded","false"); };
+    b.addEventListener("click",e=>{ e.stopPropagation(); p.hidden=!p.hidden; b.setAttribute("aria-expanded",String(!p.hidden)); if(!p.hidden){ place(); renderPanel(); const now=Date.now(); if(now-lastFetch>60000){ lastFetch=now; try{ fetchWeather(); }catch(err){} } } });
+    document.addEventListener("click",e=>{ if(p.hidden) return; if(e.target.closest&&(e.target.closest("#pg-wxpanel")||e.target.closest(".wx3-ov"))) return; close(); });
+    window.addEventListener("resize",()=>{ if(!p.hidden) place(); });
   }
   /* mise à jour météo à chaque changement d’onglet (au plus une fois par minute) */
   let lastFetch=0;
