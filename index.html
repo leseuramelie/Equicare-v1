@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V127 — Gestion Chevaux</title>
+  <title>PONY GEST V128 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V127</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V128</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -12616,7 +12616,7 @@ details.pg-oldfood .pg-afre{display:block;width:100%;margin-top:10px}
         if(x){ e.preventDefault(); const f=arch().find(z=>z.id===x.dataset.hd); if(f&&confirm("Supprimer définitivement « "+f.name+" » et tout son historique ?")) hardDelete(f.id,true); } }); }
     if(nav.nextElementSibling!==d) nav.after(d);
     if(d.dataset.sig!==sig){ d.dataset.sig=sig; const wasOpen=d.open, op=[...d.querySelectorAll("details[open]")].map(x=>x.dataset.af);
-      d.innerHTML='<summary>🗄️ Aliments archivés ('+A.length+')</summary>'+A.map(f=>'<details data-af="'+E(f.id)+'"'+(op.includes(f.id)?" open":"")+'><summary>'+E(f.name)+'</summary><div class="pg-afbody">'+body(f)+'</div></details>').join("");
+      d.innerHTML='<summary><span class="pg-oldfico" aria-hidden="true">🌾<svg viewBox="0 0 30 30"><path d="M5 5L25 25M25 5L5 25" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/></svg></span>Aliments archivés ('+A.length+')</summary>'+A.map(f=>'<details data-af="'+E(f.id)+'"'+(op.includes(f.id)?" open":"")+'><summary>'+E(f.name)+'</summary><div class="pg-afbody">'+body(f)+'</div></details>').join("");
       d.open=wasOpen; }
   }
   /* Budget : les achats des aliments archivés restent comptés */
@@ -12770,5 +12770,9 @@ input.pg-d2in::-webkit-datetime-edit{color:transparent!important;-webkit-text-fi
   setTimeout(pass,500);
 })();
 </script>
+<style>/* Ponygest V128 : icône Aliments archivés = 🌾 barré d'une croix rouge */
+details.pg-oldfood>summary .pg-oldfico{position:relative;display:inline-grid;place-items:center;width:1.5em;height:1.5em;font-size:1.4em;margin-right:8px;flex:none;vertical-align:middle}
+details.pg-oldfood>summary .pg-oldfico svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+</style>
 </body>
 </html>
