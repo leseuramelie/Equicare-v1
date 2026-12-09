@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V145 — Gestion Chevaux</title>
+  <title>PONY GEST V146 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V145</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V146</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -7490,7 +7490,9 @@ const SUPABASE_TABLE = "equicare_user_data";
       ((state[k]||{})[h.id]||[]).forEach(e=>{ if(!e.lastDate||!e.intervalDays) return; const days=dd(t,addD(e.lastDate,e.intervalDays)), lv=lvOf(days,yelD[k]()); if(lv==="green") return;
         out.push({text:label+" "+(days<0?"en retard de "+Math.abs(days)+" j":"à renouveler dans "+days+" j")+" : "+(e.label||""),kind:"alert",level:lv,sec:"carnet",sub,focus:null}); });
     });
-    Object.entries((state.healthVisits&&state.healthVisits.shared)||{}).forEach(([key,p])=>{
+    /* V146 : intervenants du cheval (fiche individuelle), plus la fiche commune « shared » seulement à défaut */
+    const HV=state.healthVisits||{}, keysIv=new Set([...Object.keys(HV.shared||{}),...Object.keys(HV[h.id]||{})]);
+    [...keysIv].map(key=>[key,(window.pgProv&&pgProv(h.id,key))||(HV.shared||{})[key]]).forEach(([key,p])=>{
       if(!p||typeof p!=="object"||!p.label) return; if(p.appointmentDate&&dd(t,p.appointmentDate)>=0) return;
       let info=null; try{ info=getPractitionerNextVisitInfo(p); }catch(e){} if(!(p.intervalWeeks>0)||!info||typeof info.daysLeft!=="number") return;
       const lv=lvOf(info.daysLeft,yelD.visit()); if(lv==="green") return;
@@ -7529,7 +7531,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       });
     });
     qa('details[data-sec^="carnet-iv-"]').forEach(det=>{
-      const key=det.dataset.sec.replace("carnet-iv-",""), p=((state.healthVisits||{}).shared||{})[key]; const b=q(".badge",det); if(!p||!b) return;
+      const key=det.dataset.sec.replace("carnet-iv-",""), hidA=(typeof activeInfoHorse!=="undefined"&&activeInfoHorse)||null, p=(hidA&&window.pgProv&&pgProv(hidA,key))||((state.healthVisits||{}).shared||{})[key]; const b=q(".badge",det); if(!p||!b) return;
       if(p.appointmentDate&&dd(today(),p.appointmentDate)>=0){ setBadgeLv(b,"green"); return; }
       let info=null; try{ info=getPractitionerNextVisitInfo(p); }catch(e){} if(!(p.intervalWeeks>0)||!info||typeof info.daysLeft!=="number"){ setBadgeLv(b,"green"); return; }
       setBadgeLv(b,lvOf(info.daysLeft,yelD.visit()),info.daysLeft);
