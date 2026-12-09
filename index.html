@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V15 — Gestion Chevaux</title>
+  <title>PONY GEST V16 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V15</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V16</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10105,6 +10105,32 @@ main:has(#tab-horses:not(.hidden)){padding-left:0!important;padding-right:0!impo
 #tab-horses details.pg-sec details.pg-sec details.pg-sec>summary{border-left-color:#8fbf9f!important}
 #tab-horses details.pg-sec details.pg-sec details.pg-sec{background:rgb(250,248,244)!important}
 #tab-horses details.pg-sec details.pg-sec details.pg-sec>summary{background:rgb(250,248,244)!important}
+</style>
+
+<style id="pg-v16-all">
+/* Ponygest V16 — charte Aliments + pleine largeur sur tous les onglets */
+main{padding-left:0!important;padding-right:0!important}
+.tab-panel .card{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:8px 0!important;margin:0!important}
+.tab-panel :is(div,section,form,article):has(details):not(details){margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;border-left:0!important;border-right:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.tab-panel .card>:not(details):not(:has(details)),.tab-panel :is(div,section,form,article):has(details):not(details)>:not(details):not(summary):not(:has(details)){margin-left:10px!important;margin-right:10px!important;box-sizing:border-box;max-width:calc(100% - 20px)}
+.tab-panel details{width:100%!important;max-width:100%!important;box-sizing:border-box;margin:0 0 8px!important;border-radius:0!important;border:0!important;border-top:1px solid rgb(216,201,168)!important;border-bottom:1px solid rgb(216,201,168)!important;background:rgb(251,247,236)!important;box-shadow:none!important}
+.tab-panel details>summary{background:rgb(228,214,185)!important;border-radius:0!important;padding:9px 12px!important;font-size:14.25px;font-weight:800}
+.tab-panel details>:not(summary){margin-left:0!important;margin-right:0!important;border:0!important;border-radius:0!important}
+.tab-panel details>:not(summary):not(:has(details)){padding:6px 10px 8px!important}
+.tab-panel details>:not(summary):has(details){padding:6px 0 8px!important}
+.tab-panel details details{margin:6px 0 0!important;background:#fff!important;border-top:1px solid rgb(226,221,211)!important;border-bottom:1px solid rgb(226,221,211)!important}
+.tab-panel details details>summary{background:#fff!important;border-left:6px solid #1f7a45!important;font-size:14px;font-weight:700;padding:10px 12px!important}
+.tab-panel details details[open]>summary{border-bottom:1px solid rgb(226,221,211)}
+.tab-panel details details details,.tab-panel details details details>summary{background:rgb(250,248,244)!important}
+.tab-panel details details details>summary{border-left-color:#8fbf9f!important}
+.tab-panel #info-alert-settings{margin-left:0!important;margin-right:0!important;max-width:100%!important;padding-left:0!important;padding-right:0!important}
+#info-alert-settings .sub-section:has(.cfg-group){margin:0!important;padding:6px 0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#info-alert-settings .sub-section:has(.cfg-group)>:not(.cfg-group){margin-left:10px!important;margin-right:10px!important}
+#info-alert-settings .cfg-group{margin:0 0 8px!important;padding:0!important;border:0!important;border-top:1px solid rgb(216,201,168)!important;border-bottom:1px solid rgb(216,201,168)!important;border-radius:0!important;background:rgb(251,247,236)!important;box-shadow:none!important}
+#info-alert-settings .cfg-group>h4{margin:0!important;background:rgb(228,214,185)!important;border-radius:0!important;padding:9px 12px!important;font-size:14.25px;font-weight:800}
+#info-alert-settings .cfg-group>:not(h4){margin-left:10px!important;margin-right:10px!important}
+#info-alert-settings .cfg-group>:not(h4):last-child{margin-bottom:8px!important}
+#info-alert-settings .cfg-group>:not(h4):nth-child(2){margin-top:8px!important}
 </style>
 </body>
 </html>
