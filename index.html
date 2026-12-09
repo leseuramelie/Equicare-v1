@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V108 — Gestion Chevaux</title>
+  <title>PONY GEST V109 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V108</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V109</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -12264,6 +12264,27 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
   }); }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,180); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<script>
+/* Ponygest V109 : le texte « Profil du cheval / Référentiel indicatif » passe de l'icône i de « Poids / UFC » à une icône i sur « Paramètres » */
+(function(){
+  function pass(){ const det=document.querySelector('#horse-profile-content details[data-sec="alim-weight"]'); if(!det) return;
+    const sum=det.querySelector(":scope > summary"), btn=sum&&sum.querySelector(":scope > .info-i[data-wx-target]"), panel=btn&&document.getElementById(btn.dataset.wxTarget);
+    const par=det.querySelector("details.v8-params"), psum=par&&par.querySelector(":scope > summary"), pbody=par&&par.querySelector(":scope > .v8-params-body"); if(!psum||!pbody) return;
+    let html=window.PG_v109help||"";
+    if(panel&&/Référentiel indicatif/.test(panel.innerHTML)){ const H=panel.innerHTML, i=H.search(/<b>Profil du cheval/); html=window.PG_v109help=i>=0?H.slice(i):H; const rest=(i>=0?H.slice(0,i):"").replace(/(<br>\s*)+$/,"").trim(); if(rest) panel.innerHTML=rest; else { panel.remove(); btn.remove(); } }
+    if(!html) return;
+    let np=document.getElementById("pg-v109-note");
+    if(!np){ np=document.createElement("div"); np.id="pg-v109-note"; np.className="wx-secnote hidden"; np.innerHTML=html; pbody.prepend(np); }
+    else if(np.parentElement!==pbody) pbody.prepend(np);
+    if(!psum.querySelector(":scope > .pg-v109-i")){ const b=document.createElement("button"); b.type="button"; b.className="info-i wx-i wx2-i pg-v109-i"; b.textContent="i"; b.dataset.wxTarget="pg-v109-note"; b.setAttribute("aria-label","Informations : Paramètres"); psum.appendChild(b); }
+  }
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".pg-v109-i"); if(!b) return; e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    const par=b.closest("details"); const np=document.getElementById("pg-v109-note"); if(!np) return; const show=np.classList.contains("hidden")||!par.open; par.open=true; np.classList.toggle("hidden",!show); },true);
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,150); }).observe(document.body,{childList:true,subtree:true});
   pass();
 })();
 </script>
