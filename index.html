@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V141 — Gestion Chevaux</title>
+  <title>PONY GEST V142 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V141</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V142</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -13161,6 +13161,27 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) [id^="food-c
       if(!(Number(n.densityKgL)>0)) n.densityKgL=0.65; });
     state.config.pgV141exq=true; try{ saveState(); }catch(_){} }
   if(window.wxApi&&wxApi.reg) wxApi.reg(run); setTimeout(run,900);
+})();
+</script>
+<style>/* Ponygest V142 : réintégrer un ancien cheval */
+#my-horses-list details.pg-oldh .mc-card{position:relative}
+#my-horses-list details.pg-oldh .mc-card:has(.pg-reint){opacity:1;filter:none}
+#my-horses-list details.pg-oldh .mc-card:has(.pg-reint)>*:not(.pg-reint){opacity:.75;filter:grayscale(.5)}
+#my-horses-list .pg-reint{position:absolute;right:10px;bottom:10px;z-index:2;border:1.5px solid #1f7a45;background:#eef6f0;color:#1f4d36;border-radius:999px;padding:5px 12px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;white-space:nowrap}
+</style>
+<script>/* Ponygest V142 */
+(function(){
+  function hidOf(c){ const m=/openHorseSheet\('([^']*)'\)/.exec(c.getAttribute("onclick")||""); if(!m) return null; const h=(state.horses||[]).find(x=>escapeAttr(x.id)===m[1]); return h||null; }
+  function pass(){ document.querySelectorAll("#my-horses-list details.pg-oldh .pg-oldbody > .mc-card").forEach(c=>{ if(c.querySelector(":scope > .pg-reint")) return; const b=document.createElement("button"); b.type="button"; b.className="pg-reint"; b.textContent="↩ Réintégrer"; b.title="Remettre ce cheval dans mes chevaux actifs"; c.appendChild(b); }); }
+  function ask(msg,yes){ const d=document.createElement("div"); d.className="pg-kdlg"; d.innerHTML='<div><div>'+msg+'</div><div class="bt"><button type="button" class="no">Annuler</button><button type="button" class="ok">Oui, réintégrer</button></div></div>'; document.body.appendChild(d);
+    d.querySelector(".ok").onclick=()=>{ d.remove(); yes(); }; d.querySelector(".no").onclick=()=>d.remove(); }
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".pg-reint"); if(!b) return; e.preventDefault(); e.stopPropagation();
+    const h=hidOf(b.closest(".mc-card")); if(!h) return; const nm=escapeHtml(h.usualName||h.name||"ce cheval");
+    ask("Réintégrer <b>"+nm+"</b> dans tes chevaux actifs ?<br><span style=\"font-size:.85rem;color:#6b5d45\">La case « Parti » et la date de départ seront effacées. Tout son historique est conservé.</span>",()=>{
+      const p=state.horseProfiles[h.id]=state.horseProfiles[h.id]||{}; p.archived=false; p.departed=false; p.departureDate=""; try{ saveState(); }catch(_){} try{ renderMyHorses(); }catch(_){} }); },true);
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,120); }).observe(document.body,{childList:true,subtree:true});
+  setTimeout(pass,800);
 })();
 </script>
 </body>
