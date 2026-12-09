@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V109 — Gestion Chevaux</title>
+  <title>PONY GEST V110 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V109</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V110</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -9159,33 +9159,30 @@ safe("11/15",()=>{ const g=window.pgGoSection; if(g) window.pgGoSection=function
 const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
 const fN=v=>(v===null||v===undefined||v==="")?"—":String(Number(v)).replace(".",",");
 const fKg=v=>Math.round(v).toLocaleString("fr-FR")+" kg";
-function chartHtml(recs){
+function chartHtml(recs){   /* V110 : poids en barres (axe gauche, depuis 0) + NEC en courbe (axe droit 0 à 5, 5 = poids max) */
   const pts=recs.map(r=>({d:r.date,kg:getEstimatedWeightRecord(r),nec:(r.bodyConditionScore===undefined||r.bodyConditionScore===null||r.bodyConditionScore==="")?null:Number(r.bodyConditionScore)}))
     .filter(p=>p.kg!==null&&Number.isFinite(p.kg)).sort((a,b)=>a.d.localeCompare(b.d));
   if(!pts.length) return '<div class="muted">Aucun poids estimé disponible. Renseigne une hauteur au garrot dans la fiche du cheval et un périmètre thoracique à chaque pesée.</div>';
-  const W=360,H=330,L=54,R=34,n=pts.length, pw=W-L-R, x=i=>n===1?L+pw/2:L+i*pw/(n-1);
-  const wT=22,wB=158,nT=200,nB=272;
-  const kmin=Math.min(...pts.map(p=>p.kg)), kmax=Math.max(...pts.map(p=>p.kg)), pad=Math.max(10,(kmax-kmin)*.25);
-  const lo=Math.floor((kmin-pad)/10)*10, hi=Math.ceil((kmax+pad)/10)*10, yW=v=>wB-(v-lo)/(hi-lo||1)*(wB-wT);
-  const necs=pts.filter(p=>p.nec!==null).map(p=>p.nec), nlo=necs.length?Math.max(0,Math.floor(Math.min(...necs)-.5)):0, nhi=necs.length?Math.min(5,Math.ceil(Math.max(...necs)+.5)):5, yN=v=>nB-(v-nlo)/((nhi-nlo)||1)*(nB-nT);
+  const W=360,H=270,L=50,R=30,T=16,B=226,n=pts.length,pw=W-L-R,slot=pw/n,x=i=>L+slot*(i+.5),bw=Math.max(6,Math.min(30,slot*.6));
+  const kmax=Math.max(...pts.map(p=>p.kg)); const stepK=kmax>600?200:100; const hi=Math.max(stepK,Math.ceil(kmax*1.08/stepK)*stepK);
+  const yW=v=>B-v/hi*(B-T), yN=v=>B-v/5*(B-T);
   let g='';
-  [0,1,2].forEach(i=>{ const v=hi-(hi-lo)*i/2, y=yW(v); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#ddd6ca" stroke-dasharray="3 3"/><text x="'+(L-5)+'" y="'+(y+3.5)+'" text-anchor="end" font-size="10" fill="#5d6860">'+Math.round(v).toLocaleString("fr-FR")+' kg</text>'; });
-  [0,1].forEach(i=>{ const v=nhi-(nhi-nlo)*i, y=yN(v); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#ddd6ca" stroke-dasharray="3 3"/><text x="'+(L-5)+'" y="'+(y+3.5)+'" text-anchor="end" font-size="10" fill="#9a5a14">'+fN(v)+'</text>'; });
-  g+='<text x="'+L+'" y="14" font-size="10" font-weight="700" fill="#2f6b4a">Poids (kg)</text><text x="'+L+'" y="'+(nT-12)+'" font-size="10" font-weight="700" fill="#b45309">NEC (0 à 5)</text>';
-  const wl=pts.map((p,i)=>(i?"L":"M")+x(i).toFixed(1)+","+yW(p.kg).toFixed(1)).join(" ");
-  g+='<path d="'+wl+'" fill="none" stroke="#2f6b4a" stroke-width="2.4" stroke-linejoin="round"/>';
-  const step=n>7?2:1;
-  pts.forEach((p,i)=>{ const cx=x(i), cy=yW(p.kg); const tip=formatDateFR(p.d)+" : "+fKg(p.kg)+(p.nec!==null?" · NEC "+fN(p.nec):"");
-    g+='<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="#2f6b4a"><title>'+tip+'</title></circle>';
-    if(i%step===0||i===n-1) g+='<text x="'+cx+'" y="'+(cy-9)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="#245a3c">'+fKg(p.kg)+'</text>'; });
+  for(let v=0;v<=hi+1e-9;v+=stepK){ const y=yW(v); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="'+(v?"#e4ddd0":"#bdb3a1")+'"'+(v?' stroke-dasharray="3 3"':'')+'/><text x="'+(L-5)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" font-size="10" fill="#2f6b4a">'+v.toLocaleString("fr-FR")+'</text>'; }
+  for(let v=0;v<=5;v++){ const y=yN(v); g+='<line x1="'+(W-R)+'" x2="'+(W-R+4)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#b45309"/><text x="'+(W-R+7)+'" y="'+(y+3.5).toFixed(1)+'" font-size="10" fill="#b45309">'+v+'</text>'; }
+  g+='<line x1="'+L+'" x2="'+L+'" y1="'+T+'" y2="'+B+'" stroke="#bdb3a1"/><line x1="'+(W-R)+'" x2="'+(W-R)+'" y1="'+T+'" y2="'+B+'" stroke="#e0b98a"/>';
+  g+='<text x="'+(L-5)+'" y="10" text-anchor="end" font-size="9.5" font-weight="700" fill="#2f6b4a">kg</text><text x="'+(W-R+7)+'" y="10" font-size="9.5" font-weight="700" fill="#b45309">NEC</text>';
+  const lbl=n<=8, step=n>8?Math.ceil(n/8):1;
+  pts.forEach((p,i)=>{ const y=yW(p.kg), tip=formatDateFR(p.d)+" : "+fKg(p.kg)+(p.nec!==null?" · NEC "+fN(p.nec):"");
+    g+='<rect x="'+(x(i)-bw/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(B-y).toFixed(1)+'" rx="3" fill="#2f6b4a" opacity=".82"><title>'+tip+'</title></rect>';
+    if(lbl) g+='<text x="'+x(i).toFixed(1)+'" y="'+(y-4).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="700" fill="#245a3c">'+Math.round(p.kg)+'</text>'; });
   const np=pts.map((p,i)=>({i,p})).filter(o=>o.p.nec!==null);
-  if(np.length){ g+='<path d="'+np.map((o,j)=>(j?"L":"M")+x(o.i).toFixed(1)+","+yN(o.p.nec).toFixed(1)).join(" ")+'" fill="none" stroke="#b45309" stroke-width="2.2" stroke-dasharray="5 3" stroke-linejoin="round"/>';
-    np.forEach(o=>{ const cx=x(o.i), cy=yN(o.p.nec); g+='<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="#b45309"><title>'+formatDateFR(o.p.d)+' : NEC '+fN(o.p.nec)+'</title></circle><text x="'+cx+'" y="'+(cy-9)+'" text-anchor="middle" font-size="10" font-weight="700" fill="#8a4208">'+fN(o.p.nec)+'</text>'; }); }
-  else g+='<text x="'+(W/2)+'" y="'+((nT+nB)/2)+'" text-anchor="middle" font-size="10" fill="#8a8f88">Aucune NEC renseignée</text>';
-  const yr=pts.length>1&&pts[0].d.slice(0,4)!==pts[n-1].d.slice(0,4);
-  pts.forEach((p,i)=>{ if(i%step&&i!==n-1) return; g+='<text x="'+x(i)+'" y="'+(nB+20)+'" text-anchor="middle" font-size="9.5" fill="#5d6860">'+formatDateFR(p.d).slice(0,yr?10:5)+'</text>'; });
-  return '<svg class="v8-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Évolution du poids en kg et de la note d’état corporel">'+g+'</svg>'
-    +'<div class="v8-legend"><span><i style="background:#2f6b4a"></i>Poids estimé (kg)</span><span><i style="background:#b45309"></i>NEC (sans unité)</span></div>';
+  if(np.length){ g+='<path d="'+np.map((o,j)=>(j?"L":"M")+x(o.i).toFixed(1)+","+yN(o.p.nec).toFixed(1)).join(" ")+'" fill="none" stroke="#d97706" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+    np.forEach(o=>{ const cx=x(o.i), cy=yN(o.p.nec); g+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="4" fill="#fff" stroke="#d97706" stroke-width="2"><title>'+formatDateFR(o.p.d)+' : NEC '+fN(o.p.nec)+'</title></circle>'+(lbl?'<text x="'+cx.toFixed(1)+'" y="'+(cy-8).toFixed(1)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="#8a4208" paint-order="stroke" stroke="#fff" stroke-width="3">'+fN(o.p.nec)+'</text>':''); }); }
+  const yr=n>1&&pts[0].d.slice(0,4)!==pts[n-1].d.slice(0,4);
+  pts.forEach((p,i)=>{ if(i%step&&i!==n-1) return; g+='<text x="'+x(i).toFixed(1)+'" y="'+(B+15)+'" text-anchor="middle" font-size="9.5" fill="#5d6860">'+formatDateFR(p.d).slice(0,yr?8:5)+'</text>'; });
+  if(!np.length) g+='<text x="'+(W/2)+'" y="'+(B+32)+'" text-anchor="middle" font-size="9.5" fill="#8a8f88">Aucune NEC renseignée</text>';
+  return '<svg class="v8-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Évolution du poids en kg (barres) et de la note d’état corporel (courbe)">'+g+'</svg>'
+    +'<div class="v8-legend"><span><i style="background:#2f6b4a;height:10px;width:10px;border-radius:2px"></i>Poids estimé (kg, échelle de gauche)</span><span><i style="background:#d97706"></i>NEC (0 à 5, échelle de droite)</span></div>';
 }
 function histRows(recs){
   const rs=[...recs].sort((a,b)=>b.date.localeCompare(a.date));
@@ -11020,13 +11017,13 @@ details.wx3-nut>summary .pg-nuttl{flex:1 1 auto;min-width:0;overflow:hidden;text
 <script>
 /* Ponygest V51 */
 (function(){
-  const SRC="Tables INRA 2011 (reprises par l’IFCE), valeurs par kg de matière sèche";
+  const SRC="Tables INRA 2011 (reprises par l’IFCE) pour MS, UFC, MADC, Ca, P ; tables INRAE-CIRAD-AFZ (Feedipedia) pour amidon, sucres, matières grasses, K, Na, Mg, oligo-éléments. Valeurs par kg de matière sèche";
   const REF=window.PG_FOODREF=[
-    {k:"foin",name:"Foin de prairie naturelle",re:/foin|prairie|fourrage/i,label:"Foin de prairie naturelle (1er cycle, pleine épiaison)",kind:"fourrage",v:{ms:85,ufc:0.55,madc:52,ca:4.2,p:3.1,mg:2}},
-    {k:"luzerne",name:"Luzerne déshydratée",re:/luzerne/i,label:"Luzerne déshydratée (18 % de protéines)",kind:"fourrage",v:{ms:90.6,ufc:0.62,madc:110,ca:22.3,p:2.7}},
-    {k:"paille",name:"Paille de blé",re:/paille/i,label:"Paille de blé",kind:"fourrage",v:{ms:88,ufc:0.29,madc:0,ca:2,p:1}},
-    {k:"orge",name:"Orge aplatie",re:/orge/i,label:"Orge aplatie",kind:"concentre",v:{ms:86.7,ufc:1.14,madc:82,ca:0.8,p:4}},
-    {k:"avoine",name:"Avoine aplatie",re:/avoine/i,label:"Avoine aplatie",kind:"concentre",v:{ms:88.1,ufc:0.99,madc:78,ca:1.2,p:3.6}}
+    {k:"foin",name:"Foin de prairie naturelle",re:/foin|prairie|fourrage/i,label:"Foin de prairie naturelle (1er cycle, pleine épiaison)",kind:"fourrage",v:{ms:85,ufc:0.55,madc:52,ca:4.2,p:3.1,mg:2,starch:16,sugar:11.5,fat:2.3,k:20.2,na:0.1,mn:63,zn:26,cu:5,fe:92}},
+    {k:"luzerne",name:"Luzerne déshydratée",re:/luzerne/i,label:"Luzerne déshydratée (18 % de protéines)",kind:"fourrage",v:{ms:90.6,ufc:0.62,madc:110,ca:22.3,p:2.7,mg:2.1,starch:33,sugar:4.5,fat:2.7,k:25.6,na:0.2,mn:32,zn:30,cu:6,fe:544}},
+    {k:"paille",name:"Paille de blé",re:/paille/i,label:"Paille de blé",kind:"fourrage",v:{ms:88,ufc:0.29,madc:0,ca:2,p:1,mg:1.2,starch:10,sugar:1.2,fat:1.4,k:11.2,na:0.1,mn:32,zn:17,cu:4,fe:184}},
+    {k:"orge",name:"Orge aplatie",re:/orge/i,label:"Orge aplatie",kind:"concentre",v:{ms:86.7,ufc:1.14,madc:82,ca:0.8,p:4,mg:1.3,starch:597,sugar:2.8,fat:2,k:5.7,na:0.1,mn:19,zn:30,cu:12,fe:184}},
+    {k:"avoine",name:"Avoine aplatie",re:/avoine/i,label:"Avoine aplatie",kind:"concentre",v:{ms:88.1,ufc:0.99,madc:78,ca:1.2,p:3.6,mg:1,starch:406,sugar:1.6,fat:5.4,k:4.9,na:0.1,mn:43,zn:26,cu:3,fe:110}}
   ];
   const $=id=>document.getElementById(id);
   function apply(f,r){
@@ -11282,11 +11279,15 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) [id^="food-c
   const REF=()=>window.PG_FOODREF||[];
   function applyRef(f,r,onlyEmpty){ const n=f.nutrition=f.nutrition||{}; const put=(k,v)=>{ if(!onlyEmpty||n[k]===null||n[k]===undefined||n[k]==="") n[k]=v; };
     Object.entries(r.v).forEach(([k,v])=>{ if(k==="ms") put("msPercent",v); else if(k==="ufc") put("ufcPerKgMS",v); else put(k,v); });
-    if(!f.kind||!onlyEmpty) f.kind=r.kind; f.nutritionSource="Tables INRA 2011 / IFCE — "+r.label; }
+    if(!f.kind||!onlyEmpty) f.kind=r.kind; f.nutritionSource="Tables INRA 2011 / IFCE + Feedipedia (INRAE-CIRAD-AFZ) — "+r.label; }
   // 1) Foin de prairie : valeurs standards saisies une fois
   function initFoin(){ if(typeof state==="undefined"||!state||!state.foods) return; state.config=state.config||{}; if(state.config.pgV63foin) return;
     const r=REF().find(x=>x.k==="foin"); const f=state.foods.find(x=>x.id==="foin"||/foin\s+de\s+prairie/i.test(x.name||"")); if(!r||!f) return;
     applyRef(f,r,true); state.config.pgV63foin=true; saveState(); try{ renderFoods(); }catch(e){} }
+  /* V110 : base complétée (minéraux, sucres, MG, amidon) → champs VIDES des aliments déjà créés complétés une fois */
+  function initV110(){ if(typeof state==="undefined"||!state||!state.foods) return; state.config=state.config||{}; if(state.config.pgV110ref) return; let n=0;
+    state.foods.forEach(f=>{ const nm=f.name||""; const r=REF().find(x=>x.k==="foin"?/foin/i.test(nm):x.re.test(nm)); if(!r) return; const kind=f.kind; applyRef(f,r,true); if(kind) f.kind=kind; n++; });
+    state.config.pgV110ref=true; try{ saveState(); }catch(e){} if(n){ try{ renderFoods(); }catch(e){} } }
   // 2) Liste déroulante sur le nom d'un nouvel aliment
   function list(){ const inp=document.getElementById("new-food-name"); if(!inp) return; let dl=document.getElementById("pg-foodref-list"); if(!dl){ dl=document.createElement("datalist"); dl.id="pg-foodref-list"; document.body.appendChild(dl); }
     const used=r=>(state.foods||[]).some(f=>r.re.test(f.name||"")&&(r.k!=="foin"||/foin/i.test(f.name||"")));
@@ -11300,7 +11301,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) [id^="food-c
     if(sel.dataset.o!==opts){ sel.dataset.o=opts; const v=sel.value; sel.innerHTML=opts; sel.value=[...sel.options].some(o=>o.value===v)?v:""; } }
   document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#btn-create-food"); if(!b) return; const nm=((document.getElementById("new-food-name")||{}).value||"").trim(); const r=REF().find(x=>x.name.toLowerCase()===nm.toLowerCase()); if(!r) return; const before=new Set((state.foods||[]).map(f=>f.id));
     setTimeout(()=>{ const f=(state.foods||[]).find(x=>!before.has(x.id)); if(f){ applyRef(f,r,true); saveState(); try{ renderFoods(); }catch(_){} } },0); },true);
-  function pass(){ initFoin(); list(); }
+  function pass(){ initFoin(); initV110(); list(); }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   document.addEventListener("focusin",e=>{ if(e.target&&e.target.id==="new-food-name") list(); });
   setTimeout(pass,800);
@@ -12274,7 +12275,8 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
     const sum=det.querySelector(":scope > summary"), btn=sum&&sum.querySelector(":scope > .info-i[data-wx-target]"), panel=btn&&document.getElementById(btn.dataset.wxTarget);
     const par=det.querySelector("details.v8-params"), psum=par&&par.querySelector(":scope > summary"), pbody=par&&par.querySelector(":scope > .v8-params-body"); if(!psum||!pbody) return;
     let html=window.PG_v109help||"";
-    if(panel&&/Référentiel indicatif/.test(panel.innerHTML)){ const H=panel.innerHTML, i=H.search(/<b>Profil du cheval/); html=window.PG_v109help=i>=0?H.slice(i):H; const rest=(i>=0?H.slice(0,i):"").replace(/(<br>\s*)+$/,"").trim(); if(rest) panel.innerHTML=rest; else { panel.remove(); btn.remove(); } }
+    if(panel&&/Référentiel indicatif/.test(panel.innerHTML)){ const H=panel.innerHTML, i=H.search(/<b>Profil du cheval/); html=window.PG_v109help=i>=0?H.slice(i):H; panel.remove(); btn.remove(); }
+    else if(btn&&panel){ panel.remove(); btn.remove(); }   /* V110 : plus d'infobulle sur « Poids / UFC » */
     if(!html) return;
     let np=document.getElementById("pg-v109-note");
     if(!np){ np=document.createElement("div"); np.id="pg-v109-note"; np.className="wx-secnote hidden"; np.innerHTML=html; pbody.prepend(np); }
