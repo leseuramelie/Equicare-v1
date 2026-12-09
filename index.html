@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V143 — Gestion Chevaux</title>
+  <title>PONY GEST V144 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V143</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V144</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -13154,7 +13154,12 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) .pg-badbox{o
         if(/^Ration non renseignée/.test(a.text)){ const hb=root.querySelector("#ration-to-foods"); const p=hb&&hb.parentElement; if(p) keep.add(setBad(p,"pg-bad2",a.text+" — ajoute au moins un aliment avec « + Ajouter un aliment à la ration ».",()=>{ try{ addHorseRationLine(); }catch(_){} })); }
         if(/pesée/i.test(a.text)&&a.focus==="weight-add-section"){ const w=root.querySelector(".pg-weight strong"); if(w) keep.add(setBad(w,"pg-bad2",a.text+".",()=>pgGoSection(id,"alim","alim-weight","weight-add-section"))); }
         if(/^Rendez-vous à prendre/.test(a.text)&&a.sub){ const d=root.querySelector('details[data-sec="'+a.sub+'"]'), e=d&&d.querySelector(".pg-rdvest"); if(e) keep.add(setBad(e,"pg-bad2",a.text+" — Le rendez-vous estimé approche. Réserve-le puis saisis la date dans « Prochain RDV réservé le ».",()=>{ const inp=d.querySelector('.pg-rdvlbl')&&d.querySelector('input[type=date]'); if(inp){ inp.focus(); try{ inp.showPicker(); }catch(_){} } })); }
-        if(/^Coordonnées de l’intervenant/.test(a.text)&&a.sub){ const d=root.querySelector('details[data-sec="'+a.sub+'"]'), c=d&&d.querySelector(":scope > summary > .pg-ivcard"); if(c) keep.add(setBad(c,"pg-badbox",a.text+". Ouvre la carte de visite pour importer ou saisir l’intervenant.",()=>c.click())); }
+        if(/^Coordonnées de l’intervenant/.test(a.text)&&a.sub){ const d=root.querySelector('details[data-sec="'+a.sub+'"]'), c=d&&d.querySelector(":scope > summary > .pg-ivcard"); if(c) keep.add(setBad(c,"pg-badbox",a.text+". Saisis ses coordonnées (ou importe-les depuis tes contacts).",()=>{ /* V144 : ouvre directement la fiche de saisie */
+          const vis=()=>{ const cd=d.querySelector('details[data-sec^="iv-coord-"]'); return cd&&cd.offsetParent!==null; };
+          if(!d.open) d.open=true; if(!vis()){ window.__pgSkipBad=true; c.click(); window.__pgSkipBad=false; }
+          let n=0; (function go(){ const b=[...d.querySelectorAll(".wx2-ivact>button, button")].find(x=>x.offsetParent&&/Saisir un intervenant|Ajouter un intervenant/.test(x.textContent));
+            if(b){ b.click(); setTimeout(()=>{ const f=d.querySelector("input:not([type=hidden]):not([type=checkbox]):not([type=date])"); const box=(f&&f.closest("form,.add-contact,.item-card,div"))||b; box.scrollIntoView({block:"center",behavior:"smooth"}); },150); return; }
+            if(++n<15) setTimeout(go,100); })(); })); }
         if(/^(Vaccin|Vermifuge) /.test(a.text)&&a.sub){ const d=root.querySelector('details[data-sec="'+a.sub+'"]'); if(!d) return; const lab=a.text.split(" : ").slice(1).join(" : ");
           d.querySelectorAll(".pg-plan").forEach(pl=>{ let c=pl.parentElement; while(c&&c!==d&&c.querySelectorAll(".pg-plan").length===1&&!(c.textContent||"").includes(lab)) c=c.parentElement; if(!c||c===d||!lab||c.querySelectorAll(".pg-plan").length!==1) return; const lb=pl.querySelector(".pg-plbl"); if(lb) keep.add(setBad(lb,"pg-bad2",a.text+". Saisis la date dans « Prochain » une fois fait.",()=>{ const i=pl.querySelector(".pg-nx"); if(i){ i.focus(); try{ i.showPicker(); }catch(_){} } })); }); }
       });
@@ -13164,6 +13169,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) .pg-badbox{o
   function close(){ document.querySelectorAll(".pg-badtip2").forEach(x=>x.remove()); }
   let at=0;
   document.addEventListener("click",e=>{ const t=e.target; if(t.closest&&t.closest(".pg-badtip2")) return;
+    if(window.__pgSkipBad) return;
     const el=t.closest&&t.closest(".pg-bad2[data-pgmsg],.pg-badbox[data-pgmsg]"); if(!el){ close(); return; }
     if(el.classList.contains("pg-badbox")&&document.querySelector(".pg-badtip2")){ close(); return; }
     e.preventDefault(); e.stopPropagation(); close(); at=Date.now();
