@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V111 — Gestion Chevaux</title>
+  <title>PONY GEST V112 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V111</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V112</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -9174,7 +9174,7 @@ function chartHtml(recs){   /* V110 : poids en barres (axe gauche, depuis 0) + N
   const lbl=n<=8, step=n>8?Math.ceil(n/8):1;
   pts.forEach((p,i)=>{ const y=yW(p.kg), tip=formatDateFR(p.d)+" : "+fKg(p.kg)+(p.nec!==null?" · NEC "+fN(p.nec):"");
     g+='<rect x="'+(x(i)-bw/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(B-y).toFixed(1)+'" rx="3" fill="#2f6b4a" opacity=".82"><title>'+tip+'</title></rect>';
-    if(lbl) g+='<text x="'+x(i).toFixed(1)+'" y="'+(y-4).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="700" fill="#245a3c">'+Math.round(p.kg)+'</text>'; });
+    if(lbl&&B-y>16) g+='<text x="'+x(i).toFixed(1)+'" y="'+((y+B)/2+3.5).toFixed(1)+'" text-anchor="middle" font-size="'+(bw<22?8.5:10)+'" font-weight="700" fill="#fff">'+Math.round(p.kg)+'</text>'; });
   const np=pts.map((p,i)=>({i,p})).filter(o=>o.p.nec!==null);
   if(np.length){ g+='<path d="'+np.map((o,j)=>(j?"L":"M")+x(o.i).toFixed(1)+","+yN(o.p.nec).toFixed(1)).join(" ")+'" fill="none" stroke="#d97706" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
     np.forEach(o=>{ const cx=x(o.i), cy=yN(o.p.nec); g+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="4" fill="#fff" stroke="#d97706" stroke-width="2"><title>'+formatDateFR(o.p.d)+' : NEC '+fN(o.p.nec)+'</title></circle>'+(lbl?'<text x="'+cx.toFixed(1)+'" y="'+(cy-8).toFixed(1)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="#8a4208" paint-order="stroke" stroke="#fff" stroke-width="3">'+fN(o.p.nec)+'</text>':''); }); }
