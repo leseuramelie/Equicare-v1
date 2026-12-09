@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V65 — Gestion Chevaux</title>
+  <title>PONY GEST V66 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V65</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V66</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10972,10 +10972,10 @@ details.wx3-nut .muted[data-wx3l],details.wx3-nut .nut-extra>.muted:first-child,
   function pass(){
     document.querySelectorAll('[id^="food-card-"]').forEach(card=>{
       const f=(state.foods||[]).find(x=>"food-card-"+x.id===card.id); if(!f) return;
-      const used=[...new Set((f.purchases||[]).map(p=>p.supplierId).filter(id=>id&&name(id)))];
-      const w=card.querySelector(".pg-where"); if(w){ const html=used.map(id=>'<span class="pg-chip on">'+E(name(id))+'</span>').join(""); const key=used.join("|");
-        if(!w.classList.contains("pg-wh2")){ const n=document.createElement("div"); n.className="pg-where pg-wh2"; n.dataset.k=key; n.innerHTML=html; w.replaceWith(n); n.style.display=used.length?"":"none"; }
-        else if(w.dataset.k!==key){ w.dataset.k=key; w.innerHTML=html; w.style.display=used.length?"":"none"; } }
+      const used=[...new Set((f.purchases||[]).map(p=>p.supplierId).concat(Array.isArray(f.pgSuppliers)?f.pgSuppliers:[]).filter(id=>id&&name(id)))];
+      const w=card.querySelector(".pg-where"); if(w){ const html=used.map(id=>'<span class="pg-chip on">'+E(name(id))+'</span>').join("")+'<button type="button" class="pg-chip on pg-chipadd" data-f="'+E(f.id)+'" title="Ajouter un fournisseur" aria-label="Ajouter un fournisseur pour cet aliment">＋</button>'; const key=used.join("|")+"+";
+        if(!w.classList.contains("pg-wh2")){ const n=document.createElement("div"); n.className="pg-where pg-wh2"; n.dataset.k=key; n.innerHTML=html; w.replaceWith(n); }
+        else if(w.dataset.k!==key){ w.dataset.k=key; w.innerHTML=html; } if(w.style.display) w.style.display=""; }
       card.querySelectorAll(".pg-hist .p-pill").forEach(pl=>{ const b=pl.querySelector('[onclick*="editFoodPurchase"]'); if(!b) return; const m=(b.getAttribute("onclick")||"").match(/,(\d+)\)/); if(!m) return; const p=(f.purchases||[])[Number(m[1])]; const nm=p&&p.supplierId?name(p.supplierId):"";
         let sp=pl.querySelector(".pg-supname"); if(!nm){ if(sp) sp.remove(); return; } if(!sp){ sp=document.createElement("span"); sp.className="pg-supname"; b.before(sp); } const t="• "+nm; if(sp.textContent!==t) sp.textContent=t; });
     });
@@ -11320,6 +11320,26 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) [id^="food-c
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,40); }).observe(document.body,{childList:true,subtree:true});
   pass();
 })();
+</script>
+<style id="pg-v66">
+/* Ponygest V66 — « + » fournisseur ; contenu des onglets 🐴 📈 🧾 sur toute la largeur */
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8) [id^="food-card-"] > details.pg-ftab .pg-histsub{padding:6px!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8) [id^="food-card-"] > details.pg-ftab .pg-histsub>summary{padding:8px 6px!important}
+.pg-where.pg-wh2 .pg-chipadd{cursor:pointer;min-width:30px;font-weight:800}
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8) [id^="food-card-"] > details.pg-ftab > .pg-sec-body{padding:8px!important;margin:0!important;width:auto!important;max-width:none!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8) [id^="food-card-"] > details.pg-ftab > .pg-sec-body *:is(details,.pg-histtot,.wx3-combo,.purchase-pills,ul,.pg-histsub){margin-left:0!important;margin-right:0!important;width:auto!important;max-width:none!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8) [id^="food-card-"] > details.pg-ftab .wx3-combo svg{width:100%!important;height:auto}
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8) [id^="food-card-"] > details.pg-ftab.pg-cons > :not(summary){margin-left:0!important;margin-right:0!important;padding-left:8px;padding-right:8px}
+</style>
+<script>
+/* Ponygest V66 — ajout d'un fournisseur pour un aliment sans achat */
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".pg-chipadd"); if(!b) return; e.preventDefault(); e.stopPropagation();
+  const f=(state.foods||[]).find(x=>x.id===b.dataset.f); if(!f) return; const S=Array.isArray(state.suppliers)?state.suppliers:(state.suppliers=[]);
+  const list=S.map(x=>x.name).sort((a,c)=>a.localeCompare(c,"fr")).join(", ");
+  const nm=(prompt("Nom du fournisseur à ajouter pour « "+f.name+" »"+(list?"\n\nDéjà connus : "+list:""))||"").trim(); if(!nm) return;
+  let sp=S.find(x=>x.name.toLowerCase()===nm.toLowerCase()); if(!sp){ sp={id:"sup-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:nm}; S.push(sp); }
+  f.pgSuppliers=Array.isArray(f.pgSuppliers)?f.pgSuppliers:[]; if(!f.pgSuppliers.includes(sp.id)) f.pgSuppliers.push(sp.id);
+  saveState(); try{ renderFoods(); }catch(_){} },true);
 </script>
 </body>
 </html>
