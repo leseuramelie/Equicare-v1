@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V10 — Gestion Chevaux</title>
+  <title>PONY GEST V12 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V10</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V12</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -1626,6 +1626,13 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
   </header>
 
   <button type="button" id="btn-export-json" hidden aria-hidden="true" tabindex="-1">Exporter</button>
+  <script>
+/* Ponygest V11 — ancien contenu de l’onglet Alerte supprimé : les anciens scripts qui écrivaient dedans reçoivent un élément détaché (rien n’est affiché) */
+(function(){ const LEG=new Set(["weather-card","weather-updated","btn-app-update","w-temp","w-desc","w-day-min","w-night-min","w-uv-max","lbl-day-th","m-day-blanket","lbl-cold-th","m-blanket","lbl-uv-th","m-uv","weather-summary","weather-summary-main","weather-summary-alerts","w-wind","w-rain","hourly-strip","all-alerts-list","wx3-weather","wx3-fc"]);
+  const cache={}, orig=Document.prototype.getElementById;
+  Document.prototype.getElementById=function(id){ const el=orig.call(this,id); if(el||!LEG.has(id)) return el; return cache[id]||(cache[id]=document.createElement(id==="btn-app-update"?"button":"div")); };
+})();
+</script>
   <main>
     <!-- Strict alert widget: hidden/empty when no alert applies to the current tab -->
     <div id="smart-alert-widget" class="smart-widget" aria-live="polite"></div>
@@ -1638,54 +1645,10 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
       </div>
     </section>
 
-    <section id="tab-home" class="tab-panel">
-      <div class="card" id="weather-card">
-        <div class="card-header">
-          <h2 class="card-title">Météo & Conditions</h2>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="muted" id="weather-updated">Chargement...</span><button type="button" class="btn btn-outline btn-sm" id="btn-app-update">↻ Mise à jour</button></div>
-        </div>
-
-        <div class="weather-hero">
-          <div>
-            <div class="temp-big" id="w-temp">--°C</div>
-            <div id="w-desc" style="font-size:0.9rem;opacity:0.92;">Récupération des prévisions...</div>
-          </div>
-          <div style="text-align:right;font-size:0.82rem;opacity:0.92;">
-            <div>Journée 10h–21h min : <strong id="w-day-min">--°C</strong></div>
-            <div>Nuit/matin 21h–10h min : <strong id="w-night-min">--°C</strong></div>
-            <div>UV max : <strong id="w-uv-max">--</strong></div>
-          </div>
-        </div>
-
-        <div class="weather-metrics">
-          <div class="metric-box">
-            <div class="metric-label">Journée (10h–21h, &lt; <span id="lbl-day-th">5</span>°C)</div>
-            <div class="metric-val" id="m-day-blanket">--</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-label">Nuit/matin (21h–10h, &lt; <span id="lbl-cold-th">5</span>°C)</div>
-            <div class="metric-val" id="m-blanket">--</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-label">Masque UV (seuil ≥ <span id="lbl-uv-th">6</span>)</div>
-            <div class="metric-val" id="m-uv">--</div>
-          </div>
-        </div>
-
-        <div class="weather-summary" id="weather-summary"><strong>Résumé météo</strong><div id="weather-summary-main">Prévisions en cours de chargement…</div><div id="weather-summary-alerts"></div></div><div class="weather-metrics" style="margin-top:8px;"><div class="metric-box"><div class="metric-label">Vent / rafales</div><div class="metric-val" id="w-wind">--</div></div><div class="metric-box"><div class="metric-label">Pluie actuelle</div><div class="metric-val" id="w-rain">--</div></div></div>
-        <div class="muted" style="margin-bottom:6px;">Prochaines heures (10h–21h journée & 21h–10h nuit/matin) :</div>
-        <div class="hourly-strip" id="hourly-strip"></div>
-      </div>
-
-    </section>
+    <section id="tab-home" class="tab-panel"></section>
 
     <!-- TAB ALERTES : centralisation de toutes les alertes actives -->
-    <section id="tab-alerts" class="tab-panel hidden">
-      <div class="card">
-        <div class="card-header"><div><h2 class="card-title">Toutes les alertes</h2><div class="muted">Les situations urgentes apparaissent en premier, suivies des points à anticiper.</div></div></div>
-        <div id="all-alerts-list" aria-live="polite"><div class="muted">Les alertes seront actualisées automatiquement.</div></div>
-      </div>
-    </section>
+    <section id="tab-alerts" class="tab-panel hidden"></section>
 
     <!-- TAB 2: ALIMENTS -->
     <section id="tab-foods" class="tab-panel hidden">
@@ -9729,7 +9692,7 @@ details.wx3-nut:not([open]){display:none!important}
 #tab-home.pg-alert-v4 > *{display:none!important}
 .pg-wxdrop{position:fixed;left:6px;right:6px;max-width:560px;margin:0 auto;z-index:900;background:var(--surface,#fff);border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:8px;max-height:calc(100vh - 150px);overflow:auto}
 .pg-alertcard .card-header{display:flex;align-items:center;justify-content:space-between}
-.pg-sunbtn{font-size:17px;line-height:1}
+.pg-sunbtn{font-size:17px;line-height:1;display:inline-grid;place-items:center;padding:0}.pg-sunbtn svg{display:block}
 .pg-sunbtn[aria-expanded="true"]{background:#fde68a;border-color:#d97706}
 .pg-wxgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 .pg-wxb{border:1px solid var(--border);border-radius:12px;padding:8px;background:var(--surface);text-align:left;cursor:pointer;font:inherit;color:inherit;min-width:0}
@@ -9820,12 +9783,12 @@ details.wx3-nut:not([open]){display:none!important}
     }));
   }
   function buildAlertTab(){
-    /* Onglet Alerte : vide (l’ancien contenu reste dans le code, simplement masqué — retirer la classe pg-alert-v4 pour le réafficher) */
-    const tab=$("tab-home"); if(tab) tab.classList.add("pg-alert-v4");
+    /* Onglet Alerte : vide (ancien contenu supprimé, V11) */
+    const tab=$("tab-home"); if(tab){ tab.classList.add("pg-alert-v4"); if(tab.firstChild) tab.replaceChildren(); }
     /* Bouton ☀️ dans la barre du haut, à côté du compte */
     if($("pg-sunbtn")) return;
     const acts=document.querySelector("header .header-actions"), prof=$("btn-profile"); if(!acts) return;
-    const b=document.createElement("button"); b.type="button"; b.className="icon-btn pg-sunbtn"; b.id="pg-sunbtn"; b.title="Météo"; b.setAttribute("aria-label","Afficher la météo"); b.setAttribute("aria-expanded","false"); b.setAttribute("aria-controls","pg-wxpanel"); b.textContent="☀️";
+    const b=document.createElement("button"); b.type="button"; b.className="icon-btn pg-sunbtn"; b.id="pg-sunbtn"; b.title="Météo"; b.setAttribute("aria-label","Afficher la météo"); b.setAttribute("aria-expanded","false"); b.setAttribute("aria-controls","pg-wxpanel"); b.innerHTML='<svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><circle cx="20" cy="11" r="6.5" fill="#FBC02D"/><g stroke="#FBC02D" stroke-width="2" stroke-linecap="round"><path d="M20 1.5v2.2M28.8 11h2.2M26.7 4.3l1.6-1.6M13.3 4.3l-1.6-1.6M26.7 17.7l1.6 1.6"/></g><path d="M9 27.5h15.5a5.5 5.5 0 0 0 .6-11 7.5 7.5 0 0 0-14.3 2.3A4.4 4.4 0 0 0 9 27.5z" fill="#fff" stroke="#90A4AE" stroke-width="1.4"/><path d="M9 27.5h15.5a5.5 5.5 0 0 0 1.9-.4H9.2z" fill="#CFD8DC"/></svg>';
     if(prof) acts.insertBefore(b,prof); else acts.appendChild(b);
     const p=document.createElement("div"); p.id="pg-wxpanel"; p.className="pg-wxdrop"; p.hidden=true; p.setAttribute("role","dialog"); p.setAttribute("aria-label","Météo");
     document.body.appendChild(p);
