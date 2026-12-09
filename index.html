@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V28 — Gestion Chevaux</title>
+  <title>PONY GEST V29 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V28</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V29</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10489,6 +10489,25 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:
     b.classList.remove("badge-ok","badge-warn","badge-danger","wx-lv-red","wx-lv-yellow","wx-lv-green"); b.classList.add("pg-ponct"); }); }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,60); }).observe(document.body,{childList:true,subtree:true,characterData:true});
+  pass();
+})();
+</script>
+
+<style id="pg-v29-rdv">
+.iv-l3.pg-rdvline{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:3px;font-size:clamp(9.5px,2.7vw,13px)!important;min-width:0}
+.iv-l3.pg-rdvline .pg-rdvlbl{font-weight:600;white-space:nowrap;font-size:inherit}
+.iv-l3.pg-rdvline input[type=date]{min-width:0!important;width:clamp(82px,23vw,118px)!important;flex:none;padding:3px 4px!important;font-size:inherit!important;height:30px}
+.iv-l3.pg-rdvline .gcal-btn{flex:none;width:22px;height:22px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+.iv-l3.pg-rdvline .gcal-btn svg{width:16px!important;height:16px!important}
+.iv-l3.pg-rdvline>.muted:last-child{margin-left:auto;white-space:nowrap;font-size:inherit!important}
+</style>
+<script>
+/* Ponygest V29 — ligne « Prochain rendez-vous » */
+(function(){
+  function pass(){ document.querySelectorAll(".iv-l3:not(.pg-rdvline)").forEach(l=>{ const f=l.firstElementChild; if(!f||f.tagName!=="SPAN"||!/📅/.test(f.textContent)) return;
+    l.classList.add("pg-rdvline"); f.textContent="Prochain rendez-vous"; f.className="pg-rdvlbl"; }); }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,60); }).observe(document.body,{childList:true,subtree:true});
   pass();
 })();
 </script>
