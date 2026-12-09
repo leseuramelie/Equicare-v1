@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V138 — Gestion Chevaux</title>
+  <title>PONY GEST V139 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V138</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V139</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -13077,5 +13077,10 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) .food-nav-btn .pg-bad
   setTimeout(pass,700);
 })();
 </script>
+<style>/* Ponygest V139 : croix de repli tout à droite du titre (après les icônes) */
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) summary>.pg-x{margin-left:8px!important;order:98!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) details[open]>summary::after{order:99!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) summary:not(:has(>.pg-push))>.pg-x{margin-left:auto!important}
+</style>
 </body>
 </html>
