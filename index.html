@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V126 — Gestion Chevaux</title>
+  <title>PONY GEST V127 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V126</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V127</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -12495,22 +12495,25 @@ details[data-sec^="carnet-iv-"]>summary>.pg-badges{margin-left:10px!important;or
         out.push(v); } }
     return out;
   }
-  function chart(f,monthly){
+  function chart(f,monthly){   /* V127 : même charte que le graphique Poids / NEC */
     const S=series(f,monthly), u=oilOf(f)?"L":"kg";
-    const W=320,H=200,pl=46,pr=8,pt=10,pb=24, vals=S.flatMap(x=>[x.buy,x.ref,x.real]).filter(v=>v!=null);
-    const top=Math.max(...vals,1)*1.1, n=S.length, bw=(W-pl-pr)/n, ch=H-pt-pb, X=i=>pl+i*bw+bw/2, Y=v=>pt+ch-(v/top)*ch;
-    const f0=v=>Math.round(v).toLocaleString("fr-FR"); let g="";
-    [0,.5,1].forEach(t=>{ const v=top/1.1*t; g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#e2ddd3"/><text x="'+(pl-4)+'" y="'+(Y(v)+3)+'" font-size="9" text-anchor="end" fill="#6b7280">'+f0(v)+' '+u+'</text>'; });
-    S.forEach((x,i)=>{ const rw=Math.min(bw*.7,46); if(x.buy>0) g+='<rect x="'+(X(i)-rw/2)+'" y="'+Y(x.buy)+'" width="'+rw+'" height="'+(pt+ch-Y(x.buy))+'" rx="1.5" fill="#d9c7a0"><title>'+x.key+' : '+f0(x.buy)+' '+u+' achetés</title></rect>'; });
-    const line=(k,col,dash)=>{ let d="",pen=false; S.forEach((x,i)=>{ const v=x[k]; if(v==null){ pen=false; return; } d+=(pen?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)+" "; pen=true; });
-      g+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2.2"'+(dash?' stroke-dasharray="5 3"':'')+'/>';
-      S.forEach((x,i)=>{ const v=x[k]; if(v!=null) g+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3" fill="'+(x.part?"#fff":col)+'" stroke="'+col+'" stroke-width="1.6"><title>'+x.key+' : '+f0(v)+' '+u+(k==="ref"?" (référence)":" (réelle)")+'</title></circle>'; }); };
-    line("ref","#1f7a45",true); line("real","#b45309",false);
-    S.forEach((x,i)=>{ if(x.lbl) g+='<text x="'+X(i)+'" y="'+(H-8)+'" font-size="9" text-anchor="middle" fill="#6b7280">'+x.lbl+'</text>'; });
+    const W=360,H=250,L=46,R=12,T=16,B=214, n=S.length, pw=W-L-R, slot=Math.min(pw/n,34), x0=L+pw-slot*n, X=i=>x0+slot*(i+.5);
+    const vals=S.flatMap(x=>[x.buy,x.ref,x.real]).filter(v=>v!=null), mx=Math.max(...vals,1);
+    let step=5; while(mx/step>12) step*= (String(step)[0]==="5"?2:2.5); step=Math.round(step);
+    const hi=Math.max(step,Math.ceil(mx*1.05/step)*step), Y=v=>B-v/hi*(B-T), f0=v=>Math.round(v).toLocaleString("fr-FR");
+    const lblEvery=(hi/step)>8?2:1; let g="", k=0;
+    for(let v=0;v<=hi+1e-9;v+=step,k++){ const y=Y(v); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="'+(v?"#e4ddd0":"#bdb3a1")+'"'+(v?' stroke-dasharray="3 3"':'')+'/>'+(k%lblEvery===0?'<text x="'+(L-5)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" font-size="10" fill="#2f6b4a">'+v.toLocaleString("fr-FR")+'</text>':''); }
+    g+='<line x1="'+L+'" x2="'+L+'" y1="'+T+'" y2="'+B+'" stroke="#bdb3a1"/><text x="'+(L-5)+'" y="10" text-anchor="end" font-size="9.5" font-weight="700" fill="#2f6b4a">'+u+'</text>';
+    S.forEach((x,i)=>{ if(x.buy>0){ const y=Y(x.buy); g+='<rect x="'+(X(i)-slot/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+slot.toFixed(1)+'" height="'+(B-y).toFixed(1)+'" fill="#9cc9ad" stroke="#faf7f0" stroke-width="1"><title>'+x.key+' : '+f0(x.buy)+' '+u+' achetés</title></rect>'; } });
+    const line=(key,col,dash)=>{ const P=[]; let d="",pen=false; S.forEach((x,i)=>{ const v=x[key]; if(v==null){ pen=false; return; } d+=(pen?"L":"M")+X(i).toFixed(1)+","+Y(v).toFixed(1)+" "; pen=true; P.push([i,v]); });
+      g+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"'+(dash?' stroke-dasharray="6 4"':'')+'/>';
+      P.forEach(([i,v])=>{ g+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="7" fill="transparent"><title>'+S[i].key+' : '+f0(v)+' '+u+(key==="ref"?" (référence)":" (réelle)")+'</title></circle>'; }); };
+    line("ref","#2f6b4a",true); line("real","#d97706",false);
+    S.forEach((x,i)=>{ if(x.lbl) g+='<text x="'+X(i).toFixed(1)+'" y="'+(B+15)+'" text-anchor="middle" font-size="9.5" fill="#5d6860">'+x.lbl+'</text>'; });
     const box=document.createElement("div"); box.className="wx3-combo pg-v120"; box.dataset.v120=monthly?"m":"y";
-    box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Achats, consommation de référence et consommation réelle">'+g+'</svg>'
-      +'<div class="lg"><span><i class="b"></i>Quantités achetées</span><span><i class="t"></i>Conso de référence</span><span><i class="r"></i>Conso réelle</span>'
-      +'<span class="muted">'+(monthly?'12 derniers mois, en '+u+' / mois ; point blanc = mois en cours':'en '+u+' / an ; * année en cours')+'</span></div>';
+    box.innerHTML='<svg class="v8-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Achats, consommation de référence et consommation réelle">'+g+'</svg>'
+      +'<div class="v8-legend"><span><i style="background:#9cc9ad;height:10px;width:10px;border-radius:2px"></i>Achats ('+u+')</span><span><i style="background:repeating-linear-gradient(90deg,#2f6b4a 0 6px,transparent 6px 10px)"></i>Conso de référence</span><span><i style="background:#d97706"></i>Conso réelle</span></div>'
+      +'<div class="muted" style="font-size:.75rem;margin-top:2px">'+(monthly?'12 derniers mois, en '+u+' / mois (mois en cours : jusqu’à aujourd’hui)':'en '+u+' / an ; * année en cours')+'</div>';
     return box;
   }
   const NOTE='Barres : quantités achetées sur la période. Courbe verte en pointillés : consommation de <b>référence</b> (rations des chevaux × nombre de jours). Courbe orange : consommation <b>réelle</b> (sacs ouverts dans le mois). À la fin de chaque mois, les deux valeurs du mois écoulé sont enregistrées : la référence est figée avec la ration du moment.';
