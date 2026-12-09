@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V123 — Gestion Chevaux</title>
+  <title>PONY GEST V124 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V123</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V124</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -8964,15 +8964,18 @@ function colHtml(side,all,C,months,cats){
     :'<div class="v7-empty muted">Aucune dépense sur cette période.</div>';
   return '<div class="v7-bcol" data-s="'+side+'">'+modeBox+when+filt+kpis+chips+bar+'</div>';
 }
+function pgDetRows(C,g){ /* V124 : tri date / montant sur toute la liste */
+  const so=BS.dsort||(BS.dsort={k:"date",d:-1});
+  return C.rows.filter(r=>g.cats.includes(r.cat)).sort((x,y)=>{ const v=so.k==="amt"?(Number(x.a)||0)-(Number(y.a)||0):(x.date||"").localeCompare(y.date||""); return v*so.d||(y.date||"").localeCompare(x.date||""); }); }
 function detailHtml(all,res){
   const sel=BS.sel; if(!sel) return '<div class="muted" style="margin:6px 0">Touche un segment pour voir le détail des dépenses.</div>';
   const C=res[sel.side], g=C.segs.find(x=>x.name===sel.name); if(!g){ BS.sel=null; return ""; }
-  const rows=C.rows.filter(r=>g.cats.includes(r.cat)).sort((x,y)=>(y.date||"").localeCompare(x.date||""));
-  const ex=g.other;
-  const S_=BS[sel.side], per=S_.mode==="month"?monthLabel(S_.month):(S_.from===S_.to?monthLabel(S_.from):monthLabel(rangeOf(S_)[0])+" → "+monthLabel(rangeOf(S_)[1]));
-  return '<div class="v7-detail"><h4>'+esc(g.name)+' — '+esc(per)+' · '+eur(g.t)+'</h4><div class="muted" style="margin-bottom:6px">Touche une ligne pour ouvrir l’endroit où la dépense a été saisie.</div>'+
-    '<table class="v7-dt"><thead><tr><th style="width:'+(ex?"20":"23")+'%">Date</th><th>Libellé'+(ex?" / poste":"")+'</th><th>Cheval</th><th style="width:22%;text-align:right">Montant</th><th style="width:18px"></th></tr></thead><tbody>'+
-    rows.map((r,i)=>'<tr data-r="'+i+'" tabindex="0" role="button" aria-label="Ouvrir la source : '+esc(r.name)+'"><td>'+formatDateFR(r.date)+'</td><td>'+esc(r.label||r.name)+(ex?'<br><span class="muted">'+esc(r.cat)+'</span>':'')+'</td><td>'+esc(r.who||"")+'</td><td class="m">'+eur(r.a)+'</td><td class="go">›</td></tr>').join("")+'</tbody></table></div>';
+  const rows=pgDetRows(C,g), so=BS.dsort, nShow=BS.dn||10, shown=rows.slice(0,nShow), rest=rows.length-shown.length;
+  const ex=g.other, ar=k=>so.k===k?(so.d<0?" ▼":" ▲"):' <span style="opacity:.35">↕</span>';
+  const S_=BS[sel.side], per=S_.mode==="month"?monthLabel(S_.month):(S_.from===S_.to?monthLabel(S_.from):"Du "+monthLabel(rangeOf(S_)[0]).toLowerCase()+" au "+monthLabel(rangeOf(S_)[1]).toLowerCase());
+  return '<div class="v7-detail"><h4>'+esc(g.name)+' · '+eur(g.t)+'<br><span class="pg-dper">'+esc(per)+'</span></h4><div class="muted" style="margin-bottom:6px">Touche une ligne pour ouvrir l’endroit où la dépense a été saisie.</div>'+
+    '<table class="v7-dt"><thead><tr><th style="width:'+(ex?"20":"23")+'%" class="pg-dsort" data-dsort="date" role="button" tabindex="0">Date'+ar("date")+'</th><th>Libellé'+(ex?" / poste":"")+'</th><th>Cheval</th><th style="width:24%;text-align:right" class="pg-dsort" data-dsort="amt" role="button" tabindex="0">Montant'+ar("amt")+'</th><th style="width:18px"></th></tr></thead><tbody>'+
+    shown.map((r,i)=>'<tr data-r="'+i+'" tabindex="0" role="button" aria-label="Ouvrir la source : '+esc(r.name)+'"><td>'+formatDateFR(r.date)+'</td><td class="pg-tr" title="'+esc(r.label||r.name)+'">'+esc(r.label||r.name)+(ex?'<br><span class="muted">'+esc(r.cat)+'</span>':'')+'</td><td class="pg-tr" title="'+esc(r.who||"")+'">'+esc(r.who||"")+'</td><td class="m">'+eur(r.a)+'</td><td class="go">›</td></tr>').join("")+'</tbody></table>'+(rest>0?'<button type="button" class="btn btn-outline btn-sm pg-dmore" data-dmore="1">Afficher 10 de plus ('+rest+' restante'+(rest>1?"s":"")+')</button>':'')+'</div>';
 }
 function pgWhoSold(e){ /* V122 : fournisseur (aliments) ou intervenant (soins), sinon tiret */
   const r=e&&e.ref||{}; let n="";
@@ -9043,10 +9046,12 @@ function drawBudget(){
   qa(".v7-bcol",host).forEach(col=>{ const side=col.dataset.s, S=BS[side];
     qa("[data-mode]",col).forEach(c=>c.addEventListener("change",()=>{ S.mode=c.dataset.mode; BS.sel=null; drawBudget(); }));   // [27/31] choix exclusif Mois / Période
     qa("select[data-f]",col).forEach(s=>s.addEventListener("change",()=>{ S[s.dataset.f]=s.value; if(s.dataset.f==="cat") S.sub="all"; BS.sel=null; drawBudget(); }));
-    qa(".v7-seg",col).forEach(b=>b.addEventListener("click",()=>{ const g=res[side].segs[Number(b.dataset.i)]; if(!g) return; BS.sel=(BS.sel&&BS.sel.side===side&&BS.sel.name===g.name)?null:{side,name:g.name}; drawBudget(); if(BS.sel){ const d=$("v7-detail"); if(d) d.scrollIntoView({behavior:"smooth",block:"nearest"}); } }));   // index → plus de souci d'accents/tirets (31/31)
+    qa(".v7-seg",col).forEach(b=>b.addEventListener("click",()=>{ const g=res[side].segs[Number(b.dataset.i)]; if(!g) return; BS.sel=(BS.sel&&BS.sel.side===side&&BS.sel.name===g.name)?null:{side,name:g.name}; BS.dn=10; drawBudget(); if(BS.sel){ const d=$("v7-detail"); if(d) d.scrollIntoView({behavior:"smooth",block:"nearest"}); } }));   // index → plus de souci d'accents/tirets (31/31)
   });
   const det=$("v7-detail"); if(det&&BS.sel){ const C=res[BS.sel.side], g=C.segs.find(x=>x.name===BS.sel.name);
-    if(g){ const rows=C.rows.filter(r=>g.cats.includes(r.cat)).sort((x,y)=>(y.date||"").localeCompare(x.date||""));
+    if(g){ const rows=pgDetRows(C,g);
+      qa("[data-dsort]",det).forEach(th=>{ const go=()=>{ const k=th.dataset.dsort, so=BS.dsort; if(so.k===k) so.d=-so.d; else { so.k=k; so.d=-1; } BS.dn=10; drawBudget(); const d=$("v7-detail"); if(d) d.scrollIntoView({block:"nearest"}); }; th.addEventListener("click",go); th.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); });
+      qa("[data-dmore]",det).forEach(b=>b.addEventListener("click",()=>{ const y=window.scrollY; BS.dn=(BS.dn||10)+10; drawBudget(); window.scrollTo(0,y); }));
       qa("tr[data-r]",det).forEach(tr=>{ const go=()=>goSource(rows[Number(tr.dataset.r)]); tr.addEventListener("click",go); tr.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); }); } }
   qa("select[data-p]",host).forEach(s=>s.addEventListener("change",()=>{ BS.price[s.dataset.p]=s.value; BS.price.n=10; BS.openPrice=true; drawBudget(); }));
   qa("button[data-more]",host).forEach(b=>b.addEventListener("click",()=>{ BS.price.n=(BS.price.n||10)+10; BS.openPrice=true; drawBudget(); }));
@@ -12707,5 +12712,12 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget label.f>s
   setTimeout(pass,600);
 })();
 </script>
+<style>/* Ponygest V124 : détail des dépenses */
+#v7-detail table.v7-dt td.pg-tr{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+#v7-detail table.v7-dt td:first-child{white-space:nowrap}
+#v7-detail table.v7-dt th.pg-dsort{cursor:pointer;user-select:none;white-space:nowrap;color:#1f2937}
+#v7-detail .pg-dper{font-weight:400;font-size:.85rem;color:#5d6860}
+#v7-detail .pg-dmore{display:block;width:100%;margin-top:8px}
+</style>
 </body>
 </html>
