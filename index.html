@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V79 — Gestion Chevaux</title>
+  <title>PONY GEST V80 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V79</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V80</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11546,7 +11546,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6) #horse-profile-conten
 /* Ponygest V77 */
 (function(){
   function pass(){ document.querySelectorAll('#horse-profile-content details.pg-sec[data-sec="general"]').forEach(g=>{
-    const REQ={"gen-identity":["#profile-name","#profile-breed","#profile-sex","#profile-birth","#profile-height"],"gen-owner":["#owner-lastname","#owner-firstname","#owner-phone"],"gen-sire":["#profile-sire","#profile-chip","#profile-sirefather","#profile-siremother"]};
+    const REQ={"gen-identity":["#profile-name","#profile-breed","#profile-sex","#profile-birth","#profile-height"],"gen-owner":["#owner-lastname","#owner-firstname","#owner-phone","#owner-address","#owner-postal","#owner-city","#owner-email"],"gen-sire":["#profile-sire","#profile-chip","#profile-sirefather","#profile-siremother"]};
     const empty=(d)=>{ const r=REQ[d.dataset.sec]; if(!r) return false; if(r.some(sel=>{ const i=d.querySelector(sel); return i&&!String(i.value||"").trim(); })) return true; if(d.dataset.sec==="gen-sire"&&/Aucun livret/i.test(d.textContent)) return true; return false; };
     const subs=[...g.querySelectorAll('details')]; const sm=new Map(subs.map(d=>[d,!!d.querySelector('.bdg.bdg-missing')||empty(d)]));
     [g,...subs].forEach(d=>{ const m=d===g?(!!g.querySelector('.bdg.bdg-missing')||[...sm.values()].some(Boolean)):sm.get(d); if(m!==d.hasAttribute('data-pgmiss')){ if(m) d.setAttribute('data-pgmiss',''); else d.removeAttribute('data-pgmiss'); } }); }); }
@@ -11565,5 +11565,29 @@ main:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8):not
 main:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8):not(#y9):not(#y10):not(#y11):not(#y12) details.pg-stockhd>summary .pg-sdot{margin-left:auto!important;margin-right:0!important}
 main:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8):not(#y9):not(#y10):not(#y11):not(#y12) details.pg-stockhd>summary::after{margin-left:8px!important}
 </style>
+<style id="pg-v80-openframe">
+/* Ponygest V80 — titres ouverts propres partout : la carte ouverte perd ses bordures fines (remplacées par une ombre 1px à l'extérieur),
+   le titre ouvert colle au bandeau gauche (angles gauches droits) et suit l'arrondi extérieur à droite ; pas de trait beige sous le cadre */
+main:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8):not(#x9):not(#x10):not(#x11):not(#x12):not(#x13):not(#x14):not(#x15) details[open]:not(.pg-stockhd){border-top-width:0!important;border-right-width:0!important;border-bottom-width:0!important;box-shadow:0 0 0 1px rgb(216,201,168)!important}
+main:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8):not(#x9):not(#x10):not(#x11):not(#x12):not(#x13):not(#x14):not(#x15) details details[open]:not(.pg-stockhd){box-shadow:0 0 0 1px rgb(226,221,211)!important}
+main:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8):not(#x9):not(#x10):not(#x11):not(#x12):not(#x13):not(#x14):not(#x15) details[open]>summary{border-radius:14px 14px 0 0!important;border-bottom:0!important}
+main:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8):not(#x9):not(#x10):not(#x11):not(#x12):not(#x13):not(#x14):not(#x15) details[open][data-pgbar]>summary{border-radius:0 14px 0 0!important}
+</style>
+<script>
+/* Ponygest V80 — titres ouverts : repère des cartes à bandeau gauche + titre collé aux bords quand la carte a un padding */
+(function(){
+  function pass(){ document.querySelectorAll('main details').forEach(d=>{
+    const cs=getComputedStyle(d), bar=parseFloat(cs.borderLeftWidth)>2; if(bar!==d.hasAttribute('data-pgbar')){ if(bar) d.setAttribute('data-pgbar',''); else d.removeAttribute('data-pgbar'); }
+    const sm=d.querySelector(':scope>summary'); if(!sm) return;
+    let want="";
+    if(d.open){ const pt=parseFloat(cs.paddingTop)||0, pl=parseFloat(cs.paddingLeft)||0, pr=parseFloat(cs.paddingRight)||0; if(pt||pl||pr) want="-"+pt+"px -"+pr+"px "+pt+"px -"+pl+"px"; }
+    if((sm.dataset.pgm||"")!==want){ if(want){ sm.style.setProperty("margin",want,"important"); sm.dataset.pgm=want; } else { sm.style.removeProperty("margin"); delete sm.dataset.pgm; } }
+  }); }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  document.addEventListener("toggle",()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,30); },true);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,120); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
 </body>
 </html>
