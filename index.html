@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V100 — Gestion Chevaux</title>
+  <title>PONY GEST V101 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V100</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V101</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -7668,7 +7668,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     if(t.closest("button,a,input,select,label,.info-i,.bdg,.pg-alert-ico")&&!t.closest("summary>.pg-badges")&&t.closest("summary")&&t.tagName!=="SUMMARY"&&!t.closest(".pg-badges")) return;
     const sum=t.closest("summary"); if(sum&&sum.parentElement&&sum.parentElement.tagName==="DETAILS"){
       const det=sum.parentElement, was=det.open;
-      setTimeout(()=>{ if(det.open&&!was){ scrollTitleToTop(sum); setTimeout(()=>{ if(Math.abs(sum.getBoundingClientRect().top-headH()-8)>4) scrollTitleToTop(sum); },650); } },140); return;
+      /* V101 : défilement des titres géré par V62 seul (évitait un double défilement bas → haut) */ return;
     }
     const head=t.closest("[data-wx-toggle]"); if(head&&!t.closest(".wx-cam,.wx-help,label")){
       const blk=head.closest(".wx-block"), wasOpen=blk&&blk.classList.contains("is-open");
@@ -10810,7 +10810,8 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group>h4{font
     } finally { busy=false; }
   }
   let t; const sched=()=>{ clearTimeout(t); t=setTimeout(fit,120); };
-  document.addEventListener("toggle",sched,true); window.addEventListener("resize",sched); document.addEventListener("click",sched,true);
+  let lastW43=window.innerWidth;
+  document.addEventListener("toggle",()=>{ clearTimeout(t); if(!busy) fit(); },true); window.addEventListener("resize",()=>{ if(window.innerWidth===lastW43) return; lastW43=window.innerWidth; sched(); }); document.addEventListener("click",sched,true);
   new MutationObserver(m=>{ if(!busy) sched(); }).observe(document.body,{childList:true,subtree:true});
   if(window.wxApi&&wxApi.reg) wxApi.reg(sched); sched();
 })();
@@ -11246,17 +11247,20 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) [id^="food-c
 (function(){
   function topOff(){ let off=0; const el=document.elementFromPoint(Math.max(1,innerWidth/2),2); let e=el; while(e&&e!==document.body){ const ps=getComputedStyle(e).position; if(ps==="fixed"||ps==="sticky"){ off=Math.max(off,e.getBoundingClientRect().bottom); break; } e=e.parentElement; } return off; }
   let pad=0; const setPad=v=>{ pad=Math.max(0,Math.round(v)); let sp=document.getElementById("pg-scrollpad"); if(!sp){ sp=document.createElement("div"); sp.id="pg-scrollpad"; sp.setAttribute("aria-hidden","true"); sp.style.cssText="width:1px;pointer-events:none"; document.body.appendChild(sp); } sp.style.height=pad+"px"; };
-  function go(el){ if(!el||!el.getBoundingClientRect) return; setPad(0); const y=el.getBoundingClientRect().top+scrollY-topOff()-6; const max=document.documentElement.scrollHeight-innerHeight; if(y>max) setPad(y-max); window.scrollTo({top:Math.max(0,y),behavior:"smooth"}); if(!go.again){ go.again=true; setTimeout(()=>{ go.again=false; const r=el.getBoundingClientRect().top-topOff()-6; if(Math.abs(r)>3&&el.offsetParent){ const y2=r+scrollY, m2=document.documentElement.scrollHeight-innerHeight; if(y2>m2) setPad(pad+(y2-m2)); window.scrollTo({top:Math.max(0,y2),behavior:"smooth"}); } },650); } }
+  function go(el){ if(!el||!el.getBoundingClientRect) return; setPad(0); const t0=performance.now(); cancelAnimationFrame(go.raf);
+    /* V100+ : titre verrouillé en haut de l'écran pendant que la mise en page se stabilise (pas de défilement animé qui va-et-vient) */
+    const step=()=>{ if(!el.isConnected) return; const y=el.getBoundingClientRect().top+scrollY-topOff()-6; const max=document.documentElement.scrollHeight-innerHeight; if(y>max) setPad(pad+(y-max)); if(Math.abs(scrollY-Math.max(0,y))>1) window.scrollTo({top:Math.max(0,y),behavior:"instant"}); if(performance.now()-t0<700) go.raf=requestAnimationFrame(step); };
+    go.raf=requestAnimationFrame(step); }
   document.addEventListener("click",e=>{ if(pad&&e.target.closest&&e.target.closest(".nav-btn")) setPad(0); },true);
   document.addEventListener("click",e=>{
     const t=e.target; if(!t||!t.closest) return;
     if(t.closest("button:not(.food-nav-btn), a, input, select, label")&&!t.closest("summary")) { if(!t.closest(".food-nav-btn")) return; }
     if(t.closest("summary button, summary .bdg, summary .pg-badges")) return;
     const nb=t.closest(".food-nav-btn");
-    if(nb){ setTimeout(()=>{ const c=document.getElementById("food-card-"+nb.dataset.food); if(c&&!c.classList.contains("hidden")) go(nb); },380); return; }
+    if(nb){ setTimeout(()=>{ const c=document.getElementById("food-card-"+nb.dataset.food); if(c&&!c.classList.contains("hidden")) go(nb); },60); return; }
     const sm=t.closest("summary"); if(!sm) return; const d=sm.parentElement; if(!d||d.tagName!=="DETAILS") return;
     if(d.open){ if(pad) setTimeout(()=>setPad(0),400); return; }
-    setTimeout(()=>{ if(d.open&&d.offsetParent) go(sm); },380);
+    setTimeout(()=>{ if(d.open&&d.offsetParent) go(sm); },0);
   },true);
 })();
 </script>
@@ -11793,8 +11797,10 @@ table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!im
     document.querySelectorAll('table.v7-bilan th').forEach(th=>{ if(th.textContent.trim()==='Recommandation') th.textContent='Reco'; }); }
   function pass(){ try{ raw(); }catch(e){} try{ nmq(); }catch(e){} try{ indent(); }catch(e){} }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
-  document.addEventListener("toggle",()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,40); },true);
-  window.addEventListener("resize",()=>{ document.querySelectorAll(SEL).forEach(el=>{ el.style.removeProperty("margin-left"); el.style.removeProperty("margin-bottom"); el.style.removeProperty("margin-right"); }); clearTimeout(pass.t); pass.t=setTimeout(pass,60); });
+  document.addEventListener("toggle",()=>{ clearTimeout(pass.t); try{ indent(); }catch(e){} pass.t=setTimeout(pass,40); },true);
+  /* V101 : sur mobile, le défilement masque/affiche la barre d'adresse → « resize » en hauteur seulement : on ignore (plus de bond à droite) */
+  let lastW=window.innerWidth;
+  window.addEventListener("resize",()=>{ if(window.innerWidth===lastW) return; lastW=window.innerWidth; clearTimeout(pass.t); pass.t=setTimeout(pass,60); });
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,140); }).observe(document.body,{childList:true,subtree:true});
   pass();
 })();
