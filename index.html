@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V149 — Gestion Chevaux</title>
+  <title>PONY GEST V150 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V149</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V150</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -4722,9 +4722,9 @@ const SUPABASE_TABLE = "equicare_user_data";
       el.textContent=message;el.style.background=error?'#9b3028':'#1e3a2f';el.style.display='block';clearTimeout(window._equicareToastTimer);window._equicareToastTimer=setTimeout(()=>el.style.display='none',2600);
     }
     const _equicareSaveState = saveState;
-    saveState = function(){ _equicareSaveState(); if(localSaveOK) equicareToast('Modification enregistrée sur cet appareil. Synchronisation cloud en cours si le compte est connecté.'); else equicareToast('Attention : sauvegarde sur cet appareil impossible (mémoire pleine).',true); };
+    saveState = function(){ _equicareSaveState(); if(localSaveOK) equicareToast('✓ Vos données ont bien été enregistrées.'); else equicareToast('Attention : sauvegarde sur cet appareil impossible (mémoire pleine).',true); };
     const _equicareSyncStateToCloud = syncStateToCloud;
-    syncStateToCloud = async function(){ const ok=await _equicareSyncStateToCloud(); if(ok) equicareToast('Modification enregistrée et synchronisée avec Supabase.'); else if(supabaseClient&&cloudUser) equicareToast('La synchronisation a échoué : consulte le message de statut.',true); return ok; };
+    syncStateToCloud = async function(){ const ok=await _equicareSyncStateToCloud(); if(ok) equicareToast('✓ Vos données ont bien été enregistrées.'); else if(supabaseClient&&cloudUser) equicareToast('La synchronisation a échoué : consulte le message de statut.',true); return ok; };
 
     // Foin : nombre de rounds × poids d’un round saisi.
     const foodUnitSelect=document.getElementById('new-food-unit');
@@ -13569,5 +13569,36 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
   pass();
 })();
 </script>
+<script>
+/* Ponygest V150 — cheval parti archivé : poubelle à côté de l'export et de la disquette = suppression définitive après confirmation */
+(function(){
+  const SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14"/><path d="M10 11v6M14 11v6"/></svg>';
+  const hid=()=>(typeof activeInfoHorse!=="undefined"&&activeInfoHorse)||null;
+  const archived=h=>!!(h&&((state.horseProfiles||{})[h]||{}).archived);
+  function purge(h){
+    state.horses=(state.horses||[]).filter(x=>x.id!==h);
+    Object.keys(state).forEach(k=>{ const v=state[k]; if(v&&typeof v==="object"&&!Array.isArray(v)&&Object.prototype.hasOwnProperty.call(v,h)) delete v[h]; });
+    (state.foods||[]).concat(state.archivedFoods||[]).forEach(f=>{ if(Array.isArray(f.consumers)) f.consumers=f.consumers.filter(x=>x!==h); });
+    const rr=state.config&&state.config.recurRules; if(rr) Object.keys(rr).forEach(k=>{ if(k.indexOf(h+"|")===0) delete rr[k]; });
+    try{ if(typeof activeInfoHorse!=="undefined"&&activeInfoHorse===h) activeInfoHorse=(state.horses[0]||{}).id||null; }catch(e){}
+    saveState(); try{ switchTab("tab-horses"); }catch(e){} try{ renderMyHorses(); }catch(e){}
+  }
+  function ask(h){ const horse=(state.horses||[]).find(x=>x.id===h); if(!horse) return; const nm=(window.hn?hn(horse):horse.name)||"ce cheval";
+    const d=document.createElement("div"); d.className="pg-kdlg"; d.innerHTML='<div><div><b>Supprimer définitivement <span></span> ?</b><br>Sa fiche, son carnet de santé, ses pesées et sa ration seront effacés. Cette action est irréversible.</div><div class="bt"><button type="button" class="no">Annuler</button><button type="button" class="ok pg-del">Supprimer</button></div></div>';
+    d.querySelector("span").textContent=nm; document.body.appendChild(d);
+    d.querySelector(".no").onclick=()=>d.remove(); d.addEventListener("click",e=>{ if(e.target===d) d.remove(); });
+    d.querySelector(".ok").onclick=()=>{ d.remove(); purge(h); };
+  }
+  function pass(){ const acts=document.querySelector("#horse-sheet>.pg-headacts")||document.querySelector("#horse-profile-content .pg-headacts"); if(!acts) return;
+    const h=hid(), b=acts.querySelector(".pg-trash");
+    if(archived(h)){ if(!b){ const t=document.createElement("button"); t.type="button"; t.className="pg-trash"; t.title="Supprimer définitivement ce cheval"; t.setAttribute("aria-label","Supprimer définitivement ce cheval"); t.innerHTML=SVG; acts.appendChild(t); } }
+    else if(b) b.remove(); }
+  document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest(".pg-headacts .pg-trash"); if(!t) return; e.preventDefault(); e.stopPropagation(); const h=hid(); if(h&&archived(h)) ask(h); },true);
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,150); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<style id="pg-v150-trash">.pg-kdlg button.ok.pg-del{background:#8b1a2b;border-color:#8b1a2b;color:#fff}</style>
 </body>
 </html>
