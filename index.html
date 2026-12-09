@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V44 — Gestion Chevaux</title>
+  <title>PONY GEST V45 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V44</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V45</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10873,5 +10873,13 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) .tab-panel .item-card:has(.stock-dot.do
   pass();
 })();
 </script>
+<style id="pg-v45-mcbadges">
+/* Ponygest V45 — Mes chevaux : cloche et i alignées tout à droite de l'encart ; barre gauche selon l'alerte max */
+#tab-horses .mc-card .wx2-namerow{display:flex!important;align-items:center!important;width:100%;gap:8px}
+#tab-horses .mc-card .wx2-namerow>.mc-name{flex:1 1 auto;min-width:0}
+#tab-horses .mc-card .wx2-namerow>.pg-badges{margin-left:auto!important;flex:none;align-items:center!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4) #tab-horses .mc-card:has(.bdg.wx-lv-yellow,.bdg.bdg-alert){border-left-color:#d97706!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4) #tab-horses .mc-card:has(.bdg.wx-lv-red){border-left-color:var(--danger,#dc2626)!important}
+</style>
 </body>
 </html>
