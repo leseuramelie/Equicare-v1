@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V62 — Gestion Chevaux</title>
+  <title>PONY GEST V63 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V62</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V63</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11001,12 +11001,12 @@ details.wx3-nut>summary .pg-nuttl{flex:1 1 auto;min-width:0;overflow:hidden;text
 /* Ponygest V51 */
 (function(){
   const SRC="Tables INRA 2011 (reprises par l’IFCE), valeurs par kg de matière sèche";
-  const REF=[
-    {k:"foin",re:/foin|prairie|fourrage/i,label:"Foin de prairie naturelle (1er cycle, pleine épiaison)",kind:"fourrage",v:{ms:85,ufc:0.55,madc:52,ca:4.2,p:3.1,mg:2}},
-    {k:"luzerne",re:/luzerne/i,label:"Luzerne déshydratée (18 % de protéines)",kind:"fourrage",v:{ms:90.6,ufc:0.62,madc:110,ca:22.3,p:2.7}},
-    {k:"paille",re:/paille/i,label:"Paille de blé",kind:"fourrage",v:{ms:88,ufc:0.29,madc:0,ca:2,p:1}},
-    {k:"orge",re:/orge/i,label:"Orge aplatie",kind:"concentre",v:{ms:86.7,ufc:1.14,madc:82,ca:0.8,p:4}},
-    {k:"avoine",re:/avoine/i,label:"Avoine aplatie",kind:"concentre",v:{ms:88.1,ufc:0.99,madc:78,ca:1.2,p:3.6}}
+  const REF=window.PG_FOODREF=[
+    {k:"foin",name:"Foin de prairie naturelle",re:/foin|prairie|fourrage/i,label:"Foin de prairie naturelle (1er cycle, pleine épiaison)",kind:"fourrage",v:{ms:85,ufc:0.55,madc:52,ca:4.2,p:3.1,mg:2}},
+    {k:"luzerne",name:"Luzerne déshydratée",re:/luzerne/i,label:"Luzerne déshydratée (18 % de protéines)",kind:"fourrage",v:{ms:90.6,ufc:0.62,madc:110,ca:22.3,p:2.7}},
+    {k:"paille",name:"Paille de blé",re:/paille/i,label:"Paille de blé",kind:"fourrage",v:{ms:88,ufc:0.29,madc:0,ca:2,p:1}},
+    {k:"orge",name:"Orge aplatie",re:/orge/i,label:"Orge aplatie",kind:"concentre",v:{ms:86.7,ufc:1.14,madc:82,ca:0.8,p:4}},
+    {k:"avoine",name:"Avoine aplatie",re:/avoine/i,label:"Avoine aplatie",kind:"concentre",v:{ms:88.1,ufc:0.99,madc:78,ca:1.2,p:3.6}}
   ];
   const $=id=>document.getElementById(id);
   function apply(f,r){
@@ -11250,6 +11250,30 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) [id^="food-c
     if(d.open){ if(pad) setTimeout(()=>setPad(0),400); return; }
     setTimeout(()=>{ if(d.open&&d.offsetParent) go(sm); },380);
   },true);
+})();
+</script>
+<script>
+/* Ponygest V63 — base d'aliments de référence : foin pré-rempli, liste déroulante « Nouvel aliment » */
+(function(){
+  const REF=()=>window.PG_FOODREF||[];
+  function applyRef(f,r,onlyEmpty){ const n=f.nutrition=f.nutrition||{}; const put=(k,v)=>{ if(!onlyEmpty||n[k]===null||n[k]===undefined||n[k]==="") n[k]=v; };
+    Object.entries(r.v).forEach(([k,v])=>{ if(k==="ms") put("msPercent",v); else if(k==="ufc") put("ufcPerKgMS",v); else put(k,v); });
+    if(!f.kind||!onlyEmpty) f.kind=r.kind; f.nutritionSource="Tables INRA 2011 / IFCE — "+r.label; }
+  // 1) Foin de prairie : valeurs standards saisies une fois
+  function initFoin(){ if(typeof state==="undefined"||!state||!state.foods) return; state.config=state.config||{}; if(state.config.pgV63foin) return;
+    const r=REF().find(x=>x.k==="foin"); const f=state.foods.find(x=>x.id==="foin"||/foin\s+de\s+prairie/i.test(x.name||"")); if(!r||!f) return;
+    applyRef(f,r,true); state.config.pgV63foin=true; saveState(); try{ renderFoods(); }catch(e){} }
+  // 2) Liste déroulante sur le nom d'un nouvel aliment
+  function list(){ const inp=document.getElementById("new-food-name"); if(!inp) return; let dl=document.getElementById("pg-foodref-list"); if(!dl){ dl=document.createElement("datalist"); dl.id="pg-foodref-list"; document.body.appendChild(dl); }
+    const used=r=>(state.foods||[]).some(f=>r.re.test(f.name||"")&&(r.k!=="foin"||/foin/i.test(f.name||"")));
+    const html=REF().filter(r=>!used(r)).map(r=>'<option value="'+escapeHtml(r.name)+'"></option>').join(""); if(dl.innerHTML!==html) dl.innerHTML=html;
+    if(inp.getAttribute("list")!=="pg-foodref-list") inp.setAttribute("list","pg-foodref-list"); inp.setAttribute("autocomplete","off"); }
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#btn-create-food"); if(!b) return; const nm=((document.getElementById("new-food-name")||{}).value||"").trim(); const r=REF().find(x=>x.name.toLowerCase()===nm.toLowerCase()); if(!r) return; const before=new Set((state.foods||[]).map(f=>f.id));
+    setTimeout(()=>{ const f=(state.foods||[]).find(x=>!before.has(x.id)); if(f){ applyRef(f,r,true); saveState(); try{ renderFoods(); }catch(_){} } },0); },true);
+  function pass(){ initFoin(); list(); }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  document.addEventListener("focusin",e=>{ if(e.target&&e.target.id==="new-food-name") list(); });
+  setTimeout(pass,800);
 })();
 </script>
 </body>
