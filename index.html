@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V165 — Gestion Chevaux</title>
+  <title>PONY GEST V166 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V165</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V166</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -13889,6 +13889,20 @@ main:not(#u1):not(#u2):not(#u3):not(#u4) .v7-bmode .v7-chk{flex:0 1 auto;min-wid
     const t=lv===2?"Météo : alerte forte":lv===1?"Météo : vigilance":"Météo : aucune alerte"; if(b.title!==t) b.title=t; }
   const start=()=>{ const p=document.getElementById("pg-wxpanel"); if(!p) return setTimeout(start,500); new MutationObserver(pass).observe(p,{childList:true,subtree:true}); pass(); };
   start();
+})();
+</script>
+<style id="pg-v166-sire">
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8) #sire-preview.pg-sirebad{outline:1.5px dashed #8b1a2b!important;outline-offset:2px;border-radius:8px}
+</style>
+<script>
+/* Ponygest V166 : livret SIRE non importé = icône du livret encadrée de pointillés bordeaux (alerte, comme la carte de visite sans coordonnées) */
+(function(){
+  function pass(){ const b=document.getElementById("sire-preview"); if(!b) return; const bad=!b.querySelector("img");
+    if(b.classList.contains("pg-sirebad")!==bad) b.classList.toggle("pg-sirebad",bad);
+    const t=bad?"Livret SIRE non importé : touche pour l'importer":"Voir le livret SIRE en grand"; if(b.title!==t) b.title=t; }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,80); }).observe(document.body,{childList:true,subtree:true});
+  pass();
 })();
 </script>
 </body>
