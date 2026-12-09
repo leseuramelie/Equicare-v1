@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V136 — Gestion Chevaux</title>
+  <title>PONY GEST V137 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V136</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V137</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -12948,6 +12948,69 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) details:not([open])>s
     e.preventDefault(); e.stopPropagation(); const d=x.parentElement.parentElement; if(d&&d.open) d.open=false; },true);
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,90); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<style>/* Ponygest V137 : informations problématiques des aliments en bordeaux souligné + infobulle */
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) .pg-bad,main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) .pg-bad *{color:#8b1a2b!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) .pg-bad{text-decoration:underline dashed #8b1a2b!important;text-underline-offset:3px;text-decoration-thickness:1.5px!important;cursor:pointer}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) .food-nav-btn .pg-badges .bdg{cursor:pointer}
+.pg-badtip{position:fixed;z-index:10050;max-width:300px;background:#fff;border:1.5px solid #8b1a2b;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px 12px;font-size:.86rem;line-height:1.35;color:#2b2118}
+.pg-badtip .pg-bt-i{padding:6px 0}.pg-badtip .pg-bt-i+.pg-bt-i{border-top:1px solid #eee3d0}
+.pg-badtip .pg-bt-t{font-weight:700;color:#8b1a2b;margin-bottom:2px}
+.pg-badtip .pg-bt-a{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pg-badtip .pg-bt-a button{border:1.5px solid #1f7a45;background:#eef6f0;color:#1f4d36;border-radius:999px;padding:4px 10px;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer}
+.pg-badtip .pg-bt-x{position:absolute;top:4px;right:8px;border:0;background:none;font-size:1rem;color:#8b1a2b;cursor:pointer}
+</style>
+<script>/* Ponygest V137 */
+(function(){
+  const fd=id=>(state.foods||[]).find(f=>f.id===id);
+  function issues(f){ const out=[]; let m; try{ m=computeFoodMetrics(f); }catch(e){ return out; }
+    const th=Number((state.config||{}).stockAlertDays||5), conf=m.consumptionConfigured||m.hasEffectiveHistory;
+    if(conf&&m.estimatedDaysLeft<th&&m.hasStock!==false) out.push({k:"low",t:"Stock bas : "+m.estimatedDaysLeft+" jour(s) restant(s)",d:"Il reste moins de "+th+" jours de stock. Enregistre ton prochain achat pour remettre le stock à jour."});
+    if(!m.consumptionConfigured) out.push({k:"cons",t:"Consommation non configurée",d:"Aucun cheval n’a cet aliment dans sa ration : la conso de référence et les jours de stock ne peuvent pas être calculés. Ajoute-le à la ration d’un cheval (fiche du cheval › Alimentation › Ration)."});
+    if(!(f.purchases||[]).length) out.push({k:"buy",t:"Aucun achat enregistré",d:"Saisis ton dernier achat (date, nombre de sacs, poids, prix) pour suivre le stock et le budget."});
+    return out; }
+  function mark(el,k){ if(!el) return; if(el.getAttribute("data-pgbad")!==k){ el.setAttribute("data-pgbad",k); el.classList.add("pg-bad"); } }
+  function pass(){ (state.foods||[]).forEach(f=>{ const c=document.getElementById("food-card-"+f.id); if(!c) return;
+    const want=new Map(), is=issues(f), has=k=>is.some(i=>i.k===k);
+    if(has("cons")){ want.set(c.querySelector(".pg-consos .pg-ref1 strong"),"cons"); }
+    if(has("buy")){ const dt=c.querySelector(".v7-last .dt"); if(dt&&dt.textContent==="—") dt.textContent="à saisir"; want.set(dt,"buy"); }
+    const sv=[...c.querySelectorAll(".stats-grid .stat-mini")].find(x=>{ const k=x.querySelector(".k"); return k&&/Stock restant/.test(k.textContent); });
+    const sv1=sv&&sv.querySelector(".v > div");
+    if(sv1){ if(has("low")) want.set(sv1,"low"); else if(has("cons")) want.set(sv1,"cons"); }
+    want.delete(null);
+    c.querySelectorAll(".pg-bad").forEach(el=>{ if(!want.has(el)){ el.classList.remove("pg-bad"); el.removeAttribute("data-pgbad"); } });
+    want.forEach((k,el)=>mark(el,k)); }); }
+  function close(){ document.querySelectorAll(".pg-badtip").forEach(x=>x.remove()); }
+  let shownAt=0;
+  function show(anchor,f,list){ close(); if(!list.length) return; shownAt=Date.now();
+    const b=document.createElement("div"); b.className="pg-badtip";
+    const horses=(state.horses||[]).filter(h=>!((state.horseProfiles||{})[h.id]||{}).archived);
+    b.innerHTML='<button type="button" class="pg-bt-x" aria-label="Fermer">✕</button>'+list.map(i=>'<div class="pg-bt-i"><div class="pg-bt-t">'+escapeHtml(i.t)+'</div><div>'+escapeHtml(i.d)+'</div><div class="pg-bt-a">'+
+      (i.k==="cons"?horses.map(h=>'<button type="button" data-go="ration" data-h="'+escapeAttr(h.id)+'">🐴 '+escapeHtml(h.name||"Cheval")+'</button>').join(""):'<button type="button" data-go="buy">＋ Saisir un achat</button>')+'</div></div>').join("");
+    document.body.appendChild(b);
+    const r=anchor.getBoundingClientRect(), w=b.offsetWidth, h=b.offsetHeight;
+    let x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8), y=r.bottom+8; if(y+h>innerHeight-70) y=Math.max(8,r.top-h-8);
+    b.style.left=x+"px"; b.style.top=y+"px";
+    b.addEventListener("click",e=>{ e.stopPropagation(); if(e.target.closest(".pg-bt-x")) return close();
+      const g=e.target.closest("[data-go]"); if(!g) return; close();
+      if(g.dataset.go==="ration"){ window.pgGoSection(g.dataset.h,"alim","alim-ration"); return; }
+      if(PG.openFood!==f.id){ const nb=document.querySelector('.food-nav-btn[data-food="'+CSS.escape(f.id)+'"]'); if(nb) nb.click(); }
+      setTimeout(()=>{ const c=document.getElementById("food-card-"+f.id), bt=c&&c.querySelector('.v7-plus[data-a="buy"]'); if(bt) bt.click(); },150); }); }
+  document.addEventListener("click",e=>{
+    if(e.target.closest&&e.target.closest(".pg-badtip")) return;
+    const bad=e.target.closest&&e.target.closest(".pg-bad[data-pgbad]");
+    const bdg=!bad&&e.target.closest&&e.target.closest(".food-nav-btn .pg-badges .bdg");
+    if(!bad&&!bdg){ close(); return; }
+    e.preventDefault(); e.stopPropagation();
+    if(bad){ const c=bad.closest('[id^="food-card-"]'), f=c&&fd(c.id.slice(10)); if(f) show(bad,f,issues(f).filter(i=>i.k===bad.dataset.pgbad)); return; }
+    const nb=bdg.closest(".food-nav-btn"), f=fd(nb.dataset.food); if(!f) return;
+    const al=bdg.classList.contains("bdg-alert"); show(bdg,f,issues(f).filter(i=>al?i.k==="low":i.k!=="low"));
+  },true);
+  addEventListener("scroll",()=>{ if(Date.now()-shownAt>500&&document.querySelector(".pg-badtip")) close(); },{passive:true,capture:true});
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,110); }).observe(document.body,{childList:true,subtree:true});
   pass();
 })();
 </script>
