@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V157 — Gestion Chevaux</title>
+  <title>PONY GEST V158 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V157</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V158</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -13767,6 +13767,24 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,30); }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
   pass();
+})();
+</script>
+<script>
+/* Ponygest V158 : chaque information obligatoire manquante d'Informations générales = « i » (information manquante) sur le titre et sur la sous-section concernée */
+(function(){
+  const _p=window.pgHorseAlerts; if(typeof _p!=="function") return;
+  const v=x=>String(x==null?"":x).trim();
+  window.pgHorseAlerts=function(h){
+    const out=_p.apply(this,arguments).filter(a=>!(a.kind==="missing"&&a.sec==="general"));
+    const d=(state.horseProfiles&&state.horseProfiles[h.id])||{}, o=d.owner||{};
+    const M=(l,sub,focus)=>out.push({text:l+" non renseigné(e)",kind:"missing",sec:"general",sub,focus});
+    [["Nom",h.name,"profile-name"],["Race",d.breed,"profile-breed"],["Sexe",d.sex,"profile-sex"],["Date de naissance",d.birthDate,"profile-birth"],["Hauteur au garrot",d.heightAtWithers,"profile-height"]].forEach(([l,x,f])=>{ if(!v(x)) M(l,"gen-identity",f); });
+    [["Nom du propriétaire",o.lastName,"owner-lastname"],["Prénom du propriétaire",o.firstName,"owner-firstname"],["Téléphone du propriétaire",o.phone,"owner-phone"],["Adresse du propriétaire",o.address,"owner-address"],["Code postal du propriétaire",o.postalCode,"owner-postal"],["Ville du propriétaire",o.city,"owner-city"],["E-mail du propriétaire",o.email,"owner-email"]].forEach(([l,x,f])=>{ if(!v(x)) M(l,"gen-owner",f); });
+    [["N° SIRE",d.sireNumber,"profile-sire"],["N° transpondeur",d.chipNumber,"profile-chip"],["Nom du père",d.father,"profile-sirefather"]].forEach(([l,x,f])=>{ if(!v(x)) M(l,"gen-sire",f); });
+    if(!(Array.isArray(d.sirePages)&&d.sirePages.length)) out.push({text:"Livret SIRE non importé",kind:"missing",sec:"general",sub:"gen-sire",focus:"sire-preview"});
+    return out;
+  };
+  try{ if(typeof pgRefreshBadges==="function") pgRefreshBadges(); }catch(e){}
 })();
 </script>
 </body>
