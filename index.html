@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V52 — Gestion Chevaux</title>
+  <title>PONY GEST V53 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V52</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V53</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10896,7 +10896,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) details[data-sec="alim-ration"] #horse-
 <style id="pg-v49-food">
 /* Ponygest V49 — fiche aliment : ✨ dans l'encart Information nutritionnelle ; bloc « Consommations » ; moyenne/total retirés de la section */
 [id^="food-card-"] .docs-actions{position:relative}
-[id^="food-card-"] .docs-actions .wx3-nutbtn{padding-left:48px!important;padding-right:48px!important}
+[id^="food-card-"] .docs-actions .wx3-nutbtn{padding-left:8px!important;padding-right:46px!important;font-size:clamp(12.5px,3.7vw,15px)!important}
 [id^="food-card-"] .docs-actions .pg-ai{position:absolute!important;right:6px;top:50%;transform:translateY(-50%);margin:0!important;width:36px!important;height:36px!important;min-width:0!important;padding:0!important;border-radius:10px!important;font-size:0!important;line-height:1!important;display:inline-flex!important;align-items:center;justify-content:center;background:#fff!important;border:1px solid #d8c9a8!important;z-index:1}
 [id^="food-card-"] .docs-actions .pg-ai::before{content:"✨";font-size:18px}
 [id^="food-card-"] .docs-actions .pg-ai>*{display:none!important}
@@ -10906,6 +10906,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) details[data-sec="alim-ration"] #horse-
 .pg-consos>.ref-row{margin:0 0 4px!important;padding:0!important;background:none!important;border:0!important;display:flex;align-items:center;gap:6px;font-size:.88rem}
 .pg-consos>.ref-row>span{display:none!important}
 .pg-consos>.pg-realm{display:flex;align-items:center;gap:6px;font-size:.88rem}
+.pg-consos>.pg-realm,.pg-consos>.ref-row{white-space:nowrap;font-size:clamp(11.5px,3.4vw,14px)!important}
 </style>
 <script>
 /* Ponygest V49 */
@@ -10988,6 +10989,10 @@ details.wx3-nut>summary .pg-nutai{margin-left:auto;flex:none;width:34px;height:3
 .pg-nutref .muted{font-size:.8rem}
 .pg-nutref button{text-align:left}
 .pg-nutref button.pg-best{border-color:#1f7a45!important;font-weight:700}
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5) :is(#tab-horses,.tab-panel) details details.wx3-nut>summary{white-space:nowrap!important;font-size:clamp(12px,3.6vw,15px)!important;padding-left:10px!important;padding-right:8px!important;gap:6px!important}
+@media (max-width:380px){main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5) :is(#tab-horses,.tab-panel) details details.wx3-nut>summary{font-size:11.3px!important}}
+details.wx3-nut>summary .pg-nuttl{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wx3-nutbtn{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
 .pg-nutfill{background:#fff7d6!important;transition:background 1.5s}
 </style>
 <script>
@@ -11020,7 +11025,9 @@ details.wx3-nut>summary .pg-nutai{margin-left:auto;flex:none;width:34px;height:3
   function pass(){
     document.querySelectorAll('[id^="food-card-"] details.wx3-nut').forEach(det=>{
       const card=det.closest('[id^="food-card-"]'); const f=(state.foods||[]).find(x=>"food-card-"+x.id===card.id); if(!f) return;
-      const sm=det.querySelector(":scope > summary"); if(!sm||sm.querySelector(".pg-nutai")) return;
+      const sm=det.querySelector(":scope > summary"); if(!sm) return;
+      [...sm.childNodes].forEach(n=>{ if(n.nodeType===3&&n.nodeValue.trim()){ const t=document.createElement("span"); t.className="pg-nuttl"; t.textContent=n.nodeValue.trim(); sm.replaceChild(t,n); } });
+      if(sm.querySelector(".pg-nutai")) return;
       const b=document.createElement("button"); b.type="button"; b.className="pg-nutai"; b.textContent="✨"; b.title="Valeurs moyennes de référence (INRA / IFCE)"; b.setAttribute("aria-label","Remplir avec des valeurs moyennes de référence");
       b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); if(!det.open) det.open=true; menu(det,f); });
       sm.appendChild(b);
