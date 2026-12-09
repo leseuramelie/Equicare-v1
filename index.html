@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V120 — Gestion Chevaux</title>
+  <title>PONY GEST V121 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V120</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V121</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -12518,6 +12518,98 @@ details[data-sec^="carnet-iv-"]>summary>.pg-badges{margin-left:10px!important;or
   let t=null; new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(pass,200); }).observe(document.body,{childList:true,subtree:true});
   setTimeout(pass,700);
   setInterval(()=>{ const k=ym(new Date()); if(k!==pass.k){ pass.k=k; snapshot(); } },3600000); pass.k=ym(new Date());
+})();
+</script>
+<style>/* Ponygest V121 : poubelle + aliments archivés */
+.food-nav-btn .pg-ftrash{order:99;display:inline-grid;place-items:center;min-width:34px;min-height:36px;cursor:pointer;flex:0 0 auto;border-radius:10px;margin-left:2px}
+.food-nav-btn .pg-ftrash:active{background:rgba(0,0,0,.08)}
+.food-nav-btn .pg-ftrash svg{width:19px;height:19px}
+#pg-farch-modal .modal-box{max-width:360px}
+#pg-farch-modal .pg-fabtns{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+#pg-farch-modal .pg-fabtns .btn{width:100%;justify-content:center}
+#pg-farch-modal .btn-danger{background:#b91c1c;color:#fff;border-color:#b91c1c}
+details.pg-oldfood{margin-top:14px}
+details.pg-oldfood .pg-afbody{background:#fff;border-radius:12px;padding:10px 12px;font-size:.9rem}
+details.pg-oldfood .pg-afbody h5{margin:10px 0 4px;font-size:.92rem}
+details.pg-oldfood .pg-afbody h5:first-child{margin-top:0}
+details.pg-oldfood .pg-afbody .r{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px dashed #eee}
+details.pg-oldfood .pg-afbody .r:last-child{border-bottom:0}
+details.pg-oldfood .pg-afre{display:block;width:100%;margin-top:10px}
+</style>
+<script>/* Ponygest V121 */
+(function(){
+  const E=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="#1f2937" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.8c0-.4.4-.8.8-.8h4.4c.4 0 .8.4.8.8V7"/><path d="M6 7l1 12.2c.1.9.8 1.8 1.8 1.8h6.4c1 0 1.7-.9 1.8-1.8L18 7"/><path d="M10 11v6M14 11v6"/></svg>';
+  const fd=d=>{ try{ return formatDateFR(d); }catch(e){ return d||"—"; } };
+  const NUT={msPercent:"Matière sèche (%)",ufcPerKgMS:"UFC / kg MS",madc:"MADC (g/kg MS)",starch:"Amidon",sugar:"Sucres",fat:"Mat. grasses",ca:"Calcium",p:"Phosphore",mg:"Magnésium",k:"Potassium",na:"Sodium",zn:"Zinc",fe:"Fer",cu:"Cuivre",mn:"Manganèse",se:"Sélénium",i:"Iode",co:"Cobalt",vitA:"Vitamine A",vitD3:"Vitamine D3",vitE:"Vitamine E",densityKgL:"Densité (kg/L)"};
+  function arch(){ if(!Array.isArray(state.archivedFoods)) state.archivedFoods=[]; return state.archivedFoods; }
+  function stripRations(id){ const saved=[]; (state.horses||[]).forEach(h=>{ const pr=state.horseProfiles&&state.horseProfiles[h.id]; if(!pr||!Array.isArray(pr.ration)) return;
+      pr.ration=pr.ration.filter(l=>{ if(l.foodId===id){ saved.push({hid:h.id,qty:l.qty}); return false; } return true; }); }); return saved; }
+  function refresh(){ try{ saveState(); }catch(e){} try{ renderFoods(); }catch(e){} try{ renderAlertsAndWeather(); }catch(e){} try{ renderBudget(); }catch(e){} try{ if(window.wxRun) wxRun(); }catch(e){} setTimeout(pass,150); }
+  function archiveFood(id){ const i=(state.foods||[]).findIndex(f=>f.id===id); if(i<0) return; const f=state.foods.splice(i,1)[0];
+    f.pgArchivedAt=new Date().toISOString().slice(0,10); f.pgRation=stripRations(id); arch().push(f); refresh(); }
+  function reactivate(id){ const A=arch(), i=A.findIndex(f=>f.id===id); if(i<0) return; const f=A.splice(i,1)[0];
+    (f.pgRation||[]).forEach(r=>{ const pr=state.horseProfiles&&state.horseProfiles[r.hid]; if(pr){ pr.ration=Array.isArray(pr.ration)?pr.ration:[]; if(!pr.ration.some(l=>l.foodId===f.id)) pr.ration.push({foodId:f.id,qty:r.qty}); } });
+    delete f.pgRation; delete f.pgArchivedAt; state.foods.push(f); refresh(); }
+  function hardDelete(id,fromArchive){ if(fromArchive){ state.archivedFoods=arch().filter(f=>f.id!==id); }
+    else { stripRations(id); state.foods=(state.foods||[]).filter(f=>f.id!==id); } refresh(); }
+  function ask(id){
+    const f=(state.foods||[]).find(x=>x.id===id); if(!f) return;
+    const old=document.getElementById("pg-farch-modal"); if(old) old.remove();
+    const m=document.createElement("div"); m.className="modal-backdrop open"; m.id="pg-farch-modal";
+    m.innerHTML='<div class="modal-box" role="dialog" aria-modal="true" aria-label="Retirer l’aliment"><h3 style="margin:0 0 6px">Retirer « '+E(f.name)+' » ?</h3>'
+      +'<div class="muted" style="font-size:.9rem">Archiver le retire de ton stock et des rations, mais garde toutes ses informations (achats, ouvertures, valeurs nutritionnelles, fournisseurs). Tu pourras le réactiver depuis « Aliments archivés », en bas de la liste.</div>'
+      +'<div class="pg-fabtns"><button type="button" class="btn btn-primary" data-a="arch">🗄️ Archiver l’aliment</button><button type="button" class="btn btn-danger" data-a="del">Supprimer définitivement du stock</button><button type="button" class="btn btn-outline" data-a="x">Annuler</button></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener("click",e=>{ if(e.target===m){ m.remove(); return; } const b=e.target.closest("[data-a]"); if(!b) return; const a=b.dataset.a; m.remove();
+      if(a==="arch") archiveFood(id); else if(a==="del") hardDelete(id,false); });
+  }
+  window.pgAskFoodRemove=ask; window.pgReactivateFood=reactivate;
+  function body(f){
+    const unit=(f.unit==="L"||/huile/i.test(f.name||""))?"L":"kg", sup=id=>{ const x=(state.suppliers||[]).find(s=>s.id===id); return x?x.name:""; };
+    const P=[...(f.purchases||[])].sort((a,b)=>String(b.date).localeCompare(String(a.date))), O=[...(f.openedBags||[])].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    const sups=[...new Set([...(f.suppliers||[]),...(f.pgSuppliers||[]),...P.map(p=>p.supplierId).filter(Boolean)])].map(sup).filter(Boolean);
+    const tot=P.reduce((a,p)=>a+(Number(p.totalPrice)||0),0);
+    let h='<h5>Général</h5><div class="r"><span>Archivé le</span><b>'+fd(f.pgArchivedAt)+'</b></div>'
+      +(f.bagKg?'<div class="r"><span>Contenance</span><b>'+E(f.bagKg)+' '+unit+'</b></div>':'')
+      +'<div class="r"><span>Fournisseurs</span><b>'+(sups.length?E(sups.join(", ")):"—")+'</b></div>'
+      +((f.pgRation||[]).length?'<div class="r"><span>Rations retirées</span><b>'+E(f.pgRation.map(r=>{ const hh=(state.horses||[]).find(x=>x.id===r.hid); return (hh?hh.name:"?")+" ("+r.qty+" "+unit+"/j)"; }).join(", "))+'</b></div>':'')
+      +((f.productDocs||[]).length?'<div class="r"><span>Documents</span><b>'+f.productDocs.length+'</b></div>':'');
+    const N=f.nutrition||{}, nk=Object.keys(N).filter(k=>N[k]!==""&&N[k]!=null&&Number(N[k])!==0);
+    if(nk.length) h+='<h5>Informations nutritionnelles</h5>'+nk.map(k=>'<div class="r"><span>'+E(NUT[k]||k)+'</span><b>'+(Math.round(Number(N[k])*100)/100).toLocaleString("fr-FR")+'</b></div>').join("");
+    h+='<h5>Achats ('+P.length+(tot?' • '+tot.toLocaleString("fr-FR",{maximumFractionDigits:2})+' €':'')+')</h5>'+(P.length?P.map(p=>'<div class="r"><span>'+fd(p.date)+'</span><b>'+(Number(p.bags)||1)+' × '+(Number(p.kgPerBag)||Number(f.bagKg)||"?")+' '+unit+(Number(p.totalPrice)?' • '+Number(p.totalPrice).toLocaleString("fr-FR")+' €':'')+(p.supplierId&&sup(p.supplierId)?' • '+E(sup(p.supplierId)):'')+'</b></div>').join(""):'<div class="muted">Aucun achat</div>');
+    h+='<h5>Ouvertures ('+O.length+')</h5>'+(O.length?O.slice(0,10).map(o=>'<div class="r"><span>'+fd(o.date)+'</span><b>'+(Number(o.kgPerBag)||Number(f.bagKg)||"?")+' '+unit+'</b></div>').join("")+(O.length>10?'<div class="muted">… et '+(O.length-10)+' plus anciennes</div>':''):'<div class="muted">Aucune ouverture</div>');
+    h+='<button type="button" class="btn btn-primary pg-afre" data-re="'+E(f.id)+'">♻️ Réactiver « '+E(f.name)+' »</button>'
+      +'<button type="button" class="btn btn-outline btn-sm pg-afre" data-hd="'+E(f.id)+'" style="margin-top:6px">Supprimer définitivement</button>';
+    return h;
+  }
+  function pass(){
+    if(typeof state==="undefined") return;
+    document.querySelectorAll("#foods-quick-nav .food-nav-btn[data-food]").forEach(b=>{
+      if(b.querySelector(".pg-ftrash")) return;
+      const t=document.createElement("span"); t.className="pg-ftrash"; t.setAttribute("role","button"); t.tabIndex=0; t.title="Supprimer ou archiver l’aliment"; t.setAttribute("aria-label","Supprimer ou archiver l’aliment"); t.innerHTML=TRASH;
+      const go=e=>{ e.preventDefault(); e.stopPropagation(); ask(b.dataset.food); };
+      t.addEventListener("click",go); t.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" ") go(e); });
+      b.appendChild(t);
+    });
+    const nav=document.getElementById("foods-quick-nav"); if(!nav) return;
+    const A=arch(); let d=document.getElementById("pg-oldfood");
+    if(!A.length){ if(d) d.remove(); return; }
+    const sig=A.map(f=>f.id+":"+(f.purchases||[]).length).join("|");
+    if(!d){ d=document.createElement("details"); d.id="pg-oldfood"; d.className="pg-oldfood";
+      d.addEventListener("click",e=>{ const r=e.target.closest("[data-re]"), x=e.target.closest("[data-hd]");
+        if(r){ e.preventDefault(); reactivate(r.dataset.re); }
+        if(x){ e.preventDefault(); const f=arch().find(z=>z.id===x.dataset.hd); if(f&&confirm("Supprimer définitivement « "+f.name+" » et tout son historique ?")) hardDelete(f.id,true); } }); }
+    if(nav.nextElementSibling!==d) nav.after(d);
+    if(d.dataset.sig!==sig){ d.dataset.sig=sig; const wasOpen=d.open, op=[...d.querySelectorAll("details[open]")].map(x=>x.dataset.af);
+      d.innerHTML='<summary>🗄️ Aliments archivés ('+A.length+')</summary>'+A.map(f=>'<details data-af="'+E(f.id)+'"'+(op.includes(f.id)?" open":"")+'><summary>'+E(f.name)+'</summary><div class="pg-afbody">'+body(f)+'</div></details>').join("");
+      d.open=wasOpen; }
+  }
+  /* Budget : les achats des aliments archivés restent comptés */
+  if(typeof renderBudget==="function"){ const _rb=renderBudget; renderBudget=function(){ const A=(typeof state!=="undefined"&&state.archivedFoods)||[]; if(!A.length) return _rb.apply(this,arguments); const keep=state.foods; state.foods=keep.concat(A); try{ return _rb.apply(this,arguments); } finally{ state.foods=keep; } }; }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  let t=null; new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(pass,160); }).observe(document.body,{childList:true,subtree:true});
+  setTimeout(pass,600);
 })();
 </script>
 </body>
