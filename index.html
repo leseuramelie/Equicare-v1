@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V152 — Gestion Chevaux</title>
+  <title>PONY GEST V153 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V152</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V153</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -13645,5 +13645,14 @@ body .pg-pk-ov{z-index:10200!important}
 body .pg-kdlg{z-index:10200!important}
 body:has(details.iv-addc[open]) .modal-backdrop.open{z-index:10200!important}
 </style>
+<script>
+/* Ponygest V153 : une fenêtre « Ajouter des coordonnées » restée ouverte mais invisible (après ajout d'un contact) ne doit plus bloquer l'écran */
+(function(){
+  function fix(){ document.querySelectorAll("details.iv-addc[open]").forEach(d=>{ if(!d.isConnected||!d.getClientRects().length) d.open=false; }); }
+  new MutationObserver(()=>{ clearTimeout(fix.t); fix.t=setTimeout(fix,60); }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden","open"]});
+  document.addEventListener("click",()=>setTimeout(fix,120),true);
+  if(window.wxApi&&wxApi.reg) wxApi.reg(fix);
+})();
+</script>
 </body>
 </html>
