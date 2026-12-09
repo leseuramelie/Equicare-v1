@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V3 — Gestion Chevaux</title>
+  <title>PONY GEST V4 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V3</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V4</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -8126,10 +8126,10 @@ const SUPABASE_TABLE = "equicare_user_data";
   }
   // 27 · thèmes de seuils
   const GR=[["🕐 Plages horaires",[["dayStartH","Début de journée (h)",10],["dayEndH","Fin de journée (h)",21]]],
-    ["❄️ Froid — flocons",[["coldT1","1 flocon si ≤ (°C)",5],["coldT2","2 flocons si ≤ (°C)",0],["coldT3","3 flocons si ≤ (°C)",-5]]],
-    ["🌡️ Chaleur — thermomètres",[["heatT1","1 thermomètre si ≥ (°C)",25],["heatT2","2 thermomètres si ≥ (°C)",30],["heatT3","3 thermomètres si ≥ (°C)",35]]],
-    ["🌬️ Vent — manches à air",[["windG1","1 manche si rafales ≥ (km/h)",40],["windG2","2 manches si ≥ (km/h)",60],["windG3","3 manches si ≥ (km/h)",80]]],
-    ["💧 Pluie — gouttes",[["rainM1","1 goutte si ≥ (mm/h)",1],["rainM2","2 gouttes si ≥ (mm/h)",4],["rainM3","3 gouttes si ≥ (mm/h)",8]]]];
+    ["❄️ Froid",[["coldT1","❄️ si ≤ (°C)",5],["coldT2","❄️❄️ si ≤ (°C)",0],["coldT3","❄️❄️❄️ si ≤ (°C)",-5]]],
+    ["🌡️ Chaleur",[["heatT1","🌡️ si ≥ (°C)",25],["heatT2","🌡️🌡️ si ≥ (°C)",30],["heatT3","🌡️🌡️🌡️ si ≥ (°C)",35]]],
+    ["🌬️ Vent",[["windG1","🌬️ si rafales ≥ (km/h)",40],["windG2","🌬️🌬️ si rafales ≥ (km/h)",60],["windG3","🌬️🌬️🌬️ si rafales ≥ (km/h)",80]]],
+    ["💧 Pluie",[["rainM1","💧 si ≥ (mm/h)",1],["rainM2","💧💧 si ≥ (mm/h)",4],["rainM3","💧💧💧 si ≥ (mm/h)",8]]]];
   function settings(){
     const host=document.querySelector("#info-alert-settings .sub-section"); if(!host||host.dataset.wx3w) return; host.dataset.wx3w="1";
     GR.forEach(([t,f])=>{ const g=document.createElement("div"); g.className="cfg-group"; g.innerHTML="<h4>"+t+"</h4>"+f.map(([k,l,d])=>'<div class="form-row"><label class="muted">'+l+' : <input type="number" data-k="'+k+'" value="'+C(k,d)+'" style="width:80px"></label></div>').join("");
@@ -9720,6 +9720,151 @@ details.wx3-nut:not([open]){display:none!important}
   }
   function hook(){ if(window.wxApi&&wxApi.reg){ wxApi.reg(run); if(wxApi.run) wxApi.run(); } else setTimeout(hook,300); }
   hook();
+})();
+</script>
+
+<style id="pg-v4-css">
+/* ===== Ponygest V4 — Alerte / Météo (22), seuils (23, 24) ===== */
+#tab-home.pg-alert-v4 > :not(.pg-alertcard){display:none!important}
+.pg-alertcard .card-header{display:flex;align-items:center;justify-content:space-between}
+.pg-sunbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:#fff7d6;font-size:20px;cursor:pointer;line-height:1}
+.pg-sunbtn[aria-expanded="true"]{background:#fde68a;border-color:#d97706}
+.pg-wxgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.pg-wxb{border:1px solid var(--border);border-radius:12px;padding:8px;background:var(--surface);text-align:left;cursor:pointer;font:inherit;color:inherit;min-width:0}
+.pg-wxb h4{margin:0 0 4px;font-size:.88rem;color:var(--primary);display:flex;justify-content:space-between;gap:4px}
+.pg-wxb .big{font-size:1.4rem;font-weight:800}
+.pg-wxb .l{font-size:.76rem;color:var(--muted);line-height:1.35}
+.pg-wxb.lv1{border-color:#d97706;background:#fffbeb}.pg-wxb.lv2{border-color:#b91c1c;background:#fef2f2}
+.pg-ics{font-size:.85rem;letter-spacing:-1px;min-height:1em}
+.pg-d7{display:flex;justify-content:space-between;gap:4px;font-size:.74rem;padding:1px 0;border-bottom:1px dashed var(--border)}
+.pg-d7:last-child{border-bottom:0}
+.pg-hh{width:100%;border-collapse:collapse;font-size:.8rem}.pg-hh th,.pg-hh td{padding:4px 3px;border-bottom:1px solid var(--border);text-align:left}
+.pg-wxmeta{font-size:.74rem;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.pg-lvrow{display:block;line-height:1.9;border:1px solid var(--border);border-left-width:5px;border-radius:8px;padding:5px 8px;margin:4px 0;font-size:.84rem;background:var(--surface)}
+.pg-lvrow input{width:64px!important;padding:3px 6px!important}
+.pg-lvrow.r{border-color:#b91c1c;color:#7f1d1d}.pg-lvrow.y{border-color:#d97706;color:#78350f}.pg-lvrow.g{border-color:#15803d;color:#14532d}
+.pg-sq{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.pg-sq.r{background:#dc2626}.pg-sq.y{background:#f59e0b}.pg-sq.g{background:#16a34a}
+.pg-lvh{font-weight:800;font-size:.84rem;margin:8px 0 2px;color:var(--primary)}
+.pg-lvcrit{font-size:.74rem;color:var(--muted);margin-bottom:2px}
+</style>
+<script>
+/* ===== Ponygest V4 — Point 22 : onglet Alerte + panneau Météo · Points 23-24 : seuils d'alerte ===== */
+(function(){
+  const $=id=>document.getElementById(id), qa=(s,r)=>Array.from((r||document).querySelectorAll(s));
+  const E=s=>escapeHtml(String(s==null?"":s));
+  const C=(k,d)=>{ const v=state.config&&state.config[k]; return (v===undefined||v===null||v==="")?d:Number(v); };
+  const fm=v=>Number(v).toFixed(1).replace(".",",");
+  const lv=(v,a,b,c)=>v>=c?3:v>=b?2:v>=a?1:0;
+  function levels(t){ // t = {min,max,gust,rainMax}
+    const c1=C("coldT1",5),c2=C("coldT2",0),c3=C("coldT3",-5);
+    return {cold:t.min<=c3?3:t.min<=c2?2:t.min<=c1?1:0, heat:lv(t.max,C("heatT1",25),C("heatT2",30),C("heatT3",35)), wind:lv(t.gust,C("windG1",40),C("windG2",60),C("windG3",80)), rain:lv(t.rainMax,C("rainM1",1),C("rainM2",4),C("rainM3",8))};
+  }
+  const IC={cold:"❄️",heat:"🌡️",wind:"🌬️",rain:"💧"};
+  const icons=L=>Object.keys(IC).map(k=>L[k]?'<span title="'+k+' niveau '+L[k]+'/3">'+IC[k].repeat(L[k])+'</span>':"").join(" ");
+  const worst=L=>Math.max(L.cold,L.heat,L.wind,L.rain);
+  const cls=L=>{ const w=worst(L); return w>=3?" lv2":w>=1?" lv1":""; };
+  function stat(h,ix){ if(!ix.length) return null; const T=ix.map(i=>+h.temperature_2m[i]), P=ix.map(i=>+h.precipitation[i]||0), G=ix.map(i=>+h.wind_gusts_10m[i]||0);
+    return {min:Math.min(...T),max:Math.max(...T),gust:Math.max(...G),rain:P.reduce((a,b)=>a+b,0),rainMax:Math.max(...P)}; }
+  function periods(h){
+    const now=new Date(), dS=C("dayStartH",10), dE=C("dayEndH",21), M0=6;
+    const key=(d,hr)=>d+"T"+String(hr).padStart(2,"0");
+    const t0=todayISO(0), t1=todayISO(1);
+    // Matin : 6h → début de journée, aujourd'hui si pas encore passé, sinon demain
+    const mDay=now.getHours()<dS?t0:t1, mA=key(mDay,M0), mB=key(mDay,dS);
+    // Nuit : fin de journée → 6h, la prochaine nuit
+    const nDay=now.getHours()<M0?todayISO(-1):t0, nA=key(nDay,dE), nB=key(addDaysISO(nDay,1),M0);
+    const morning=[],night=[]; (h.time||[]).forEach((t,i)=>{ const k=t.slice(0,13); if(k>=mA&&k<mB) morning.push(i); if(k>=nA&&k<nB) night.push(i); });
+    return {morning,night,mLabel:(mDay===t0?"ce matin":"demain")+" "+M0+"h–"+dS+"h",nLabel:(nDay===t0||now.getHours()<M0?"cette nuit":"")+" "+dE+"h–"+M0+"h"};
+  }
+  function hourTable(h,ix,title){
+    const rows=ix.map(i=>'<tr><td>'+formatDateFR(h.time[i].slice(0,10)).slice(0,5)+' '+h.time[i].slice(11,16)+'</td><td>'+fm(h.temperature_2m[i])+' °C</td><td>'+fm(h.precipitation[i]||0)+' mm</td><td>'+Math.round(h.wind_gusts_10m[i]||0)+' km/h</td><td>'+(h.uv_index?fm(h.uv_index[i]||0):"")+'</td><td>'+icons(levels({min:+h.temperature_2m[i],max:+h.temperature_2m[i],gust:+h.wind_gusts_10m[i]||0,rainMax:+h.precipitation[i]||0}))+'</td></tr>').join("");
+    const ov=document.createElement("div"); ov.className="wx3-ov";
+    ov.innerHTML='<button class="wx3-x" aria-label="Fermer">×</button><h2>'+E(title)+'</h2><p class="muted">Détail heure par heure</p><table class="pg-hh"><tr><th>Heure</th><th>Temp.</th><th>Pluie</th><th>Rafales</th><th>UV</th><th></th></tr>'+(rows||'<tr><td colspan="6">Aucune donnée.</td></tr>')+'</table>';
+    ov.querySelector(".wx3-x").onclick=()=>ov.remove(); document.body.appendChild(ov);
+  }
+  function renderPanel(){
+    const box=$("pg-wxpanel"); if(!box||box.hidden) return;
+    if(typeof weatherData==="undefined"||!weatherData||!weatherData.hourly){ box.innerHTML='<div class="muted">Chargement de la météo…</div>'; return; }
+    const h=weatherData.hourly, d=weatherData.daily||{}, cur=weatherData.current||{}, P=periods(h);
+    const nowKey=todayISO(0)+"T"+String(new Date().getHours()).padStart(2,"0"); let ni=h.time.findIndex(t=>t.slice(0,13)>=nowKey); if(ni<0) ni=0;
+    const nextIx=[]; for(let i=ni;i<Math.min(ni+12,h.time.length);i++) nextIx.push(i);
+    const Lc=levels({min:+cur.temperature_2m,max:+cur.temperature_2m,gust:+cur.wind_gusts_10m||0,rainMax:+cur.precipitation||0});
+    const blk=(id,title,sub,body,L)=>'<button type="button" class="pg-wxb'+cls(L)+'" data-b="'+id+'"><h4><span>'+title+'</span><span class="pg-ics">'+icons(L)+'</span></h4>'+(sub?'<div class="l">'+sub+'</div>':"")+body+'</button>';
+    const per=(id,title,lab,ix)=>{ const st=stat(h,ix); if(!st) return blk(id,title,lab,'<div class="l">Pas de donnée</div>',{cold:0,heat:0,wind:0,rain:0}); const L=levels(st);
+      return blk(id,title,E(lab),'<div class="big">'+Math.round(st.min)+' / '+Math.round(st.max)+' °C</div><div class="l">Rafales '+Math.round(st.gust)+' km/h · Pluie '+fm(st.rain)+' mm</div>',L); };
+    let d7="", w7={cold:0,heat:0,wind:0,rain:0};
+    (d.time||[]).forEach((t,i)=>{ const L=levels({min:d.temperature_2m_min[i],max:d.temperature_2m_max[i],gust:d.wind_gusts_10m_max[i]||0,rainMax:(d.precipitation_hours&&d.precipitation_hours[i]>0)?d.precipitation_sum[i]/d.precipitation_hours[i]:0});
+      Object.keys(w7).forEach(k=>w7[k]=Math.max(w7[k],L[k]));
+      d7+='<div class="pg-d7" data-day="'+t+'"><span>'+new Date(t+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit"})+'</span><span>'+Math.round(d.temperature_2m_min[i])+'/'+Math.round(d.temperature_2m_max[i])+'°</span><span class="pg-ics">'+icons(L)+'</span></div>'; });
+    box.innerHTML='<div class="pg-wxgrid">'
+      +blk("now","Actuel",E(weatherCodeLabel(cur.weather_code)),'<div class="big">'+Math.round(cur.temperature_2m)+' °C</div><div class="l">Vent '+Math.round(cur.wind_speed_10m||0)+' km/h · rafales '+Math.round(cur.wind_gusts_10m||0)+'</div>',Lc)
+      +per("morning","Matin",P.mLabel,P.morning)
+      +per("night","Nuit",P.nLabel,P.night)
+      +blk("d7","Prévisions 7 jours","",d7,w7)
+      +'</div><div class="pg-wxmeta"><span>Mise à jour '+(window.__weatherAt?new Date(window.__weatherAt).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"—")+'</span><span>Touche un bloc pour le détail heure par heure</span></div>';
+    box.querySelectorAll(".pg-wxb").forEach(b=>b.addEventListener("click",e=>{
+      const id=b.dataset.b;
+      if(id==="now") hourTable(h,nextIx,"Actuel et prochaines heures");
+      else if(id==="morning") hourTable(h,P.morning,"Matin ("+P.mLabel.trim()+")");
+      else if(id==="night") hourTable(h,P.night,"Nuit ("+P.nLabel.trim()+")");
+      else { const row=e.target.closest(".pg-d7"); const day=row?row.dataset.day:todayISO(0); const ix=[]; h.time.forEach((t,i)=>{ if(t.slice(0,10)===day) ix.push(i); }); hourTable(h,ix,new Date(day+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})); }
+    }));
+  }
+  function buildAlertTab(){
+    const tab=$("tab-home"); if(!tab||tab.querySelector(".pg-alertcard")) return;
+    tab.classList.add("pg-alert-v4");
+    const c=document.createElement("div"); c.className="card pg-alertcard";
+    c.innerHTML='<div class="card-header"><h2 class="card-title">Alerte</h2><button type="button" class="pg-sunbtn" id="pg-sunbtn" aria-expanded="false" aria-controls="pg-wxpanel" title="Météo" aria-label="Afficher la météo">☀️</button></div><div id="pg-wxpanel" hidden></div>';
+    tab.prepend(c);
+    const b=$("pg-sunbtn"), p=$("pg-wxpanel");
+    b.addEventListener("click",()=>{ p.hidden=!p.hidden; b.setAttribute("aria-expanded",String(!p.hidden)); try{ localStorage.setItem("pg_wx_open",p.hidden?"0":"1"); }catch(e){} if(!p.hidden) renderPanel(); });
+    let wo=null; try{ wo=localStorage.getItem("pg_wx_open"); }catch(e){} if(wo==="1"){ p.hidden=false; b.setAttribute("aria-expanded","true"); }
+  }
+  /* mise à jour météo à chaque changement d’onglet (au plus une fois par minute) */
+  let lastFetch=0;
+  document.addEventListener("click",e=>{ if(!(e.target.closest&&e.target.closest(".nav-btn"))) return; const now=Date.now(); if(now-lastFetch>60000){ lastFetch=now; try{ fetchWeather(); }catch(err){} } setTimeout(renderPanel,300); });
+  let seen=0; setInterval(()=>{ if(window.__weatherAt&&window.__weatherAt!==seen){ seen=window.__weatherAt; renderPanel(); } },1500);
+
+  /* ---------- Point 24 : seuils Aliments / Santé / Pharmacie sur 3 niveaux ---------- */
+  function lvRow(c,html){ return '<div class="pg-lvrow '+c+'"><span class="pg-sq '+c+'" aria-hidden="true"></span>'+html+'</div>'; }
+  function thresholds(){
+    const groups=qa("#info-alert-settings .cfg-group"); if(!groups.length) return;
+    const byTitle=t=>groups.find(g=>{ const h=g.querySelector("h4"); return h&&h.textContent.trim()===t; });
+    const take=id=>{ const i=$(id); if(i){ i.style.width=""; } return i; };
+    const mount=(g,html,inputs)=>{ if(!g||g.dataset.pgv4) return; const ids=inputs.map(take); if(ids.some(x=>!x)) return; g.dataset.pgv4="1";
+      const h4=g.querySelector("h4"); [...g.children].forEach(ch=>{ if(ch!==h4) ch.style.display="none"; });
+      const wrap=document.createElement("div"); wrap.className="pg-lvwrap"; wrap.innerHTML=html; g.appendChild(wrap);
+      qa("[data-slot]",wrap).forEach(sl=>{ const inp=$(sl.dataset.slot); sl.replaceWith(inp); });
+      const sync=()=>qa("[data-mirror]",wrap).forEach(m=>{ const i=$(m.dataset.mirror); m.textContent=i&&i.value!==""?i.value:"…"; });
+      ids.forEach(i=>i.addEventListener("input",sync)); sync();
+    };
+    const slot=id=>'<span data-slot="'+id+'"></span>', mir=id=>'<b data-mirror="'+id+'"></b>';
+    mount(byTitle("Aliments"),
+      '<div class="pg-lvcrit">Critère : nombre de jours de stock estimés restants (stock restant ÷ consommation des rations).</div>'
+      +lvRow("r","Critique, à racheter d’urgence : moins de "+slot("cfg-stock-days")+" jours de stock")
+      +lvRow("y","Vigilance, prévoir le réassort : entre "+mir("cfg-stock-days")+" et "+mir("cfg-stock-green")+" jours de stock")
+      +lvRow("g","Normal : plus de "+slot("cfg-stock-green")+" jours de stock"),
+      ["cfg-stock-days","cfg-stock-green"]);
+    let firstRed=true;
+    const care=(lab,id,what)=>{ const red=firstRed?slot("cfg-red-days"):mir("cfg-red-days"); firstRed=false; return '<div class="pg-lvh">'+lab+'</div><div class="pg-lvcrit">Critère : nombre de jours avant '+what+'.</div>'
+      +lvRow("r","Urgent : échéance dans moins de "+red+" jours, ou dépassée"+(red.indexOf("data-slot")>-1?' <span class="muted" style="font-size:.72rem">(commun à toute la santé)</span>':""))
+      +lvRow("y","À prévoir : échéance dans "+slot(id)+" jours ou moins")
+      +lvRow("g","À jour : échéance dans plus de "+mir(id)+" jours"); };
+    mount(byTitle("Santé"), care("🪱 Vermifuges","cfg-deworm-days","l’échéance du prochain vermifuge")+care("💉 Vaccins","cfg-vaccine-days","l’échéance du rappel de vaccin")+care("🩺 Rendez-vous intervenants","cfg-visit-days","la date du prochain rendez-vous"),
+      ["cfg-red-days","cfg-deworm-days","cfg-vaccine-days","cfg-visit-days"]);
+    mount(byTitle("Pharmacie"),
+      '<div class="pg-lvcrit">Critère : nombre de jours avant la date de péremption du produit.</div>'
+      +lvRow("r","Périmé : date de péremption dépassée")
+      +lvRow("y","À remplacer bientôt : péremption dans "+slot("cfg-pharma-days")+" jours ou moins")
+      +lvRow("g","Normal : péremption dans plus de "+mir("cfg-pharma-days")+" jours"),
+      ["cfg-pharma-days"]);
+    // titres météo : icône + nom seulement (point 23)
+    groups.forEach(g=>{ const h=g.querySelector("h4"); if(h) h.textContent=h.textContent.replace(/\s+[—-]\s+.*$/,""); });
+  }
+  function run(){ try{ buildAlertTab(); thresholds(); }catch(e){ console.error("[Ponygest V4]",e); } }
+  function hook(){ if(window.wxApi&&wxApi.reg){ wxApi.reg(run); if(wxApi.run) wxApi.run(); } else setTimeout(hook,300); }
+  hook(); run();
 })();
 </script>
 
