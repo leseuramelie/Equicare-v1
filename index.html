@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V167 — Gestion Chevaux</title>
+  <title>PONY GEST V168 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V167</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V168</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -2800,7 +2800,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       // Somme des rations quotidiennes de tous les chevaux, en kg/j ou L/j.
       const referenceRateInBaseUnit = getFoodDailyRationTotal(food.id);
       const hasEffectiveHistory = purchaseHistoryRate !== null;
-      const avgRateInBaseUnit = hasEffectiveHistory ? purchaseHistoryRate : referenceRateInBaseUnit;
+      const avgRateInBaseUnit = Math.max(hasEffectiveHistory ? purchaseHistoryRate : 0, referenceRateInBaseUnit || 0); /* V168 : par prudence, la plus élevée des consommations réelle et de référence */
       const avgDaysPerContainer = avgRateInBaseUnit > 0 ? defaultQty / avgRateInBaseUnit : null;
       const daysSinceOpen = lastOpenDate ? Math.max(0, daysBetween(lastOpenDate, todayISO(0)) - 1) : 0;
       const usedInCurrentQty = openedCount > 0 ? Math.min(openBagQty, daysSinceOpen * avgRateInBaseUnit) : 0;
@@ -13921,6 +13921,31 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8) #si
       x.insertAdjacentHTML("afterbegin",x.classList.contains("pg-bub-alert")?BELL:INF); });
   }); }
   new MutationObserver(()=>pass()).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<style id="pg-v168-stkinfo">
+.pg-stkinfo{margin-left:8px!important;flex:none!important;order:0}
+#pg-stk-note{margin:0 0 10px;padding:10px 12px;background:#fff;border:1px solid #e2ddd3;border-radius:12px;font-size:.84rem;line-height:1.45;color:#3b2f1a}
+#pg-stk-note b{color:#1f4d36}
+#pg-stk-note ul{margin:4px 0 0 18px;padding:0}
+</style>
+<script>
+/* Ponygest V168 : « i » à côté du titre Alimentation (Stock) = explication du calcul du stock */
+(function(){
+  const NOTE='<b>Comment est calculé le stock ?</b><ul>'
+    +'<li><b>Stock restant</b> = sacs (ou rounds, bidons) achetés non encore ouverts + ce qu’il reste estimé dans le contenant ouvert.</li>'
+    +'<li><b>Contenant ouvert</b> : sa quantité moins la consommation journalière × le nombre de jours depuis son ouverture.</li>'
+    +'<li><b>Consommation journalière retenue</b> : par prudence, la plus élevée entre la <b>consommation de référence</b> (somme des rations des chevaux) et la <b>consommation réelle</b> (quantités achetées ÷ jours entre deux achats, dès 2 achats).</li>'
+    +'<li><b>Jours de stock</b> = stock restant ÷ consommation journalière retenue. La pastille passe à l’orange puis au rouge selon les seuils réglés dans Paramètres › Seuils d’alerte.</li></ul>';
+  function sec(){ return [...document.querySelectorAll("#tab-foods details.wx3-sec")].find(d=>{ const s=d.querySelector(":scope>summary"); return s&&/Alimentation/.test(s.textContent); }); }
+  function pass(){ const d=sec(); if(!d) return; const sm=d.querySelector(":scope>summary");
+    if(!sm.querySelector(":scope > .pg-stkinfo")){ const b=document.createElement("button"); b.type="button"; b.className="info-i wx-i wx2-i pg-stkinfo"; b.textContent="i"; b.setAttribute("aria-label","Comment est calculé le stock"); sm.appendChild(b); } }
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".pg-stkinfo"); if(!b) return; e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    const d=b.closest("details"), body=d.querySelector(":scope > .pg-sec-body")||d; let n=document.getElementById("pg-stk-note");
+    if(n&&d.open){ n.remove(); return; } if(!n){ n=document.createElement("div"); n.id="pg-stk-note"; n.innerHTML=NOTE; } body.prepend(n); d.open=true; },true);
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,120); }).observe(document.body,{childList:true,subtree:true});
   pass();
 })();
 </script>
