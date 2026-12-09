@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V148 — Gestion Chevaux</title>
+  <title>PONY GEST V149 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V148</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V149</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -8989,7 +8989,7 @@ function colHtml(side,all,C,months,cats){
   const S=BS[side];
   const modeBox='<div class="v7-bmode"><label class="v7-chk"><input type="checkbox" data-mode="month"'+(S.mode==="month"?" checked":"")+'> Mois</label><label class="v7-chk"><input type="checkbox" data-mode="period"'+(S.mode==="period"?" checked":"")+'> Période</label></div>';
   const when=S.mode==="month"
-    ?'<label class="f">Mois à analyser<select data-f="month">'+months.map(m=>opt(m,monthLabel(m),S.month)).join("")+'</select></label>'
+    ?'<div class="v7-pair"><label class="f">Mois à analyser<select data-f="month">'+months.map(m=>opt(m,monthLabel(m),S.month)).join("")+'</select></label><label class="f pg-bph" aria-hidden="true">&nbsp;<select tabindex="-1" disabled data-native-select><option>—</option></select></label></div>'
     :'<div class="v7-pair"><label class="f">Début de période<select data-f="from">'+months.map(m=>opt(m,monthLabel(m),S.from)).join("")+'</select></label><label class="f">Fin de période<select data-f="to">'+months.map(m=>opt(m,monthLabel(m),S.to)).join("")+'</select></label></div>';
   const filt='<label class="f">Cheval<select data-f="hid">'+opt("all","Tous",S.hid)+(state.horses||[]).map(h=>opt(h.id,hn(h),S.hid)).join("")+'</select></label>'+
     '<div class="v7-pair"><label class="f">Poste<select data-f="cat">'+opt("all","Tous les postes",S.cat)+POSTES.map(c=>opt(c,c,S.cat)).join("")+'</select></label>'+
@@ -9039,7 +9039,16 @@ function priceHtml(all){
         return '<tr data-pr="'+all.indexOf(h)+'"><td>'+formatDateFR(h.date)+'</td><td>'+eur(h.price)+'<br><span class="muted">'+Number(h.qty).toFixed(0)+" "+h.unit+'</span></td><td><b>'+h.unitPrice.toFixed(2).replace(".",",")+' €/'+h.unit+'</b><br><span class="muted pg-psup">'+esc(pgWhoSold(h))+'</span></td><td class="m" style="color:'+(d===null?"inherit":(d>0?"#b91c1c":"#1e7a46"))+'">'+(d===null?"—":(d>0?"+":"")+d.toFixed(1).replace(".",",")+" %")+'</td></tr>'; }).join("")+'</tbody></table>'+
       (rev.length>shown.length?'<button type="button" class="v7-more" data-more="1">+ suite</button>':"");
   }
-  return '<details class="v7-bsec" id="v7-prices"'+(BS.openPrice?" open":"")+'><summary>Suivi des prix</summary><div class="v7-bsec-body"><div class="v7-pair"><label class="f">Poste<select data-p="cat">'+opt("all","Tous les postes",P.cat)+cats.map(c=>opt(c,c,P.cat)).join("")+'</select></label><label class="f">Produit<select data-p="prod">'+prods.map(p=>opt(p,p,P.prod)).join("")+'</select></label></div>'+tbl+'</div></details>';
+  return '<details class="v7-bsec" id="v7-prices"'+(BS.openPrice?" open":"")+'><summary>Suivi des prix</summary><div class="v7-bsec-body">'+pgPodium(withU)+'<div class="v7-pair"><label class="f">Poste<select data-p="cat">'+opt("all","Tous les postes",P.cat)+cats.map(c=>opt(c,c,P.cat)).join("")+'</select></label><label class="f">Produit<select data-p="prod">'+prods.map(p=>opt(p,p,P.prod)).join("")+'</select></label></div>'+tbl+'</div></details>';
+}
+function pgPodium(withU){ /* V149 : top 3 des plus fortes hausses récentes du prix unitaire (dernier achat vs précédent, achats des 12 derniers mois) */
+  const lim=todayISO(-365), by={}; withU.forEach(e=>{ (by[e.name]=by[e.name]||[]).push(e); });
+  const L=Object.entries(by).map(([n,h])=>{ h=h.slice().sort((x,y)=>(x.date||"").localeCompare(y.date||"")); const a=h[h.length-1], b=h[h.length-2]; if(!a||!b||!(b.unitPrice>0)||(a.date||"")<lim) return null;
+    return {n,a,b,d:(a.unitPrice-b.unitPrice)/b.unitPrice*100}; }).filter(x=>x&&x.d>0.05).sort((x,y)=>y.d-x.d).slice(0,3);
+  if(!L.length) return '<div class="pg-pod0">🎉 Aucune hausse de prix récente.</div>';
+  const pu=x=>x.toFixed(2).replace(".",",");
+  const step=(x,r)=>x?'<button type="button" class="pg-pst r'+r+'" data-pod="'+esc(x.n)+'" title="'+esc(x.n)+'"><span class="md">'+["🥇","🥈","🥉"][r-1]+'</span><span class="nm">'+esc(x.n)+'</span><span class="pc">+'+x.d.toFixed(1).replace(".",",")+' %</span><span class="pv">'+pu(x.b.unitPrice)+' → '+pu(x.a.unitPrice)+' €/'+esc(x.a.unit)+'</span><span class="blk">'+r+'</span></button>':'<div class="pg-pst r'+r+' empty"></div>';
+  return '<div class="pg-podt">🏆 Top 3 des hausses de prix</div><div class="pg-pod">'+step(L[1],2)+step(L[0],1)+step(L[2],3)+'</div>';
 }
 
 /* ===== Point 20 : analyse budgétaire IA ===== */
@@ -9845,7 +9854,7 @@ details.wx3-nut:not([open]){display:none!important}
   }
   function buildAlertTab(){
     /* Onglet Alerte : vide (ancien contenu supprimé, V11) */
-    const tab=$("tab-home"); if(tab){ tab.classList.add("pg-alert-v4"); if(tab.firstChild) tab.replaceChildren(); }
+    const tab=$("tab-home"); if(tab){ tab.classList.add("pg-alert-v4"); [...tab.children].forEach(c=>{ if(c.id!=="pg-cal") c.remove(); }); }
     /* Bouton ☀️ dans la barre du haut, à côté du compte */
     if($("pg-sunbtn")) return;
     const acts=document.querySelector("header .header-actions"), prof=$("btn-profile"); if(!acts) return;
@@ -13343,6 +13352,221 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8) det
   },true);
   ["input","change"].forEach(ev=>window.addEventListener(ev,e=>{ const s=e.target; if(!(s&&s.tagName==="SELECT"&&s.value===IMP)) return; e.stopImmediatePropagation(); e.stopPropagation();
     if(ev!=="change") return; const o=s.querySelector('option[value="'+IMP+'"]'); if(o) o.remove(); s.value=s.dataset.pgPrev||""; importContact(); },true));
+})();
+</script>
+<style id="pg-v149-budget">
+/* Ponygest V149 — Budget : colonnes alignées (ligne fantôme en mode Mois) + chaque colonne dans un encadré */
+#tab-budget .v7-bcol .pg-bph{visibility:hidden!important;pointer-events:none}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) #tab-budget .v7-bcol{background:#fff;border:1px solid #e6dcc6;border-radius:14px;padding:8px 8px 10px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) #tab-budget .v7-bcol .v7-kpi{background:#f7f4ee;border-color:#eee6d6}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) #tab-budget .v7-bcol>.v7-barwrap,main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) #tab-budget .v7-bcol>.v7-empty{margin-top:auto}
+</style>
+<style id="pg-v149-podium">
+/* Ponygest V149 — podium des hausses de prix */
+#v7-prices .pg-podt{font-weight:800;color:#3b2f1a;margin:2px 0 6px}
+#v7-prices .pg-pod0{padding:8px 10px;margin-bottom:8px;border-radius:10px;background:#eef6f0;color:#1f4d36;font-weight:600;font-size:.86rem}
+#v7-prices .pg-pod{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:end;margin-bottom:12px}
+#v7-prices .pg-pst{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:0;font:inherit;cursor:pointer;min-width:0}
+#v7-prices .pg-pst .md{font-size:1.6rem;line-height:1}
+#v7-prices .pg-pst .nm{font-size:.76rem;font-weight:700;color:#3b2f1a;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#v7-prices .pg-pst .pc{font-size:.95rem;font-weight:800;color:#8b1a2b}
+#v7-prices .pg-pst .pv{font-size:.66rem;color:#6b5d44;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#v7-prices .pg-pst .blk{width:100%;margin-top:4px;border-radius:10px 10px 0 0;color:#fff;font-weight:800;font-size:1.3rem;display:grid;place-items:center}
+#v7-prices .pg-pst.r1 .blk{height:74px;background:linear-gradient(#e0b23a,#c8951a)}
+#v7-prices .pg-pst.r2 .blk{height:52px;background:linear-gradient(#b9bec6,#959ba5)}
+#v7-prices .pg-pst.r3 .blk{height:38px;background:linear-gradient(#d39a6a,#b5774a)}
+</style>
+<script>
+/* Ponygest V149 — clic sur une marche du podium = affiche ce produit dans le suivi des prix */
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#v7-prices .pg-pst[data-pod]"); if(!b) return; e.preventDefault();
+  const name=b.dataset.pod; const setP=()=>{ const s=document.querySelector('#v7-prices select[data-p="prod"]'); if(!s) return false; const o=[...s.options].find(x=>x.value===name); if(!o) return false; if(s.value!==name){ s.value=name; s.dispatchEvent(new Event("change",{bubbles:true})); } return true; };
+  if(!setP()){ const c=document.querySelector('#v7-prices select[data-p="cat"]'); if(c&&c.value!=="all"){ c.value="all"; c.dispatchEvent(new Event("change",{bubbles:true})); setTimeout(setP,80); } } });
+</script>
+<style id="pg-v149-photo">
+/* Ponygest V149 — fiche aliment : la photo ne dépasse jamais la hauteur cumulée fournisseurs + bouton Information nutritionnelle */
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8) [id^="food-card-"] .docs-zone{align-items:stretch!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8) [id^="food-card-"] .docs-zone>.docs-thumbs{contain:size;position:relative;overflow:hidden;align-self:stretch!important;height:auto!important;max-height:none!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8) [id^="food-card-"] .docs-zone>.docs-thumbs>.doc-thumb:not(.pg-hide){position:absolute!important;inset:0!important;border:1px solid #e6dcc6!important;outline:0!important;box-shadow:none!important;border-radius:10px!important;height:100%!important;min-height:0!important;margin:0!important;overflow:hidden}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8) [id^="food-card-"] .docs-zone>.docs-thumbs>.doc-thumb img,main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8) [id^="food-card-"] .docs-zone>.docs-thumbs>.doc-thumb canvas{width:100%!important;height:100%!important;object-fit:cover}
+</style>
+<style id="pg-v149-cal">
+/* Ponygest V149 — onglet Calendrier (RDV pris + échéances à prendre), façon Google Agenda */
+main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padding:8px 8px 90px;display:flex;flex-direction:column;gap:10px}
+#pg-cal .pc-card{background:#fff;border-radius:14px;border-left:6px solid #1f7a45;box-shadow:0 1px 2px rgba(0,0,0,.06);overflow:hidden}
+#pg-cal .pc-card.warn{border-left-color:#d97706}
+#pg-cal .pc-h{display:flex;align-items:center;gap:8px;padding:14px 12px 8px;font-size:17px;font-weight:800;color:#3b2f1a}
+#pg-cal .pc-h .pc-n{margin-left:auto;font-size:.78rem;font-weight:700;color:#7a6a4a}
+#pg-cal .pc-leg{display:flex;flex-wrap:wrap;gap:12px;padding:0 12px 10px;font-size:.74rem;color:#6b5d44}
+#pg-cal .pc-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+#pg-cal .pc-day{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:8px 12px;border-top:1px solid #f0ebe0}
+#pg-cal .pc-dt{text-align:center;line-height:1.05;color:#3b2f1a}
+#pg-cal .pc-dt small{display:block;font-size:.7rem;font-weight:700;text-transform:uppercase;color:#7a6a4a}
+#pg-cal .pc-dt b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:1.05rem;margin-top:2px}
+#pg-cal .pc-dt.today b{background:#1f7a45;color:#fff}
+#pg-cal .pc-dt.late small,#pg-cal .pc-dt.late b{color:#8b1a2b}
+#pg-cal .pc-evs{display:flex;flex-direction:column;gap:5px;min-width:0}
+#pg-cal .pc-ev{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;border-radius:8px;padding:7px 9px;font:inherit;font-size:.88rem;cursor:pointer;min-width:0}
+#pg-cal .pc-ev .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pg-cal .pc-ev .t small{display:block;font-size:.72rem;opacity:.85;overflow:hidden;text-overflow:ellipsis}
+#pg-cal .pc-ev .s{flex:none;font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.65)}
+#pg-cal .pc-ev.rdv{background:#1f7a45;color:#fff}
+#pg-cal .pc-ev.rdv .s{color:#1f7a45;background:#fff}
+#pg-cal .pc-ev.todo{background:#fff7ec;color:#7c3f06;box-shadow:inset 0 0 0 1.5px #d97706;border:0;background-image:none}
+#pg-cal .pc-ev.todo .s{background:#d97706;color:#fff}
+#pg-cal .pc-ev.late{background:#fbeef0;color:#8b1a2b;box-shadow:inset 0 0 0 1.5px #8b1a2b}
+#pg-cal .pc-ev.late .s{background:#8b1a2b;color:#fff}
+#pg-cal .pc-ev.proj{background:#fff;color:#7c5a2a;box-shadow:inset 0 0 0 1px #e3c79b;opacity:.9}
+#pg-cal .pc-ev.proj .s{background:#f3e8d4;color:#7c5a2a}
+#pg-cal .pc-ev.done{background:#f1efe9;color:#6b7280}
+#pg-cal .pc-ev.done .s{background:#e5e1d8;color:#6b7280}
+#pg-cal .pc-empty{padding:10px 12px 14px;color:#7a6a4a;font-size:.88rem}
+#pg-cal .pc-bar{display:flex;gap:6px;padding:0 12px 10px;flex-wrap:wrap}
+#pg-cal .pc-seg{display:flex;background:#f4f1ea;border-radius:999px;padding:3px}
+#pg-cal .pc-seg button,#pg-cal .pc-chip{border:0;background:none;font:inherit;font-size:.84rem;font-weight:700;color:#3b2f1a;padding:6px 12px;border-radius:999px;cursor:pointer}
+#pg-cal .pc-seg button.on{background:#fff;box-shadow:inset 0 0 0 2px #1f7a45;color:#1f4d36}
+#pg-cal .pc-chip{background:#f4f1ea;font-weight:600;font-size:.78rem;padding:5px 10px}
+#pg-cal .pc-chip.on{background:#eef6f0;box-shadow:inset 0 0 0 2px #1f7a45;color:#1f4d36}
+#pg-cal .pc-mh{display:flex;align-items:center;gap:6px;padding:4px 12px 6px}
+#pg-cal .pc-mh b{flex:1;text-align:center;font-size:1rem;color:#3b2f1a;text-transform:capitalize}
+#pg-cal .pc-mh button{border:0;background:#f4f1ea;border-radius:999px;width:34px;height:34px;font-size:1.1rem;cursor:pointer;color:#1f4d36}
+#pg-cal .pc-mh button.pc-tdy{width:auto;padding:0 12px;font:inherit;font-size:.78rem;font-weight:700}
+#pg-cal .pc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:0 8px 8px}
+#pg-cal .pc-wd{text-align:center;font-size:.68rem;font-weight:800;color:#7a6a4a;padding:4px 0}
+#pg-cal .pc-c{border:0;background:#faf8f3;border-radius:8px;min-height:50px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font:inherit}
+#pg-cal .pc-c.out{opacity:.35}
+#pg-cal .pc-c .n{font-size:.82rem;font-weight:700;color:#3b2f1a;width:24px;height:24px;display:grid;place-items:center;border-radius:50%}
+#pg-cal .pc-c.today .n{background:#1f7a45;color:#fff}
+#pg-cal .pc-c.sel{box-shadow:inset 0 0 0 2px #1f7a45;background:#eef6f0}
+#pg-cal .pc-dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;max-width:100%}
+#pg-cal .pc-dots i{width:7px;height:7px;border-radius:50%}
+#pg-cal .d-rdv{background:#1f7a45}#pg-cal .d-todo{background:#fff;box-shadow:inset 0 0 0 1.5px #d97706}#pg-cal .d-late{background:#8b1a2b}#pg-cal .d-proj{background:#e3c79b}#pg-cal .d-done{background:#b8b2a6}
+#pg-cal .pc-mon{padding:10px 12px 4px;font-size:.78rem;font-weight:800;color:#7a6a4a;text-transform:uppercase;letter-spacing:.03em;border-top:1px solid #f0ebe0}
+#pg-cal .pc-mss{display:flex;flex-direction:column;gap:6px;padding:0 8px 10px}
+#pg-cal .pc-ms{border-radius:12px;background:#fff;box-shadow:0 0 0 1px #ece4d3;border-left:6px solid #1f7a45;overflow:hidden}
+#pg-cal .pc-msh{display:flex;align-items:center;gap:8px;width:100%;border:0;background:#fff;padding:12px 12px;font:inherit;cursor:pointer;text-align:left}
+#pg-cal .pc-ms.open>.pc-msh{background:#eef6f0;box-shadow:inset 0 0 0 2px #1f7a45;border-radius:0 12px 0 0}
+#pg-cal .pc-msh .nm{font-size:1rem;font-weight:800;color:#3b2f1a;text-transform:capitalize}
+#pg-cal .pc-cnts{margin-left:auto;display:flex;gap:8px}
+#pg-cal .pc-cnt{display:inline-flex;align-items:center;gap:3px;font-size:.78rem;font-weight:700;color:#5d4e33}
+#pg-cal .pc-cnt i{width:8px;height:8px;border-radius:50%}
+#pg-cal .pc-msh .ar{font-size:.8rem;color:#3b2f1a;margin-left:4px}
+#pg-cal .pc-msb{background:#f7f4ee;padding-top:8px}
+#pg-cal .pc-msb .pc-grid{padding:0 6px 6px}
+#pg-cal .pc-msb .pc-c{background:#fff}
+#pg-cal .pc-msb .pc-c.out{background:transparent}
+#pg-cal .pc-all{margin-left:8px;border:0;background:#eef6f0;color:#1f4d36;border-radius:999px;padding:3px 10px;font:inherit;font-size:.72rem;font-weight:700;text-transform:none;letter-spacing:0;cursor:pointer}
+#pg-cal .pc-msb .pc-day{border-top-color:#ebe3d2}
+#pg-cal .pc-more{display:block;margin:6px auto 12px;border:0;background:#f4f1ea;border-radius:999px;padding:7px 14px;font:inherit;font-size:.82rem;font-weight:700;color:#1f4d36;cursor:pointer}
+</style>
+<script>
+/* Ponygest V149 — Calendrier */
+(function(){
+  const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const pd=s=>{ const [y,m,d]=String(s).slice(0,10).split("-").map(Number); return new Date(y,(m||1)-1,d||1,12); };
+  const add=(s,n)=>{ const d=pd(s); d.setDate(d.getDate()+n); return iso(d); };
+  const today=()=>iso(new Date());
+  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  const JS=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+  const ST={rdv:"RDV pris",todo:"À prendre",late:"En retard",proj:"Prévisionnel",done:"Fait"};
+  const UI=window.PG_cal=window.PG_cal||{filter:"all",horse:"",sel:null};
+  const HORIZON=365;
+  function horses(){ return (state.horses||[]).filter(h=>!((state.horseProfiles||{})[h.id]||{}).archived); }
+  function rule(e){ if(e.pgRec&&e.pgRec.n>0) return e.pgRec; const d=Number(e.intervalDays)||0; return d?{n:d,u:"j"}:null; }
+  function addRule(s,r){ const d=pd(s); if(r.u==="j") d.setDate(d.getDate()+r.n); else if(r.u==="s") d.setDate(d.getDate()+7*r.n); else if(r.u==="m") d.setMonth(d.getMonth()+r.n); else d.setFullYear(d.getFullYear()+r.n); return iso(d); }
+  function events(){
+    const T=today(), end=add(T,HORIZON), out=[], push=(o)=>out.push(o);
+    horses().forEach(h=>{ const hid=h.id, name=(window.hn?hn(h):h.name)||"";
+      /* intervenants */
+      (window.pgProvEntries?pgProvEntries(hid):[]).forEach(([k,p])=>{ const lab=String(p.label||k).replace(/^Mon\s+|^Ma\s+/i,""), ic=p.icon||"🧑‍⚕️", go={hid,a:"carnet",b:"carnet-iv-"+k};
+        (p.visits||[]).forEach(v=>{ if(v&&v.date) push({d:v.date.slice(0,10),s:"done",ic,t:lab,h:name,go}); });
+        const ap=p.appointmentDate||""; const booked=ap&&ap>=T;
+        if(ap) push({d:ap,s:ap>=T?"rdv":"done",ic,t:lab,h:name,go});
+        if(p.intervalWeeks>0){ let info={}; try{ info=getPractitionerNextVisitInfo(p)||{}; }catch(e){}
+          let nx=info.nextDate; if(!nx) return; const step=p.intervalWeeks*7;
+          if(booked){ nx=add(ap,step); }
+          else if(nx<T){ push({d:nx,s:"late",ic,t:lab,h:name,go}); nx=add(nx,step); while(nx<T) nx=add(nx,step); }
+          else { push({d:nx,s:"todo",ic,t:lab,h:name,go}); nx=add(nx,step); }
+          for(let g=0;nx<=end&&g<60;g++){ push({d:nx,s:"proj",ic,t:lab,h:name,go}); nx=add(nx,step); } } });
+      /* vaccins / vermifuges */
+      [["vaccines","💉","Vaccin"],["dewormings","💊","Vermifuge"]].forEach(([c,ic,L])=>((state[c]||{})[hid]||[]).forEach(e=>{ if(!e) return; const go={hid,a:"carnet",b:"carnet-vd"}, t=new RegExp("^"+L,"i").test(e.label||"")?e.label:(L+" "+(e.label||"")).trim();
+        [e.lastDate].concat(e.history||[]).forEach(d=>{ if(d) push({d,s:"done",ic,t,h:name,go}); });
+        const r=!e.pgNoRec&&rule(e); let est=r&&e.lastDate?addRule(e.lastDate,r):"";
+        if(e.pgNext&&e.pgNext!==est){ push({d:e.pgNext,s:e.pgNext>=T?"rdv":"late",ic,t,h:name,go}); if(r) est=addRule(e.pgNext,r); else est=""; }
+        else if(est){ push({d:est,s:est<T?"late":"todo",ic,t,h:name,go}); est=addRule(est,r); }
+        for(let g=0;r&&est&&est<=end&&g<60;g++){ if(est>=T) push({d:est,s:"proj",ic,t,h:name,go}); est=addRule(est,r); } }));
+      /* pesées */
+      const rs=[...((state.weightRecords||{})[hid]||[])].filter(x=>x&&x.date).sort((a,b)=>b.date.localeCompare(a.date)); const mx=Number((state.config||{}).weighMaxDays||60);
+      if(rs.length){ const go={hid,a:"alim",b:"alim-weight",f:"weight-add-section"}; rs.forEach(x=>push({d:x.date.slice(0,10),s:"done",ic:"⚖️",t:"Pesée",h:name,go})); const nx=add(rs[0].date.slice(0,10),mx); push({d:nx,s:nx<T?"late":"todo",ic:"⚖️",t:"Pesée",h:name,go}); }
+    });
+    /* stock : rupture estimée */
+    (state.foods||[]).forEach(f=>{ try{ const m=computeFoodMetrics(f); if(!(m.totalPurchasedBags>0&&m.avgRateInBaseUnit>0)) return; const d=add(T,m.estimatedDaysLeft); if(d>end) return;
+      push({d,s:m.estimatedDaysLeft<=Number((state.config||{}).stockAlertDays||5)?"late":"todo",ic:"📦",t:"Rupture "+(f.name||""),h:"Stock",go:{food:f.id}}); }catch(e){} });
+    return out;
+  }
+  function filt(list){ return list.filter(e=>(UI.filter==="all"||(UI.filter==="rdv"?e.s==="rdv":(e.s==="todo"||e.s==="late"||e.s==="proj")))&&(!UI.horse||e.h===UI.horse)); }
+  const ORD={late:0,rdv:1,todo:2,proj:3,done:4};
+  const sortE=(a,b)=>a.d.localeCompare(b.d)||ORD[a.s]-ORD[b.s]||a.t.localeCompare(b.t);
+  let IDX=[];
+  function evHtml(e,showDate){ IDX.push(e); const sub=esc(e.h)+(showDate?" • "+(typeof formatDateFR==="function"?formatDateFR(e.d):e.d):"");
+    return '<button type="button" class="pc-ev '+e.s+'" data-i="'+(IDX.length-1)+'"><span>'+e.ic+'</span><span class="t">'+esc(e.t)+'<small>'+sub+'</small></span><span class="s">'+ST[e.s]+'</span></button>'; }
+  function dayBlock(d,evs,cls){ const D=pd(d); return '<div class="pc-day"><div class="pc-dt '+(cls||"")+'"><small>'+JS[D.getDay()]+'</small><b>'+D.getDate()+'</b></div><div class="pc-evs">'+evs.map(e=>evHtml(e,cls==="late")).join("")+'</div></div>'; }
+  function week(all){ const T=today(), E=add(T,6);
+    const late=all.filter(e=>e.s==="late"&&e.d<T).sort(sortE);
+    const wk=all.filter(e=>e.s!=="done"&&e.d>=T&&e.d<=E).sort(sortE);
+    let h='<div class="pc-card'+(late.length?" warn":"")+'"><div class="pc-h">🗓️ Les 7 prochains jours<span class="pc-n">'+(wk.length+late.length)+' échéance'+(wk.length+late.length>1?"s":"")+'</span></div>'+legend();
+    if(late.length) h+='<div class="pc-day"><div class="pc-dt late"><small>retard</small><b>!</b></div><div class="pc-evs">'+late.map(e=>evHtml(e,true)).join("")+'</div></div>';
+    if(!wk.length&&!late.length) h+='<div class="pc-empty">Rien de prévu cette semaine.</div>';
+    const by={}; wk.forEach(e=>(by[e.d]=by[e.d]||[]).push(e)); Object.keys(by).sort().forEach(d=>{ h+=dayBlock(d,by[d],d===T?"today":""); });
+    return h+'</div>'; }
+  function legend(){ return '<div class="pc-leg"><span><i class="d-rdv"></i>RDV pris</span><span><i class="d-todo"></i>À prendre</span><span><i class="d-late"></i>En retard</span><span><i class="d-proj"></i>Prévisionnel</span><span><i class="d-done"></i>Fait</span></div>'; }
+  function controls(){ const H=[...new Set(horses().map(h=>(window.hn?hn(h):h.name)))];
+    return '<div class="pc-bar">'+[["all","Tout"],["rdv","RDV pris"],["todo","À prendre"]].map(([k,l])=>'<button type="button" class="pc-chip'+(UI.filter===k?" on":"")+'" data-f="'+k+'">'+l+'</button>').join("")
+      +'<button type="button" class="pc-chip'+(!UI.horse?" on":"")+'" data-h="">Tous les chevaux</button>'+H.map(n=>'<button type="button" class="pc-chip'+(UI.horse===n?" on":"")+'" data-h="'+esc(n)+'">'+esc(n)+'</button>').join("")+'</div>'; }
+  function grid(ym,by){ const T=today(); const [y,m]=ym.split("-").map(Number); const first=new Date(y,m-1,1,12); const start=new Date(first); start.setDate(1-((first.getDay()+6)%7));
+    let h='<div class="pc-grid">'+["L","M","M","J","V","S","D"].map(x=>'<div class="pc-wd">'+x+'</div>').join("");
+    for(let i=0;i<42;i++){ const d=new Date(start); d.setDate(start.getDate()+i); const s=iso(d); if(i>=28&&i%7===0&&d.getMonth()!==m-1) break; const inM=d.getMonth()===m-1; const ev=inM?(by[s]||[]).slice().sort(sortE):[];
+      h+='<button type="button" class="pc-c'+(inM?"":" out")+(s===T?" today":"")+(s===UI.sel?" sel":"")+'"'+(inM?' data-d="'+s+'"':' disabled')+'><span class="n">'+d.getDate()+'</span><span class="pc-dots">'+ev.slice(0,4).map(e=>'<i class="d-'+e.s+'"></i>').join("")+'</span></button>'; }
+    return h+'</div>'; }
+  function months(all){ const T=today(); const by={}; all.forEach(e=>(by[e.d]=by[e.d]||[]).push(e)); const t0=pd(T); let h="";
+    if(UI.open===undefined) UI.open=T.slice(0,7);
+    for(let k=0;k<=12;k++){ const d=new Date(t0.getFullYear(),t0.getMonth()+k,1,12), ym=iso(d).slice(0,7), open=UI.open===ym;
+      const ev=all.filter(e=>e.d.slice(0,7)===ym&&e.s!=="done"&&(e.d>=T||e.s==="late"||e.s==="rdv"));
+      const n=s=>ev.filter(e=>e.s===s).length; const cnt=[["rdv",n("rdv")],["todo",n("todo")+n("late")],["proj",n("proj")]].filter(x=>x[1]).map(([c,v])=>'<span class="pc-cnt"><i class="d-'+c+'"></i>'+v+'</span>').join("");
+      h+='<div class="pc-ms'+(open?" open":"")+'"><button type="button" class="pc-msh" data-ym="'+ym+'"><span class="nm">'+MOIS[d.getMonth()]+' '+d.getFullYear()+'</span><span class="pc-cnts">'+cnt+'</span><span class="ar">'+(open?"▲":"▼")+'</span></button>';
+      if(open){ const sel=UI.sel&&UI.sel.slice(0,7)===ym?UI.sel:null; h+='<div class="pc-msb">'+grid(ym,by);
+        const L=(sel?(by[sel]||[]):all.filter(e=>e.d.slice(0,7)===ym)).filter(e=>e.s!=="done"||sel).slice().sort(sortE);
+        const D=sel&&pd(sel); h+='<div class="pc-mon">'+(sel?JS[D.getDay()]+' '+D.getDate()+' '+MOIS[D.getMonth()]+' <button type="button" class="pc-all">Tout le mois</button>':'Événements du mois')+'</div>';
+        if(!L.length) h+='<div class="pc-empty">'+(sel?"Aucun événement ce jour.":"Aucune échéance ce mois-ci.")+'</div>';
+        else if(sel) h+='<div class="pc-day" style="border:0"><div></div><div class="pc-evs">'+L.map(e=>evHtml(e)).join("")+'</div></div>';
+        else { const g={}; L.forEach(e=>(g[e.d]=g[e.d]||[]).push(e)); Object.keys(g).sort().forEach(x=>{ h+=dayBlock(x,g[x],x===T?"today":""); }); }
+        h+='</div>'; }
+      h+='</div>'; }
+    return h; }
+  let SIG="";
+  function render(force){ const tab=document.getElementById("tab-home"); if(!tab||tab.classList.contains("hidden")) return;
+    let all; try{ all=events(); }catch(e){ console.error("v149",e); return; }
+    const sig=JSON.stringify([all.length,UI,all.map(e=>e.d+e.s+e.t).join("|").length,today()]); let box=tab.querySelector("#pg-cal");
+    if(box&&!force&&sig===SIG) return; SIG=sig; IDX=[];
+    const F=filt(all); const html=week(F)+'<div class="pc-card"><div class="pc-h">📅 Planning des 12 prochains mois</div>'+controls()+'<div class="pc-mss">'+months(F)+'</div></div>';
+    if(!box){ box=document.createElement("div"); box.id="pg-cal"; tab.appendChild(box); } box.innerHTML=html; }
+  document.addEventListener("click",e=>{ const box=e.target.closest&&e.target.closest("#pg-cal"); if(!box) return; const b=e.target.closest("button"); if(!b) return;
+    if(b.dataset.ym){ UI.open=UI.open===b.dataset.ym?null:b.dataset.ym; UI.sel=null; render(true); const t=document.querySelector('#pg-cal .pc-msh[data-ym="'+b.dataset.ym+'"]'); if(t&&UI.open) t.scrollIntoView({block:"start",behavior:"smooth"}); return; }
+    if(b.classList.contains("pc-all")){ UI.sel=null; return render(true); }
+    if(b.dataset.f){ UI.filter=b.dataset.f; return render(true); }
+    if(b.dataset.h!==undefined&&b.classList.contains("pc-chip")){ UI.horse=b.dataset.h; return render(true); }
+    if(b.dataset.d){ UI.sel=UI.sel===b.dataset.d?null:b.dataset.d; return render(true); }
+    if(b.dataset.i){ const ev=IDX[+b.dataset.i]; if(!ev) return; const g=ev.go||{};
+      if(g.food){ try{ switchTab("tab-foods"); }catch(_){} setTimeout(()=>{ const c=document.getElementById("food-card-"+g.food)||document.querySelector('[data-food-id="'+g.food+'"]'); if(c) c.scrollIntoView({block:"start"}); },200); return; }
+      if(g.hid&&window.pgGoSection) pgGoSection(g.hid,g.a,g.b,g.f); }
+  });
+  /* onglet renommé : onglet Alertes (tab-home) → 📅 Calendrier */
+  function nav(){ const b=document.querySelector('.nav-btn[data-tab="tab-home"]'); if(!b) return; const sp=b.querySelectorAll("span"); if(sp[0]&&sp[0].textContent!=="📅") sp[0].textContent="📅"; if(sp[1]&&sp[1].textContent!=="Calendrier") sp[1].textContent="Calendrier"; }
+  function pass(){ nav(); render(false); }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest('.nav-btn[data-tab="tab-home"]')) setTimeout(()=>render(true),30); });
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,250); }).observe(document.body,{childList:true,subtree:true});
+  pass();
 })();
 </script>
 </body>
