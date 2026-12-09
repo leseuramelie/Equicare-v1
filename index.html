@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V146 — Gestion Chevaux</title>
+  <title>PONY GEST V147 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V146</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V147</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -13258,6 +13258,22 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8) det
   document.addEventListener("click",e=>{ const d=document.querySelector("details.iv-addc[open]"); if(!d) return; if(d.contains(e.target)) return; if(e.target.closest&&e.target.closest(".pg-dlg,.pg-kdlg,.pg-badtip2,[class*=picker]")) return;
     e.preventDefault(); e.stopPropagation(); d.open=false; },true);
   document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ const d=document.querySelector("details.iv-addc[open]"); if(d) d.open=false; } });
+})();
+</script>
+<style>/* Ponygest V147 : « Intervenant ponctuel » sur la ligne de la récurrence */
+.iv-4l .iv-l4 .pg-ponct2{display:inline-flex;align-items:center;margin-left:auto;padding:3px 10px;border-radius:999px;background:rgb(246,239,223);color:#5b4a2e;border:1px solid rgb(226,214,185);font-weight:600;font-size:.8rem;white-space:nowrap}
+.iv-4l .iv-l4:has(.pg-ponct2){display:flex!important;align-items:center;flex-wrap:nowrap;gap:8px}
+.iv-4l .iv-l2 .badge.pg-ponct{display:none!important}
+</style>
+<script>/* Ponygest V147 */
+(function(){
+  function pass(){ document.querySelectorAll(".iv-4l .iv-l4").forEach(l4=>{ const ck=l4.querySelector(".iv-rec input[type=checkbox]"); if(!ck) return; let sp=l4.querySelector(":scope > .pg-ponct2");
+    if(!ck.checked){ if(!sp){ sp=document.createElement("span"); sp.className="pg-ponct2"; sp.textContent="Intervenant ponctuel"; const lab=l4.querySelector(".iv-rec"); lab.after(sp); } }
+    else if(sp) sp.remove(); }); }
+  document.addEventListener("change",e=>{ if(e.target.closest&&e.target.closest(".iv-rec")) setTimeout(pass,30); },true);
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,100); }).observe(document.body,{childList:true,subtree:true});
+  setTimeout(pass,700);
 })();
 </script>
 </body>
