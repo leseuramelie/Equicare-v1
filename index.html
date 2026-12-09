@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V58 — Gestion Chevaux</title>
+  <title>PONY GEST V59 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V58</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V59</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10975,7 +10975,7 @@ details.wx3-nut .muted[data-wx3l],details.wx3-nut .nut-extra>.muted:first-child,
         if(!w.classList.contains("pg-wh2")){ const n=document.createElement("div"); n.className="pg-where pg-wh2"; n.dataset.k=key; n.innerHTML=html; w.replaceWith(n); n.style.display=used.length?"":"none"; }
         else if(w.dataset.k!==key){ w.dataset.k=key; w.innerHTML=html; w.style.display=used.length?"":"none"; } }
       card.querySelectorAll(".pg-hist .p-pill").forEach(pl=>{ const b=pl.querySelector('[onclick*="editFoodPurchase"]'); if(!b) return; const m=(b.getAttribute("onclick")||"").match(/,(\d+)\)/); if(!m) return; const p=(f.purchases||[])[Number(m[1])]; const nm=p&&p.supplierId?name(p.supplierId):"";
-        let sp=pl.querySelector(".pg-supname"); if(!nm){ if(sp) sp.remove(); return; } if(!sp){ sp=document.createElement("span"); sp.className="pg-supname"; b.before(sp); } const t="• "+nm+" "; if(sp.textContent!==t) sp.textContent=t; });
+        let sp=pl.querySelector(".pg-supname"); if(!nm){ if(sp) sp.remove(); return; } if(!sp){ sp=document.createElement("span"); sp.className="pg-supname"; b.before(sp); } const t="• "+nm; if(sp.textContent!==t) sp.textContent=t; });
     });
   }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
@@ -11146,6 +11146,31 @@ main:not(#z1):not(#z2) .pg-hhide,body .pg-histsub .p-pill.pg-hhide{display:none!
   }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,90); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<style id="pg-v59-pill">
+/* Ponygest V59 — achat sur une seule ligne : sans « × X kg », fournisseur tronqué (…) */
+body .pg-histsub .p-pill{display:flex!important;flex-wrap:nowrap!important;align-items:center;white-space:nowrap;overflow:hidden;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+body .pg-histsub,body .pg-histsub .purchase-pills{min-width:0!important;max-width:100%!important;overflow:hidden}
+body .pg-histsub .p-pill>.pg-ptxt{flex:none}
+body .pg-histsub .p-pill>.pg-supname{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:4px}
+body .pg-histsub .p-pill>button{flex:none}
+body .pg-histsub .p-pill>.pg-ptxt+button{margin-left:auto!important}
+</style>
+<script>
+/* Ponygest V59 */
+(function(){
+  function pass(){
+    document.querySelectorAll(".pg-histsub .p-pill").forEach(pl=>{
+      if(!pl.querySelector('[onclick*="editFoodPurchase"]')) return;
+      [...pl.childNodes].forEach(n=>{ if(n.nodeType===3&&n.nodeValue.trim()){ const sp=document.createElement("span"); sp.className="pg-ptxt"; sp.textContent=n.nodeValue.trim(); pl.replaceChild(sp,n); } });
+      const t=pl.querySelector(".pg-ptxt"); if(t){ const v=t.textContent.replace(/\s*×\s*[\d.,]+\s*(kg|L)\b/i,"").replace(/\s*\([\d\s.,]+\s*(kg|L)\)/i,"").replace(/(\d+)\s+([a-zé]+)\(s\)/i,(m,n,w)=>n+" "+w+(Number(n)>1?"s":"")).replace(/(\d+)\.00\s*€/,"$1 €").replace(/(\d+)\.(\d+)\s*€/,"$1,$2 €"); if(v!==t.textContent) t.textContent=v; }
+      const su=pl.querySelector(".pg-supname"); if(su){ const ti=su.textContent.replace(/^•\s*/,""); if(su.title!==ti) su.title=ti; }
+    });
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,100); }).observe(document.body,{childList:true,subtree:true,characterData:true});
   pass();
 })();
 </script>
