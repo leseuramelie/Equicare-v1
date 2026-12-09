@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V8 — Gestion Chevaux</title>
+  <title>PONY GEST V9 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V8</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V9</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -9890,7 +9890,8 @@ details.wx3-nut:not([open]){display:none!important}
 #structure-content .pg-stsum{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
 #structure-content .pg-stsum .v{font-weight:400;font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%}
 #structure-content .pg-stsum .v.miss{color:#b45309}
-#structure-content details.pg-nested .item-card{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important}
+#structure-content details.pg-stsec .item-card{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0 0 6px!important}
+#structure-content .pg-stcomment{margin-top:6px}
 </style>
 <script>
 /* ===== Ponygest V5 — Point 25 : « Structure » au format des fiches (titres dépliables, sections, sous-sections) ===== */
@@ -9910,14 +9911,19 @@ details.wx3-nut:not([open]){display:none!important}
       det.innerHTML='<summary>'+ic+' '+E(title)+'</summary><div class="pg-sec-body"></div>';
       det.addEventListener("toggle",()=>{ PG_stOpen[key]=det.open; });
       const body=det.querySelector(".pg-sec-body");
-      qa(":scope > .item-card",sec).forEach((card,ci)=>{
-        const k2=key+"-"+ci, sub=document.createElement("details"); sub.className="pg-sec pg-nested pg-stsec"; sub.open=!!PG_stOpen[k2];
-        sub.innerHTML='<summary><span class="pg-stsum"><span>'+E(labelOf(card))+'</span><span class="v"></span></span></summary><div class="pg-sec-body"></div>';
-        sub.addEventListener("toggle",()=>{ PG_stOpen[k2]=sub.open; });
-        sub.querySelector(".pg-sec-body").appendChild(card); body.appendChild(sub);
-        const sm=sub.querySelector("summary"); paint(sm,card); card.addEventListener("input",()=>paint(sm,card)); card.addEventListener("change",()=>paint(sm,card));
+      const sk=/identit|localis/i.test(title)?"identite":/h[ée]berg|liti/i.test(title)?"hebergement":/eau/i.test(title)?"eau":"s"+si;
+      const notes=[];
+      qa(":scope > .item-card",sec).forEach(card=>{
+        qa("textarea[id$='-comment']",card).forEach(t=>{ const l=t.closest("label"); if(String(t.value||"").trim()) notes.push(labelOf(card)+" : "+t.value.trim()); if(l) l.style.display="none"; });
+        body.appendChild(card);
       });
       qa(":scope > *",sec).forEach(c=>{ if(c!==h) body.appendChild(c); });
+      const st=state.structure=state.structure||{}; st.sectionComments=st.sectionComments||{};
+      if(st.sectionComments[sk]===undefined&&notes.length) st.sectionComments[sk]=notes.join("\n");
+      const cl=document.createElement("label"); cl.className="info-field pg-stcomment"; cl.innerHTML='Commentaires<textarea rows="3" placeholder="Précisions, remarques sur cette section…"></textarea>';
+      const ta=cl.querySelector("textarea"); ta.value=st.sectionComments[sk]||"";
+      ta.addEventListener("input",()=>{ (state.structure=state.structure||{}).sectionComments=state.structure.sectionComments||{}; state.structure.sectionComments[sk]=ta.value; });
+      body.appendChild(cl);
       sec.replaceWith(det);
     });
   }
