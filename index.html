@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V156 — Gestion Chevaux</title>
+  <title>PONY GEST V157 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V156</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V157</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -8007,7 +8007,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     [dA,dP].forEach(d=>d.addEventListener("toggle",()=>{ if(d.open) [dA,dP].forEach(o=>{ if(o!==d) o.open=false; }); }));
   }catch(e){console.warn("Stock",e);}
   // 8 · Activité dans la fiche cheval, sous « Carnet de santé »
-  const actSec=mk("🐎 Activité"); actSec.id="wx3-activity";
+  const actSec=mk("🐎 Activité"); actSec.id="wx3-activity"; window.PG_actSec=actSec;
   try{
     const ac=$("tab-activities").querySelector(".card");
     Array.from(ac.children).forEach(n=>actSec.lastChild.appendChild(n));
@@ -10865,6 +10865,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group>h4{font
         const {d,h}=tops(panel); const sums=d.map(x=>x.querySelector(":scope>summary")).filter(Boolean);
         const all=sums.concat(h);
         if(panel.classList.contains("hidden")||!all.length){ return; }
+        if(panel.id==="tab-horses"&&panel.querySelector("#horse-sheet:not(.hidden)")&&window.PG_actSec&&!panel.contains(window.PG_actSec)) return; /* V157 : fiche pas encore complète */
         const anyOpen=d.some(x=>x.open)||h.some(x=>{ const g=x.parentElement; return g&&[...g.children].some(c=>c!==x&&c.offsetParent&&c.offsetHeight>0); });
         if(anyOpen||all.length<2){ setH(all,null); return; }
         const key=(panel.id||"p")+"|"+all.length+"|"+window.innerWidth+"|"+(panel.querySelector("#horse-sheet:not(.hidden)")?"s":"l");
@@ -10887,6 +10888,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group>h4{font
   let lastW43=window.innerWidth;
   document.addEventListener("toggle",()=>{ clearTimeout(t); if(!busy) fit(); },true); window.addEventListener("resize",()=>{ if(window.innerWidth===lastW43) return; lastW43=window.innerWidth; sched(); }); document.addEventListener("click",sched,true);
   new MutationObserver(m=>{ if(!busy) sched(); }).observe(document.body,{childList:true,subtree:true});
+  window.PG_fit43=fit;
   if(window.wxApi&&wxApi.reg) wxApi.reg(sched); sched();
 })();
 </script>
@@ -13545,7 +13547,7 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
       h+='<div class="pc-ms'+(open?" open":"")+'"><button type="button" class="pc-msh" data-ym="'+ym+'"><span class="nm">'+MOIS[d.getMonth()]+' '+d.getFullYear()+'</span><span class="pc-cnts">'+cnt+'</span><span class="ar">'+(open?"▲":"▼")+'</span></button>';
       if(open){ const sel=UI.sel&&UI.sel.slice(0,7)===ym?UI.sel:null; h+='<div class="pc-msb">'+grid(ym,by);
         const L=(sel?(by[sel]||[]):all.filter(e=>e.d.slice(0,7)===ym)).filter(e=>e.s!=="done"||sel).slice().sort(sortE);
-        const D=sel&&pd(sel); h+='<div class="pc-mon">'+(sel?JS[D.getDay()]+' '+D.getDate()+' '+MOIS[D.getMonth()]+' <button type="button" class="pc-all">Tout le mois</button>':'Événements du mois')+'</div>';
+        const D=sel&&pd(sel); h+='<div class="pc-mon">'+(sel?JS[D.getDay()]+' '+D.getDate()+' '+MOIS[D.getMonth()]+' <button type="button" class="pc-all">Tout le mois</button>':'<span>Événements du mois</span>')+'<button type="button" class="pc-mx" data-ym="'+ym+'" title="Replier le mois" aria-label="Replier le mois"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>';
         if(!L.length) h+='<div class="pc-empty">'+(sel?"Aucun événement ce jour.":"Aucune échéance ce mois-ci.")+'</div>';
         else if(sel) h+='<div class="pc-day" style="border:0"><div></div><div class="pc-evs">'+L.map(e=>evHtml(e)).join("")+'</div></div>';
         else { const g={}; L.forEach(e=>(g[e.d]=g[e.d]||[]).push(e)); Object.keys(g).sort().forEach(x=>{ h+=dayBlock(x,g[x],x===T?"today":""); }); }
@@ -13706,6 +13708,12 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
   pass();
 })();
 </script>
+<style id="pg-v157-calx">
+/* Ponygest V157 : croix ronde à droite de « Événements du mois » pour replier le mois */
+#pg-cal .pc-mon{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+#pg-cal .pc-mon .pc-mx{margin-left:auto;flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid #1f7a45;background:#fff;color:#1f7a45;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+#pg-cal .pc-mon .pc-mx svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round}
+</style>
 <style id="pg-v156-caldd">
 /* Ponygest V156 : filtres du Planning = 2 menus (type de RDV, cheval) qui déroulent leurs choix en dessous */
 #pg-cal .pc-ddbar{display:flex;gap:8px;flex-wrap:nowrap}
@@ -13719,5 +13727,47 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
 #pg-cal .pc-ddl .pc-opt.on{background:#eef6f0;box-shadow:none;color:#1f7a45;font-weight:800}
 #pg-cal .pc-ddl .pc-opt.on::after{content:"✓";margin-left:auto}
 </style>
+<script>
+/* Ponygest V157 : fiche cheval = section Activité placée et hauteur des titres calculée avant le 1er affichage (plus de titres qui grandissent puis rétrécissent) */
+(function(){
+  let on=false;
+  function go(){ if(on) return; const sheet=document.getElementById("horse-sheet"), act=window.PG_actSec; if(!sheet||sheet.classList.contains("hidden")) return;
+    on=true; try{
+      if(act){ const carnet=[...document.querySelectorAll("#horse-profile-content details.pg-sec")].find(d=>{ const s=d.querySelector(":scope>summary"); return s&&/carnet de sant/i.test(s.textContent); });
+        if(carnet&&carnet.nextElementSibling!==act) carnet.after(act); }
+      const sm=document.querySelector("#horse-profile-content details.pg-sec > summary");
+      if(window.PG_fit43&&sm&&!sm.style.height&&!document.querySelector("#horse-profile-content details[open]")) PG_fit43();
+    } finally{ on=false; } }
+  new MutationObserver(go).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+})();
+</script>
+<style id="pg-v157-ivwin">
+/* Ponygest V157 : coordonnées d'un intervenant (icône carte de visite) dans une fenêtre flottante */
+body:has(details.pg-ivc-on details.pg-ivwin)::before{content:"";position:fixed;inset:0;background:rgba(20,16,8,.45);z-index:10035}
+body:has(details.pg-ivwin details.iv-addc[open])::after{display:none!important}
+body:has(details.pg-ivwin details.iv-addc[open]) details.pg-ivwin{overflow:visible!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) details.pg-ivc-on details.pg-ivwin{position:fixed!important;left:10px!important;right:10px!important;top:50%!important;transform:translateY(-50%);width:auto!important;max-width:none!important;margin:0!important;z-index:10040!important;max-height:84vh;overflow:auto;background:#f7f4ee!important;transform:none!important;top:8vh!important;border-radius:16px!important;box-shadow:0 0 0 100vmax rgba(20,16,8,.45),0 12px 34px rgba(0,0,0,.3)!important;padding:0 10px 12px!important;box-sizing:border-box}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) details.pg-ivc-on details.pg-ivwin::before{content:attr(data-pgt);display:block;position:sticky;top:0;z-index:2;margin:0 -10px 10px;padding:14px 16px;background:#eef6f0;border-bottom:2px solid #1f7a45;font-weight:800;font-size:1.02rem;color:#1e3a2f;border-radius:16px 16px 0 0}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) details.pg-ivc-on details.pg-ivwin>.pg-sec-body,main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) details.pg-ivc-on details.pg-ivwin>div{margin:0!important;padding-left:0!important;padding-right:0!important}
+</style>
+<script>
+/* Ponygest V157 : fenêtre flottante des coordonnées */
+(function(){
+  function pass(){ document.querySelectorAll('#horse-profile-content details[data-sec^="carnet-iv-"]').forEach(det=>{
+    const cd=det.querySelector('details[data-sec^="iv-coord-"]'); if(!cd) return; const on=det.classList.contains("pg-ivc-on");
+    if(cd.classList.contains("pg-ivwin")!==on) cd.classList.toggle("pg-ivwin",on);
+    const nm=det.querySelector(":scope > summary .pg-ivname"); const t="📇 Coordonnées · "+((nm&&nm.textContent.trim())||"Intervenant");
+    if(cd.dataset.pgt!==t) cd.dataset.pgt=t;
+    if(on){ ["margin-left","margin-right","margin-bottom","margin-top","width","max-width"].forEach(k=>{ if(cd.style.getPropertyValue(k)) cd.style.removeProperty(k); }); } }); }
+  document.addEventListener("click",e=>{ const w=document.querySelector("details.pg-ivc-on details.pg-ivwin"); if(!w) return; const t=e.target;
+    if(w.contains(t)||!t.closest||t.closest(".pg-ivcard,details.iv-addc,.pg-dlg,.pg-kdlg,.pg-pk-ov,.modal-backdrop,.pg-badtip2,.pg-wzoom,[class*=picker]")) return;
+    if(document.querySelector("details.iv-addc[open]")||document.querySelector(".pg-pk-ov")) return;
+    e.preventDefault(); e.stopPropagation(); const c=w.closest('details[data-sec^="carnet-iv-"]').querySelector(":scope > summary .pg-ivcard"); if(c) c.click(); },true);
+  document.addEventListener("keydown",e=>{ if(e.key!=="Escape"||document.querySelector("details.iv-addc[open]")) return; const w=document.querySelector("details.pg-ivc-on details.pg-ivwin"); if(!w) return; const c=w.closest('details[data-sec^="carnet-iv-"]').querySelector(":scope > summary .pg-ivcard"); if(c) c.click(); });
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,30); }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+  pass();
+})();
+</script>
 </body>
 </html>
