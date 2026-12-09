@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V125 — Gestion Chevaux</title>
+  <title>PONY GEST V126 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V125</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V126</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -8851,7 +8851,7 @@ const COL=["#1e3a2f","#b45309","#1d4ed8","#4f8a68","#b91c1c","#7c3aed","#0e7490"
 const eur=v=>Number(v).toFixed(2).replace(".",",")+" €";
 const ym=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
 const cm=off=>{ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()+off); return ym(d); };
-const monthLabel=k=>{ const p=String(k).split("-"); return (MO[+p[1]-1]||"?")+" "+p[0]; };
+const monthLabel=k=>{ const p=String(k).split("-"); return (MO[+p[1]-1]||"?")+" "+String(p[0]).slice(-2); };   /* V126 : année sur 2 chiffres */
 const _Y=Number(cm(0).slice(0,4));
 const BS={L:{mode:"period",month:cm(0),from:_Y+"-01",to:cm(0),hid:"all",cat:"all",sub:"all"},R:{mode:"period",month:cm(-1),from:(_Y-1)+"-01",to:(_Y-1)+"-12",hid:"all",cat:"all",sub:"all"},sel:null,price:{cat:"all",prod:"",n:10}, openPrice:false, openRecl:false, max:0};
 const OTHER_SHARE=0.05;
@@ -8994,7 +8994,7 @@ function priceHtml(all){
     const spark=(()=>{ if(hist.length<2) return ""; const v=hist.map(h=>h.unitPrice), mn=Math.min(...v), mx=Math.max(...v), W=320,H=150,L=44,R=8,T=10,B=30;
       const X=i=>L+i*(W-L-R)/(v.length-1), Y=y=>H-B-((mx===mn?.5:(y-mn)/(mx-mn))*(H-B-T)); const pts=v.map((y,i)=>[X(i),Y(y)]);
       const yl=[mn,(mn+mx)/2,mx].map(t=>'<text x="'+(L-4)+'" y="'+(Y(t)+3)+'" text-anchor="end" font-size="9" fill="#5d6860">'+t.toFixed(2).replace(".",",")+'</text><line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(t)+'" y2="'+Y(t)+'" stroke="#e2ddd3" stroke-dasharray="2 3"/>').join("");
-      const step=Math.max(1,Math.ceil(v.length/5)); const xl=hist.map((h,i)=>((i%step===0&&(v.length-1-i)>=step*0.6)||i===v.length-1)?'<text x="'+X(i)+'" y="'+(H-14)+'" text-anchor="middle" font-size="8.5" fill="#5d6860">'+String(h.date||"").slice(8,10)+"/"+String(h.date||"").slice(5,7)+'</text><text x="'+X(i)+'" y="'+(H-4)+'" text-anchor="middle" font-size="8" fill="#8a948d">'+String(h.date||"").slice(0,4)+'</text>':"").join("");
+      const step=Math.max(1,Math.ceil(v.length/5)); const xl=hist.map((h,i)=>((i%step===0&&(v.length-1-i)>=step*0.6)||i===v.length-1)?'<text x="'+X(i)+'" y="'+(H-14)+'" text-anchor="middle" font-size="8.5" fill="#5d6860">'+String(h.date||"").slice(8,10)+"/"+String(h.date||"").slice(5,7)+"/"+String(h.date||"").slice(2,4)+'</text>':"").join("");
       return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Évolution du prix unitaire" style="width:100%;height:auto">'+yl+xl+'<polyline fill="none" stroke="#b45309" stroke-width="2.2" points="'+pts.map(p=>p.join(",")).join(" ")+'"/>'+pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="#b45309"/>').join("")+'</svg>'; })();
     const rev=hist.slice().reverse(), shown=rev.slice(0,P.n||10);
     tbl=spark+'<table class="v7-dt"><thead><tr><th style="width:24%">Date</th><th>Prix</th><th>Prix unitaire</th><th style="width:20%;text-align:right">Écart</th></tr></thead><tbody>'+
@@ -12490,7 +12490,7 @@ details[data-sec^="carnet-iv-"]>summary>.pg-badges{margin-left:10px!important;or
     const out=[];
     if(monthly){ for(let i=11;i>=0;i--){ const dt=new Date(now.getFullYear(),now.getMonth()-i,1), k=ym(dt); const v=mon(k); v.lbl=(i%2)?"":MSH[dt.getMonth()]+(dt.getMonth()===0||i===11?" "+String(dt.getFullYear()).slice(2):""); v.key=MSH[dt.getMonth()]+" "+dt.getFullYear(); out.push(v); } }
     else { const fk=firstKey(f), cy=now.getFullYear(), y0=Math.max(fk?Number(fk.slice(0,4)):cy,cy-5);
-      for(let y=y0;y<=cy;y++){ const v={buy:0,ref:null,real:null,lbl:y+(y===cy?"*":""),key:String(y)};
+      for(let y=y0;y<=cy;y++){ const v={buy:0,ref:null,real:null,lbl:String(y).slice(2)+(y===cy?"*":""),key:String(y)};
         for(let m=1;m<=12;m++){ const k=y+"-"+String(m).padStart(2,"0"); if(k>cur) break; const x=mon(k); v.buy+=x.buy; if(x.ref!=null) v.ref=(v.ref||0)+x.ref; if(x.real!=null) v.real=(v.real||0)+x.real; }
         out.push(v); } }
     return out;
@@ -12702,7 +12702,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget label.f>s
 (function(){
   const AB={"Début de période":"Début","Fin de période":"Fin"};
   const MA={"Janvier":"Janv.","Février":"Févr.","Mars":"Mars","Avril":"Avr.","Mai":"Mai","Juin":"Juin","Juillet":"Juil.","Août":"Août","Septembre":"Sept.","Octobre":"Oct.","Novembre":"Nov.","Décembre":"Déc."};
-  function pass(){ document.querySelectorAll('#tab-budget select[data-f="from"] option,#tab-budget select[data-f="to"] option').forEach(o=>{ const m=o.textContent.match(/^(\S+) (\d{4})$/); if(m&&MA[m[1]]&&MA[m[1]]!==m[1]) o.textContent=MA[m[1]]+" "+m[2]; });
+  function pass(){ document.querySelectorAll('#tab-budget select[data-f="from"] option,#tab-budget select[data-f="to"] option').forEach(o=>{ const m=o.textContent.match(/^(\S+) (\d{2}|\d{4})$/); if(m&&MA[m[1]]){ const nt=MA[m[1]]+" "+m[2].slice(-2); if(o.textContent!==nt) o.textContent=nt; } });
     document.querySelectorAll("#tab-budget label.f").forEach(l=>{
     if(l.querySelector(":scope>.pg-flb")) return;
     const t=[...l.childNodes].find(n=>n.nodeType===3&&n.textContent.trim()); if(!t) return;
@@ -12725,5 +12725,47 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget label.f>s
 .iv-4l .iv-l3.pg-rdvline input[type=date]{flex:1 1 auto;min-width:0;margin-left:auto}
 .iv-4l .pg-rdvck{color:#1f7a45;font-weight:800;margin-right:4px}
 </style>
+<style>/* Ponygest V126 : champs date affichés JJ/MM/AA */
+input.pg-d2in{color:transparent!important;-webkit-text-fill-color:transparent!important}
+input.pg-d2in::-webkit-datetime-edit{color:transparent!important;-webkit-text-fill-color:transparent!important}
+.pg-d2t{position:absolute;pointer-events:none;display:flex;align-items:center;white-space:nowrap;overflow:hidden;z-index:1;color:#1f2937;box-sizing:border-box}
+.pg-d2t.empty{color:#9ca3af}
+</style>
+<script>/* Ponygest V126 */
+(function(){
+  const f2=v=>{ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||""); return m?m[3]+"/"+m[2]+"/"+m[1].slice(2):""; };
+  const ro=window.ResizeObserver?new ResizeObserver(()=>sched()):null;
+  function place(i){
+    let t=i._pgd2; if(!t) return;
+    if(!i.isConnected||!i.offsetParent||i.offsetWidth===0){ if(t._css!=="display:none"){ t._css="display:none"; t.style.cssText="display:none"; } return; }
+    const par=i.parentElement; if(t.parentElement!==par||t.previousElementSibling!==i) i.after(t);
+    const cs=getComputedStyle(i);
+    const css="display:flex;left:"+(i.offsetLeft+parseFloat(cs.borderLeftWidth||0))+"px;top:"+(i.offsetTop+parseFloat(cs.borderTopWidth||0))+"px;height:"+i.clientHeight+"px;width:"+Math.max(0,i.clientWidth-28)+"px;padding-left:"+cs.paddingLeft+";font-size:"+cs.fontSize+";font-family:"+cs.fontFamily+";font-weight:"+cs.fontWeight+";font-style:"+cs.fontStyle+(i.style.opacity?";opacity:"+i.style.opacity:"");
+    if(t._css!==css){ t._css=css; t.style.cssText=css; }
+    const v=f2(i.value), txt=v||"JJ/MM/AA"; if(t.textContent!==txt) t.textContent=txt; if(t.classList.contains("empty")===!!v) t.classList.toggle("empty",!v);
+  }
+  function pass(){
+    document.querySelectorAll('input[type="date"]').forEach(i=>{
+      if(!i._pgd2){
+        const par=i.parentElement; if(!par) return;
+        if(getComputedStyle(par).position==="static") par.style.position="relative";
+        const t=document.createElement("span"); t.className="pg-d2t"; t.setAttribute("aria-hidden","true"); i._pgd2=t; i.classList.add("pg-d2in"); i.after(t);
+        const up=()=>place(i); i.addEventListener("input",up); i.addEventListener("change",up); i.addEventListener("blur",up);
+        if(ro) ro.observe(par);
+      }
+      place(i);
+    });
+    document.querySelectorAll(".pg-d2t").forEach(t=>{ const i=t.previousElementSibling; if(!i||i._pgd2!==t) t.remove(); });
+  }
+  let q=0; function sched(){ if(q) return; q=requestAnimationFrame(()=>{ q=0; pass(); }); }
+  /* les valeurs posées par le code (input.value=...) n'émettent pas d'événement */
+  const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");
+  if(d&&d.set){ Object.defineProperty(HTMLInputElement.prototype,"value",{configurable:true,enumerable:d.enumerable,get:d.get,set(v){ d.set.call(this,v); if(this._pgd2) place(this); }}); }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(ms=>{ if(ms.some(m=>!(m.target.classList&&m.target.classList.contains("pg-d2t"))&&!(m.type==="childList"&&[...m.addedNodes,...m.removedNodes].every(n=>n.classList&&n.classList.contains("pg-d2t"))))) sched(); }).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener("toggle",sched,true); window.addEventListener("resize",sched);
+  setTimeout(pass,500);
+})();
+</script>
 </body>
 </html>
