@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V80 — Gestion Chevaux</title>
+  <title>PONY GEST V81 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V80</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V81</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11589,5 +11589,11 @@ main:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8):not
   pass();
 })();
 </script>
+<style id="pg-v81-chronic">
+/* Ponygest V81 — affections chroniques en tête de fiche : proposition B (pastilles beige, contour fin, point orange) */
+main:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) #horse-profile-content .chronic-chips{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:5px!important;margin-top:7px!important}
+main:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) #horse-profile-content .chronic-chip{display:inline-flex!important;align-items:center;gap:4px;width:auto!important;max-width:100%;background:#fbf7ef!important;border:1px solid #d8c9a8!important;color:#5b4a2a!important;border-radius:999px!important;padding:2px 9px!important;font-size:.72rem!important;font-weight:700!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+main:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) #horse-profile-content .chronic-chip::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:#b45309}
+</style>
 </body>
 </html>
