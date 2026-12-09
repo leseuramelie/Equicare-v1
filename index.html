@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V9 — Gestion Chevaux</title>
+  <title>PONY GEST V10 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V9</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V10</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10064,6 +10064,46 @@ details.wx3-nut:not([open]){display:none!important}
   }
   function hook(){ if(window.wxApi&&wxApi.reg){ wxApi.reg(settings); if(wxApi.run) wxApi.run(); } else setTimeout(hook,300); }
   hook();
+})();
+</script>
+
+<script>
+/* ===== Ponygest V10 — Dates au format JJ/MM/AA et téléphones au format 06-12-34-56-78 ===== */
+(function(){
+  /* Dates : fonction commune */
+  try{ formatDateFR=function(iso){ if(!iso) return "—"; const [y,m,d]=String(iso).slice(0,10).split("-"); return d&&m&&y?d+"/"+m+"/"+String(y).slice(-2):String(iso); }; }catch(e){}
+  /* Téléphones : 10 chiffres, tiret tous les 2 chiffres */
+  const fmtTel=v=>{ let d=String(v||"").replace(/[^\d+]/g,""); if(d.startsWith("+33")) d="0"+d.slice(3); else if(d.startsWith("0033")) d="0"+d.slice(4); d=d.replace(/\D/g,""); return d.length===10?d.replace(/(\d{2})(?=\d)/g,"$1-"):String(v||""); };
+  window.pgFmtPhone=fmtTel;
+  const DATE=/\b(\d{2})\/(\d{2})\/(\d{4})\b/g;
+  const TEL=/(?:\+33[\s.\-]?|0033[\s.\-]?|\b0)[1-9](?:[\s.\-]?\d{2}){4}\b/g;
+  const SKIP=/^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|NOSCRIPT)$/;
+  function fixText(root){
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{ const p=n.parentNode; if(!p||SKIP.test(p.nodeName)||p.isContentEditable) return NodeFilter.FILTER_REJECT; const v=n.nodeValue; return (v.indexOf("/")>-1||/\d{2}/.test(v))?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT; }});
+    const list=[]; let n; while((n=w.nextNode())) list.push(n);
+    list.forEach(t=>{ const v=t.nodeValue; let o=v.replace(DATE,(m,d,mo,y)=>d+"/"+mo+"/"+y.slice(2)); o=o.replace(TEL,m=>{ const f=fmtTel(m); return /^\d{2}(-\d{2}){4}$/.test(f)?f:m; }); if(o!==v) t.nodeValue=o; });
+  }
+  function fixInputs(){
+    document.querySelectorAll('input[type="tel"],input[data-pk="phone"],input[data-f="phone"],input[id$="-phone"],input[id*="phone"]').forEach(i=>{
+      if(i.placeholder&&/0\d[\s.]\d{2}/.test(i.placeholder)) i.placeholder=fmtTel(i.placeholder);
+      if(i.dataset.pgtel) return; i.dataset.pgtel="1";
+      if(i.value) i.value=fmtTel(i.value);
+      i.addEventListener("blur",()=>{ const f=fmtTel(i.value); if(f!==i.value){ i.value=f; i.dispatchEvent(new Event("input",{bubbles:true})); i.dispatchEvent(new Event("change",{bubbles:true})); } });
+    });
+  }
+  /* Enregistrement : les numéros saisis sont stockés au même format */
+  function normalizeState(){ try{
+    const fix=o=>{ if(o&&typeof o.phone==="string"&&o.phone){ const f=fmtTel(o.phone); if(f!==o.phone) o.phone=f; } };
+    Object.values(state.practitionerContacts||{}).forEach(a=>(a||[]).forEach(fix));
+    Object.values(state.horseProfiles||{}).forEach(p=>fix(p&&p.owner));
+    fix(state.userProfile); fix(state.profile); fix(state.structure);
+  }catch(e){} }
+  const _save=saveState; saveState=function(){ normalizeState(); return _save.apply(this,arguments); };
+  function run(){ try{ fixText(document.body); fixInputs(); }catch(e){ console.error("[Ponygest V10]",e); } }
+  function hook(){ if(window.wxApi&&wxApi.reg){ wxApi.reg(run); if(wxApi.run) wxApi.run(); } else setTimeout(hook,300); }
+  hook(); normalizeState();
+  /* Contenus ajoutés hors du cycle habituel (fenêtres, panneau météo) */
+  let tm=null; new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(run,120); }).observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
 
