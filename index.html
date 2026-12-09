@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V137 — Gestion Chevaux</title>
+  <title>PONY GEST V138 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V137</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V138</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -6748,8 +6748,8 @@ const SUPABASE_TABLE = "equicare_user_data";
         ["ca","Calcium (Ca)","g/kg MS","g"],["p","Phosphore (P)","g/kg MS","g"],["k","Potassium (K)","g/kg MS","g"],["mg","Magnésium (Mg)","g/kg MS","g"],["na","Sodium (Na)","g/kg MS","g"],
         ["zn","Zinc (Zn)","mg/kg MS","mg"],["fe","Fer (Fe)","mg/kg MS","mg"],["cu","Cuivre (Cu)","mg/kg MS","mg"],["mn","Manganèse (Mn)","mg/kg MS","mg"],["se","Sélénium (Se)","mg/kg MS","mg"],["i","Iode (I)","mg/kg MS","mg"],["co","Cobalt (Co)","mg/kg MS","mg"]];
       window.PG_NUT=NUT;
-      const KINDS=[["fourrage","Fourrage"],["concentre","Concentré"],["complement","Complément / huile"],["autre","Autre"]];
-      window.pgFoodKind=function(f){ if(f.kind) return f.kind; if(f.unit==="round"||/foin|luzerne|fourrage|herbe|haylage|ensilage|paille|hartog/i.test(f.name||"")) return "fourrage"; if(/huile|complément|mineral|minéral|sel/i.test(f.name||"")) return "complement"; return "concentre"; };
+      const KINDS=[["fourrage","Fourrage"],["concentre","Concentré"],["complement","Complément"],["huile","Huile"],["autre","Autre"]]; window.PG_KINDS=KINDS;
+      window.pgFoodKind=function(f){ if(f.kind) return f.kind; if(f.unit==="round"||/foin|luzerne|fourrage|herbe|haylage|ensilage|paille|hartog/i.test(f.name||"")) return "fourrage"; if(f.unit==="L"||/huile/i.test(f.name||"")) return "huile"; if(/complément|mineral|minéral|sel/i.test(f.name||"")) return "complement"; return "concentre"; };
       const isOil=f=>isOilFood(f);
       function slotsOf(l){ if(l.qtyAm===undefined&&l.qtyNoon===undefined&&l.qtyPm===undefined) return {am:num(l.qty),noon:0,pm:0}; return {am:num(l.qtyAm),noon:num(l.qtyNoon),pm:num(l.qtyPm)}; }
       window.pgSlotsOf=slotsOf;
@@ -11035,7 +11035,7 @@ details.wx3-nut>summary .pg-nuttl{flex:1 1 auto;min-width:0;overflow:hidden;text
     {k:"luzerne",name:"Luzerne déshydratée",re:/luzerne/i,label:"Luzerne déshydratée (18 % de protéines)",kind:"fourrage",v:{ms:90.6,ufc:0.62,madc:110,ca:22.3,p:2.7,mg:2.1,starch:33,sugar:4.5,fat:2.7,k:25.6,na:0.2,mn:32,zn:30,cu:6,fe:544}},
     {k:"paille",name:"Paille de blé",re:/paille/i,label:"Paille de blé",kind:"fourrage",v:{ms:88,ufc:0.29,madc:0,ca:2,p:1,mg:1.2,starch:10,sugar:1.2,fat:1.4,k:11.2,na:0.1,mn:32,zn:17,cu:4,fe:184}},
     {k:"orge",name:"Orge aplatie",re:/orge/i,label:"Orge aplatie",kind:"concentre",v:{ms:86.7,ufc:1.14,madc:82,ca:0.8,p:4,mg:1.3,starch:597,sugar:2.8,fat:2,k:5.7,na:0.1,mn:19,zn:30,cu:12,fe:184}},
-    {k:"colza",name:"Huile de colza",re:/colza/i,label:"Huile de colza (valeurs indicatives : 99 % MS, 99 % de matières grasses ; UFC estimée d’après l’énergie digestible 9,15 Mcal/kg MS ; vitamine E ≈ 175 mg/kg)",kind:"complement",v:{ms:99.9,ufc:3,madc:0,starch:0,sugar:0,fat:99.9,vitE:260,ca:0,p:0,k:0,mg:0,na:0,densityKgL:0.915}},
+    {k:"colza",name:"Huile de colza",re:/colza/i,label:"Huile de colza (valeurs indicatives : 99 % MS, 99 % de matières grasses ; UFC estimée d’après l’énergie digestible 9,15 Mcal/kg MS ; vitamine E ≈ 175 mg/kg)",kind:"huile",v:{ms:99.9,ufc:3,madc:0,starch:0,sugar:0,fat:99.9,vitE:260,ca:0,p:0,k:0,mg:0,na:0,densityKgL:0.915}},
     {k:"avoine",name:"Avoine aplatie",re:/avoine/i,label:"Avoine aplatie",kind:"concentre",v:{ms:88.1,ufc:0.99,madc:78,ca:1.2,p:3.6,mg:1,starch:406,sugar:1.6,fat:5.4,k:4.9,na:0.1,mn:43,zn:26,cu:3,fe:110}}
   ];
   const $=id=>document.getElementById(id);
@@ -12891,6 +12891,13 @@ details.pg-oldfood>summary .pg-oldfico svg{position:absolute;inset:0;width:100%;
   function line(fid){ const d=state.horseProfiles&&state.horseProfiles[activeInfoHorse]; return d&&Array.isArray(d.ration)?d.ration.find(x=>x.foodId===fid):null; }
   function paint(tr){
     const fid=tr.dataset.food, f=(state.foods||[]).find(x=>x.id===fid), l=line(fid); if(!f||!l) return;
+    const kd=window.pgFoodKind?pgFoodKind(f):"concentre";
+    if(kd!=="concentre"&&kd!=="complement"){ /* V138 : pas de litres pour fourrage / huile / autre */
+      const r0=tr.querySelector(".pg-urow"); if(r0){ r0.remove(); const o=tr.querySelector(".rt-unit"); if(o) o.style.display=""; }
+      if(tr.classList.contains("pg-inL")) tr.classList.remove("pg-inL");
+      tr.querySelectorAll(".pg-eq").forEach(x=>x.remove());
+      if(l.pgUnit==="L"){ l.pgUnit="kg"; tr.querySelectorAll("input[data-slot]").forEach(inp=>{ const key={am:"qtyAm",noon:"qtyNoon",pm:"qtyPm"}[inp.dataset.slot]; inp.value=String(+num(l[key]).toFixed(2)); }); const t0=tr.querySelector(".rt-total"); if(t0) t0.textContent=fr(l.qty,2)+" kg"; }
+      return; }
     const L=l.pgUnit==="L"&&dens(f)>0, de=dens(f);
     if(tr.classList.contains("pg-inL")!==L) tr.classList.toggle("pg-inL",L);
     let u=tr.querySelector(".pg-ubtn");
@@ -12898,11 +12905,19 @@ details.pg-oldfood>summary .pg-oldfico svg{position:absolute;inset:0;width:100%;
     if(!u){ u=document.createElement("button"); u.type="button"; u.className="pg-ubtn"; u.title="Saisir en kg ou en litres"; row.appendChild(u);
       u.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); toggle(tr); }); }
     if(u.classList.contains("on")!==L) u.classList.toggle("on",L); const uh=(L?"L":"kg")+' <span style="opacity:.55;font-weight:400">⇄ '+(L?"kg":"L")+'</span>'; if(u.innerHTML!==uh) u.innerHTML=uh;
-    let c=row.querySelector(".pg-conv"); if(de>0){ if(!c){ c=document.createElement("span"); c.className="pg-conv"; row.appendChild(c); } const ct="1 L = "+fr(de,3)+" kg"; if(c.textContent!==ct) c.textContent=ct; } else if(c) c.remove();
+    let c=row.querySelector(".pg-conv"); if(!c){ c=document.createElement("span"); c.className="pg-conv"; row.appendChild(c); c.addEventListener("click",e=>{ if(dens(f)) return; e.preventDefault(); e.stopPropagation(); askDens(f)&&paint(tr); }); }
+    const ct=de>0?"1 L = "+fr(de,3)+" kg":"1 L = ? kg (à définir)"; if(c.textContent!==ct) c.textContent=ct; if(c.classList.contains("pg-cset")!==!de) c.classList.toggle("pg-cset",!de);
     tr.querySelectorAll("input[data-slot]").forEach(inp=>{ const key={am:"qtyAm",noon:"qtyNoon",pm:"qtyPm"}[inp.dataset.slot]; if(document.activeElement===inp) return;
       const v=L?num(l[key])/de:num(l[key]); const s=String(+v.toFixed(2)); if(inp.value!==s) inp.value=s; inp.step=L?"0.1":"0.05"; });
+    tr.querySelectorAll("input[data-slot]").forEach(inp=>{ const key={am:"qtyAm",noon:"qtyNoon",pm:"qtyPm"}[inp.dataset.slot]; let q=inp.parentElement.querySelector(".pg-eq");
+      if(!q){ q=document.createElement("span"); q.className="pg-eq"; inp.after(q); }
+      const kg=num(l[key]), et=!de?"":(L?"≈ "+fr(kg,2)+" kg":"≈ "+fr(kg/de,2)+" L"); if(q.textContent!==et) q.textContent=et; });
     const t=tr.querySelector(".rt-total"); if(t){ const h=L?fr(l.qty/de,2)+' L<span class="pg-conv">≈ '+fr(l.qty,2)+' kg</span>':fr(l.qty,2)+" kg"+(de>0&&l.qty>0?'<span class="pg-conv">≈ '+fr(l.qty/de,2)+' L</span>':''); if(t.innerHTML!==h) t.innerHTML=h; }
   }
+  function askDens(f){
+      const a=prompt("Combien pèse 1 litre de « "+f.name+" » (en kg) ?\nAstuce : remplis un verre doseur de 1 L et pèse-le. Repères : granulés ≈ 0,65 ; orge/avoine aplatie ≈ 0,35–0,45 ; floconnés ≈ 0,30.", "0,65");
+      const v=Number(String(a||"").replace(",",".")); if(!(v>0)) return false;
+      f.nutrition=f.nutrition||{}; f.nutrition.densityKgL=v; try{ saveState(); }catch(_){} return true; }
   function toggle(tr){
     const fid=tr.dataset.food, f=(state.foods||[]).find(x=>x.id===fid), l=line(fid); if(!f||!l) return;
     if(l.pgUnit!=="L"&&!dens(f)){
@@ -12920,6 +12935,7 @@ details.pg-oldfood>summary .pg-oldfico svg{position:absolute;inset:0;width:100%;
     const key={am:"qtyAm",noon:"qtyNoon",pm:"qtyPm"}[inp.dataset.slot]; l[key]=Math.max(0,num(inp.value))*de;
     l.qty=num(l.qtyAm)+num(l.qtyNoon)+num(l.qtyPm); paint(tr); try{ renderHorseRationSummary(); }catch(_){}
   },true);
+  document.addEventListener("input",e=>{ const inp=e.target; if(!inp||!inp.matches||!inp.matches("#horse-ration-editor tbody input[data-slot]")) return; const tr=inp.closest("tr"); if(tr) setTimeout(()=>{ if(tr.isConnected) paint(tr); },0); });
   function pass(){ document.querySelectorAll('#horse-ration-editor tbody tr[data-food][data-oil="0"]').forEach(paint); }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,80); }).observe(document.body,{childList:true,subtree:true});
@@ -12927,7 +12943,8 @@ details.pg-oldfood>summary .pg-oldfico svg{position:absolute;inset:0;width:100%;
 })();
 </script>
 <style>/* Ponygest V135 : colonne Date plus étroite dans le détail des dépenses */
-main:not(#u1):not(#u2):not(#u3) #v7-detail table.v7-dt th:first-child,main:not(#u1):not(#u2):not(#u3) #v7-detail table.v7-dt td:first-child{width:17%!important;white-space:nowrap!important;padding-left:4px!important;padding-right:2px!important;letter-spacing:-.01em}
+main:not(#u1):not(#u2):not(#u3) #v7-detail table.v7-dt th:first-child,main:not(#u1):not(#u2):not(#u3) #v7-detail table.v7-dt td:first-child{width:21%!important;white-space:nowrap!important;padding-left:4px!important;padding-right:4px!important;letter-spacing:-.01em}
+main:not(#u1):not(#u2):not(#u3) #v7-detail table.v7-dt th:nth-child(3),main:not(#u1):not(#u2):not(#u3) #v7-detail table.v7-dt td:nth-child(3){width:19%!important;max-width:0}
 </style>
 <style>/* Ponygest V136 : croix de repli à côté du titre des sections ouvertes */
 main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) summary>.pg-x{flex:none!important;display:inline-flex!important;align-items:center;justify-content:center;width:22px;height:22px;margin:0 0 0 8px!important;padding:0!important;border:1.5px solid #1f7a45;border-radius:50%;background:#fff;color:#1f7a45;cursor:pointer;vertical-align:middle;box-sizing:border-box}
@@ -13012,6 +13029,52 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) .food-nav-btn .pg-bad
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,110); }).observe(document.body,{childList:true,subtree:true});
   pass();
+})();
+</script>
+<style>/* Ponygest V138 : type d'aliment (Huile séparée), équivalent kg/L sous chaque champ de ration */
+#horse-ration-editor .pg-eq{display:block;font-size:.7rem;line-height:1.2;color:#7a6c55;text-align:center;margin-top:2px;min-height:.84rem;white-space:nowrap}
+#horse-ration-editor .pg-conv.pg-cset{color:#8b1a2b;text-decoration:underline dashed;text-underline-offset:3px;cursor:pointer}
+.pg-kindrow{display:flex;align-items:center;gap:8px;flex:1 1 100%;margin:6px 0}
+.pg-kindrow>span{white-space:nowrap;font-size:.88rem;color:#5b4d36}
+.pg-kindrow>select{flex:1;min-width:0}
+.pg-kdlg{position:fixed;inset:0;z-index:10060;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:16px}
+.pg-kdlg>div{background:#fff;border-radius:14px;padding:16px;max-width:340px;font-size:.92rem;line-height:1.4;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.pg-kdlg .bt{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.pg-kdlg button{border-radius:999px;padding:7px 14px;font:inherit;font-weight:600;border:1.5px solid #1f7a45;background:#fff;color:#1f4d36;cursor:pointer}
+.pg-kdlg button.ok{background:#1f7a45;color:#fff}
+</style>
+<script>/* Ponygest V138 */
+(function(){
+  const K=()=>window.PG_KINDS||[["fourrage","Fourrage"],["concentre","Concentré"],["complement","Complément"],["huile","Huile"],["autre","Autre"]];
+  const lbl=k=>(K().find(x=>x[0]===k)||[k,k])[1];
+  function migrate(){ if(typeof state==="undefined"||!state||!state.foods) return; state.config=state.config||{}; if(state.config.pgV138kind) return;
+    state.foods.forEach(f=>{ if((f.kind==="complement"||!f.kind)&&(f.unit==="L"||/huile/i.test(f.name||""))) f.kind="huile"; });
+    state.config.pgV138kind=true; try{ saveState(); }catch(_){} }
+  function guess(name){ const fake={name:name||""}; try{ return pgFoodKind(fake); }catch(_){ return "concentre"; } }
+  /* 1) Nouvel aliment : champ Type d'aliment */
+  function newForm(){ const inp=document.getElementById("new-food-name"); if(!inp) return; let sel=document.getElementById("pg-newfood-kind");
+    if(!sel){ const row=document.createElement("label"); row.className="pg-kindrow"; row.innerHTML='<span>Type d’aliment :</span>'; sel=document.createElement("select"); sel.id="pg-newfood-kind"; sel.innerHTML=K().map(k=>'<option value="'+k[0]+'">'+k[1]+'</option>').join(""); row.appendChild(sel);
+      const unit=document.getElementById("new-food-unit"); (unit&&unit.parentElement===inp.parentElement?unit:inp).after(row);
+      sel.value=guess(inp.value);
+      sel.addEventListener("change",()=>{ sel.dataset.touched="1"; const u=document.getElementById("new-food-unit"); if(u&&sel.value==="huile"&&[...u.options].some(o=>o.value==="L")&&u.value!=="L"){ u.value="L"; u.dispatchEvent(new Event("change",{bubbles:true})); } });
+      inp.addEventListener("input",()=>{ if(sel.dataset.touched) return; const refs=window.PG_FOODREF||[]; const r=refs.find(x=>x.name.toLowerCase()===inp.value.trim().toLowerCase()); const g=r?r.kind:guess(inp.value); if(sel.value!==g) sel.value=g; }); } }
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#btn-create-food"); if(!b) return; const sel=document.getElementById("pg-newfood-kind"); if(!sel) return; const kind=sel.value; const before=new Set((state.foods||[]).map(f=>f.id));
+    setTimeout(()=>{ const f=(state.foods||[]).find(x=>!before.has(x.id)); if(f){ f.kind=kind; try{ saveState(); renderFoods(); }catch(_){} } delete sel.dataset.touched; },30); },true);
+  /* 2) Informations nutritionnelles : le type reprend la fiche ; changement = confirmation */
+  function syncKind(){ (state.foods||[]).forEach(f=>{ const el=document.getElementById("food-kind-"+f.id); if(!el) return;
+    if(!el.dataset.pgk){ el.dataset.pgk="1"; const want=K().map(k=>k[0]).join(","), have=[...el.options].map(o=>o.value).join(","); if(want!==have) el.innerHTML=K().map(k=>'<option value="'+k[0]+'">'+k[1]+'</option>').join(""); }
+    if(document.activeElement!==el&&!el.dataset.pending){ const k=pgFoodKind(f); if(el.value!==k) el.value=k; } }); }
+  function ask(msg,yes,no){ const d=document.createElement("div"); d.className="pg-kdlg"; d.innerHTML='<div><div>'+msg+'</div><div class="bt"><button type="button" class="no">Non</button><button type="button" class="ok">Oui, changer</button></div></div>'; document.body.appendChild(d);
+    d.querySelector(".ok").onclick=()=>{ d.remove(); yes(); }; d.querySelector(".no").onclick=()=>{ d.remove(); no(); }; }
+  document.addEventListener("change",e=>{ const el=e.target; if(!el||!el.id||el.id.indexOf("food-kind-")!==0) return; const f=(state.foods||[]).find(x=>"food-kind-"+x.id===el.id); if(!f) return;
+    const old=pgFoodKind(f), nv=el.value; if(old===nv) return; e.stopPropagation(); el.dataset.pending="1";
+    ask("Changer le type d’aliment de « "+escapeHtml(f.name)+" » de <b>"+lbl(old)+"</b> à <b>"+lbl(nv)+"</b> partout dans la fiche (rations, calculs, bilan) ?",
+      ()=>{ delete el.dataset.pending; f.kind=nv; try{ saveState(); }catch(_){} try{ renderFoods(); }catch(_){} try{ if(typeof renderHorseRationSummary==="function") renderHorseRationSummary(); }catch(_){} },
+      ()=>{ delete el.dataset.pending; el.value=old; }); },true);
+  function pass(){ migrate(); newForm(); syncKind(); }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,120); }).observe(document.body,{childList:true,subtree:true});
+  setTimeout(pass,700);
 })();
 </script>
 </body>
