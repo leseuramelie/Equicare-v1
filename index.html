@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V57 — Gestion Chevaux</title>
+  <title>PONY GEST V58 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V57</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V58</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11114,6 +11114,39 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) [id^="food-c
   },true);
   const cl=$("btn-close-buy-modal"); if(cl) cl.addEventListener("click",reset,true);
   const _ob=openBuyModal; openBuyModal=function(){ reset(); return _ob.apply(this,arguments); }; window.openBuyModal=openBuyModal;
+})();
+</script>
+<style id="pg-v58-hist">
+/* Ponygest V58 — historiques : du plus récent au plus ancien, 10 par 10 */
+.pg-histsub .purchase-pills{flex-direction:column!important}
+main:not(#z1):not(#z2) .pg-hhide,body .pg-histsub .p-pill.pg-hhide{display:none!important}
+.pg-histsub .p-pill{font-size:clamp(10.5px,3vw,12px)!important;white-space:nowrap}
+.pg-moreb{display:block;margin:8px auto 2px;padding:5px 12px;border-radius:999px;border:1px solid #d8c9a8;background:#fff;color:#3b2f1a;font-size:.8rem;font-weight:600;cursor:pointer}
+</style>
+<script>
+/* Ponygest V58 */
+(function(){
+  const ITEMS=[".p-pill",".visit-entry",".weight-row",".v8-hrow","#activity-history-list > .item-card"];
+  const STEP=10;
+  function key(el){ const m=(el.textContent||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/); if(!m) return ""; let y=m[3]; if(y.length===2) y="20"+y; return y+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0"); }
+  function pass(){
+    const groups=new Map();
+    ITEMS.forEach(sel=>document.querySelectorAll(sel).forEach(el=>{ const p=el.parentElement; if(!p) return; if(!groups.has(p)) groups.set(p,[]); if(!groups.get(p).includes(el)) groups.get(p).push(el); }));
+    groups.forEach((items,par)=>{
+      const sorted=items.map((el,i)=>({el,k:key(el),i})).sort((a,b)=>a.k===b.k?a.i-b.i:(a.k<b.k?1:-1)).map(x=>x.el);
+      if(sorted.some((el,i)=>el!==items[i])){ const anchor=items[items.length-1].nextSibling; sorted.forEach(el=>par.insertBefore(el,anchor)); }
+      const show=Number(par.dataset.pgShow||STEP);
+      sorted.forEach((el,i)=>el.classList.toggle("pg-hhide",i>=show));
+      let b=par.querySelector(":scope > .pg-moreb"); const rest=sorted.length-show;
+      if(rest>0){ if(!b){ b=document.createElement("button"); b.type="button"; b.className="pg-moreb"; b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); par.dataset.pgShow=String(Number(par.dataset.pgShow||STEP)+STEP); pass(); }); }
+        const t="Afficher "+Math.min(STEP,rest)+" de plus ("+rest+" restante"+(rest>1?"s":"")+")"; if(b.textContent!==t) b.textContent=t;
+        if(par.lastElementChild!==b) par.appendChild(b); }
+      else if(b) b.remove();
+    });
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,90); }).observe(document.body,{childList:true,subtree:true});
+  pass();
 })();
 </script>
 </body>
