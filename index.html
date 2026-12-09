@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V4 — Gestion Chevaux</title>
+  <title>PONY GEST V5 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V4</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V5</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -5765,11 +5765,11 @@ const SUPABASE_TABLE = "equicare_user_data";
         const byProd={}; entries.filter(e=>e.unitPrice).forEach(e=>{ (byProd[e.name]=byProd[e.name]||[]).push(e); });
         const prods=Object.entries(byProd).map(([n,l])=>{ l.sort((a,b)=>(a.date||"").localeCompare(b.date||"")); const last=l[l.length-1], prev=l[l.length-2]; return {n,last,prev}; });
         if(prods.length) html+='<h3 style="margin-top:18px">Suivi des prix</h3>'+prods.map(p=>'<div class="budget-row"><span>'+escapeHtml(p.n)+'<br><span class="muted">dernier achat '+formatDateFR(p.last.date)+'</span></span><strong>'+p.last.unitPrice.toFixed(2)+' €/'+p.last.unit+(p.prev?' <span class="muted">('+((p.last.unitPrice-p.prev.unitPrice)/p.prev.unitPrice*100>=0?"+":"")+Math.round((p.last.unitPrice-p.prev.unitPrice)/p.prev.unitPrice*100)+' %)</span>':"")+'</strong></div>').join("");
-        // Détail avec catégorie modifiable
-        const catList=[...new Set([...BUDGET_CATS,...entries.map(e=>e.cat)])];
-        html+='<h3 style="margin-top:18px">Détail des dépenses</h3>'+rows.sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map((r,i)=>'<div class="budget-row"><span>'+formatDateFR(r.date)+' · '+escapeHtml(r.name)+'<br><select data-bi="'+i+'" aria-label="Catégorie" class="cat-select">'+catList.map(c=>'<option '+(c===r.cat?"selected":"")+'>'+escapeHtml(c)+'</option>').join("")+'</select></span><strong>'+r.amount.toFixed(2)+' €</strong></div>').join("");
+        // Point 4 : plus de reclassement manuel des dépenses (clic sur la ligne = écran source)
+
+
         host.innerHTML=html;
-        host.querySelectorAll("[data-bi]").forEach(sel=>sel.addEventListener("change",()=>{ const r=rows[Number(sel.dataset.bi)]; if(r&&r.ref){ r.ref.budgetCategory=sel.value; saveState(); } }));
+
       };
       (function initBudget(){
         const row=$("budget-year")&&$("budget-year").closest(".form-row"); if(!row||$("budget-from")) return;
@@ -8965,8 +8965,8 @@ function goSource(e){
   try{
     if(e.kind==="food"){
       switchTab("tab-foods"); openAcc("Alimentation"); if(window.pgGoFood) window.pgGoFood(e.fid);
-      setTimeout(()=>{ const c=$("food-card-"+e.fid); if(!c) return; c.classList.remove("hidden"); const log=c.querySelector("details.purchase-log"); if(log) log.open=true;
-        const pill=log&&qa(".purchase-pills",log)[0]&&qa(".purchase-pills",log)[0].children[e.idx]; flash(pill||c); },500);
+      setTimeout(()=>{ const c=$("food-card-"+e.fid); if(!c) return; c.classList.remove("hidden"); const log=c.querySelector("details.pg-hist")||c.querySelector("details.purchase-log"); if(log) log.open=true; const sb=c.querySelector('.pg-histsub[data-k="b"]'); if(sb) sb.open=true;
+        const pp=qa(".purchase-pills",c)[0], pill=pp&&pp.children[e.idx]; if(pill) pill.scrollIntoView({behavior:"smooth",block:"center"}); flash(pill||c); },700);
     }else if(e.kind==="pharma"){
       switchTab("tab-foods"); openAcc("Pharmacie");
       setTimeout(()=>{ const c=$("pharma-card-"+e.pid)||qa('[id^="pharma-card-"]').find(x=>x.textContent.indexOf(e.name)>-1); flash(c||$("sub-pharmacy")); },450);
@@ -9865,6 +9865,92 @@ details.wx3-nut:not([open]){display:none!important}
   function run(){ try{ buildAlertTab(); thresholds(); }catch(e){ console.error("[Ponygest V4]",e); } }
   function hook(){ if(window.wxApi&&wxApi.reg){ wxApi.reg(run); if(wxApi.run) wxApi.run(); } else setTimeout(hook,300); }
   hook(); run();
+})();
+</script>
+
+<style id="pg-v5-css">
+/* ===== Ponygest V5 — Structure (point 25) ===== */
+#structure-content details.pg-stsec{margin:6px 0}
+#structure-content .pg-stsum{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+#structure-content .pg-stsum .v{font-weight:400;font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%}
+#structure-content .pg-stsum .v.miss{color:#b45309}
+#structure-content details.pg-nested .item-card{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important}
+</style>
+<script>
+/* ===== Ponygest V5 — Point 25 : « Structure » au format des fiches (titres dépliables, sections, sous-sections) ===== */
+(function(){
+  const qa=(s,r)=>Array.from((r||document).querySelectorAll(s)), E=s=>escapeHtml(String(s==null?"":s));
+  const ICO=[[/identit|localis/i,"📍"],[/h[ée]berg|liti/i,"🏠"],[/eau/i,"💧"]];
+  window.PG_stOpen=window.PG_stOpen||{};
+  function valOf(card){ const f=card.querySelector("input:not([type=checkbox]),select"); if(!f) return ""; if(f.tagName==="SELECT"){ const o=f.options[f.selectedIndex]; const t=o?o.text.trim():""; return /préciser/i.test(t)?"":t; } return String(f.value||"").trim(); }
+  function labelOf(card){ const l=card.querySelector("label.info-field"); if(!l) return "Information"; const t=[...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join(" ").replace(/\s+/g," ").trim(); return t||"Information"; }
+  function paint(sum,card){ const v=valOf(card), el=sum.querySelector(".v"); el.textContent=v||"à renseigner"; el.classList.toggle("miss",!v); }
+  function run(){
+    const host=document.getElementById("structure-content"); if(!host) return;
+    qa(".sub-section",host).forEach((sec,si)=>{
+      if(sec.dataset.pgv5) return; const h=sec.querySelector(":scope > .sub-section-title"); if(!h) return; sec.dataset.pgv5="1";
+      const title=h.textContent.trim(), ic=(ICO.find(x=>x[0].test(title))||[0,"📋"])[1], key="s"+si;
+      const det=document.createElement("details"); det.className="pg-sec pg-stsec"; det.open=PG_stOpen[key]!==undefined?PG_stOpen[key]:si===0;
+      det.innerHTML='<summary>'+ic+' '+E(title)+'</summary><div class="pg-sec-body"></div>';
+      det.addEventListener("toggle",()=>{ PG_stOpen[key]=det.open; });
+      const body=det.querySelector(".pg-sec-body");
+      qa(":scope > .item-card",sec).forEach((card,ci)=>{
+        const k2=key+"-"+ci, sub=document.createElement("details"); sub.className="pg-sec pg-nested pg-stsec"; sub.open=!!PG_stOpen[k2];
+        sub.innerHTML='<summary><span class="pg-stsum"><span>'+E(labelOf(card))+'</span><span class="v"></span></span></summary><div class="pg-sec-body"></div>';
+        sub.addEventListener("toggle",()=>{ PG_stOpen[k2]=sub.open; });
+        sub.querySelector(".pg-sec-body").appendChild(card); body.appendChild(sub);
+        const sm=sub.querySelector("summary"); paint(sm,card); card.addEventListener("input",()=>paint(sm,card)); card.addEventListener("change",()=>paint(sm,card));
+      });
+      qa(":scope > *",sec).forEach(c=>{ if(c!==h) body.appendChild(c); });
+      sec.replaceWith(det);
+    });
+  }
+  function hook(){ if(window.wxApi&&wxApi.reg){ wxApi.reg(run); if(wxApi.run) wxApi.run(); } else setTimeout(hook,300); }
+  hook();
+})();
+</script>
+
+<script>
+/* ===== Ponygest V5 — Point 2 : compression maximale systématique des fichiers joints ===== */
+(function(){
+  const Q=0.5, DOC=1200, PHOTO=640, BIG=180000; // ~135 Ko : au-delà, une image enregistrée est recompressée
+  const skip=new Set();
+  // 1. Toute image importée (photos, livret SIRE, documents, étiquettes) : compression maximale
+  if(typeof pgCompressDataUrl==="function"){
+    resizeImageFile=async function(file,maxSide){ const md=(maxSide||1000)<=900?PHOTO:DOC; const src=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); }); return pgCompressDataUrl(src,md,Q); };
+  }
+  // 2. Documents de visite : images compressées, PDF convertis en pages compressées avant envoi
+  if(typeof uploadVisitDocuments==="function"&&typeof pgPrepareDoc==="function"){
+    const _u=uploadVisitDocuments;
+    const toFile=(du,name)=>{ const bin=atob(du.split(",")[1]); const arr=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i); const mime=(/data:([^;]+)/.exec(du)||[])[1]||"image/jpeg"; return new File([arr],name+(mime==="image/webp"?".webp":".jpg"),{type:mime}); };
+    uploadVisitDocuments=async function(files,horseId,visitId){
+      const out=[];
+      for(const f of (files||[])){
+        const isPdf=f&&(f.type==="application/pdf"||/\.pdf$/i.test(f.name||""));
+        if(isPdf){ try{ const parts=await pgPrepareDoc(f); if(parts.length&&/^data:image/.test(parts[0].data)){ const base=(f.name||"document").replace(/\.pdf$/i,""); parts.forEach((p,i)=>out.push(toFile(p.data,base+(parts.length>1?"-p"+(i+1):"")))); continue; } }catch(e){} out.push(f); }
+        else out.push(f);
+      }
+      return _u(out,horseId,visitId);
+    };
+  }
+  // 3. À chaque enregistrement : recompression en arrière-plan des images encore volumineuses
+  function walk(o,cb,depth){ if(!o||typeof o!=="object"||depth>8) return; for(const k of Object.keys(o)){ const v=o[k]; if(typeof v==="string"){ if(v.length>BIG&&v.startsWith("data:image")&&!skip.has(v.length+":"+v.slice(-32))) cb(o,k,v); } else if(v&&typeof v==="object") walk(v,cb,depth+1); } }
+  let busy=false, timer=null;
+  async function pass(){
+    if(busy||typeof pgCompressDataUrl!=="function") return; busy=true; let changed=0;
+    try{
+      const jobs=[]; walk(state,(o,k,v)=>jobs.push([o,k,v]),0);
+      for(const [o,k,v] of jobs){
+        try{ const isPhoto=/photo|avatar/i.test(k)&&!/productPhoto/i.test(k); const out=await pgCompressDataUrl(v,isPhoto?PHOTO:DOC,Q);
+          if(out.length<v.length*0.9&&o[k]===v){ o[k]=out; changed++; } else skip.add(v.length+":"+v.slice(-32)); }catch(e){ skip.add(v.length+":"+v.slice(-32)); }
+        await new Promise(r=>setTimeout(r,0));
+      }
+    }finally{ busy=false; }
+    if(changed){ try{ _save(); }catch(e){} }
+  }
+  const _save=saveState;
+  saveState=function(){ const r=_save.apply(this,arguments); clearTimeout(timer); timer=setTimeout(()=>{ (window.requestIdleCallback||setTimeout)(pass); },1500); return r; };
+  setTimeout(pass,4000);
 })();
 </script>
 
