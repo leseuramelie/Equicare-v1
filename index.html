@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V24 — Gestion Chevaux</title>
+  <title>PONY GEST V25 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V24</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V25</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10198,5 +10198,166 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) :is(#tab-horses,.tab-panel) details>sum
 main:not(#z1):not(#z2):not(#z3):not(#z4) :is(#tab-horses,.tab-panel) details>:not(summary):has(details){padding:4px 8px 8px!important}
 main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:0 8px 4px!important;width:auto!important;max-width:none!important;box-sizing:border-box!important}
 </style>
+<style id="pg-v25-recur">
+/* Ponygest V25 — récurrence façon Google Agenda */
+.pg-rc-ov{position:fixed;inset:0;background:rgba(20,20,20,.45);z-index:9000;display:flex;align-items:center;justify-content:center;padding:14px}
+.pg-rc{background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);width:100%;max-width:380px;max-height:92vh;overflow:auto;font-size:.95rem;color:#1d241f}
+.pg-rc h3{margin:0;padding:18px 20px 8px;font-size:1.1rem;font-weight:700}
+.pg-rc .pg-rc-list{display:flex;flex-direction:column;padding:4px 0 8px}
+.pg-rc .pg-rc-list button{background:none;border:0;text-align:left;padding:13px 20px;font-size:.95rem;cursor:pointer;color:#1d241f}
+.pg-rc .pg-rc-list button:hover,.pg-rc .pg-rc-list button.on{background:#eef4f0}
+.pg-rc .pg-rc-list button.on{font-weight:700}
+.pg-rc .pg-rc-b{padding:6px 20px 4px;display:flex;flex-direction:column;gap:16px}
+.pg-rc .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pg-rc input[type=number]{width:64px!important;padding:8px!important;border:0!important;background:#f1f3f4!important;border-radius:6px!important;font-size:.95rem}
+.pg-rc select,.pg-rc input[type=date]{padding:8px!important;border:0!important;background:#f1f3f4!important;border-radius:6px!important;font-size:.95rem;width:auto!important}
+.pg-rc .days{display:flex;gap:6px}
+.pg-rc .days button{width:32px;height:32px;border-radius:50%;border:0;background:#f1f3f4;color:#3c4043;font-size:.75rem;font-weight:700;cursor:pointer;padding:0}
+.pg-rc .days button.on{background:#1f7a45;color:#fff}
+.pg-rc .lbl{font-size:.88rem;color:#3c4043;font-weight:600}
+.pg-rc .ends label{display:flex;align-items:center;gap:10px;min-height:44px}
+.pg-rc .ends input[type=radio]{width:18px;height:18px;margin:0;accent-color:#1f7a45}
+.pg-rc .ends .dis{opacity:.45;pointer-events:none}
+.pg-rc .act{display:flex;justify-content:flex-end;gap:6px;padding:14px 16px 16px}
+.pg-rc .act button{background:none;border:0;padding:9px 16px;border-radius:18px;font-weight:700;cursor:pointer;color:#1f7a45;font-size:.92rem}
+.pg-rc .act button.ok{background:#1f7a45;color:#fff}
+.iv-l4 .pg-rc-sum{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:4px 0;color:#1f7a45;font-weight:600;cursor:pointer;text-align:left;font-size:.92rem}
+.iv-l4 .pg-rc-sum::after{content:"✎";font-size:.85rem;opacity:.7}
+</style>
+<script>
+/* Ponygest V25 — récurrence des rendez-vous façon Google Agenda */
+(function(){
+  const DOW=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"], DL=["D","L","M","M","J","V","S"], ORDER=[1,2,3,4,5,6,0];
+  const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  const NTH=["premier","deuxième","troisième","quatrième","dernier"];
+  const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const pd=s=>{ const [y,m,d]=String(s).slice(0,10).split("-").map(Number); return new Date(y,(m||1)-1,d||1,12); };
+  const today=()=>iso(new Date());
+  const rules=()=>{ state.config=state.config||{}; state.config.recurRules=state.config.recurRules||{}; return state.config.recurRules; };
+  const rk=(hid,key)=>hid+"|"+key;
+  function keyOfProv(p){ const hv=state.healthVisits||{}; for(const hid in hv){ const g=hv[hid]; if(!g||typeof g!=="object") continue; for(const k in g){ if(g[k]===p) return rk(hid,k); } } return null; }
+  function nthOf(d){ const n=Math.ceil(d.getDate()/7); const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate()-d.getDate()<7; return {n:n>4?-1:n, last}; }
+  function nthDate(y,m,dow,n){ if(n===-1){ const d=new Date(y,m+1,0,12); while(d.getDay()!==dow) d.setDate(d.getDate()-1); return d; } const d=new Date(y,m,1,12); while(d.getDay()!==dow) d.setDate(d.getDate()+1); d.setDate(d.getDate()+7*(n-1)); return d.getMonth()===m?d:null; }
+  /* Génère les occurrences (ISO) à partir du début de la règle */
+  function* occ(r){
+    const s=pd(r.start), n=Math.max(1,r.n|0); let cnt=0, guard=0;
+    const ok=d=>{ if(r.end&&r.end.type==="until"&&r.end.until&&iso(d)>r.end.until) return false; if(r.end&&r.end.type==="count"&&cnt>=Math.max(1,r.end.count|0)) return false; return true; };
+    if(r.freq==="day"){ for(let d=new Date(s);guard++<5000;d.setDate(d.getDate()+n)){ if(!ok(d)) return; cnt++; yield iso(d); } }
+    else if(r.freq==="week"){ const days=(r.byDay&&r.byDay.length?r.byDay:[s.getDay()]).slice().sort((a,b)=>((a+6)%7)-((b+6)%7));
+      const w0=new Date(s); w0.setDate(w0.getDate()-((w0.getDay()+6)%7));
+      for(let w=new Date(w0);guard++<3000;w.setDate(w.getDate()+7*n)){ for(const dw of days){ const d=new Date(w); d.setDate(d.getDate()+((dw+6)%7)); if(iso(d)<r.start) continue; if(!ok(d)) return; cnt++; yield iso(d); } } }
+    else if(r.freq==="month"){ for(let k=0;guard++<1200;k+=n){ const y=s.getFullYear(), m=s.getMonth()+k, Y=y+Math.floor(m/12), M=((m%12)+12)%12; let d;
+        if(r.monthMode==="nth") d=nthDate(Y,M,s.getDay(),r.nth||nthOf(s).n); else { d=new Date(Y,M,s.getDate(),12); if(d.getMonth()!==M) d=null; }
+        if(!d||iso(d)<r.start) continue; if(!ok(d)) return; cnt++; yield iso(d); } }
+    else { for(let k=0;guard++<300;k+=n){ const d=new Date(s.getFullYear()+k,s.getMonth(),s.getDate(),12); if(d.getMonth()!==s.getMonth()) continue; if(!ok(d)) return; cnt++; yield iso(d); } }
+  }
+  function nextAfter(r,after){ for(const d of occ(r)){ if(d>after) return d; } return ""; }
+  function approxDays(r){ const n=Math.max(1,r.n|0); if(r.freq==="day") return n; if(r.freq==="week") return Math.max(1,Math.round(7*n/Math.max(1,(r.byDay||[1]).length))); if(r.freq==="month") return 30*n; return 365*n; }
+  function label(r){ if(!r) return "Ne se répète pas"; const s=pd(r.start), n=Math.max(1,r.n|0); let t;
+    if(r.freq==="day") t=n===1?"Tous les jours":"Tous les "+n+" jours";
+    else if(r.freq==="week"){ const days=(r.byDay&&r.byDay.length?r.byDay:[s.getDay()]); const wk=[1,2,3,4,5].every(x=>days.includes(x))&&days.length===5;
+      if(n===1&&wk) t="Tous les jours ouvrables (du lundi au vendredi)"; else t=(n===1?"Toutes les semaines":"Toutes les "+n+" semaines")+" le "+ORDER.filter(x=>days.includes(x)).map(x=>DOW[x]).join(", ").replace(/, ([^,]*)$/," et $1"); }
+    else if(r.freq==="month"){ const nn=r.nth||nthOf(s).n; t=(n===1?"Tous les mois":"Tous les "+n+" mois")+" le "+(r.monthMode==="nth"?(NTH[nn===-1?4:nn-1])+" "+DOW[s.getDay()]:s.getDate()); }
+    else t=(n===1?"Tous les ans":"Tous les "+n+" ans")+" le "+s.getDate()+" "+MOIS[s.getMonth()];
+    if(r.end&&r.end.type==="until"&&r.end.until) t+=", jusqu’au "+(typeof formatDateFR==="function"?formatDateFR(r.end.until):r.end.until);
+    if(r.end&&r.end.type==="count") t+=", "+r.end.count+" fois";
+    return t; }
+  window.pgRecurLabel=(hid,key)=>{ const r=rules()[rk(hid,key)]; return r?label(r):null; };
+
+  /* Calcul de la prochaine échéance selon la règle */
+  const _gpn=getPractitionerNextVisitInfo;
+  getPractitionerNextVisitInfo=function(p){ const base=_gpn(p); const k=p&&keyOfProv(p), r=k&&rules()[k];
+    if(!r||!(p.intervalWeeks>0)) return base;
+    const last=base.lastVisit&&base.lastVisit.date; const nd=nextAfter(r,last||iso(new Date(pd(r.start).getTime()-864e5)));
+    if(!nd) return {lastVisit:base.lastVisit,nextDate:"",daysLeft:Infinity,intervalWeeks:p.intervalWeeks};
+    return {lastVisit:base.lastVisit,nextDate:nd,daysLeft:signedDaysFromToday(nd),intervalWeeks:p.intervalWeeks}; };
+  const fixMeta=list=>{ (list||[]).forEach(x=>{ const hid=x.horseId||"shared"; const l=window.pgRecurLabel(hid,x.practitionerKey); if(l&&x.metaMessage) x.metaMessage=x.metaMessage.replace(/\(toutes les \d+ sem\.\)/,"("+l.charAt(0).toLowerCase()+l.slice(1)+")"); }); return list; };
+  const _gur=getUpcomingPractitionerReminders; getUpcomingPractitionerReminders=function(){ return fixMeta(_gur.apply(this,arguments)); };
+  const _vs=window.pgVisitSub; if(_vs) window.pgVisitSub=(hid,prac)=>{ const k=keyOfProv(prac), r=k&&rules()[k]; if(!r||!(prac.intervalWeeks>0)) return _vs(hid,prac); const h=(state.horses||[]).find(x=>x.id===hid); return (h?hn(h)+" • ":"")+"Fréquence : "+label(r).toLowerCase()+"."; };
+
+  function apply(hid,key,r){ const p=pgProv(hid,key); if(!p) return;
+    if(!r){ delete rules()[rk(hid,key)]; if(p.intervalWeeks>0) state.config.lastIntervalWeeks_=p.intervalWeeks; updatePractitionerInterval(hid,key,0); return; }
+    rules()[rk(hid,key)]=r; updatePractitionerInterval(hid,key,Math.max(1,Math.round(approxDays(r)/7))); }
+
+  /* ---------- Fenêtres ---------- */
+  function close(ov){ ov.remove(); }
+  function refDate(hid,key){ const p=pgProv(hid,key)||{}; const v=[...(p.visits||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0]; return p.appointmentDate||(v&&v.date)||today(); }
+  function openPresets(hid,key){
+    const cur=rules()[rk(hid,key)]||null, start=(cur&&cur.start)||refDate(hid,key), s=pd(start), nt=nthOf(s);
+    const P=[["none","Ne se répète pas",null],
+      ["day","Tous les jours",{freq:"day",n:1}],
+      ["week","Toutes les semaines le "+DOW[s.getDay()],{freq:"week",n:1,byDay:[s.getDay()]}],
+      ["month","Tous les mois le "+(NTH[nt.n===-1?4:nt.n-1])+" "+DOW[s.getDay()],{freq:"month",n:1,monthMode:"nth",nth:nt.n}],
+      ["year","Tous les ans le "+s.getDate()+" "+MOIS[s.getMonth()],{freq:"year",n:1}],
+      ["wd","Tous les jours ouvrables (du lundi au vendredi)",{freq:"week",n:1,byDay:[1,2,3,4,5]}],
+      ["custom","Personnaliser…",null]];
+    const curL=cur?label(cur):"Ne se répète pas";
+    const ov=document.createElement("div"); ov.className="pg-rc-ov";
+    ov.innerHTML='<div class="pg-rc" role="dialog" aria-label="Récurrence"><h3>Récurrence</h3><div class="pg-rc-list">'
+      +P.map(([id,t])=>'<button type="button" data-id="'+id+'"'+(t===curL?' class="on"':'')+'>'+t+'</button>').join("")
+      +(cur&&!P.some(x=>x[1]===curL)?'<button type="button" data-id="keep" class="on">'+curL+'</button>':'')+'</div><div class="act"><button type="button" class="cancel">Annuler</button></div></div>';
+    ov.addEventListener("click",e=>{ if(e.target===ov){ close(ov); rerender(); } });
+    ov.querySelector(".cancel").onclick=()=>{ close(ov); rerender(); };
+    ov.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{ const id=b.dataset.id; close(ov);
+      if(id==="keep"){ rerender(); return; }
+      if(id==="custom"){ openCustom(hid,key,cur||{freq:"week",n:1,byDay:[s.getDay()],start}); return; }
+      const def=P.find(x=>x[0]===id)[2]; apply(hid,key,def?Object.assign({start,end:{type:"never"}},def):null); });
+    document.body.appendChild(ov);
+  }
+  function openCustom(hid,key,r0){
+    const r=JSON.parse(JSON.stringify(r0)); r.start=r.start||refDate(hid,key); r.end=r.end||{type:"never"}; r.byDay=r.byDay&&r.byDay.length?r.byDay:[pd(r.start).getDay()];
+    const s=pd(r.start), nt=nthOf(s), occDef=r.end.count||13, untilDef=r.end.until||iso(new Date(s.getFullYear(),s.getMonth()+3,s.getDate(),12));
+    const ov=document.createElement("div"); ov.className="pg-rc-ov";
+    ov.innerHTML='<div class="pg-rc" role="dialog" aria-label="Récurrence personnalisée"><h3>Récurrence personnalisée</h3><div class="pg-rc-b">'
+      +'<div class="row"><span class="lbl">Commence le</span><input type="date" class="st" value="'+r.start+'"></div>'
+      +'<div class="row"><span class="lbl">Répéter tous les</span><input type="number" class="n" min="1" max="999" value="'+(r.n||1)+'"><select class="f"><option value="day">jour</option><option value="week">semaine</option><option value="month">mois</option><option value="year">an</option></select></div>'
+      +'<div class="wk"><div class="lbl" style="margin-bottom:8px">Répéter le</div><div class="days">'+ORDER.map(x=>'<button type="button" data-d="'+x+'" title="'+DOW[x]+'">'+DL[x]+'</button>').join("")+'</div></div>'
+      +'<div class="mo row"><select class="mm"><option value="date">Tous les mois le '+s.getDate()+'</option><option value="nth">Tous les mois le '+(NTH[nt.n===-1?4:nt.n-1])+' '+DOW[s.getDay()]+'</option>'+(nt.last&&nt.n!==-1?'<option value="last">Tous les mois le dernier '+DOW[s.getDay()]+'</option>':'')+'</select></div>'
+      +'<div class="ends"><div class="lbl">Se termine</div>'
+      +'<label><input type="radio" name="pg-end" value="never"> Jamais</label>'
+      +'<label><input type="radio" name="pg-end" value="until"> Le <input type="date" class="eu" value="'+untilDef+'"></label>'
+      +'<label><input type="radio" name="pg-end" value="count"> Après <input type="number" class="ec" min="1" max="999" value="'+occDef+'"> occurrences</label></div>'
+      +'</div><div class="act"><button type="button" class="cancel">Annuler</button><button type="button" class="ok">OK</button></div></div>';
+    const $=c=>ov.querySelector(c);
+    $(".f").value=r.freq||"week"; $(".mm").value=r.monthMode==="nth"?(r.nth===-1&&nt.last&&nt.n!==-1?"last":"nth"):"date";
+    ov.querySelector('input[name=pg-end][value="'+(r.end.type||"never")+'"]').checked=true;
+    const sync=()=>{ const f=$(".f").value; $(".wk").style.display=f==="week"?"":"none"; $(".mo").style.display=f==="month"?"":"none";
+      ov.querySelectorAll(".days button").forEach(b=>b.classList.toggle("on",r.byDay.includes(+b.dataset.d)));
+      const et=ov.querySelector('input[name=pg-end]:checked').value; $(".eu").closest("label").querySelector(".eu").classList.toggle("dis",et!=="until"); $(".ec").classList.toggle("dis",et!=="count"); };
+    $(".f").onchange=sync; ov.querySelectorAll('input[name=pg-end]').forEach(x=>x.onchange=sync);
+    ov.querySelectorAll(".days button").forEach(b=>b.onclick=()=>{ const d=+b.dataset.d; if(r.byDay.includes(d)){ if(r.byDay.length>1) r.byDay=r.byDay.filter(x=>x!==d); } else r.byDay.push(d); sync(); });
+    $(".st").onchange=()=>{ if($(".st").value){ close(ov); r.start=$(".st").value; r.byDay=[pd(r.start).getDay()]; openCustom(hid,key,collect()); } };
+    function collect(){ const f=$(".f").value, mm=$(".mm").value; const o={start:$(".st").value||r.start,freq:f,n:Math.max(1,parseInt($(".n").value,10)||1)};
+      if(f==="week") o.byDay=r.byDay.slice(); if(f==="month"){ o.monthMode=mm==="date"?"date":"nth"; if(o.monthMode==="nth") o.nth=mm==="last"?-1:nt.n; }
+      const et=ov.querySelector('input[name=pg-end]:checked').value; o.end={type:et}; if(et==="until") o.end.until=$(".eu").value; if(et==="count") o.end.count=Math.max(1,parseInt($(".ec").value,10)||1); return o; }
+    $(".cancel").onclick=()=>{ close(ov); rerender(); };
+    ov.addEventListener("click",e=>{ if(e.target===ov){ close(ov); rerender(); } });
+    $(".ok").onclick=()=>{ const o=collect(); close(ov); apply(hid,key,o); };
+    sync(); document.body.appendChild(ov);
+  }
+  function rerender(){ try{ renderHealthVisits(); }catch(e){} try{ if(window.wxApi&&wxApi.run) wxApi.run(); }catch(e){} }
+
+  /* Case « Récurrent » : ouvre la fenêtre au lieu d'imposer 10 semaines */
+  const _set=window.pgSetRecurring;
+  window.pgSetRecurring=function(hid,key,on){ if(on) openPresets(hid,key); else apply(hid,key,null); };
+  window.pgOpenRecur=openPresets;
+
+  /* Ligne de fréquence : résumé cliquable à la place de « Tous les N semaines » */
+  function pass(){
+    document.querySelectorAll(".iv-l4").forEach(l=>{
+      const cb=l.querySelector(".iv-rec input[type=checkbox]"); if(!cb) return; const m=(cb.getAttribute("onchange")||"").match(/pgSetRecurring\('([^']*)','([^']*)'/); if(!m) return;
+      const hid=m[1], key=m[2], p=pgProv(hid,key); if(!p) return;
+      let r=rules()[rk(hid,key)];
+      if(p.intervalWeeks>0&&!r){ r={freq:"week",n:p.intervalWeeks,byDay:[pd(refDate(hid,key)).getDay()],start:refDate(hid,key),end:{type:"never"}}; rules()[rk(hid,key)]=r; }
+      const sig=p.intervalWeeks>0?JSON.stringify(r):"off"; if(l.dataset.rc===sig) return; l.dataset.rc=sig;
+      const fr=l.querySelector(".iv-freq"); if(fr) fr.remove(); const old=l.querySelector(".pg-rc-sum"); if(old) old.remove();
+      if(p.intervalWeeks>0){ const b=document.createElement("button"); b.type="button"; b.className="pg-rc-sum"; b.textContent=label(r); b.title="Modifier la récurrence"; b.onclick=()=>openPresets(hid,key); l.appendChild(b); }
+    });
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,80); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
 </body>
 </html>
