@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V17 — Gestion Chevaux</title>
+  <title>PONY GEST V18 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V17</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V18</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10131,6 +10131,18 @@ main{padding-left:0!important;padding-right:0!important}
 #info-alert-settings .cfg-group>:not(h4){margin-left:10px!important;margin-right:10px!important}
 #info-alert-settings .cfg-group>:not(h4):last-child{margin-bottom:8px!important}
 #info-alert-settings .cfg-group>:not(h4):nth-child(2){margin-top:8px!important}
+</style>
+
+<style id="pg-v18-compact">
+/* Ponygest V18 — titres sur fond blanc, sous-sections collées avec léger retrait */
+main:not(#z1):not(#z2) :is(#tab-horses,.tab-panel) details>summary{background:#fff!important}
+main:not(#z1):not(#z2) :is(#tab-horses,.tab-panel) details>:not(summary):has(details){padding:0 0 0 12px!important}
+main:not(#z1):not(#z2) :is(#tab-horses,.tab-panel) details>:not(summary):has(details) :has(details):not(details){margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;gap:0!important}
+main:not(#z1):not(#z2) :is(#tab-horses,.tab-panel) details details{margin:0!important;border-top:0!important;border-bottom:1px solid rgb(226,221,211)!important}
+main:not(#z1):not(#z2) :is(#tab-horses,.tab-panel) details>:not(summary):has(details)>:not(details):not(:has(details)):first-child{margin-top:6px!important}
+main:not(#z1):not(#z2) :is(#tab-horses,.tab-panel) details details[open]>summary{border-bottom:1px solid rgb(226,221,211)}
+main:not(#z1):not(#z2) :is(#tab-horses,.tab-panel) details[open]>summary{border-bottom:1px solid rgb(216,201,168)}
+main:not(#z1):not(#z2) #info-alert-settings .cfg-group>h4{background:#fff!important}
 </style>
 </body>
 </html>
