@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V1 — Gestion Chevaux</title>
+  <title>PONY GEST V2 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1513,6 +1513,16 @@ header{padding:8px 10px!important}
 .iv-l3 input[type=date]{width:auto;min-width:130px}
 .iv-namerow{display:flex;align-items:center;gap:6px}.iv-pencil,.iv-trash{border:0;background:none;cursor:pointer;font-size:1rem;padding:2px 4px}
 .iv-photo{display:block;flex:none}
+.iv-freq{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.iv-rec{display:inline-flex;align-items:center;gap:6px;cursor:pointer}.iv-rec input{width:18px;height:18px;margin:0}
+.care-l1{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.care-l2{margin:4px 0}.care-l3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.care-date{border:0;background:none;padding:0;font:inherit;font-weight:800;color:var(--primary);cursor:pointer;text-decoration:underline dotted}
+.care-hidden{display:none!important}
+.pg-hide{display:none!important}
+.pg-ref1{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:6px;white-space:nowrap}
+.pg-avgline{display:flex;flex-direction:column;gap:2px;width:100%;background:var(--surface-soft);border:1px solid var(--border);border-radius:10px;padding:6px 8px;font-size:.82rem;margin:6px 0}
+.pg-cons{border:1px solid var(--border);border-radius:10px;padding:6px 8px;margin:6px 0;background:var(--surface)}.pg-cons>summary{font-weight:700;cursor:pointer}.pg-cons ul{margin:4px 0 0 18px;padding:0}
+.pg-aimenu{display:flex;flex-direction:column;gap:6px;margin:6px 0}
 </style>
 <style id="v8-css">
 /* ===== Lot 2 · v8 ===== */
@@ -1603,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V1</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V2</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -6975,6 +6985,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       /* ---------- Contacts d'un intervenant ---------- */
       const contactsFor=(hid,p)=>((state.practitionerContacts&&state.practitionerContacts[hid])||[]).filter(c=>fw(c.type)===fw(p.label)).sort((a,b)=>byName(a.name,b.name));
       const keyOf=c=>normT((c.name||"")+"|"+(c.phone||"")+"|"+(c.type||""));
+      window.pgSetRecurring=function(hid,key,on){ const p=pgProv(hid,key); if(!p) return; if(on){ updatePractitionerInterval(hid,key,p.lastIntervalWeeks||10); } else { if(p.intervalWeeks>0) p.lastIntervalWeeks=p.intervalWeeks; updatePractitionerInterval(hid,key,0); } };
       window.pgFmtPhone=function(v){ let d=String(v||"").replace(/[^\d+]/g,""); if(d.startsWith("+33")) d="0"+d.slice(3); else if(d.startsWith("0033")) d="0"+d.slice(4); d=d.replace(/\D/g,""); return d.length===10?d.replace(/(\d{2})(?=\d)/g,"$1-"):String(v||""); };
       function contactCard(hid,c){
         const id=escapeAttr(c.id), full=[c.firstName,c.name].filter(Boolean).join(" ")||"Intervenant", ph=pgFmtPhone(c.phone);
@@ -7021,7 +7032,8 @@ const SUPABASE_TABLE = "equicare_user_data";
           +'<div class="iv-l3"><span>📅</span><input type="date" value="'+escapeHtml(p.appointmentDate||"")+'" onchange="updatePractitionerAppointment(\''+H+'\',\''+K+'\',this.value)" aria-label="Prochain rendez-vous">'
           +((rem||p.appointmentDate)?pgGcalLink("Rendez-vous "+p.label+" ("+hname+")",p.appointmentDate||info.nextDate||"","Rendez-vous – PONY GEST"):"")
           +'<span class="muted">Estimé : <strong>'+(info.nextDate?formatDateFR(info.nextDate):"—")+'</strong></span></div>'
-          +'<div class="iv-l4"><span>🔁</span><span>Tous les</span><input type="number" min="1" max="104" step="1" placeholder="—" style="width:64px" value="'+weeks+'" onchange="updatePractitionerInterval(\''+H+'\',\''+K+'\',this.value)"><span>semaines</span>'+(days?'<span class="muted">(≈ '+days+' jours)</span>':'')+'</div>';
+          +'<div class="iv-l4"><label class="iv-rec"><input type="checkbox"'+(has?' checked':'')+' onchange="pgSetRecurring(\''+H+'\',\''+K+'\',this.checked)"><span>🔁</span><strong>'+(has?'Récurrent':'Non récurrent')+'</strong></label>'
+          +(has?'<span class="iv-freq"><span>Tous les</span><input type="number" min="1" max="104" step="1" style="width:64px" value="'+weeks+'" onchange="updatePractitionerInterval(\''+H+'\',\''+K+'\',this.value)"><span>semaines</span><span class="muted">(≈ '+days+' jours)</span></span>':'')+'</div>';
         return box;
       }
       function histNode(hid,key,p){ const box=document.createElement("div"); const visits=[...(p.visits||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||"")); box.innerHTML=visits.map(v=>visitHtml(hid,key,v)).join("")||'<div class="muted">Aucune venue enregistrée pour le moment.</div>'; return box; }
@@ -7950,7 +7962,7 @@ const SUPABASE_TABLE = "equicare_user_data";
   }
   reg(function ivAdd(){
     qa('#horse-profile-content details[data-sec^="carnet-iv-"]').forEach(det=>{
-      if(det.dataset.wx2iv) return;
+      if(q(".wx2-ivact",det)) return;
       const coord=q('details[data-sec^="iv-coord-"]',det), btns=q(".wx-ivbtns",det); if(!coord||!btns) return;
       const bi=Array.from(btns.querySelectorAll("button")).find(b=>/Ajouter un intervenant/.test(b.textContent)); if(!bi) return;
       const body=q(":scope > .pg-sec-body",coord); if(!body) return; det.dataset.wx2iv="1";
@@ -9280,6 +9292,98 @@ addWeightRecord=async function(){
 let tm=null;
 const run=()=>{ safe("3/15",cleanInfoIcons); safe("6/15",sireIcon); safe("10/15",paramsPass); safe("11/15",suiviPass); };
 new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(run,140); }).observe(document.body,{childList:true,subtree:true}); run();
+})();
+</script>
+<script>
+/* ===== PONY GEST V2 — Point 9 : Vaccins et Vermifuges sur 3 lignes ===== */
+(function(){
+  function care3(){
+    const qa=(s,r)=>Array.from((r||document).querySelectorAll(s));
+    qa('#horse-profile-content [id^="care-card-"]').forEach(card=>{
+      if(card.querySelector(':scope > .care-l1')) return;
+      const top=card.querySelector(':scope > .item-top'), line=card.querySelector(':scope > .wx-vline'); if(!top||!line) return;
+      const edit=card.querySelector(':scope > .wx-vedit'), freq=card.querySelector(':scope > label.wx-freq'), hist=card.querySelector(':scope > .wx-vhist');
+      const nameWrap=top.firstElementChild, badge=top.querySelector('.badge'), pencil=line.querySelector('.wx-pencil');
+      const l1=document.createElement('div'); l1.className='care-l1'; if(nameWrap) l1.appendChild(nameWrap); if(pencil) l1.appendChild(pencil);
+      const l2=document.createElement('div'); l2.className='care-l2'; if(badge) l2.appendChild(badge);
+      card.insertBefore(l1,top); card.insertBefore(l2,top); top.remove();
+      line.classList.add('care-l3');
+      const st=line.querySelector('strong');
+      if(st&&hist){ const b=document.createElement('button'); b.type='button'; b.className='care-date'; b.title='Voir et modifier l’historique des administrations'; b.textContent=st.textContent; st.replaceWith(b);
+        hist.classList.add('care-hidden'); const body=hist.querySelector('.wx-body'); if(body) body.classList.remove('hidden');
+        b.addEventListener('click',e=>{ e.preventDefault(); hist.classList.toggle('care-hidden'); }); }
+      if(freq&&edit) edit.appendChild(freq);
+    });
+  }
+  function hook(){ if(window.wxApi&&wxApi.reg){ wxApi.reg(care3); if(wxApi.run) wxApi.run(); } else setTimeout(hook,300); }
+  hook();
+})();
+</script>
+<script>
+/* ===== PONY GEST V2 — Points 10 et 11 : fiche Aliment compacte, miniature unique, IA nutritionnelle ===== */
+(function(){
+  const E=s=>escapeHtml(String(s==null?"":s));
+  const eur=v=>(Math.round(v*100)/100).toFixed(2).replace(".",",")+" €";
+  const hide=el=>{ if(el) el.classList.add("pg-hide"); };
+  function fixFood(){
+    document.querySelectorAll('[id^="food-card-"]').forEach(card=>{
+      const f=(state.foods||[]).find(x=>"food-card-"+x.id===card.id); if(!f) return;
+      /* Point 10 : conso de référence sur une ligne */
+      const ref=card.querySelector(":scope > .ref-row");
+      if(ref){ const sp=ref.querySelector(":scope > span"); if(sp&&sp.textContent.trim()!=="⚖️ Conso") sp.textContent="⚖️ Conso"; ref.classList.add("pg-ref1"); }
+      /* Point 10 : plus de distinction sac ouvert / fermé */
+      let avg=null,tot=null;
+      card.querySelectorAll(":scope > .stats-grid > .stat-mini").forEach(st=>{ const k=st.querySelector(".k"), kt=k?k.textContent:"", btn=k&&k.querySelector("button");
+        if(/ouvert|ferm/i.test(kt)) hide(st);
+        else if(/Total achet/i.test(kt)) tot=st;
+        else if(/Moyenne/i.test(kt)||(btn&&/moyenne/i.test(btn.getAttribute("aria-label")||""))) avg=st; });
+      card.querySelectorAll(".bag-banner").forEach(hide);
+      /* Point 10 : moyenne réelle + total acheté (avec €) sur une seule ligne pleine largeur */
+      if(avg&&tot){
+        const sum=(f.purchases||[]).reduce((x,p)=>x+Number(p.totalPrice||0),0);
+        const av=((avg.querySelector(".v")||{}).textContent||"—").trim(), tv=((tot.querySelector(".v")||{}).textContent||"—").trim();
+        let line=card.querySelector(":scope > .pg-avgline"); if(!line){ line=document.createElement("div"); line.className="pg-avgline"; tot.parentElement.insertAdjacentElement("afterend",line); }
+        line.innerHTML='<span>📊 Moy. réelle : <b>'+E(av)+'</b></span><span>🧾 Total acheté : <b>'+E(tv)+'</b>'+(sum>0?' · <b>'+eur(sum)+'</b>':'')+'</span>';
+        hide(avg); hide(tot);
+      }
+      /* Point 10 : consommateurs dépliables, alimentés par les rations (sans cases à cocher) */
+      const cb=card.querySelector(":scope > .consumers-box");
+      if(cb){ hide(cb);
+        const names=(state.horses||[]).filter(h=>{ const p=(state.horseProfiles||{})[h.id]||{}; return (Array.isArray(p.ration)?p.ration:[]).some(l=>l.foodId===f.id&&Number(l.qty)>0); }).map(h=>hn(h));
+        let d=card.querySelector(":scope > .pg-cons"); if(!d){ d=document.createElement("details"); d.className="pg-cons"; cb.insertAdjacentElement("beforebegin",d); }
+        const open=d.open; d.innerHTML='<summary>🐴 Chevaux consommateurs ('+names.length+')</summary>'+(names.length?'<ul>'+names.map(n=>'<li>'+E(n)+'</li>').join("")+'</ul>':'<div class="muted">Aucune ration enregistrée avec cet aliment (section « Ration » de la fiche cheval).</div>'); d.open=open;
+      }
+      /* Point 11 : miniature unique cliquable + Information nutritionnelle + bouton IA */
+      const dz=card.querySelector(":scope > .docs-zone");
+      if(dz){
+        const thumbs=dz.querySelector(".docs-thumbs"), act=dz.querySelector(".docs-actions");
+        if(thumbs){ const ts=[...thumbs.querySelectorAll(".doc-thumb")];
+          ts.forEach((t,i)=>{ if(i>0) hide(t); else if(!t.dataset.pgdoc){ t.dataset.pgdoc="1"; t.addEventListener("click",ev=>{ ev.stopPropagation(); try{ pgOpenFoodDoc(f.id,0); }catch(e){} }); } });
+          if(!ts.length&&!thumbs.querySelector(".pg-docicon")){ thumbs.innerHTML=""; const ic=document.createElement("button"); ic.type="button"; ic.className="doc-thumb pg-docicon"; ic.setAttribute("aria-label","Ajouter un document"); ic.innerHTML='<span class="doc-ico">📄</span>'; ic.onclick=()=>{ const inp=act&&act.querySelector("input[type=file]"); if(inp) inp.click(); }; thumbs.appendChild(ic); } }
+        if(act){ [...act.children].forEach(c=>{ if(!c.classList.contains("wx3-nutbtn")&&!c.classList.contains("pg-ai")) hide(c); });
+          if(!act.querySelector(".pg-ai")){ const ai=document.createElement("button"); ai.type="button"; ai.className="btn btn-outline btn-sm pg-ai"; ai.textContent="✨ IA"; ai.setAttribute("aria-label","Remplir les informations nutritionnelles avec l’IA"); act.appendChild(ai); ai.addEventListener("click",()=>aiMenu(card,f,act)); } }
+        if(card.firstElementChild!==dz) card.insertBefore(dz,card.firstElementChild);
+      }
+    });
+  }
+  function aiMenu(card,f,act){
+    let m=card.querySelector(".pg-aimenu"); if(m){ m.remove(); return; }
+    m=document.createElement("div"); m.className="pg-aimenu";
+    m.innerHTML='<button type="button" class="btn btn-secondary btn-sm" data-o="1">📄 Extraire depuis le document joint</button><button type="button" class="btn btn-secondary btn-sm" data-o="2">🌐 Rechercher les valeurs moyennes sur internet</button><div class="muted pg-aimsg"></div>';
+    act.insertAdjacentElement("afterend",m); const msg=m.querySelector(".pg-aimsg");
+    m.querySelector('[data-o="1"]').onclick=()=>{
+      if(!(f.productDocs||[]).length){ msg.textContent="Aucun document joint : ajoute d’abord une photo ou un PDF de l’étiquette."; return; }
+      const ex=[...card.querySelectorAll("button")].find(b=>/Extraire les informations/i.test(b.getAttribute("aria-label")||b.title||""));
+      if(ex){ ex.click(); msg.textContent="Extraction lancée depuis le document joint."; } else msg.textContent="Extraction indisponible pour le moment (service IA non connecté).";
+    };
+    m.querySelector('[data-o="2"]').onclick=async()=>{
+      if(typeof EQUICARE_AI_ENDPOINT==="undefined"||!EQUICARE_AI_ENDPOINT){ msg.textContent="Le service IA n’est pas encore connecté : la recherche de valeurs moyennes sur internet est indisponible pour le moment."; return; }
+      msg.textContent="Recherche en cours…";
+      try{ const r=await fetch(EQUICARE_AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task:"food_nutrition_lookup",name:f.name,unit:f.unit})}); const j=r.ok?await r.json():null; msg.textContent=j?(j.summary||j.text||"Valeurs reçues : saisis-les dans « Informations nutritionnelles »."):"Recherche impossible pour le moment."; }catch(e){ msg.textContent="Recherche impossible pour le moment."; }
+    };
+  }
+  function hook(){ if(window.wxApi&&wxApi.reg){ wxApi.reg(fixFood); if(wxApi.run) wxApi.run(); } else setTimeout(hook,300); }
+  hook();
 })();
 </script>
 </body>
