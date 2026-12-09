@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V105 — Gestion Chevaux</title>
+  <title>PONY GEST V106 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V105</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V106</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10213,6 +10213,11 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:
 .pg-rc .pg-rc-list{display:flex;flex-direction:column;padding:4px 0 8px}
 .pg-rc .pg-rc-list button{background:none;border:0;text-align:left;padding:13px 20px;font-size:.95rem;cursor:pointer;color:#1d241f}
 .pg-rc .pg-rc-list button:hover,.pg-rc .pg-rc-list button.on{background:#eef4f0}
+.pg-rc .pg-rc-list .pg-rcx{display:flex;align-items:center;gap:6px;padding:9px 20px;font-size:.95rem;color:#1d241f;cursor:pointer}
+.pg-rc .pg-rc-list .pg-rcx.on,.pg-rc .pg-rc-list .pg-rcx:hover{background:#eef4f0}
+.pg-rc .pg-rc-list .pg-rcx>span{white-space:nowrap}
+.pg-rc .pg-rc-list .pg-rcx input{width:48px!important;min-width:0!important;flex:none!important;padding:5px 4px!important;border:1px solid #cfd8d2!important;border-radius:8px!important;background:#fff!important;font:inherit;text-align:center}
+.pg-rc .pg-rc-list .pg-rcx .go{margin-left:auto;background:#1f7a45!important;color:#fff!important;border-radius:8px!important;padding:6px 12px!important;font-weight:700}
 .pg-rc .pg-rc-list button.on{font-weight:700}
 .pg-rc .pg-rc-b{padding:6px 20px 4px;display:flex;flex-direction:column;gap:16px}
 .pg-rc .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -10309,7 +10314,16 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:
     const ov=document.createElement("div"); ov.className="pg-rc-ov";
     ov.innerHTML='<div class="pg-rc" role="dialog" aria-label="Récurrence"><h3>Récurrence</h3><div class="pg-rc-list">'
       +P.map(([id,t])=>'<button type="button" data-id="'+id+'"'+(t===curL?' class="on"':'')+'>'+t+'</button>').join("")
-      +(cur&&!P.some(x=>x[1]===curL)?'<button type="button" data-id="keep" class="on">'+curL+'</button>':'')+'</div><div class="act"><button type="button" class="cancel">Annuler</button></div></div>';
+      +(cur&&!P.some(x=>x[1]===curL)&&!(cur.freq==="week"&&cur.n>1)?'<button type="button" data-id="keep" class="on">'+curL+'</button>':'')+'</div><div class="act"><button type="button" class="cancel">Annuler</button></div></div>';
+    /* V106 : « Se répète toutes les X semaines » (X paramétrable) */
+    { const isX=!!(cur&&cur.freq==="week"&&cur.n>1), x0=isX?cur.n:(Math.max(2,Number((pgProv(hid,key)||{}).intervalWeeks)||Number(state.config&&state.config.lastIntervalWeeks_)||4));
+      const row=document.createElement("div"); row.className="pg-rcx"+(isX?" on":""); row.innerHTML='<span>Se répète toutes les</span><input type="number" min="1" max="999" inputmode="numeric" value="'+x0+'"><span>semaines</span><button type="button" class="go">OK</button>';
+      const list=ov.querySelector(".pg-rc-list"), cu=list.querySelector('[data-id="custom"]'); list.insertBefore(row,cu);
+      const inp=row.querySelector("input"); const go=()=>{ const n=Math.max(1,Math.min(999,parseInt(inp.value,10)||1)); close(ov); apply(hid,key,{start,end:{type:"never"},freq:"week",n,byDay:[s.getDay()]}); };
+      row.querySelector(".go").onclick=e=>{ e.stopPropagation(); go(); };
+      inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); go(); } });
+      inp.addEventListener("click",e=>e.stopPropagation());
+      row.addEventListener("click",()=>{ inp.focus(); inp.select(); }); }
     ov.addEventListener("click",e=>{ if(e.target===ov){ close(ov); rerender(); } });
     ov.querySelector(".cancel").onclick=()=>{ close(ov); rerender(); };
     ov.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{ const id=b.dataset.id; close(ov);
@@ -12134,6 +12148,28 @@ details[data-sec^="carnet-iv-"].pg-ivc-on details[data-sec^="iv-coord-"]>.pg-sec
     if(ON[key]){ const cd=det.querySelector('details[data-sec^="iv-coord-"]'); if(cd) setTimeout(()=>{ const r=cd.getBoundingClientRect(); if(r.bottom>innerHeight-70) cd.scrollIntoView({block:"nearest",behavior:"smooth"}); },60); } },true);
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,100); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<style>
+/* Ponygest V106 : icônes et boutons des titres alignés tout à droite */
+main:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12) summary>.pg-push{margin-left:auto!important}
+main:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12) summary>.pg-push~.pg-badges{margin-left:4px!important}
+main:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12) summary:has(>.pg-push)::after{margin-left:8px!important}
+main:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12) summary:has(>.pg-push)::before{margin-left:8px!important}
+</style>
+<script>
+/* Ponygest V106 */
+(function(){
+  function pass(){ document.querySelectorAll("summary").forEach(sm=>{ if(!sm.offsetParent) return;
+    const nodes=[...sm.childNodes]; let last=-1; nodes.forEach((n,i)=>{ if((n.nodeType===3&&n.nodeValue.trim())||(n.nodeType===1&&n.classList.contains("pg-ivname"))) last=i; });
+    if(last<0) return; let push=null;
+    for(let i=last+1;i<nodes.length;i++){ const n=nodes[i]; if(n.nodeType!==1) continue; const cs=getComputedStyle(n); if(cs.display==="none"||cs.position==="absolute"||cs.position==="fixed") continue; push=n; break; }
+    sm.querySelectorAll(":scope > .pg-push").forEach(x=>{ if(x!==push){ x.classList.remove("pg-push"); x.style.removeProperty("margin-left"); } });
+    if(push){ push.classList.add("pg-push"); if(push.style.getPropertyValue("margin-left")!=="auto") push.style.setProperty("margin-left","auto","important"); } }); }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,120); }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["open"]});
+  document.addEventListener("toggle",()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,30); },true);
   pass();
 })();
 </script>
