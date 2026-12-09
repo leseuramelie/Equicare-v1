@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V41 — Gestion Chevaux</title>
+  <title>PONY GEST V42 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V41</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V42</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10722,6 +10722,39 @@ details[data-sec^="carnet-iv-"]>summary .stock-dot.pg-ivdot{margin-right:8px;fon
     box.querySelector("button").onclick=()=>done(true); inp.addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); done(true); } if(ev.key==="Escape") done(false); });
   },true);
   document.addEventListener("mouseover",e=>{ const pen=e.target.closest&&e.target.closest('#horse-profile-content .item-card[id^="care-card-"] .care-l1 .wx-pencil'); if(pen&&!pen.dataset.pgT){ pen.dataset.pgT="1"; pen.title="Modifier l’intitulé"; pen.setAttribute("aria-label","Modifier l’intitulé"); } },true);
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,80); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+
+<style id="pg-v42-caredot">
+#horse-profile-content .item-card[id^="care-card-"] .wx-pencil,#horse-profile-content .item-card[id^="care-card-"] .pg-dwpen{border:0!important;background:none!important;box-shadow:none!important;color:#111!important;width:auto!important;min-width:0!important;height:auto!important;min-height:0!important;padding:2px 4px!important;font-size:1.05rem!important}
+#horse-profile-content .item-card[id^="care-card-"] .care-l2,#horse-profile-content .item-card[id^="care-card-"] .item-top>.badge{display:none!important}
+#horse-profile-content .item-card[id^="care-card-"] .item-name{display:flex;align-items:center;min-width:0}
+#horse-profile-content .item-card[id^="care-card-"] .item-name .pg-caredot{margin-right:8px;font-size:.74rem;flex:none}
+#horse-profile-content .item-card[id^="care-card-"] .item-name .pg-cname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<script>
+/* Ponygest V42 — vaccins / vermifuges : pastille de jours (date estimée = dernier + fréquence) devant le nom ; crayon noir simple */
+(function(){
+  const cats=["vaccines","dewormings"];
+  function entry(id){ for(const c of cats){ for(const arr of Object.values(state[c]||{})){ if(Array.isArray(arr)){ const x=arr.find(y=>y.id===id); if(x) return [c,x]; } } } return [null,null]; }
+  const td=()=>{ const d=new Date(); return new Date(d.getFullYear(),d.getMonth(),d.getDate(),12); };
+  function pass(){
+    const C=state.config||{}, red=Number(C.redAlertDays??5);
+    document.querySelectorAll('#horse-profile-content .item-card[id^="care-card-"]').forEach(card=>{
+      const [cat,e]=entry(card.id.replace("care-card-","")); const nm=card.querySelector(".item-name"); if(!e||!nm) return;
+      const yel=Number(cat==="vaccines"?(C.vaccineAlertDays??30):(C.dewormAlertDays??30));
+      let n=null; if(e.lastDate&&Number(e.intervalDays)>0){ const d=new Date(String(e.lastDate).slice(0,10)+"T12:00:00"); d.setDate(d.getDate()+Number(e.intervalDays)); n=Math.round((d-td())/864e5); }
+      const cls=n===null?"dot-none":n<red?"dot-danger":n<=yel?"dot-warn":"dot-ok";
+      const txt=n===null?"?":(n<0?"−"+Math.abs(n):(n>99?"99":String(n)))+" J";
+      const tip=n===null?"Date du dernier "+(cat==="vaccines"?"vaccin":"vermifuge")+" ou fréquence à renseigner":(n<0?"En retard de "+Math.abs(n)+" j (date estimée)":"Prochain dans "+n+" j (date estimée)");
+      let dot=nm.querySelector(".pg-caredot");
+      if(!dot){ const t=document.createElement("span"); t.className="pg-cname"; while(nm.firstChild) t.appendChild(nm.firstChild); dot=document.createElement("span"); nm.append(dot,t); }
+      const c="stock-dot pg-caredot "+cls; if(dot.className!==c) dot.className=c; if(dot.textContent!==txt) dot.textContent=txt; if(dot.title!==tip) dot.title=tip;
+    });
+  }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,80); }).observe(document.body,{childList:true,subtree:true});
   pass();
