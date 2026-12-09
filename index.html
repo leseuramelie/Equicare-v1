@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V32 — Gestion Chevaux</title>
+  <title>PONY GEST V33 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V32</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V33</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10390,7 +10390,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:
   const SVG_SAVE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h9V3"/><rect x="7" y="13" width="10" height="8" rx="1"/></svg>';
   /* Export du seul carnet de santé (réutilise l'export complet) */
   window.pgExportCarnet=function(hid){ const B=window.Blob; window.Blob=function(parts,opt){ let h=(parts||[]).join("");
-      if(/<h2>Carnet de santé<\/h2>/.test(h)){ h=h.replace(/<h2>Informations générales<\/h2>[\s\S]*?(?=<h2>Carnet de santé<\/h2>)/,"").replace(/<h2>Notes<\/h2>[\s\S]*?(?=<script>)/,"").replace("<title>Fiche – ","<title>Carnet de santé – ").replace("Fiche cheval – PONY GEST","Carnet de santé – PONY GEST"); }
+      if(/<h2>Carnet de santé<\/h2>/.test(h)){ h=h.replace(/<h2>Informations générales<\/h2>[\s\S]*?(?=<h2>Carnet de santé<\/h2>)/,"").replace(/<h3>Protocoles de soins<\/h3>[\s\S]*?(?=<h2>Notes<\/h2>)/,"").replace(/<h2>Notes<\/h2>[\s\S]*?(?=<script>)/,"").replace("<title>Fiche – ","<title>Carnet de santé – ").replace("Fiche cheval – PONY GEST","Carnet de santé – PONY GEST"); }
       return new B([h],opt); };
     try{ pgExportPdf(hid); } finally{ window.Blob=B; } };
   const hid=()=>(typeof activeInfoHorse!=="undefined"&&activeInfoHorse)||null;
