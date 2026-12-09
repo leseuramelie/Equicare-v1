@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V34 — Gestion Chevaux</title>
+  <title>PONY GEST V35 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V34</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V35</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10525,7 +10525,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:
   async function check(det){
     if(busy) return; const key=det.dataset.sec.replace("carnet-iv-",""); const hid=(typeof activeInfoHorse!=="undefined"&&activeInfoHorse)||null; if(!hid) return;
     const p=pgProv(hid,key); if(!p||!p.appointmentDate) return; const d=String(p.appointmentDate).slice(0,10); if(d>=todayIso()) return;
-    const k=hid+"|"+key; if(asked()[k]===d) return;
+    const k=hid+"|"+key; delete asked()[k];
     busy=true;
     const h=(state.horses||[]).find(x=>x.id===hid), name=h?hn(h):"";
     const r=await dialog('<b>Rendez-vous passé</b><br><br>Le rendez-vous <b>'+escapeHtml(p.label||key)+'</b>'+(name?' de <b>'+escapeHtml(name)+'</b>':'')+' était prévu le <b>'+fr(d)+'</b>.<br><br>La visite a-t-elle bien été effectuée ? Si oui, elle sera enregistrée dans l’historique des visites.',[{t:"Non"},{t:"Oui, l’enregistrer",ok:true}]);
@@ -10535,7 +10535,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:
       try{ saveState(); }catch(e){} try{ renderHealthVisits(); }catch(e){} try{ renderAlertsAndWeather(); }catch(e){}
       await dialog('<b>Visite enregistrée</b><br><br>Une nouvelle visite du <b>'+fr(d)+'</b> a été ajoutée dans l’<b>Historique des visites</b>. Tu peux y saisir directement les informations (intervenant, détails, documents…).',[{t:"OK",ok:true}]);
       setTimeout(()=>{ const det2=document.querySelector('details[data-sec="carnet-iv-'+key+'"]'); if(det2) det2.open=true; const hs=document.querySelector('details[data-sec="iv-hist-'+key+'"]'); if(hs){ hs.open=true; hs.scrollIntoView({block:"start",behavior:"smooth"}); } },250);
-    } else { asked()[k]=d; try{ saveState(); }catch(e){} }
+    }
     busy=false;
   }
   document.addEventListener("toggle",e=>{ const d=e.target; if(d&&d.tagName==="DETAILS"&&d.open&&d.dataset&&/^carnet-iv-/.test(d.dataset.sec||"")) check(d); },true);
