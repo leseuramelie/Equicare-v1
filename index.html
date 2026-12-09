@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V142 — Gestion Chevaux</title>
+  <title>PONY GEST V143 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V142</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V143</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -6745,7 +6745,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       };
 
       /* ---------- Éléments nutritionnels : champs, recommandations IFCE, bilan ---------- */
-      const NUT=[["madc","MADC","g/kg MS","g"],["starch","Amidon","g/kg MS","g"],["sugar","Sucres solubles","% de la MS","%"],["fat","Matières grasses brutes","% de la MS","%"],
+      const NUT=[["madc","MADC","g/kg MS","g"],["starch","Amidon","g/kg MS","g"],["sugar","Sucres solubles","% de la MS","%"],["fat","Matières grasses brutes","% de la MS","%"],["pb","Protéine brute","g/kg MS","g"],["cb","Cellulose brute","% de la MS","%"],["om3","Oméga 3","g/kg MS","g"],["om6","Oméga 6","g/kg MS","g"],
         ["vitA","Vitamine A","UI/kg MS","UI"],["vitD3","Vitamine D3","UI/kg MS","UI"],["vitE","Vitamine E","UI/kg MS","UI"],
         ["ca","Calcium (Ca)","g/kg MS","g"],["p","Phosphore (P)","g/kg MS","g"],["k","Potassium (K)","g/kg MS","g"],["mg","Magnésium (Mg)","g/kg MS","g"],["na","Sodium (Na)","g/kg MS","g"],
         ["zn","Zinc (Zn)","mg/kg MS","mg"],["fe","Fer (Fe)","mg/kg MS","mg"],["cu","Cuivre (Cu)","mg/kg MS","mg"],["mn","Manganèse (Mn)","mg/kg MS","mg"],["se","Sélénium (Se)","mg/kg MS","mg"],["i","Iode (I)","mg/kg MS","mg"],["co","Cobalt (Co)","mg/kg MS","mg"]];
@@ -6760,7 +6760,8 @@ const SUPABASE_TABLE = "equicare_user_data";
         const w=lastWeight(h.id), PV=w&&w.kg; if(!PV) return null; const d=state.horseProfiles[h.id]||{}; const r=pgUfcTarget(h); const MS=msTotal>0?msTotal:0.02*PV; const work=d.activityLevel&&d.activityLevel!=="repos";
         const R={ms:[.015*PV,.025*PV,"kg MS"],vitA:[50*PV,100*PV,"UI"],vitD3:[10*PV,20*PV,"UI"],vitE:work?[1*PV,2*PV,"UI"]:[.1*PV,.2*PV,"UI"],
           ca:[2*MS,4.6*MS,"g"],p:[1.6*MS,4.4*MS,"g"],k:[1.4*MS,5*MS,"g"],mg:[.7*MS,1.1*MS,"g"],na:[1.2*MS,3.2*MS,"g"],zn:[80*MS,100*MS,"mg"],fe:[50*MS,100*MS,"mg"],cu:[22.5*MS,27.5*MS,"mg"],mn:[40*MS,50*MS,"mg"],se:[.1*MS,.2*MS,"mg"],i:[.1*MS,.2*MS,"mg"],co:[.1*MS,.2*MS,"mg"],
-          starch:[0,2*PV,"g/j (max)"],madc:[(r.ok?300*Math.pow(PV/500,.75)*(r.ratios.madcFactor):300*Math.pow(PV/500,.75)),null,"g"],sugar:[0,10,"% MS (max si SME/Cushing/fourbure)"],fat:[0,6,"% MS (max)"]};
+          starch:[0,2*PV,"g/j (max)"],madc:[(r.ok?300*Math.pow(PV/500,.75)*(r.ratios.madcFactor):300*Math.pow(PV/500,.75)),null,"g"],sugar:[0,10,"% MS (max si SME/Cushing/fourbure)"],fat:[0,6,"% MS (max)"],
+          pb:[1.26*PV,null,"g"],cb:[15,null,"% MS (min)"],om3:[null,null,"g"],om6:[null,null,"g"]};
         return R[key]||null;
       };
       const CHRONIC=[["arthrose","Arthrose"],["rao","Emphysème (RAO)"],["fourbure","Fourbure"],["cushing","Syndrome de Cushing (PPID)"],["sme","Syndrome métabolique"],["sarcoides","Sarcoïdes"],["uveite","Uvéite récurrente"],["ulceres","Ulcères gastriques"],["tendinopathie","Tendinopathie"]];
@@ -6789,6 +6790,9 @@ const SUPABASE_TABLE = "equicare_user_data";
           if(k==="sugar"||k==="fat"){ ap=miss[k].length===lines.length?null:(MS>0?tot[k]/MS:0); const ch=chronicOf(h.id).conditions; const need=k==="fat"||ch.some(c=>["cushing","sme","fourbure"].includes(c)); if(!need) return; add(k,lab,ap,null,reco[1],"% MS"); return; }
           if(k==="starch"){ ["am","noon","pm"].forEach(s=>{ }); const maxMeal=Math.max(meal.am.starch,meal.noon.starch,meal.pm.starch); rows.push({key:"starchMeal",label:"Amidon par repas (max)",ap:miss.starch.length===lines.length?null:maxMeal,lo:null,hi:1*PV,unit:"g/repas",extra:"",status:(miss.starch.length===lines.length||!msKnown)?"missing":(maxMeal>1*PV?"alert":(miss.starch.length?"missing":"ok")),missing:miss.starch}); add("starch","Amidon par jour",miss.starch.length===lines.length?null:tot.starch,null,2*PV,"g/j"); return; }
           if(k==="madc"){ add(k,lab,ap,reco[0]*.9,null,"g/j"); return; }
+          if(k==="cb"){ add(k,lab,miss[k].length===lines.length?null:(MS>0?tot[k]/MS:0),15,null,"% MS"); return; }
+          if(k==="pb"){ add(k,lab,ap,reco[0],null,"g/j"); return; }
+          if(k==="om3"||k==="om6"){ add(k,lab,ap,null,null,"g/j"); return; }
           add(k,lab,ap,reco[0],reco[1],reco[2]);
         });
         const concMax=Math.min(.005*PV,2), maxConc=Math.max(meal.am.conc,meal.noon.conc,meal.pm.conc);
@@ -7436,7 +7440,13 @@ const SUPABASE_TABLE = "equicare_user_data";
     co:{r:"Cobalt : nécessaire à la flore digestive pour fabriquer la vitamine B12. Les carences sont rares.",s:"Fourrages et compléments minéraux."},
     conc:{r:"Quantité de concentrés par repas : à limiter pour éviter les surcharges digestives. L’application retient au plus 0,5 % du poids vif par repas (2 kg maximum) ; répartir en 2 à 3 repas.",s:"Granulés, mélanges de céréales, aliments composés."},
     caP:{r:"Rapport calcium / phosphore : doit rester compris entre 1 et 3 ; l’idéal se situe entre 1,5 et 2.",s:"Luzerne et compléments calciques font monter le rapport ; céréales et son le font baisser."},
-    znCu:{r:"Rapport zinc / cuivre : un repère de 3,5 à 4 est retenu. Un déséquilibre peut gêner l’absorption du cuivre.",s:"Compléments minéraux, céréales, son, tourteaux."}
+    znCu:{r:"Rapport zinc / cuivre : un repère de 3,5 à 4 est retenu. Un déséquilibre peut gêner l’absorption du cuivre.",s:"Compléments minéraux, céréales, son, tourteaux."},
+    pb:{r:"Protéine brute (matières azotées totales). L’IFCE raisonne surtout en MADC (protéines digestibles) ; repère d’entretien NRC 2007 : environ 1,26 g de protéine brute par kg de poids vif et par jour, davantage au travail, en croissance ou en lactation.",s:"Luzerne, tourteaux (soja, tournesol), son ; foin : teneur modérée."},
+    cb:{r:"Cellulose brute (fibres) : indispensable au bon fonctionnement du gros intestin. Repère courant : au moins 15 % de la matière sèche de la ration (fourrage à volonté conseillé par l’IFCE, au moins 1,5 kg MS de fourrage / 100 kg de poids vif).",s:"Foin, paille, luzerne, pulpe de betterave, cubes de foin."},
+    om3:{r:"Acides gras oméga 3 : anti-inflammatoires, peau, articulations. Pas de besoin chiffré par l’IFCE ; l’herbe fraîche en est la principale source.",s:"Herbe pâturée, graines et huile de lin, huile de colza."},
+    om6:{r:"Acides gras oméga 6 : utiles mais pro-inflammatoires en excès. Pas de besoin chiffré par l’IFCE ; à équilibrer avec les oméga 3.",s:"Huiles de maïs, de tournesol, de soja ; céréales, son."},
+    madcUfc:{r:"Rapport MADC / UFC de la ration totale : repère IFCE entre 70 et 75 g de MADC par UFC (fiche « L’alimentation du cheval de sport »).",s:"Trop bas : ajouter luzerne ou tourteau ; trop haut : réduire les concentrés riches en protéines."},
+    om63:{r:"Rapport oméga 6 / oméga 3 : à garder bas, 4 au maximum (l’herbe pâturée est autour de 0,25 à 0,5). Pas de repère IFCE chiffré.",s:"Le lin et le colza le font baisser ; le maïs, le tournesol et les céréales le font monter."}
   };
   function labelKey(lbl){
     const L=lbl.trim(), fixed={"UFC (énergie)":"ufc","Matière sèche totale":"ms","Fourrage (MS minimale)":"msFour","Amidon par repas (max)":"starchMeal","Concentrés par repas (max)":"conc","Rapport Ca / P":"caP","Rapport Zn / Cu":"znCu"};
@@ -8684,19 +8694,40 @@ const IFCE_V7={
     co:{r:"Cobalt : nécessaire à la flore digestive pour fabriquer la vitamine B12. Les carences sont rares.",s:"Fourrages et compléments minéraux."},
     conc:{r:"Quantité de concentrés par repas : à limiter pour éviter les surcharges digestives. L’application retient au plus 0,5 % du poids vif par repas (2 kg maximum) ; répartir en 2 à 3 repas.",s:"Granulés, mélanges de céréales, aliments composés."},
     caP:{r:"Rapport calcium / phosphore : doit rester compris entre 1 et 3 ; l’idéal se situe entre 1,5 et 2.",s:"Luzerne et compléments calciques font monter le rapport ; céréales et son le font baisser."},
-    znCu:{r:"Rapport zinc / cuivre : un repère de 3,5 à 4 est retenu. Un déséquilibre peut gêner l’absorption du cuivre.",s:"Compléments minéraux, céréales, son, tourteaux."}
+    znCu:{r:"Rapport zinc / cuivre : un repère de 3,5 à 4 est retenu. Un déséquilibre peut gêner l’absorption du cuivre.",s:"Compléments minéraux, céréales, son, tourteaux."},
+    pb:{r:"Protéine brute (matières azotées totales). L’IFCE raisonne surtout en MADC (protéines digestibles) ; repère d’entretien NRC 2007 : environ 1,26 g de protéine brute par kg de poids vif et par jour, davantage au travail, en croissance ou en lactation.",s:"Luzerne, tourteaux (soja, tournesol), son ; foin : teneur modérée."},
+    cb:{r:"Cellulose brute (fibres) : indispensable au bon fonctionnement du gros intestin. Repère courant : au moins 15 % de la matière sèche de la ration (fourrage à volonté conseillé par l’IFCE, au moins 1,5 kg MS de fourrage / 100 kg de poids vif).",s:"Foin, paille, luzerne, pulpe de betterave, cubes de foin."},
+    om3:{r:"Acides gras oméga 3 : anti-inflammatoires, peau, articulations. Pas de besoin chiffré par l’IFCE ; l’herbe fraîche en est la principale source.",s:"Herbe pâturée, graines et huile de lin, huile de colza."},
+    om6:{r:"Acides gras oméga 6 : utiles mais pro-inflammatoires en excès. Pas de besoin chiffré par l’IFCE ; à équilibrer avec les oméga 3.",s:"Huiles de maïs, de tournesol, de soja ; céréales, son."},
+    madcUfc:{r:"Rapport MADC / UFC de la ration totale : repère IFCE entre 70 et 75 g de MADC par UFC (fiche « L’alimentation du cheval de sport »).",s:"Trop bas : ajouter luzerne ou tourteau ; trop haut : réduire les concentrés riches en protéines."},
+    om63:{r:"Rapport oméga 6 / oméga 3 : à garder bas, 4 au maximum (l’herbe pâturée est autour de 0,25 à 0,5). Pas de repère IFCE chiffré.",s:"Le lin et le colza le font baisser ; le maïs, le tournesol et les céréales le font monter."}
   };
 const f2=v=>Number(v).toFixed(2).replace(".",","), nfmt=(x,ratio)=>x===null||x===undefined?"":(ratio?Number(x).toFixed(2).replace(".",","):(Math.abs(x)>=100?String(Math.round(x)):Number(x).toFixed(1).replace(".",",")));
 const devOf=r=>{ if(r.ap===null||r.ap===undefined) return 0; let e=0; if(r.lo!==null&&r.lo!==undefined&&r.ap<r.lo) e=(r.lo-r.ap)/(r.lo||1)*100; else if(r.hi!==null&&r.hi!==undefined&&r.ap>r.hi) e=(r.ap-r.hi)/(r.hi||1)*100; return e<=1e-9?0:(e<=5?1:2); };
 const recoOf=r=>{ const g=x=>nfmt(x,r.ratio); const lo=r.lo!==null&&r.lo!==undefined, hi=r.hi!==null&&r.hi!==undefined; return lo&&hi?'<span class="pg-rng">'+g(r.lo)+'<br>–<br>'+g(r.hi)+'</span>':(hi?"≤ "+g(r.hi):(lo?"≥ "+g(r.lo):"—")); };
 function nameOf(r){ const u=(r.unit||"").replace(/\/j$/,""); return {n:r.label,u}; }
 function contribHtml(h,r){
-  const d=state.horseProfiles[h.id]||{}, out=[];
+  /* V143 : détail par aliment de chaque élément calculé (formule + total) */
+  const d=state.horseProfiles[h.id]||{}, out=[], k=r.key, PCT=/^(sugar|fat|cb)$/.test(k), NU=(window.PG_NUT||[]).find(x=>x[0]===k);
+  let totMS=0, totV=0; const meals={am:0,noon:0,pm:0}, ML={am:"Matin",noon:"Midi",pm:"Soir"};
   (d.ration||[]).filter(l=>Number(l.qty)>0).forEach(l=>{ const f=state.foods.find(x=>x.id===l.foodId); if(!f) return; const n=f.nutrition||{};
-    const dens=isOilFood(f)?(Number(n.densityKgL)||0.92):1, kgMS=Number(l.qty)*dens*(Number(n.msPercent)||88)/100; let v=0;
-    if(r.key==="ms") v=kgMS; else if(r.key==="msFour") v=pgFoodKind(f)==="fourrage"?kgMS:0; else v=kgMS*(Number(n[r.key])||0);
-    out.push(esc(f.name)+" : "+(v===null?"<i>valeur manquante</i>":"<b>"+nfmt(v)+" "+esc((r.unit||"").replace(/\/j$/," /j"))+"</b>")); });
-  return out.join("<br>")||"Aucun détail disponible.";
+    const dens=isOilFood(f)?(Number(n.densityKgL)||0.92):1, ms=(Number(n.msPercent)||88), kgMS=Number(l.qty)*dens*ms/100; totMS+=kgMS; const nm=esc(f.name);
+    if(k==="starchMeal"||k==="conc"){ const sl=(window.pgSlotsOf?pgSlotsOf(l):{am:Number(l.qty),noon:0,pm:0}); const kind=pgFoodKind(f), st=Number(n.starch)||0;
+      const parts=Object.keys(ML).map(s=>{ const kf=(sl[s]||0)*dens; if(!(kf>0)) return null; if(k==="conc"){ if(kind!=="concentre") return null; meals[s]+=kf; return ML[s]+" "+nfmt(kf)+" kg"; } const g=kf*ms/100*st; meals[s]+=g; return ML[s]+" "+nfmt(kf*ms/100)+" kg MS × "+nfmt(st)+" g = "+nfmt(g)+" g"; }).filter(Boolean);
+      if(parts.length) out.push(nm+" : "+parts.join(" · ")); return; }
+    if(k==="ms"){ out.push(nm+" : "+nfmt(Number(l.qty)*dens)+" kg × MS "+nfmt(ms)+" % = <b>"+nfmt(kgMS)+" kg MS</b>"); totV+=kgMS; return; }
+    if(k==="msFour"){ const v=pgFoodKind(f)==="fourrage"?kgMS:0; totV+=v; out.push(nm+" : "+(v?"<b>"+nfmt(v)+" kg MS</b>":"0 (pas un fourrage)")); return; }
+    const val=Number(n[k])||0, v=kgMS*val; totV+=v;
+    if(PCT) out.push(nm+" : "+nfmt(kgMS)+" kg MS × "+nfmt(val)+" % = <b>"+nfmt(v*10)+" g</b>");
+    else out.push(nm+" : "+nfmt(kgMS)+" kg MS × "+nfmt(val)+" "+esc(NU?NU[2]:"")+" = <b>"+nfmt(v)+" "+esc(NU?NU[3]:(r.unit||""))+"</b>");
+  });
+  if(!out.length) return "Aucun détail disponible.";
+  let foot="";
+  if(PCT&&totMS>0) foot="Total : "+nfmt(totV*10)+" g ÷ "+nfmt(totMS)+" kg MS de ration = <b>"+nfmt(totV/totMS)+" % de la MS</b>";
+  else if(k==="starchMeal") foot="Par repas : "+Object.keys(ML).map(s=>ML[s]+" "+nfmt(meals[s])+" g").join(" · ")+"<br>Le repas le plus chargé est retenu : <b>"+nfmt(Math.max(meals.am,meals.noon,meals.pm))+" g</b>";
+  else if(k==="conc") foot="Par repas : "+Object.keys(ML).map(s=>ML[s]+" "+nfmt(meals[s])+" kg").join(" · ")+"<br>Le repas le plus chargé est retenu : <b>"+nfmt(Math.max(meals.am,meals.noon,meals.pm))+" kg</b>";
+  else if(NU||k==="ms"||k==="msFour") foot="Total : <b>"+nfmt(totV)+" "+esc(NU?NU[3]:"kg MS")+" / j</b>";
+  return out.join("<br>")+(foot?'<br><span style="display:block;margin-top:4px;border-top:1px solid #e8dfcc;padding-top:4px">'+foot+"</span>":"");
 }
 function ufcDetail(tgt,res,which){
   if(which==="calc") return res.details.filter(x=>!x.missing).map(x=>esc(x.name)+" : "+x.qty+" × MS "+x.ms+" % × "+x.ufcKg+" UFC/kg MS = <b>"+f2(x.ufc)+" UFC</b>").join("<br>")||"Aucun aliment avec valeurs nutritionnelles complètes.";
@@ -8716,26 +8747,28 @@ function buildUfc2(h,res,tgt){
     note.innerHTML='<b>'+(k==="cible"?"Besoin théorique (cible)":"Apport réel de la ration (calculé)")+'</b><br>'+esc(IFCE_V7.ufc.r)+'<br><br>'+ufcDetail(tgt,res,k); note.classList.remove("hidden"); }));
   return box;
 }
-const GROUPS=[["Énergie et matière sèche",["ufc","ms","msFour"]],["Protéines, amidon, sucres et graisses",["madc","starch","starchMeal","sugar","fat","conc"]],["Vitamines",["vitA","vitD3","vitE"]],["Minéraux",["ca","p","k","mg","na"]],["Oligo-éléments",["zn","fe","cu","mn","se","i","co"]],["Ratios d’équilibre",["caP","znCu"]]];
+const GROUPS=[["Énergie et matière sèche",["ufc","ms","msFour"]],["Protéines, amidon, sucres et graisses",["madc","pb","starch","starchMeal","sugar","cb","fat","om3","om6","conc"]],["Vitamines",["vitA","vitD3","vitE"]],["Minéraux",["ca","p","k","mg","na"]],["Oligo-éléments",["zn","fe","cu","mn","se","i","co"]],["Ratios d’équilibre",["caP","znCu","madcUfc","om63"]]];
 const LBL={ufc:"UFC (énergie)",ms:"Matière sèche totale",msFour:"Fourrage (MS minimale)",starchMeal:"Amidon par repas (max)",conc:"Concentrés par repas (max)",caP:"Rapport Ca / P",znCu:"Rapport Zn / Cu"};
 const labelFor=k=>LBL[k]||((window.PG_NUT||[]).find(x=>x[0]===k)||[k,k])[1];
 /* [8/15] Les repères de l'ancienne sous-section « Repères et conseils IFCE » vivent désormais dans les bulles (i) des données brutes et des ratios */
 const V8ACC={raw:false,rat:false};
 const RATIO_DEFS=[
   {key:"caP",label:"Rapport Ca / P",num:"ca",den:"p",numL:"Ca",denL:"P",lo:1,hi:3,extra:"Idéal entre 1,5 et 2,0."},
-  {key:"znCu",label:"Rapport Zn / Cu",num:"zn",den:"cu",numL:"Zn",denL:"Cu",lo:3.5,hi:4,extra:""}];
+  {key:"znCu",label:"Rapport Zn / Cu",num:"zn",den:"cu",numL:"Zn",denL:"Cu",lo:3.5,hi:4,extra:""},
+  {key:"madcUfc",label:"Rapport MADC / UFC",num:"madc",den:"ufc",numL:"MADC",denL:"UFC",lo:70,hi:75,extra:"Repère IFCE : 70 à 75 g de MADC par UFC."},
+  {key:"om63",label:"Rapport Oméga 6 / Oméga 3",num:"om6",den:"om3",numL:"Oméga 6",denL:"Oméga 3",lo:null,hi:4,extra:"Repère : 4 au maximum (l’herbe pâturée est autour de 0,25 à 0,5)."}];
 const val0=r=>(r&&r.ap!==null&&r.ap!==undefined&&isFinite(r.ap))?Number(r.ap):0;      /* [9/15] champ sans donnée = 0 */
 function buildBilan(h,B,res){
   const holder=document.createElement("div"); holder.className="v8-bilan";
   const byKey={}; B.rows.forEach(r=>byKey[r.key]=r);
   const raw=B.rows.filter(r=>r.key!=="ufc"&&!r.ratio).map(r=>Object.assign({},r,{zero:(r.ap===null||r.ap===undefined),ap:val0(r)}));
   const rawByKey={}; raw.forEach(r=>rawByKey[r.key]=r);
-  const ratios=RATIO_DEFS.map(d=>{ const n=val0(byKey[d.num]), m=val0(byKey[d.den]); const v=m>0?n/m:0;   /* ratio calculé à partir des apports (0 si donnée absente) */
+  const ratios=RATIO_DEFS.map(d=>{ const n=val0(byKey[d.num]), m=d.den==="ufc"?(val0(byKey.ufc)||(res&&Number(res.total))||0):val0(byKey[d.den]); const v=m>0?n/m:0;   /* ratio calculé à partir des apports (0 si donnée absente) */
     return {key:d.key,label:d.label,ap:v,lo:d.lo,hi:d.hi,unit:"",ratio:true,def:d,n:n,m:m,zero:(n===0||m===0),extra:d.extra,status:"ok"}; });
   const fnum=x=>nfmt(x,false);
   const rowHtml=r=>{ const nm=nameOf(r), isRatio=!!r.ratio, hasInfo=!!IFCE_V7[r.key];
     const info=hasInfo?'<button type="button" class="v7-q" data-i="'+r.key+'" aria-label="Informations : '+esc(nm.n)+'">?</button>':"";
-    const clickable=isRatio||(!/^(sugar|fat|starchMeal|conc)$/.test(r.key)&&r.status!=="never");
+    const clickable=isRatio||r.status!=="never";
     const note="";
     return '<tr class="dev'+devOf(r)+'" data-k="'+r.key+'"><td class="c1"><span class="nm">'+esc(nm.n)+'</span>'+info+(nm.u?'<small>'+esc(nm.u)+'</small>':"")+note+'</td>'
       +'<td class="c2'+(clickable?" click":"")+'">'+nfmt(r.ap,isRatio)+'</td><td class="c3">'+recoOf(r)+'</td></tr><tr class="v7-info hidden" data-for="'+r.key+'"><td colspan="3"></td></tr>'; };
@@ -8747,7 +8780,7 @@ function buildBilan(h,B,res){
       qa("tr.v7-info",wrap).forEach(x=>x.classList.add("hidden")); if(same) return; row.dataset.kind=kind;
       const r=allRows[key];
       if(kind==="i") td.innerHTML='<b>Repères IFCE :</b> '+esc(IFCE_V7[key].r)+'<br><b>Sources alimentaires :</b> '+esc(IFCE_V7[key].s);
-      else if(r&&r.ratio) td.innerHTML='<b>Calcul</b><br>'+esc(r.def.numL)+' ('+fnum(r.n)+' '+(r.def.num==="ca"?"g":"mg")+') ÷ '+esc(r.def.denL)+' ('+fnum(r.m)+' '+(r.def.den==="p"?"g":"mg")+') = <b>'+nfmt(r.ap,true)+'</b>'+(r.m===0?'<br>Dénominateur nul ou non renseigné : rapport compté comme 0.':"");
+      else if(r&&r.ratio) td.innerHTML='<b>Calcul</b><br>'+esc(r.def.numL)+' ('+fnum(r.n)+' '+({ca:"g",madc:"g",om6:"g"}[r.def.num]||"mg")+') ÷ '+esc(r.def.denL)+' ('+fnum(r.m)+' '+({p:"g",ufc:"UFC",om3:"g"}[r.def.den]||"mg")+') = <b>'+nfmt(r.ap,true)+'</b>'+(r.m===0?'<br>Dénominateur nul ou non renseigné : rapport compté comme 0.':"");
       else td.innerHTML='<b>Contribution par aliment</b><br>'+contribHtml(h,byKey[key]||r);
       row.classList.remove("hidden"); };
     qa(".v7-q",wrap).forEach(b=>b.addEventListener("click",()=>toggle(b.dataset.i,"i")));
@@ -13159,7 +13192,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) [id^="food-c
   function run(){ if(typeof state==="undefined"||!state||!Array.isArray(state.foods)) return; state.config=state.config||{}; if(state.config.pgV141exq) return;
     state.foods.concat(state.archivedFoods||[]).forEach(f=>{ if(!(f&&(f.id==="exquis"||/exquis\s*confort\s*digest/i.test(f.name||"")))) return; const n=f.nutrition=f.nutrition||{};
       if(!(Number(n.densityKgL)>0)) n.densityKgL=0.65; });
-    state.config.pgV141exq=true; try{ saveState(); }catch(_){} }
+    state.config.pgV141exq=true; try{ saveState(); }catch(_){} try{ renderFoods(); }catch(_){} }
   if(window.wxApi&&wxApi.reg) wxApi.reg(run); setTimeout(run,900);
 })();
 </script>
@@ -13182,6 +13215,29 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) [id^="food-c
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,120); }).observe(document.body,{childList:true,subtree:true});
   setTimeout(pass,800);
+})();
+</script>
+<script>/* Ponygest V143 : Exquis Confort Digest — protéine brute, cellulose brute, oméga 3 et 6 de la fiche du sac (au kg brut → par kg MS, MS 88 %) */
+(function(){
+  function run(){ if(typeof state==="undefined"||!state||!Array.isArray(state.foods)) return; state.config=state.config||{}; if(state.config.pgV143exq) return;
+    state.foods.concat(state.archivedFoods||[]).forEach(f=>{ if(!(f&&(f.id==="exquis"||/exquis\s*confort\s*digest/i.test(f.name||"")))) return; const n=f.nutrition=f.nutrition||{}; const ms=(Number(n.msPercent)||88)/100;
+      const put=(k,v)=>{ if(n[k]===undefined||n[k]===null||n[k]==="") n[k]=Math.round(v/ms*1000)/1000; };
+      put("pb",166); put("cb",14.1); put("om3",9); put("om6",25); });
+    state.config.pgV143exq=true; try{ saveState(); }catch(_){} try{ renderFoods(); }catch(_){} }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(run); setTimeout(run,950);
+})();
+</script>
+<script>/* Ponygest V143 : protéine brute, cellulose brute, oméga 3/6 — valeurs moyennes (Feedipedia INRAE-CIRAD-AFZ, tables INRA ; huiles : composition en acides gras usuelle) ajoutées à la base et aux aliments existants (champs vides seulement) */
+(function(){
+  const ADD={foin:{pb:95,cb:31.5,om3:4,om6:2},luzerne:{pb:180,cb:27,om3:6,om6:3},paille:{pb:40,cb:42,om3:1,om6:1},orge:{pb:120,cb:5.5,om3:1.2,om6:9},avoine:{pb:120,cb:12,om3:1.5,om6:16},colza:{pb:0,cb:0,om3:91,om6:190},lin:{pb:0,cb:0,om3:530,om6:140}};
+  const RE={foin:/foin/i,luzerne:/luzerne/i,paille:/paille/i,orge:/orge/i,avoine:/avoine/i,colza:/colza/i,lin:/huile\s*de\s*lin/i};
+  function run(){ if(typeof state==="undefined"||!state||!Array.isArray(state.foods)) return;
+    (window.PG_FOODREF||[]).forEach(r=>{ const a=ADD[r.k]; if(a&&r.v&&r.v.pb===undefined) Object.assign(r.v,a); });
+    state.config=state.config||{}; if(state.config.pgV143ref) return;
+    state.foods.concat(state.archivedFoods||[]).forEach(f=>{ const nm=f&&f.name||""; const k=Object.keys(RE).find(x=>RE[x].test(nm)); if(!k) return; const n=f.nutrition=f.nutrition||{};
+      Object.entries(ADD[k]).forEach(([kk,v])=>{ if(n[kk]===undefined||n[kk]===null||n[kk]==="") n[kk]=v; }); });
+    state.config.pgV143ref=true; try{ saveState(); }catch(_){} try{ renderFoods(); }catch(_){} }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(run); setTimeout(run,1000);
 })();
 </script>
 </body>
