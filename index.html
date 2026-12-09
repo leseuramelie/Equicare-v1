@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V70 — Gestion Chevaux</title>
+  <title>PONY GEST V71 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V70</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V71</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11072,7 +11072,8 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) [id^="food-c
       let hd=card.querySelector(":scope > details.pg-stockhd");
       if(!hd){ hd=document.createElement("details"); hd.className="pg-sec pg-nested pg-stockhd"; hd.innerHTML='<summary>📦 Stock</summary><div class="pg-sec-body"></div>'; hd.open=PGS[fid]!==false;
         hd.addEventListener("toggle",()=>{ PGS[fid]=hd.open; card.classList.toggle("pg-stock-closed",!hd.open); }); }
-      if(dz.nextElementSibling!==hd) dz.after(hd);
+      const nut=card.querySelector(":scope > details.wx3-nut"); if(nut&&dz.nextElementSibling!==nut) dz.after(nut);
+      const an=nut||dz; if(an.nextElementSibling!==hd) an.after(hd);
       card.classList.toggle("pg-stock-closed",!hd.open);
       let last=hd;
       const chk=[...card.querySelectorAll(":scope > label.chk")].find(l=>/suivi/i.test(l.textContent)); if(chk) chk.classList.add("pg-suivichk");
@@ -11350,8 +11351,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 <style id="pg-v67-nuttable">
 /* Ponygest V67 — infos nutritionnelles en tableau 2 colonnes ; « i » si valeur manquante */
 details.wx3-nut .form-row:has(>label.info-field){display:block!important}
-details.wx3-nut label.info-field.pg-nrow{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,44%);align-items:center;column-gap:10px;margin:0!important;padding:5px 0!important;border-bottom:1px solid #efe8da;width:100%!important;max-width:none!important;flex:none!important;font-size:clamp(11.5px,3.3vw,13.5px)}
-details.wx3-nut label.info-field.pg-nrow>.pg-fl{display:flex;align-items:center;gap:6px;min-width:0;line-height:1.25;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+details.wx3-nut label.info-field.pg-nrow{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(84px,32%);align-items:center;column-gap:10px;margin:0!important;padding:5px 0!important;border-bottom:1px solid #efe8da;width:100%!important;max-width:none!important;flex:none!important;font-size:clamp(11.5px,3.3vw,13.5px)}
+details.wx3-nut label.info-field.pg-nrow>.pg-fl{display:flex;align-items:center;gap:6px;min-width:0;line-height:1.25;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
 details.wx3-nut label.info-field.pg-nrow{white-space:normal!important;overflow:visible!important}
 details.wx3-nut label.info-field.pg-nrow>:is(input,select){width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box}
 details.wx3-nut label.info-field.pg-nrow .fld-ico{display:none!important}
@@ -11371,8 +11372,9 @@ details.wx3-nut label.pg-nrow.pg-empty .pg-mi3{display:inline-block}
     document.querySelectorAll("details.wx3-nut label.info-field").forEach(l=>{
       if(!l.classList.contains("pg-nrow")){ const f=l.querySelector("input,select"); if(!f) return; l.classList.add("pg-nrow");
         const fl=document.createElement("span"); fl.className="pg-fl"; [...l.childNodes].forEach(n=>{ if(n!==f) fl.appendChild(n); });
+        fl.childNodes.forEach(n=>{ if(n.nodeType===3) n.nodeValue=n.nodeValue.replace(/% de la MS/g,"% MS").replace(/Matières grasses brutes/,"Mat. grasses brutes").replace(/Densité \(kg\/L, si liquide\)/,"Densité (kg/L)"); });
         const ic=document.createElement("button"); ic.type="button"; ic.className="pg-mi3"; ic.setAttribute("aria-label","Valeur manquante"); ic.innerHTML=ICON; fl.prepend(ic);
-        l.insertBefore(fl,f); f.addEventListener("input",()=>upd(l)); }
+        l.insertBefore(fl,f); f.addEventListener("input",()=>upd(l)); if(f.placeholder&&/nécessaire/i.test(f.placeholder)) f.placeholder="—"; }
       upd(l);
     });
   }
