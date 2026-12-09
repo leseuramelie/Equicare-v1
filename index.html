@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V113 — Gestion Chevaux</title>
+  <title>PONY GEST V114 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V113</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V114</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -7886,7 +7886,7 @@ const SUPABASE_TABLE = "equicare_user_data";
   reg(function chronicInfo(){
     const det=q('#horse-profile-content details[data-sec="carnet-chronic"]'); if(!det) return;
     qa("label.chk",det).forEach(l=>{
-      if(l.dataset.wx2) return; const inp=q("input[data-c]",l); if(!inp) return; if(inp.dataset.c==="sme") return; const info=CHRONIC_INFO[inp.dataset.c]; if(!info) return; l.dataset.wx2="1";
+      if(l.dataset.wx2) return; const inp=q("input[data-c]",l); if(!inp) return; const info=CHRONIC_INFO[inp.dataset.c]; if(!info) return; l.dataset.wx2="1";
       const row=document.createElement("div"); row.className="wx2-chkrow"; l.replaceWith(row); row.appendChild(l);
       const label=l.textContent.trim(), id="wx2-chr-"+inp.dataset.c;
       const btn=mkInfoBtn(id,"Informations sur : "+label); row.appendChild(btn);
