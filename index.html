@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V128 — Gestion Chevaux</title>
+  <title>PONY GEST V129 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V128</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V129</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -12561,10 +12561,61 @@ details.pg-oldfood .pg-afre{display:block;width:100%;margin-top:10px}
       pr.ration=pr.ration.filter(l=>{ if(l.foodId===id){ saved.push({hid:h.id,qty:l.qty}); return false; } return true; }); }); return saved; }
   function refresh(){ try{ saveState(); }catch(e){} try{ renderFoods(); }catch(e){} try{ renderAlertsAndWeather(); }catch(e){} try{ renderBudget(); }catch(e){} try{ if(window.wxRun) wxRun(); }catch(e){} setTimeout(pass,150); }
   function archiveFood(id){ const i=(state.foods||[]).findIndex(f=>f.id===id); if(i<0) return; const f=state.foods.splice(i,1)[0];
-    f.pgArchivedAt=new Date().toISOString().slice(0,10); f.pgRation=stripRations(id); arch().push(f); refresh(); }
+    f.pgArchivedAt=new Date().toISOString().slice(0,10); f.pgRation=stripRations(id); arch().push(f); refresh();
+    if((f.pgRation||[]).length) setTimeout(()=>askReplace(f),250); }
+  /* V129 : remplacer l'aliment archivé dans les rations */
+  function askReplace(f){
+    const unit=(f.unit==="L"||/huile/i.test(f.name||""))?"L":"kg", hname=id=>{ const h=(state.horses||[]).find(x=>x.id===id); return h?(window.hn?hn(h):h.name):"?"; };
+    const others=(state.foods||[]).filter(x=>x.id!==f.id);
+    const old=document.getElementById("pg-frepl"); if(old) old.remove();
+    const m=document.createElement("div"); m.className="modal-backdrop open"; m.id="pg-frepl";
+    m.innerHTML='<div class="modal-box" role="dialog" aria-modal="true" aria-label="Remplacer dans les rations" style="max-width:370px"><h3 style="margin:0 0 6px;white-space:normal;overflow:visible">Remplacer « '+E(f.name)+' » dans les rations ?</h3>'
+      +'<div class="muted" style="font-size:.9rem;margin-bottom:8px">Il était dans la ration de : '+E(f.pgRation.map(r=>hname(r.hid)+" ("+r.qty+" "+unit+"/j)").join(", "))+'. Les mêmes quantités seront reprises avec l’aliment choisi.</div>'
+      +'<label class="info-field">Aliment de remplacement<select data-r>'+others.map(x=>'<option value="'+E(x.id)+'">'+E(x.name)+'</option>').join("")+'<option value="__new">＋ Nouvel aliment…</option></select></label>'
+      +'<label class="info-field" data-nrow hidden style="margin-top:6px">Nom du nouvel aliment<input type="text" data-n placeholder="Ex. Foin de luzerne"></label>'
+      +'<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px"><button type="button" class="btn btn-primary" data-a="ok">Remplacer dans les rations</button><button type="button" class="btn btn-outline" data-a="no">Non, juste le retirer</button></div></div>';
+    document.body.appendChild(m);
+    const sel=m.querySelector("[data-r]"), nr=m.querySelector("[data-nrow]"), sync=()=>{ nr.hidden=sel.value!=="__new"; };
+    if(!others.length) sel.value="__new"; sync(); sel.addEventListener("change",sync);
+    m.addEventListener("click",e=>{ const b=e.target.closest("[data-a]"); if(!b) return;
+      if(b.dataset.a==="no"){ m.remove(); return; }
+      let nid=sel.value;
+      if(nid==="__new"){ const nm=(m.querySelector("[data-n]").value||"").trim(); if(!nm){ m.querySelector("[data-n]").focus(); return; }
+        nid=nm.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"aliment"; if((state.foods||[]).some(x=>x.id===nid)||arch().some(x=>x.id===nid)) nid+="-"+Date.now().toString(36);
+        state.foods.push({id:nid,name:nm,unit:unit==="L"?"L":"kg",bagKg:unit==="L"?5:20,estimatedDailyKg:0,purchases:[],openedBags:[],productDocs:[],consumers:[]}); }
+      const nf=state.foods.find(x=>x.id===nid); if(!nf){ m.remove(); return; }
+      nf.consumers=Array.isArray(nf.consumers)?nf.consumers:[];
+      f.pgRation.forEach(r=>{ const pr=state.horseProfiles&&state.horseProfiles[r.hid]; if(!pr) return; pr.ration=Array.isArray(pr.ration)?pr.ration:[];
+        const ex=pr.ration.find(l=>l.foodId===nid); if(ex) ex.qty=(Number(ex.qty)||0)+(Number(r.qty)||0); else pr.ration.push({foodId:nid,qty:r.qty});
+        if(!nf.consumers.includes(r.hid)) nf.consumers.push(r.hid); });
+      m.remove(); refresh(); try{ if(typeof renderHorseRationEditor==="function"&&document.getElementById("horse-ration-editor")) renderHorseRationEditor(); }catch(_){}
+      try{ if(typeof showToast==="function") showToast("« "+nf.name+" » remplace « "+f.name+" » dans les rations."); }catch(_){}
+    });
+  }
+  function restoreOrig(f,saved){ f.consumers=Array.isArray(f.consumers)?f.consumers:[];
+    (saved||[]).forEach(r=>{ const pr=state.horseProfiles&&state.horseProfiles[r.hid]; if(pr){ pr.ration=Array.isArray(pr.ration)?pr.ration:[]; if(!pr.ration.some(l=>l.foodId===f.id)) pr.ration.push({foodId:f.id,qty:r.qty}); if(!f.consumers.includes(r.hid)) f.consumers.push(r.hid); } }); }
   function reactivate(id){ const A=arch(), i=A.findIndex(f=>f.id===id); if(i<0) return; const f=A.splice(i,1)[0];
-    (f.pgRation||[]).forEach(r=>{ const pr=state.horseProfiles&&state.horseProfiles[r.hid]; if(pr){ pr.ration=Array.isArray(pr.ration)?pr.ration:[]; if(!pr.ration.some(l=>l.foodId===f.id)) pr.ration.push({foodId:f.id,qty:r.qty}); } });
-    delete f.pgRation; delete f.pgArchivedAt; state.foods.push(f); refresh(); }
+    const saved=f.pgRation||[]; delete f.pgRation; delete f.pgArchivedAt; state.foods.push(f);
+    /* V129 : proposer de remplacer un aliment des rations par l'aliment réactivé */
+    const used=(state.foods||[]).filter(x=>x.id!==f.id&&(state.horses||[]).some(h=>{ const pr=state.horseProfiles&&state.horseProfiles[h.id]; return pr&&Array.isArray(pr.ration)&&pr.ration.some(l=>l.foodId===x.id); }));
+    if(!used.length){ restoreOrig(f,saved); refresh(); return; }
+    refresh();
+    const old=document.getElementById("pg-frepl"); if(old) old.remove();
+    const m=document.createElement("div"); m.className="modal-backdrop open"; m.id="pg-frepl";
+    m.innerHTML='<div class="modal-box" role="dialog" aria-modal="true" aria-label="Réactivation" style="max-width:370px"><h3 style="margin:0 0 6px">« '+E(f.name)+' » est réactivé</h3>'
+      +'<div class="muted" style="font-size:.9rem;margin-bottom:8px">Doit-il remplacer un autre aliment dans les rations ? Les quantités de l’aliment remplacé seront reprises, cheval par cheval.</div>'
+      +'<label class="info-field">Aliment à remplacer<select data-r>'+used.map(x=>'<option value="'+E(x.id)+'">'+E(x.name)+'</option>').join("")+'</select></label>'
+      +'<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px"><button type="button" class="btn btn-primary" data-a="ok">Remplacer dans les rations</button><button type="button" class="btn btn-outline" data-a="no">Non'+(saved.length?', remettre ses rations d’avant':'')+'</button></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener("click",e=>{ const b=e.target.closest("[data-a]"); if(!b) return;
+      if(b.dataset.a==="no"){ m.remove(); restoreOrig(f,saved); refresh(); return; }
+      const oid=m.querySelector("[data-r]").value, of=(state.foods||[]).find(x=>x.id===oid); f.consumers=Array.isArray(f.consumers)?f.consumers:[];
+      (state.horses||[]).forEach(h=>{ const pr=state.horseProfiles&&state.horseProfiles[h.id]; if(!pr||!Array.isArray(pr.ration)) return; let q=0;
+        pr.ration=pr.ration.filter(l=>{ if(l.foodId===oid){ q+=Number(l.qty)||0; return false; } return true; });
+        if(q>0){ const ex=pr.ration.find(l=>l.foodId===f.id); if(ex) ex.qty=(Number(ex.qty)||0)+q; else pr.ration.push({foodId:f.id,qty:q}); if(!f.consumers.includes(h.id)) f.consumers.push(h.id);
+          if(of&&Array.isArray(of.consumers)) of.consumers=of.consumers.filter(x=>x!==h.id); } });
+      m.remove(); refresh(); try{ if(typeof showToast==="function") showToast("« "+f.name+" » remplace « "+(of?of.name:"")+" » dans les rations."); }catch(_){}
+    }); }
   function hardDelete(id,fromArchive){ if(fromArchive){ state.archivedFoods=arch().filter(f=>f.id!==id); }
     else { stripRations(id); state.foods=(state.foods||[]).filter(f=>f.id!==id); } refresh(); }
   function ask(id){
