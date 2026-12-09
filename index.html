@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V85 — Gestion Chevaux</title>
+  <title>PONY GEST V86 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V85</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V86</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11645,5 +11645,69 @@ main:not(#t1):not(#t2):not(#t3):not(#t4):not(#t5):not(#t6):not(#t7):not(#t8):not
 main:not(#t1):not(#t2):not(#t3):not(#t4):not(#t5):not(#t6):not(#t7):not(#t8):not(#t9):not(#t10):not(#t11) .form-row:has(>button[onclick*="addHorseRationLine"])>.pg-svrow{flex:0 0 auto!important;width:auto!important;margin:0!important}
 main:not(#t1):not(#t2):not(#t3):not(#t4):not(#t5):not(#t6):not(#t7):not(#t8):not(#t9):not(#t10):not(#t11) .form-row:has(>button[onclick*="addHorseRationLine"])>.pg-svrow>.pg-xbtn{display:none!important}
 </style>
+<style id="pg-v86-depart">
+/* Ponygest V86 — case « Parti » + date de départ ; encart « Anciens chevaux » en fin de liste */
+.pg-dep-chk{display:flex!important;align-items:center;gap:8px;font-weight:600;margin:6px 0 2px;cursor:pointer}
+.pg-dep-chk input{width:20px;height:20px;accent-color:#1f7a45;margin:0}
+.pg-dep-date{display:flex!important;align-items:center;gap:8px;margin:4px 0 2px 28px}
+.pg-dep-date input{flex:0 1 180px}
+#my-horses-list details.pg-oldh{grid-column:1/-1;margin:10px 0 0!important;border:1px solid rgb(216,201,168);border-left:6px solid #9ca3af;border-radius:14px;background:#fff;overflow:hidden}
+#my-horses-list details.pg-oldh>summary{display:flex!important;align-items:center;gap:10px;padding:14px 12px!important;font-size:17px;font-weight:800;color:#3b2f1a;cursor:pointer;list-style:none}
+#my-horses-list details.pg-oldh>summary::-webkit-details-marker{display:none}
+#my-horses-list details.pg-oldh>summary::after{content:"▼";font-size:.8rem;color:#3b2f1a;margin-left:8px}
+#my-horses-list details.pg-oldh[open]>summary::after{content:"▲"}
+#my-horses-list details.pg-oldh>summary .pg-oldn{margin-left:auto;font-size:.8rem;font-weight:700;color:#7a6a4a}
+#my-horses-list details.pg-oldh>.pg-oldbody{display:grid;gap:8px;padding:8px;background:#f7f4ee}
+#my-horses-list details.pg-oldh .mc-card{opacity:.75;filter:grayscale(.5)}
+.pg-oldico{position:relative;display:inline-grid;place-items:center;width:30px;height:30px;font-size:22px;line-height:1;flex:none}
+.pg-oldico svg{position:absolute;inset:0;width:30px;height:30px}
+</style>
+<script>
+/* Ponygest V86 */
+(function(){
+  const prof=hid=>{ state.horseProfiles=state.horseProfiles||{}; return state.horseProfiles[hid]||(state.horseProfiles[hid]={}); };
+  const today=()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+  const X='<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 5L25 25M25 5L5 25" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/></svg>';
+  function askArchive(hid,date){
+    const p=prof(hid); if(!date||date>today()||p.archived) return;
+    if(confirm("Ce cheval est parti le "+(typeof formatDateFR==="function"?formatDateFR(date):date)+".\nSouhaites-tu l’archiver dans « Anciens chevaux » ?")){ p.archived=true; saveState(); try{ if(typeof renderMyHorses==="function") renderMyHorses(); }catch(e){} }
+  }
+  function depart(){
+    const box=document.querySelector('details[data-sec="gen-identity"] .wx3-dates'); if(!box) return;
+    const hid=box.dataset.h; const inp=box.querySelector('input[data-k="departureDate"]'); if(!inp) return;
+    if(inp.closest(".pg-dep")) return; const lab=inp.closest("label"); if(!lab) return;
+    const p=prof(hid); const on=!!(p.departed||p.departureDate);
+    const wrap=document.createElement("div"); wrap.className="pg-dep";
+    wrap.innerHTML='<label class="pg-dep-chk"><input type="checkbox"'+(on?" checked":"")+'> Parti</label><label class="pg-dep-date"'+(on?"":' style="display:none!important"')+'>le </label>';
+    lab.replaceWith(wrap); wrap.querySelector(".pg-dep-date").appendChild(inp);
+    const cb=wrap.querySelector('input[type="checkbox"]'), row=wrap.querySelector(".pg-dep-date");
+    cb.addEventListener("change",()=>{ const p=prof(hid);
+      if(cb.checked){ p.departed=true; row.style.removeProperty("display"); saveState(); inp.focus(); }
+      else { if(p.departureDate&&!confirm("Effacer la date de départ de ce cheval ?")){ cb.checked=true; return; }
+        p.departed=false; p.departureDate=""; inp.value=""; if(p.archived) p.archived=false; row.style.setProperty("display","none","important"); saveState(); }
+    });
+    inp.addEventListener("change",()=>{ setTimeout(()=>askArchive(hid,inp.value),50); });
+  }
+  function list(){
+    const host=document.getElementById("my-horses-list"); if(!host||typeof state==="undefined") return;
+    const cards=[...host.querySelectorAll(".mc-card")];
+    const arch=cards.filter(c=>{ const m=/openHorseSheet\('([^']*)'\)/.exec(c.getAttribute("onclick")||""); if(!m) return false; const h=state.horses.find(x=>escapeAttr(x.id)===m[1]); return h&&state.horseProfiles&&state.horseProfiles[h.id]&&state.horseProfiles[h.id].archived; });
+    let sec=host.querySelector(":scope > details.pg-oldh");
+    if(!arch.length){ if(sec){ [...sec.querySelectorAll(".mc-card")].forEach(c=>host.insertBefore(c,sec)); sec.remove(); } return; }
+    if(!sec){ sec=document.createElement("details"); sec.className="pg-oldh"; sec.innerHTML='<summary><span class="pg-oldico">🐴'+X+'</span>Anciens chevaux<span class="pg-oldn"></span></summary><div class="pg-oldbody"></div>'; }
+    if(host.lastElementChild!==sec) host.appendChild(sec);
+    const body=sec.querySelector(".pg-oldbody");
+    arch.forEach(c=>{ if(c.parentElement!==body) body.appendChild(c); });
+    [...body.querySelectorAll(".mc-card")].forEach(c=>{ if(!arch.includes(c)) host.insertBefore(c,sec); });
+    const n=sec.querySelector(".pg-oldn"), t=arch.length+" cheval"+(arch.length>1?"aux":""); if(n.textContent!==t) n.textContent=t.replace("chevals","chevaux");
+  }
+  /* dates d'arrivée/départ et case Parti : enregistrées immédiatement, ne déclenchent pas « Modifications non enregistrées » */
+  ["input","change"].forEach(ev=>window.addEventListener(ev,e=>{ const t=e.target; if(!(t&&t.closest&&t.closest(".wx3-dates"))||!window.PG) return; const was=PG.dirty; setTimeout(()=>{ if(!was&&PG.dirty&&window.pgClearDirty) pgClearDirty(); },0); },true));
+  function pass(){ try{ depart(); }catch(e){ console.error("v86 dep",e); } try{ list(); }catch(e){ console.error("v86 list",e); } }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,170); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
 </body>
 </html>
