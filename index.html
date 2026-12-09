@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V42 — Gestion Chevaux</title>
+  <title>PONY GEST V43 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V42</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V43</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -6290,7 +6290,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         });
         return out;
       };
-      const counts=(alerts,key,top)=>{ const l=alerts.filter(a=>top?a.sec===key:a.sub===key); return {a:l.filter(x=>x.kind==="alert").length,m:l.filter(x=>x.kind==="missing").length}; };
+      const counts=(alerts,key,top)=>{ const l=alerts.filter(a=>top?a.sec===key:(a.sub===key||(key==="carnet-vd"&&(a.sub==="carnet-vaccines"||a.sub==="carnet-deworm")))); return {a:l.filter(x=>x.kind==="alert").length,m:l.filter(x=>x.kind==="missing").length}; };
       const badgeHtml=c=>(c.a?'<span class="bdg bdg-alert" title="'+c.a+' alerte(s)">⚠️ '+c.a+'</span>':"")+(c.m?'<span class="bdg bdg-missing" title="'+c.m+' information(s) manquante(s)">ℹ️ '+c.m+'</span>':"");
       window.pgBadgeHtml=badgeHtml; window.pgCounts=counts;
       function refreshBadges(){
@@ -6325,7 +6325,7 @@ const SUPABASE_TABLE = "equicare_user_data";
           PG.openSec[hid]=key;
           const root=document.getElementById("horse-profile-content");
           const det=root&&root.querySelector('details[data-sec="'+key+'"]'); if(det) det.open=true;
-          const sd=sub&&root&&root.querySelector('details[data-sec="'+sub+'"]'); if(sd) sd.open=true;
+          const sd=sub&&root&&root.querySelector('details[data-sec="'+sub+'"]'); if(sd){ sd.open=true; let a=sd.parentElement&&sd.parentElement.closest("details"); while(a&&root.contains(a)){ a.open=true; a=a.parentElement&&a.parentElement.closest("details"); } }
           setTimeout(()=>{
             let el=focusId&&$(focusId);
             if(el){ let p=el.parentElement; const chain=[]; while(p&&p!==root){ if(p.tagName==="DETAILS") chain.unshift(p); p=p.parentElement; } chain.forEach(x=>{ x.open=true; }); }
@@ -6989,7 +6989,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const box=document.createElement("div"); box.className="iv-4l"; const th=Number(state.config.visitAlertDays??15); const info=getPractitionerNextVisitInfo(p), has=p.intervalWeeks>0;
         const booked=p.appointmentDate&&signedDaysFromToday(p.appointmentDate)>=0, rem=has&&info.daysLeft<=th&&!booked;
         const badgeClass=booked?"badge-ok":(has&&info.daysLeft<0?"badge-danger":(rem?"badge-warn":"badge-ok"));
-        const badgeText=booked?"RDV réservé le "+formatDateFR(p.appointmentDate):(!has?"Intervenant ponctuel (sans fréquence)":(info.daysLeft<0?"RDV à prendre ("+Math.abs(info.daysLeft)+" j de retard)":(rem?"Prendre RDV ("+info.daysLeft+" j)":"Prochaine dans "+info.daysLeft+" j")));
+        const badgeText=booked?"RDV réservé le "+formatDateFR(p.appointmentDate):(!has?"Intervenant ponctuel":(info.daysLeft<0?"RDV à prendre ("+Math.abs(info.daysLeft)+" j de retard)":(rem?"Prendre RDV ("+info.daysLeft+" j)":"Prochaine dans "+info.daysLeft+" j")));
         const hname=hn(state.horses.find(x=>x.id===hid));
         const H=escapeAttr(hid),K=escapeAttr(key);
         const weeks=has?info.intervalWeeks:"", days=has?info.intervalWeeks*7:"";
@@ -7087,7 +7087,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const ap=addPanel(h.id); bar.querySelector("#btn-add-intervenant").addEventListener("click",()=>ap.classList.toggle("hidden"));
         const vacc=movePanel("sub-vaccines"), deworm=movePanel("sub-deworm"), proto=movePanel("sub-protocols");
         const ivs=pgProvEntries(h.id).map(([k,p])=>pgSec("carnet-iv-"+k,window.v7ProvTitle(p),[ivBody(h.id,k)],"pg-nested",{grp:"carnet"}));
-        const secCarnet=pgSec("carnet","🩺 Carnet de santé",[bar,ap,pgSec("carnet-chronic","Affections chroniques",[chronicNode(h.id)],"pg-nested",{grp:"carnet"}),pgSec("carnet-vaccines","💉 Vaccins",[vacc],"pg-nested",{grp:"carnet"}),pgSec("carnet-deworm","🪱 Vermifuges",[deworm],"pg-nested",{grp:"carnet"}),pgSec("carnet-protocols","📋 Protocoles de soins",[proto],"pg-nested",{grp:"carnet"}),...ivs]);
+        const secCarnet=pgSec("carnet","🩺 Carnet de santé",[bar,ap,pgSec("carnet-chronic","Affections chroniques",[chronicNode(h.id)],"pg-nested",{grp:"carnet"}),pgSec("carnet-vd","💉 Vaccins & vermifuges",[pgSec("carnet-vaccines","Vaccins",[vacc],"pg-nested",{grp:"carnet-vd"}),pgSec("carnet-deworm","Vermifuges",[deworm],"pg-nested",{grp:"carnet-vd"})],"pg-nested",{grp:"carnet"}),pgSec("carnet-protocols","📋 Protocoles de soins",[proto],"pg-nested",{grp:"carnet"}),...ivs]);
         const secNotes=pgSec("notes","Notes",[notes]);
         const lab=actions.querySelector("label"); if(lab) lab.remove(); const pdf=document.createElement("button"); pdf.type="button"; pdf.className="btn btn-secondary"; pdf.textContent="📄 Exporter en PDF"; pdf.addEventListener("click",()=>pgExportPdf(h.id)); actions.appendChild(pdf);
         host.innerHTML=""; host.className="pg-fiche"; host.append(header,secGeneral,secAlim,secCarnet,secNotes,actions);
@@ -7499,7 +7499,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const al=pgHorseAlerts(h).filter(a=>a.kind==="alert");
       qa("details.pg-sec[data-sec]",root).forEach(det=>{
         const sum=q(":scope > summary",det); if(!sum) return; const key=det.dataset.sec, top=det.dataset.grp==="top";
-        const list=al.filter(a=>top?a.sec===key:a.sub===key); let pb=q(".pg-badges",sum);
+        const list=al.filter(a=>top?a.sec===key:(a.sub===key||(key==="carnet-vd"&&(a.sub==="carnet-vaccines"||a.sub==="carnet-deworm")))); let pb=q(".pg-badges",sum);
         if(!pb){ if(!list.length) return; pb=document.createElement("span"); pb.className="pg-badges"; sum.appendChild(pb); }
         setLvBadge(pb,list);
       });
@@ -10487,7 +10487,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:
 /* Ponygest V28 — « Intervenant ponctuel (sans fréquence) » : simple information sur fond beige, sans alerte */
 (function(){
   function pass(){ document.querySelectorAll(".badge").forEach(b=>{ const t=(b.textContent||"").trim(); if(!/Intervenant ponctuel/.test(t)) return;
-    const clean=t.replace(/^[^A-Za-zÀ-ÿ]+/,""); if(b.textContent!==clean) b.textContent=clean; if(b.dataset.wxPlain) b.dataset.wxPlain=clean;
+    const clean=t.replace(/^[^A-Za-zÀ-ÿ]+/,"").replace(/\s*\(sans fréquence\)/,""); if(b.textContent!==clean) b.textContent=clean; if(b.dataset.wxPlain) b.dataset.wxPlain=clean;
     b.classList.remove("badge-ok","badge-warn","badge-danger","wx-lv-red","wx-lv-yellow","wx-lv-green"); b.classList.add("pg-ponct"); }); }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,60); }).observe(document.body,{childList:true,subtree:true,characterData:true});
@@ -10664,7 +10664,7 @@ details[data-sec^="carnet-iv-"]>summary .stock-dot.pg-ivdot{margin-right:8px;fon
     const yel=Number((state.config||{}).visitAlertDays??15), red=Number((state.config||{}).redAlertDays??5);
     document.querySelectorAll('#horse-profile-content details[data-sec^="carnet-iv-"]').forEach(det=>{
       const key=det.dataset.sec.replace("carnet-iv-",""), p=pgProv(hid,key), sum=det.querySelector(":scope>summary"); if(!p||!sum) return;
-      let n=null, cls="dot-none", tip="Intervenant ponctuel (sans fréquence)";
+      let n=null, cls="dot-none", tip="Intervenant ponctuel";
       const booked=p.appointmentDate&&days(p.appointmentDate)>=0;
       if(booked){ n=days(p.appointmentDate); cls="dot-ok"; tip="Rendez-vous réservé le "+(typeof formatDateFR==="function"?formatDateFR(p.appointmentDate):p.appointmentDate); }
       else if(p.intervalWeeks>0){ let info=null; try{ info=getPractitionerNextVisitInfo(p); }catch(e){} if(info&&isFinite(info.daysLeft)){ n=info.daysLeft; cls=n<red?"dot-danger":n<=yel?"dot-warn":"dot-ok"; tip=n<0?"Rendez-vous à prendre ("+Math.abs(n)+" j de retard)":"Prochaine intervention dans "+n+" j"; } }
@@ -10760,5 +10760,99 @@ details[data-sec^="carnet-iv-"]>summary .stock-dot.pg-ivdot{margin-right:8px;fon
   pass();
 })();
 </script>
+
+<style id="pg-v43-fit">
+/* Ponygest V43 — titres plus grands ; hauteur ajustée pour remplir l'écran quand tout est replié */
+main:not(#z1):not(#z2):not(#z3):not(#z4) :is(#tab-horses,.tab-panel) details>summary{font-size:17px!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4) :is(#tab-horses,.tab-panel) details details>summary{font-size:15.5px!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group>h4{font-size:17px!important}
+</style>
+<script>
+/* Ponygest V43 */
+(function(){
+  let busy=false;
+  function tops(panel){
+    const d=[...panel.querySelectorAll("details")].filter(x=>x.offsetParent&&!x.parentElement.closest("details"));
+    const h=[...panel.querySelectorAll("#info-alert-settings .cfg-group>h4")].filter(x=>x.offsetParent);
+    return {d,h};
+  }
+  function setH(els,px){ els.forEach(e=>{ if(px==null){ e.style.removeProperty("height"); e.style.removeProperty("min-height"); e.style.removeProperty("max-height"); } else { const v=px.toFixed(1)+"px"; e.style.setProperty("height",v,"important"); e.style.setProperty("min-height",v,"important"); e.style.setProperty("max-height",v,"important"); } }); }
+  function fit(){
+    if(busy) return; busy=true;
+    try{
+      document.querySelectorAll(".tab-panel").forEach(panel=>{
+        const {d,h}=tops(panel); const sums=d.map(x=>x.querySelector(":scope>summary")).filter(Boolean);
+        const all=sums.concat(h);
+        if(panel.classList.contains("hidden")||!all.length){ return; }
+        const anyOpen=d.some(x=>x.open)||h.some(x=>{ const g=x.parentElement; return g&&[...g.children].some(c=>c!==x&&c.offsetParent&&c.offsetHeight>0); });
+        if(anyOpen||all.length<2){ setH(all,null); return; }
+        let cur=58; setH(all,cur);
+        const nav=document.querySelector(".bottom-nav"); const navTop=nav&&getComputedStyle(nav).position==="fixed"?nav.getBoundingClientRect().top:window.innerHeight;
+        const lastEl=()=>{ const els=d.concat(h.map(x=>x.parentElement)); return els.reduce((a,e)=>{ const b=e.getBoundingClientRect().bottom; return b>a?b:a; },0); };
+        for(let k=0;k<3;k++){
+          const extra=(navTop-12)-lastEl();
+          const next=Math.max(58,Math.min(600,cur+extra/all.length));
+          if(Math.abs(next-cur)<0.5) break; cur=next; setH(all,cur);
+        }
+      });
+    } finally { busy=false; }
+  }
+  let t; const sched=()=>{ clearTimeout(t); t=setTimeout(fit,120); };
+  document.addEventListener("toggle",sched,true); window.addEventListener("resize",sched); document.addEventListener("click",sched,true);
+  new MutationObserver(m=>{ if(!busy) sched(); }).observe(document.body,{childList:true,subtree:true});
+  if(window.wxApi&&wxApi.reg) wxApi.reg(sched); sched();
+})();
+</script>
+<style id="pg-v43-lines">
+/* Ponygest V43 — intitulé vaccin/vermifuge sur 2 lignes si trop long (aligné en haut) ; récurrence intervenant sur une ligne pleine largeur, alignée à gauche */
+#horse-profile-content .item-card[id^="care-card-"] .care-l1{align-items:flex-start!important}
+#horse-profile-content .item-card[id^="care-card-"] .care-l1>div:first-child{flex:1 1 auto;min-width:0}
+#horse-profile-content .item-card[id^="care-card-"] .item-name{align-items:flex-start!important}
+#horse-profile-content .item-card[id^="care-card-"] .item-name .pg-cname{white-space:normal!important;overflow:hidden;text-overflow:clip;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.25;padding-top:1px;overflow-wrap:anywhere}
+#horse-profile-content .item-card[id^="care-card-"] .care-l1>button{flex:none}
+.iv-4l.pg-ivgrid>.iv-l4{grid-column:1/-1!important;grid-row:1!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;flex-wrap:nowrap!important;gap:8px!important;width:100%;min-width:0}
+.iv-4l.pg-ivgrid>.iv-l2{grid-column:1/-1!important;grid-row:3!important}
+.iv-4l.pg-ivgrid>.iv-l2:empty,.iv-4l.pg-ivgrid>.iv-l2:not(:has(>:not(.pg-daysbadge))){display:none!important}
+.iv-4l.pg-ivgrid>.iv-l4 .iv-rec{flex:none;order:0}
+.iv-4l.pg-ivgrid>.iv-l4 .pg-rc-sum::after{content:none!important}
+.iv-4l.pg-ivgrid>.iv-l4 .pg-rc-sum{font-size:12px!important;letter-spacing:-.1px;flex:1 1 auto;min-width:0;max-width:none!important;text-align:left!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block!important}
+</style>
+<style id="pg-v43-ivtitle">
+details[data-sec^="carnet-iv-"]>summary .pg-ivico,details[data-sec^="carnet-iv-"]>summary>svg.v7-shoe{display:none!important}
+:is(details[data-sec="carnet-vaccines"],details[data-sec="carnet-deworm"],details[data-sec="carnet-vd"])>summary .wx-i{display:none!important}
+.iv-4l.pg-ivgrid:has(.iv-rec input[type=checkbox]:not(:checked)) .iv-l3>.muted:last-child{display:none!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4) details.pg-nested details.pg-nested:not([open]),main:not(#z1):not(#z2):not(#z3):not(#z4) details.pg-nested details.pg-nested>summary{background:#fff!important}
+.pg-histadd{justify-content:flex-start!important}
+.pg-histadd>button{margin-left:0!important;margin-right:auto!important}
+</style>
+<script>
+/* Ponygest V43 — titres intervenants : sans « Mon/Ma », noms simplifiés, icône de spécialité masquée (non supprimée) */
+(function(){
+  const MAP=[[/^dentiste\s+[ée]quin$/i,"Dentiste"],[/^mar[ée]chal[\s-]+ferrant$/i,"Maréchal"]];
+  const EMO=/^(\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*\s*)+/u;
+  function clean(t){ let x=t.trim().replace(/^(mon|ma|mes)\s+/i,""); for(const [r,v] of MAP) if(r.test(x)) return v; return x.charAt(0).toUpperCase()+x.slice(1); }
+  function pass(){
+    document.querySelectorAll('details[data-sec^="carnet-iv-"]>summary').forEach(sm=>{
+      [...sm.childNodes].forEach(n=>{
+        if(n.nodeType!==3||!n.nodeValue.trim()) return;
+        let v=n.nodeValue; const m=v.trim().match(EMO);
+        if(m){ const ic=document.createElement("span"); ic.className="pg-ivico"; ic.textContent=m[0].trim(); sm.insertBefore(ic,n); v=v.trim().slice(m[0].length); }
+        const c=clean(v); if(!c) return;
+        const sp=document.createElement("span"); sp.className="pg-ivname"; sp.textContent=c; sp.dataset.orig=v.trim(); sm.replaceChild(sp,n);
+      });
+    });
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,60); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<style id="pg-v43-inv">
+/* Ponygest V43 — sous-section dépliée : contenu sur beige clair (distinct du fond du site), cartes sur blanc */
+main:not(#z1):not(#z2):not(#z3):not(#z4) details.pg-nested[open]{background:#f6ecd6!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4) details.pg-nested[open]>summary{background:#fff!important;border-bottom:1px solid #eadfc6}
+main:not(#z1):not(#z2):not(#z3):not(#z4) details.pg-nested[open]>.pg-sec-body{background:#f6ecd6!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4) details.pg-nested[open]>.pg-sec-body .item-card{background:#fff!important;border-color:#e6dcc8!important}
+</style>
 </body>
 </html>
