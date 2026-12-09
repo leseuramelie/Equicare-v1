@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V55 — Gestion Chevaux</title>
+  <title>PONY GEST V56 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V55</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V56</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10926,7 +10926,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) details[data-sec="alim-ration"] #horse-
       if(!box){ box=document.createElement("div"); box.className="pg-consos"; box.innerHTML='<div class="pg-cttl">Consommations</div>'; ref.before(box); }
       if(ref){ const old=box.querySelector(":scope > .ref-row"); if(old&&old!==ref) old.remove(); box.querySelector(".pg-cttl").after(ref); }
       const r=box.querySelector(":scope > .ref-row"); if(r&&!r.querySelector(".pg-reflbl")){ const l=document.createElement("b"); l.className="pg-reflbl"; l.style.fontWeight="400"; l.textContent="Conso de référence :"; r.prepend(l); }
-      const dz=card.querySelector(":scope > .docs-zone"); if(dz&&dz.nextElementSibling!==box) dz.after(box);
+      const dz=card.querySelector(":scope > .pg-stockhd")||card.querySelector(":scope > .docs-zone"); if(dz&&dz.nextElementSibling!==box) dz.after(box);
       const m=real(f); let ln=box.querySelector(":scope > .pg-realm"); if(!ln){ ln=document.createElement("div"); ln.className="pg-realm"; box.appendChild(ln); }
       const h='<span>'+escapeHtml(m.lbl)+' :</span><strong>'+escapeHtml(m.val)+'</strong>'; if(ln.innerHTML!==h) ln.innerHTML=h;
     });
@@ -11050,5 +11050,36 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5) [id^="food-card-"] > .stats-gr
 main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5) [id^="food-card-"] > .stats-grid > .stat-mini.tone-box-warn > .v strong{color:#b45309}
 main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5) [id^="food-card-"] > .stats-grid > .stat-mini.tone-box-danger > .v strong{color:var(--danger,#dc2626)}
 </style>
+<style id="pg-v56-stocksub">
+/* Ponygest V56 — fiche aliment : sous-section « Stock » dépliable ; sous-sections en retrait à gauche (tabulation) */
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6) :is(#tab-horses,.tab-panel) details details{margin-left:16px!important;margin-right:0!important;width:auto!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6) [id^="food-card-"] > details.pg-stockhd{margin-left:16px!important;margin-right:0!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6) [id^="food-card-"] > details.pg-stockhd>.pg-sec-body{display:none!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6) [id^="food-card-"] > :is(.pg-consos,.v7-last,.stats-grid,.pg-where,label.chk).pg-instock{margin-left:30px!important;margin-right:10px!important;width:auto!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) [id^="food-card-"].pg-stock-closed > .pg-instock{display:none!important}
+</style>
+<script>
+/* Ponygest V56 */
+(function(){
+  const PGS=window.PG_stockOpen=window.PG_stockOpen||{};
+  const SEL=[".pg-consos",".v7-last",".stats-grid",".pg-where"];
+  function pass(){
+    document.querySelectorAll('[id^="food-card-"]').forEach(card=>{
+      const fid=card.id.replace("food-card-",""); const dz=card.querySelector(":scope > .docs-zone"); if(!dz) return;
+      let hd=card.querySelector(":scope > details.pg-stockhd");
+      if(!hd){ hd=document.createElement("details"); hd.className="pg-sec pg-nested pg-stockhd"; hd.innerHTML='<summary>📦 Stock</summary><div class="pg-sec-body"></div>'; hd.open=!!PGS[fid];
+        hd.addEventListener("toggle",()=>{ PGS[fid]=hd.open; card.classList.toggle("pg-stock-closed",!hd.open); }); }
+      if(dz.nextElementSibling!==hd) dz.after(hd);
+      card.classList.toggle("pg-stock-closed",!hd.open);
+      let last=hd;
+      const chk=[...card.querySelectorAll(":scope > label.chk")].find(l=>/suivi/i.test(l.textContent)); if(chk) chk.classList.add("pg-suivichk");
+      SEL.concat(["label.pg-suivichk"]).forEach(sel=>{ const el=card.querySelector(":scope > "+sel); if(!el) return; el.classList.add("pg-instock"); if(last.nextElementSibling!==el) last.after(el); last=el; });
+    });
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,90); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
 </body>
 </html>
