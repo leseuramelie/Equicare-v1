@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V72 — Gestion Chevaux</title>
+  <title>PONY GEST V73 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V72</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V73</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11439,6 +11439,30 @@ select,option,input,textarea,button{font-family:inherit}
   document.addEventListener("touchend",grab,{capture:true,passive:false});
   document.addEventListener("keydown",e=>{ const t=e.target; if(!ok(t)) return; if(e.key===" "||e.key==="Enter"||(e.altKey&&/Arrow/.test(e.key))){ e.preventDefault(); open(t); } },true);
   document.addEventListener("keydown",e=>{ if(e.key==="Escape") document.querySelectorAll(".pg-pk-ov").forEach(x=>x.remove()); });
+})();
+</script>
+<style id="pg-v73-stockdot">
+/* Ponygest V73 — pastille « X J » (jours de stock) à droite du titre Stock */
+details.pg-stockhd>summary{display:flex!important;align-items:center;gap:8px}
+details.pg-stockhd>summary .pg-sdot{margin-left:auto;flex:none}
+</style>
+<script>
+/* Ponygest V73 */
+(function(){
+  function pass(){
+    document.querySelectorAll('[id^="food-card-"] > details.pg-stockhd').forEach(hd=>{
+      const card=hd.parentElement, fid=card.id.replace("food-card-",""), sm=hd.querySelector(":scope > summary"); if(!sm) return;
+      const nb=document.querySelector('.food-nav-btn[data-food="'+CSS.escape(fid)+'"]'), src=nb&&nb.querySelector(".stock-dot");
+      let d=sm.querySelector(".pg-sdot");
+      if(!src){ if(d) d.remove(); return; }
+      if(!d){ d=document.createElement("span"); sm.appendChild(d); }
+      const cls=src.className+" pg-sdot"; if(d.className!==cls) d.className=cls; if(d.textContent!==src.textContent) d.textContent=src.textContent; if(src.title&&d.title!==src.title) d.title=src.title;
+      const arrow=[...sm.children].find(c=>/▾|▼|▲/.test(c.textContent)&&c!==d); if(arrow&&d.nextElementSibling!==arrow) arrow.before(d);
+    });
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,90); }).observe(document.body,{childList:true,subtree:true,characterData:true});
+  pass();
 })();
 </script>
 </body>
