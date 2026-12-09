@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V147 — Gestion Chevaux</title>
+  <title>PONY GEST V148 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V147</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V148</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11622,7 +11622,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6) #horse-profile-conten
 /* Ponygest V77 */
 (function(){
   function pass(){ document.querySelectorAll('#horse-profile-content details.pg-sec[data-sec="general"]').forEach(g=>{
-    const REQ={"gen-identity":["#profile-name","#profile-breed","#profile-sex","#profile-birth","#profile-height"],"gen-owner":["#owner-lastname","#owner-firstname","#owner-phone","#owner-address","#owner-postal","#owner-city","#owner-email"],"gen-sire":["#profile-sire","#profile-chip","#profile-sirefather","#profile-siremother"]};
+    const REQ={"gen-identity":["#profile-name","#profile-breed","#profile-sex","#profile-birth","#profile-height"],"gen-owner":["#owner-lastname","#owner-firstname","#owner-phone","#owner-address","#owner-postal","#owner-city","#owner-email"],"gen-sire":["#profile-sire","#profile-chip","#profile-sirefather"]};
     const empty=(d)=>{ const r=REQ[d.dataset.sec]; if(!r) return false; if(r.some(sel=>{ const i=d.querySelector(sel); return i&&!String(i.value||"").trim(); })) return true; if(d.dataset.sec==="gen-sire"&&/Aucun livret/i.test(d.textContent)) return true; return false; };
     const subs=[...g.querySelectorAll('details')]; const sm=new Map(subs.map(d=>[d,!!d.querySelector('.bdg.bdg-missing')||empty(d)]));
     [g,...subs].forEach(d=>{ const m=d===g?(!!g.querySelector('.bdg.bdg-missing')||[...sm.values()].some(Boolean)):sm.get(d); if(m!==d.hasAttribute('data-pgmiss')){ if(m) d.setAttribute('data-pgmiss',''); else d.removeAttribute('data-pgmiss'); } }); }); }
@@ -11740,9 +11740,19 @@ main:not(#q1):not(#q2):not(#q3) #my-horses-list details.pg-oldh>summary{height:a
   const prof=hid=>{ state.horseProfiles=state.horseProfiles||{}; return state.horseProfiles[hid]||(state.horseProfiles[hid]={}); };
   const today=()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
   const X='<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 5L25 25M25 5L5 25" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/></svg>';
-  function askArchive(hid,date){
-    const p=prof(hid); if(!date||date>today()||p.archived) return;
-    if(confirm("Ce cheval est parti le "+(typeof formatDateFR==="function"?formatDateFR(date):date)+".\nSouhaites-tu l’archiver dans « Anciens chevaux » ?")){ p.archived=true; saveState(); try{ if(typeof renderMyHorses==="function") renderMyHorses(); }catch(e){} }
+  /* V148 : demande d'archivage dans une fenêtre de l'appli dès que le cheval est déclaré parti */
+  function askArchive(hid,date,force){
+    const p=prof(hid); if(p.archived||document.querySelector(".pg-kdlg.pg-arch")) return; if(!force&&(!date||date>today())) return;
+    const h=(state.horses||[]).find(x=>x.id===hid); const nm=h&&h.name?escapeHtml(h.name):"Ce cheval";
+    const dt=date?" le "+(typeof formatDateFR==="function"?formatDateFR(date):date):"";
+    const d=document.createElement("div"); d.className="pg-kdlg pg-arch";
+    d.innerHTML='<div><div><b>'+nm+'</b> est déclaré parti'+dt+'.<br>Souhaites-tu archiver ce cheval ? Sa fiche sera classée dans « Chevaux partis ».</div><div class="bt"><button type="button" class="no">Non</button><button type="button" class="ok">Oui, archiver</button></div></div>';
+    document.body.appendChild(d);
+    const close=()=>d.remove();
+    d.querySelector(".no").onclick=close; d.addEventListener("click",e=>{ if(e.target===d) close(); });
+    d.querySelector(".ok").onclick=()=>{ close(); p.archived=true; p.departed=true;
+      if(!p.departureDate){ p.departureDate=today(); const inp=document.querySelector('.wx3-dates[data-h="'+hid+'"] input[data-k="departureDate"]'); if(inp) inp.value=p.departureDate; }
+      saveState(); try{ if(typeof renderMyHorses==="function") renderMyHorses(); }catch(e){} };
   }
   function depart(){
     const box=document.querySelector('details[data-sec="gen-identity"] .wx3-dates'); if(!box) return;
@@ -11759,7 +11769,7 @@ main:not(#q1):not(#q2):not(#q3) #my-horses-list details.pg-oldh>summary{height:a
     const arch=cards.filter(c=>{ const m=/openHorseSheet\('([^']*)'\)/.exec(c.getAttribute("onclick")||""); if(!m) return false; const h=state.horses.find(x=>escapeAttr(x.id)===m[1]); return h&&state.horseProfiles&&state.horseProfiles[h.id]&&state.horseProfiles[h.id].archived; });
     let sec=host.querySelector(":scope > details.pg-oldh");
     if(!arch.length){ if(sec){ [...sec.querySelectorAll(".mc-card")].forEach(c=>host.insertBefore(c,sec)); sec.remove(); } return; }
-    if(!sec){ sec=document.createElement("details"); sec.className="pg-oldh"; sec.innerHTML='<summary><div class="mc-photo pg-oldico">🐴'+X+'</div>Anciens chevaux<span class="pg-oldn"></span></summary><div class="pg-oldbody"></div>'; }
+    if(!sec){ sec=document.createElement("details"); sec.className="pg-oldh"; sec.innerHTML='<summary><div class="mc-photo pg-oldico">🐴'+X+'</div>Chevaux partis<span class="pg-oldn"></span></summary><div class="pg-oldbody"></div>'; }
     if(host.lastElementChild!==sec) host.appendChild(sec);
     { const sm=sec.querySelector(':scope>summary'); [["height","auto"],["min-height","0"],["max-height","none"],["padding","10px 12px"]].forEach(([k,v])=>{ if(sm.style.getPropertyValue(k)!==v) sm.style.setProperty(k,v,"important"); }); }
     const body=sec.querySelector(".pg-oldbody");
@@ -11772,7 +11782,7 @@ main:not(#q1):not(#q2):not(#q3) #my-horses-list details.pg-oldh>summary{height:a
   ["input","change"].forEach(ev=>window.addEventListener(ev,e=>{ const t=e.target; const box=t&&t.closest&&t.closest(".wx3-dates"); if(!box) return; e.stopPropagation(); if(ev!=="change") return;
     const hid=box.dataset.h, p=prof(hid);
     if(t.type==="checkbox"&&t.closest(".pg-dep-chk")){ const row=box.querySelector(".pg-dep-date"), inp=row&&row.querySelector("input");
-      if(t.checked){ p.departed=true; if(row) row.style.removeProperty("display"); saveState(); if(inp) inp.focus(); }
+      if(t.checked){ p.departed=true; if(row) row.style.removeProperty("display"); saveState(); setTimeout(()=>askArchive(hid,p.departureDate,true),50); }
       else { if(p.departureDate&&!confirm("Effacer la date de départ de ce cheval ?")){ t.checked=true; return; }
         p.departed=false; p.departureDate=""; if(inp) inp.value=""; if(p.archived) p.archived=false; if(row) row.style.setProperty("display","none","important"); saveState(); }
       return; }
@@ -13138,7 +13148,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) .pg-badbox{o
 </style>
 <script>/* Ponygest V140 */
 (function(){
-  const REQ=["#profile-name","#profile-breed","#profile-sex","#profile-birth","#profile-height","#owner-lastname","#owner-firstname","#owner-phone","#owner-address","#owner-postal","#owner-city","#owner-email","#profile-sire","#profile-chip","#profile-sirefather","#profile-siremother","#profile-format","#profile-activity"];
+  const REQ=["#profile-name","#profile-breed","#profile-sex","#profile-birth","#profile-height","#owner-lastname","#owner-firstname","#owner-phone","#owner-address","#owner-postal","#owner-city","#owner-email","#profile-sire","#profile-chip","#profile-sirefather","#profile-format","#profile-activity"];
   const ACT={};
   function hid(){ return (typeof PG!=="undefined"&&PG.sheet)||(typeof activeInfoHorse!=="undefined"?activeInfoHorse:null); }
   function setBad(el,cls,msg,act){ if(!el) return null; if(!el.classList.contains(cls)) el.classList.add(cls); if(msg!=null&&el.getAttribute("data-pgmsg")!==msg) el.setAttribute("data-pgmsg",msg); if(act) ACT[msg]=act; return el; }
@@ -13274,6 +13284,65 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8) det
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,100); }).observe(document.body,{childList:true,subtree:true});
   setTimeout(pass,700);
+})();
+</script>
+<style id="pg-v148-contacts">
+/* Ponygest V148 — « Importer depuis mes contacts » en tête de la liste Propriétaire existant */
+.pg-pk-l button.pg-imp{font-weight:700;color:#1f7a45;border-bottom:1px solid #efe8da}
+</style>
+<script>
+/* Ponygest V148 — import du propriétaire depuis les contacts du téléphone (Contact Picker, sinon fichier vCard .vcf) */
+(function(){
+  const IMP="__pgimport";
+  const fmtTel=t=>{ let d=String(t||"").replace(/[^\d+]/g,""); if(/^\+33/.test(d)) d="0"+d.slice(3); else if(/^0033/.test(d)) d="0"+d.slice(4); d=d.replace(/\D/g,"");
+    return d.length===10?d.match(/.{2}/g).join("-"):String(t||"").trim(); };
+  function fill(c){
+    const box=document.querySelector('details[data-sec="gen-owner"]')||document; const F={"owner-lastname":c.last,"owner-firstname":c.first,"owner-phone":c.tel?fmtTel(c.tel):"","owner-email":c.email,"owner-address":c.street,"owner-postal":c.postal,"owner-city":c.city};
+    const go=()=>{ Object.entries(F).forEach(([id,v])=>{ const el=box.querySelector("#"+id); if(!el||v==null) return; v=String(v).trim(); if(!v) return; el.value=v; el.dispatchEvent(new Event("input",{bubbles:true})); el.dispatchEvent(new Event("change",{bubbles:true})); }); };
+    const filled=["owner-lastname","owner-firstname","owner-phone","owner-email"].some(id=>{ const el=box.querySelector("#"+id); return el&&el.value.trim(); });
+    if(!filled) return go();
+    const d=document.createElement("div"); d.className="pg-kdlg"; d.innerHTML='<div><div>Remplacer les informations du propriétaire actuel par celles du contact <b></b> ?</div><div class="bt"><button type="button" class="no">Annuler</button><button type="button" class="ok">Oui, remplacer</button></div></div>';
+    d.querySelector("b").textContent=[c.first,c.last].filter(Boolean).join(" "); document.body.appendChild(d);
+    d.querySelector(".no").onclick=()=>d.remove(); d.querySelector(".ok").onclick=()=>{ d.remove(); go(); }; d.addEventListener("click",e=>{ if(e.target===d) d.remove(); });
+  }
+  function splitName(n){ n=String(n||"").trim().replace(/\s+/g," "); const i=n.indexOf(" "); return i<0?{first:"",last:n}:{first:n.slice(0,i),last:n.slice(i+1)}; }
+  function parseVcf(txt){
+    const lines=txt.replace(/\r\n[ \t]/g,"").replace(/\n[ \t]/g,"").split(/\r?\n/); const c={}; let fn="";
+    const un=v=>v.replace(/\\,/g,",").replace(/\;/g,";").replace(/\\n/gi," ").trim();
+    for(const l of lines){ const m=/^(?:item\d+\.)?([A-Z-]+)([^:]*):(.*)$/i.exec(l); if(!m) continue; const k=m[1].toUpperCase(), v=m[3];
+      if(k==="END") break;
+      if(k==="N"&&!c.last&&!c.first){ const p=v.split(";"); c.last=un(p[0]||""); c.first=un(p[1]||""); }
+      else if(k==="FN") fn=un(v);
+      else if(k==="TEL"&&(!c.tel||/CELL|MOBILE/i.test(m[2]))) c.tel=un(v.replace(/^tel:/i,""));
+      else if(k==="EMAIL"&&!c.email) c.email=un(v);
+      else if(k==="ADR"&&!c.street){ const p=v.split(";"); c.street=un([p[1],p[2]].filter(Boolean).join(" ")); c.city=un(p[3]||""); c.postal=un(p[5]||""); } }
+    if(!c.last&&!c.first&&fn) Object.assign(c,splitName(fn)); return c;
+  }
+  async function importContact(){
+    if(navigator.contacts&&navigator.contacts.select){
+      try{ const props=await navigator.contacts.getProperties().catch(()=>["name","tel","email"]);
+        const want=["name","tel","email","address"].filter(p=>props.includes(p));
+        const r=await navigator.contacts.select(want,{multiple:false}); if(!r||!r.length) return; const x=r[0];
+        const c=splitName((x.name||[])[0]); c.tel=(x.tel||[])[0]||""; c.email=(x.email||[])[0]||"";
+        const a=(x.address||[])[0]; if(a){ c.street=(a.addressLine||[]).join(" "); c.postal=a.postalCode||""; c.city=a.city||""; }
+        return fill(c); }catch(e){ console.warn("v148 contacts",e); }
+    }
+    const inp=document.createElement("input"); inp.type="file"; inp.accept=".vcf,text/vcard,text/x-vcard"; inp.style.display="none"; document.body.appendChild(inp);
+    inp.onchange=()=>{ const f=inp.files&&inp.files[0]; inp.remove(); if(!f) return; const rd=new FileReader(); rd.onload=()=>fill(parseVcf(String(rd.result||""))); rd.readAsText(f); };
+    inp.click();
+  }
+  window.pgImportContact=importContact;
+  /* lien « Propriétaire existant » : ajoute l'entrée d'import en tête et ouvre la liste même sans propriétaire enregistré */
+  document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest(".pg-ownlink"); if(!a) return; e.preventDefault(); e.stopPropagation();
+    const d=a.closest('details[data-sec="gen-owner"]')||document; const sel=d.querySelector(".v8-combo>select"); if(!sel) return importContact();
+    [...sel.options].forEach(o=>{ if(o.value==="__new") o.hidden=true; });
+    if(sel.value!==IMP) sel.dataset.pgPrev=sel.value;
+    let o=sel.querySelector('option[value="'+IMP+'"]'); if(!o){ o=document.createElement("option"); o.value=IMP; o.textContent="📇 Importer depuis mes contacts"; } if(sel.firstElementChild!==o) sel.insertBefore(o,sel.firstElementChild);
+    sel.setAttribute("aria-label","Propriétaires existants"); if(window.pgOpenPicker) pgOpenPicker(sel);
+    const b=[...document.querySelectorAll(".pg-pk-l button")].find(x=>x.textContent===o.textContent); if(b) b.classList.add("pg-imp");
+  },true);
+  ["input","change"].forEach(ev=>window.addEventListener(ev,e=>{ const s=e.target; if(!(s&&s.tagName==="SELECT"&&s.value===IMP)) return; e.stopImmediatePropagation(); e.stopPropagation();
+    if(ev!=="change") return; const o=s.querySelector('option[value="'+IMP+'"]'); if(o) o.remove(); s.value=s.dataset.pgPrev||""; importContact(); },true));
 })();
 </script>
 </body>
