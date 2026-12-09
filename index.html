@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V76 — Gestion Chevaux</title>
+  <title>PONY GEST V77 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1609,13 +1609,13 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs><radialGradient id="pgib" cx="50%" cy="38%" r="62%"><stop offset="0" stop-color="#d6dade"/><stop offset=".55" stop-color="#9aa1a9"/><stop offset="1" stop-color="#5f666e"/></radialGradient><linearGradient id="pgig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="pgiC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b95a1"/><stop offset=".5" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2937"/></linearGradient><linearGradient id="pgiH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><g id="pgiS"><circle cx="14.2" cy="4.6" r="2.6"/><path d="M9.2 10.6c2-1.7 4.6-2.3 5.3-1.1.5.8-.1 2.1-.6 3.4l-2.2 6c-.3.9.2 1.3.9.8l1.4-1 .7.8c-2 2-4.8 3.1-5.8 1.9-.6-.7-.3-2 .2-3.3l2.1-5.6c.3-.8 0-1.3-.8-.8l-1.3.9z"/></g></defs></svg>
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs><radialGradient id="pgib" cx="50%" cy="38%" r="62%"><stop offset="0" stop-color="#d6dade"/><stop offset=".55" stop-color="#9aa1a9"/><stop offset="1" stop-color="#5f666e"/></radialGradient><linearGradient id="pgig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="pgiC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fa772"/><stop offset=".5" stop-color="#1f7a45"/><stop offset="1" stop-color="#0d4426"/></linearGradient><linearGradient id="pgiH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><g id="pgiS"><circle cx="14.2" cy="4.6" r="2.6"/><path d="M9.2 10.6c2-1.7 4.6-2.3 5.3-1.1.5.8-.1 2.1-.6 3.4l-2.2 6c-.3.9.2 1.3.9.8l1.4-1 .7.8c-2 2-4.8 3.1-5.8 1.9-.6-.7-.3-2 .2-3.3l2.1-5.6c.3-.8 0-1.3-.8-.8l-1.3.9z"/></g></defs></svg>
 
   <header>
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V76</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V77</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11529,6 +11529,26 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5) #horse-profile-content details
     const l=d.querySelector(RED)?"danger":d.querySelector(ORA)?"warn":""; if((d.dataset.pglvl||"")!==l){ if(l) d.dataset.pglvl=l; else delete d.dataset.pglvl; } }); }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,100); }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+  pass();
+})();
+</script>
+<style id="pg-v77-info">
+/* Ponygest V77 — « i » 3D en vert foncé (ombres + pastille nombre) ; cloche rapprochée du « i » */
+svg g[fill="#111827"]:has(use[href="#pgiS"]){fill:#0a3a20}
+.bdg.pg-notif.bdg-missing .pg-nc{background:#1f7a45!important}
+main:not(#z1) .bdg.pg-notif+.bdg.pg-notif.bdg-missing{margin-left:-4px!important}
+</style>
+<style id="pg-v77-genmiss">
+/* Ponygest V77 — Informations générales (+ ses sous-sections) : bandeau orange si une information manque */
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6) #horse-profile-content details[data-pgmiss]{border-left-color:#d97706!important}
+</style>
+<script>
+/* Ponygest V77 */
+(function(){
+  function pass(){ document.querySelectorAll('#horse-profile-content details.pg-sec[data-sec="general"]').forEach(g=>{
+    [g,...g.querySelectorAll('details')].forEach(d=>{ const m=!!d.querySelector('.bdg.bdg-missing'); if(m!==d.hasAttribute('data-pgmiss')){ if(m) d.setAttribute('data-pgmiss',''); else d.removeAttribute('data-pgmiss'); } }); }); }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,110); }).observe(document.body,{childList:true,subtree:true});
   pass();
 })();
 </script>
