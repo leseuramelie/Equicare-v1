@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V59 — Gestion Chevaux</title>
+  <title>PONY GEST V60 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V59</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V60</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -9329,7 +9329,7 @@ new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(run,140); }).observe(
         if(thumbs){ const ts=[...thumbs.querySelectorAll(".doc-thumb")];
           ts.forEach((t,i)=>{ if(i>0) hide(t); else if(!t.dataset.pgdoc){ t.dataset.pgdoc="1"; t.addEventListener("click",ev=>{ ev.stopPropagation(); try{ pgOpenFoodDoc(f.id,0); }catch(e){} }); } });
           if(!ts.length&&!thumbs.querySelector(".pg-docicon")){ thumbs.innerHTML=""; const ic=document.createElement("button"); ic.type="button"; ic.className="doc-thumb pg-docicon"; ic.setAttribute("aria-label","Ajouter un document"); ic.innerHTML='<span class="doc-ico">📄</span>'; ic.onclick=()=>{ const inp=act&&act.querySelector("input[type=file]"); if(inp) inp.click(); }; thumbs.appendChild(ic); } }
-        if(act){ [...act.children].forEach(c=>{ if(!c.classList.contains("wx3-nutbtn")&&!c.classList.contains("pg-ai")) hide(c); });
+        if(act){ [...act.children].forEach(c=>{ if(!c.classList.contains("wx3-nutbtn")&&!c.classList.contains("pg-ai")&&!c.classList.contains("pg-where")) hide(c); });
           if(!act.querySelector(".pg-ai")){ const ai=document.createElement("button"); ai.type="button"; ai.className="btn btn-outline btn-sm pg-ai"; ai.textContent="✨ IA"; ai.setAttribute("aria-label","Remplir les informations nutritionnelles avec l’IA"); act.appendChild(ai); ai.addEventListener("click",()=>aiMenu(card,f,act)); } }
         if(card.firstElementChild!==dz) card.insertBefore(dz,card.firstElementChild);
       }
@@ -9548,7 +9548,7 @@ details.wx3-nut:not([open]){display:none!important}
         h.addEventListener("toggle",()=>{ window.PG_histOpen=window.PG_histOpen||{}; PG_histOpen[f.id]=h.open; });
       }
       /* Point 14 : où acheter */
-      if(!card.querySelector(":scope > .pg-where")){ const w=whereNode("food",f); const cons=card.querySelector(":scope > .pg-cons")||card.querySelector(":scope > .pg-avgline"); if(cons) cons.insertAdjacentElement("afterend",w); else card.appendChild(w); }
+      if(!card.querySelector(".pg-where")){ const w=whereNode("food",f); const cons=card.querySelector(":scope > .pg-cons")||card.querySelector(":scope > .pg-avgline"); if(cons) cons.insertAdjacentElement("afterend",w); else card.appendChild(w); }
     });
     /* Point 14 : caddie à côté du titre de chaque aliment */
     qa("#foods-quick-nav .food-nav-btn").forEach(b=>{ if(b.querySelector(".pg-cart")) return; const nm=b.querySelector(".fn-name"); if(nm) nm.insertAdjacentElement("afterend",cartBtn("food",b.dataset.food)); });
@@ -10971,7 +10971,7 @@ details.wx3-nut .muted[data-wx3l],details.wx3-nut .nut-extra>.muted:first-child,
     document.querySelectorAll('[id^="food-card-"]').forEach(card=>{
       const f=(state.foods||[]).find(x=>"food-card-"+x.id===card.id); if(!f) return;
       const used=[...new Set((f.purchases||[]).map(p=>p.supplierId).filter(id=>id&&name(id)))];
-      const w=card.querySelector(":scope > .pg-where"); if(w){ const html=used.map(id=>'<span class="pg-chip on">'+E(name(id))+'</span>').join(""); const key=used.join("|");
+      const w=card.querySelector(".pg-where"); if(w){ const html=used.map(id=>'<span class="pg-chip on">'+E(name(id))+'</span>').join(""); const key=used.join("|");
         if(!w.classList.contains("pg-wh2")){ const n=document.createElement("div"); n.className="pg-where pg-wh2"; n.dataset.k=key; n.innerHTML=html; w.replaceWith(n); n.style.display=used.length?"":"none"; }
         else if(w.dataset.k!==key){ w.dataset.k=key; w.innerHTML=html; w.style.display=used.length?"":"none"; } }
       card.querySelectorAll(".pg-hist .p-pill").forEach(pl=>{ const b=pl.querySelector('[onclick*="editFoodPurchase"]'); if(!b) return; const m=(b.getAttribute("onclick")||"").match(/,(\d+)\)/); if(!m) return; const p=(f.purchases||[])[Number(m[1])]; const nm=p&&p.supplierId?name(p.supplierId):"";
@@ -11062,7 +11062,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) [id^="food-c
 /* Ponygest V56 */
 (function(){
   const PGS=window.PG_stockOpen=window.PG_stockOpen||{};
-  const SEL=[".pg-consos",".v7-last",".stats-grid",".pg-where"];
+  const SEL=[".pg-consos",".v7-last",".stats-grid"];
   function pass(){
     document.querySelectorAll('[id^="food-card-"]').forEach(card=>{
       const fid=card.id.replace("food-card-",""); const dz=card.querySelector(":scope > .docs-zone"); if(!dz) return;
@@ -11171,6 +11171,26 @@ body .pg-histsub .p-pill>.pg-ptxt+button{margin-left:auto!important}
   }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,100); }).observe(document.body,{childList:true,subtree:true,characterData:true});
+  pass();
+})();
+</script>
+<style id="pg-v60-where">
+/* Ponygest V60 — fournisseurs au-dessus de « Information nutritionnelle » ; photo à la hauteur du bloc */
+[id^="food-card-"] .docs-zone{display:flex!important;align-items:stretch!important;gap:8px}
+[id^="food-card-"] .docs-zone>.docs-thumbs{display:flex!important;flex:none;align-items:stretch}
+[id^="food-card-"] .docs-zone>.docs-thumbs>.doc-thumb:not(.pg-hide){height:auto!important;min-height:44px;align-self:stretch}
+[id^="food-card-"] .docs-zone>.docs-thumbs>.doc-thumb img{height:100%!important;object-fit:cover}
+[id^="food-card-"] .docs-actions{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;justify-content:flex-end;gap:6px;flex:1 1 auto;min-width:0}
+[id^="food-card-"] .docs-actions>.pg-where{margin:0!important;order:0}
+[id^="food-card-"] .docs-actions>.wx3-nutbtn{order:1}
+[id^="food-card-"] .docs-actions .pg-ai{top:auto!important;bottom:4px!important;transform:none!important}
+</style>
+<script>
+/* Ponygest V60 */
+(function(){
+  function pass(){ document.querySelectorAll('[id^="food-card-"]').forEach(card=>{ const w=card.querySelector(".pg-where"), act=card.querySelector(":scope > .docs-zone .docs-actions"), nb=act&&act.querySelector(".wx3-nutbtn"); if(!w||!act||!nb) return; w.classList.remove("pg-instock","pg-hide"); if(w.parentElement!==act||w.nextElementSibling!==nb) nb.before(w); }); }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,90); }).observe(document.body,{childList:true,subtree:true});
   pass();
 })();
 </script>
