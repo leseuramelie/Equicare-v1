@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V74 — Gestion Chevaux</title>
+  <title>PONY GEST V75 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V74</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V75</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11513,5 +11513,24 @@ body button.pg-xbtn{background:#fff!important;color:#374151!important;border:1px
 .food-nav-btn .stock-dot.dot-none:not(.pg-sdot){background:rgba(156,163,175,.6)!important}
 .food-nav-btn .stock-dot:not(.dot-none):not(.pg-sdot)::after{content:"\00a0 de stock restant";font-weight:600}
 </style>
+<style id="pg-v75-fichebar">
+/* Ponygest V75 — fiche cheval : bandeau gauche 6px sur les titres de 1er niveau = alerte max (gris si pas de système d'alerte) */
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5) #horse-profile-content details.pg-sec:not(details details){border-left:6px solid #1f7a45!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5) #horse-profile-content details.pg-sec:not(details details):is([data-sec="general"],[data-sec="notes"]){border-left-color:#9ca3af!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5) #horse-profile-content details.pg-sec:not(details details)[data-pglvl="warn"]{border-left-color:#d97706!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5) #horse-profile-content details.pg-sec:not(details details)[data-pglvl="danger"]{border-left-color:var(--danger,#dc2626)!important}
+</style>
+<script>
+/* Ponygest V75 */
+(function(){
+  const RED='.bdg.wx-lv-red, .stock-dot.dot-danger, .badge.wx-lv-red, .badge.badge-danger';
+  const ORA='.bdg.wx-lv-yellow, .bdg.bdg-alert, .stock-dot.dot-warn, .badge.wx-lv-yellow, .badge.badge-warn';
+  function pass(){ document.querySelectorAll('#horse-profile-content details.pg-sec').forEach(d=>{ if(d.parentElement.closest('details')) return;
+    const l=d.querySelector(RED)?"danger":d.querySelector(ORA)?"warn":""; if((d.dataset.pglvl||"")!==l){ if(l) d.dataset.pglvl=l; else delete d.dataset.pglvl; } }); }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,100); }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+  pass();
+})();
+</script>
 </body>
 </html>
