@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V36 — Gestion Chevaux</title>
+  <title>PONY GEST V37 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1609,11 +1609,13 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs><radialGradient id="pgib" cx="50%" cy="38%" r="62%"><stop offset="0" stop-color="#6fd0f2"/><stop offset=".55" stop-color="#2b8fd6"/><stop offset="1" stop-color="#1557a8"/></radialGradient><linearGradient id="pgig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs></svg>
+
   <header>
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V36</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V37</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10178,7 +10180,7 @@ main:not(#z1):not(#z2):not(#z3) #info-alert-settings .cfg-group{border:1px solid
       b.classList.add("pg-notif"); b.textContent="";
       const i=document.createElement("span"); i.className="pg-ni";
       if(/^(⚠️?|❗)$/.test(m[1])){ i.classList.add("pg-warn"); i.innerHTML='<span class="pg-bell" aria-label="alerte">🔔</span>'; }
-      else if(/^ℹ️?$/.test(m[1])){ i.classList.add("pg-warn"); i.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" aria-label="information manquante" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="#6b7280"/></svg>'; }
+      else if(/^ℹ️?$/.test(m[1])){ i.classList.add("pg-warn"); i.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" aria-label="information manquante"><circle cx="12" cy="12" r="10.5" fill="url(#pgib)" stroke="#1a5fae" stroke-width=".6"/><ellipse cx="12" cy="7.6" rx="7" ry="4.2" fill="url(#pgig)"/><circle cx="13.3" cy="6.6" r="1.75" fill="#fff"/><path d="M10.2 11.2c1.2-1 2.6-1.3 3-.6.3.5-.1 1.3-.4 2.1l-1.3 3.6c-.2.6.1.8.6.5l.9-.6.4.5c-1.2 1.2-2.9 1.9-3.5 1.2-.4-.4-.2-1.2.1-2l1.3-3.5c.2-.5 0-.8-.5-.5l-.8.5z" fill="#fff"/></svg>'; }
       else i.textContent=m[1];
       const c=document.createElement("span"); c.className="pg-nc"; c.textContent=+m[2]>99?"99+":m[2];
       b.append(i,c);
