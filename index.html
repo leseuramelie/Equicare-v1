@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V20 — Gestion Chevaux</title>
+  <title>PONY GEST V21 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V20</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V21</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10159,5 +10159,31 @@ main:not(#z1):not(#z2):not(#z3) :is(#tab-horses,.tab-panel) details details deta
 main:not(#z1):not(#z2):not(#z3) :is(#tab-horses,.tab-panel) details details>:not(summary):has(details){padding:4px 8px 8px!important}
 main:not(#z1):not(#z2):not(#z3) #info-alert-settings .cfg-group{border:1px solid rgb(216,201,168)!important;border-radius:14px!important;overflow:hidden;margin:0 0 10px!important}
 </style>
+
+<style id="pg-v21-notif">
+/* Ponygest V21 — pastilles façon notifications de téléphone */
+.bdg.pg-notif{background:transparent!important;color:inherit!important;padding:0 11px 0 1px!important;position:relative;display:inline-flex;align-items:center;font-size:1.05rem!important;line-height:1;margin:4px 2px 0 2px;border:0!important;box-shadow:none!important}
+.bdg.pg-notif .pg-nc{position:absolute;top:-9px;right:-2px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;font-size:10px;font-weight:800;line-height:16px;text-align:center;color:#fff;background:#b45309;border:1.5px solid #fff}
+.bdg.pg-notif.wx-lv-red .pg-nc,.bdg.pg-notif.bdg-alert .pg-nc{background:#dc2626}
+.bdg.pg-notif.wx-lv-yellow .pg-nc{background:#ea8a0c}
+.bdg.pg-notif.bdg-missing .pg-nc{background:#9a7b4f}
+</style>
+<script>
+/* Ponygest V21 — transforme « ⚠️ 4 » en icône + petit rond avec le nombre */
+(function(){
+  function pass(){
+    document.querySelectorAll(".bdg:not(.pg-notif)").forEach(b=>{
+      const m=(b.textContent||"").trim().match(/^(\S+?)\s*(\d+)$/); if(!m) return;
+      b.classList.add("pg-notif"); b.textContent="";
+      const i=document.createElement("span"); i.className="pg-ni"; i.textContent=m[1];
+      const c=document.createElement("span"); c.className="pg-nc"; c.textContent=+m[2]>99?"99+":m[2];
+      b.append(i,c);
+    });
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,60); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
 </body>
 </html>
