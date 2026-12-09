@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V122 — Gestion Chevaux</title>
+  <title>PONY GEST V123 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V122</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V123</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -12681,8 +12681,31 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget .v7-pair>
 main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget .v7-pair select{width:100%!important}
 main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget .v7-chips{display:none!important}
 main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget .v7-barwrap .v7-bar{width:96px!important;margin:0 auto!important}
-#tab-budget .v7-barwrap{justify-content:center;flex-wrap:wrap;height:auto!important;align-content:flex-end}
+#tab-budget .v7-barwrap{justify-content:center;flex-wrap:wrap;height:324px!important;align-content:flex-end;align-items:flex-end;border-bottom:2px solid #8a8f88;padding-bottom:0}
+#tab-budget .v7-barwrap{position:relative}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget .v7-barwrap::before{position:absolute;top:0;left:0;right:0;margin:0}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget .v7-barwrap .v7-bar{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget .v7-bcol>.v7-empty{height:324px!important;box-sizing:border-box;display:flex!important;align-items:flex-end;justify-content:center;border:0!important;border-bottom:2px solid #8a8f88!important;border-radius:0!important;padding:0 0 10px!important;margin:0!important;background:none!important}
 #tab-budget .v7-barwrap::before{content:"Montants en euros (€)";display:block;flex:0 0 100%;width:100%;text-align:center;font-size:.78rem;color:#5d6860;margin:2px 0 4px}
 </style>
+<style>/* Ponygest V123 : Budget = intitulé et champ sur la même ligne */
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget label.f{display:flex!important;flex-direction:row!important;align-items:center!important;gap:6px!important;white-space:nowrap}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget label.f>.pg-flb{flex:0 0 5.3em;width:5.3em;font-size:.74rem;color:#5d6860}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget label.f>select{flex:1 1 auto!important;min-width:0!important;width:auto!important;font-size:12.5px!important;padding-left:6px!important;padding-right:18px!important;-webkit-appearance:none!important;appearance:none!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231f2937' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 6px center/9px 6px!important;text-overflow:ellipsis}
+</style>
+<script>/* Ponygest V123 */
+(function(){
+  const AB={"Début de période":"Début","Fin de période":"Fin"};
+  const MA={"Janvier":"Janv.","Février":"Févr.","Mars":"Mars","Avril":"Avr.","Mai":"Mai","Juin":"Juin","Juillet":"Juil.","Août":"Août","Septembre":"Sept.","Octobre":"Oct.","Novembre":"Nov.","Décembre":"Déc."};
+  function pass(){ document.querySelectorAll('#tab-budget select[data-f="from"] option,#tab-budget select[data-f="to"] option').forEach(o=>{ const m=o.textContent.match(/^(\S+) (\d{4})$/); if(m&&MA[m[1]]&&MA[m[1]]!==m[1]) o.textContent=MA[m[1]]+" "+m[2]; });
+    document.querySelectorAll("#tab-budget label.f").forEach(l=>{
+    if(l.querySelector(":scope>.pg-flb")) return;
+    const t=[...l.childNodes].find(n=>n.nodeType===3&&n.textContent.trim()); if(!t) return;
+    const sp=document.createElement("span"); sp.className="pg-flb"; const tx=t.textContent.trim(); sp.textContent=AB[tx]||tx; t.replaceWith(sp); }); }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  let t=null; new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(pass,120); }).observe(document.body,{childList:true,subtree:true});
+  setTimeout(pass,600);
+})();
+</script>
 </body>
 </html>
