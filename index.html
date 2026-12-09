@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V89 — Gestion Chevaux</title>
+  <title>PONY GEST V90 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V89</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V90</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -8740,7 +8740,7 @@ function buildBilan(h,B,res){
     return '<tr class="dev'+devOf(r)+'" data-k="'+r.key+'"><td class="c1"><span class="nm">'+esc(nm.n)+'</span>'+info+(nm.u?'<small>'+esc(nm.u)+'</small>':"")+note+'</td>'
       +'<td class="c2'+(clickable?" click":"")+(r.zero?" zero":"")+'">'+nfmt(r.ap,isRatio)+'</td><td class="c3">'+recoOf(r)+'</td></tr><tr class="v7-info hidden" data-for="'+r.key+'"><td colspan="3"></td></tr>'; };
   const tbl=rows=>{ const w=document.createElement("div"); w.className="v7-bilan-wrap v7-scroll-x";
-    w.innerHTML='<table class="v7-bilan"><thead><tr><th>Composant</th><th>Calcul</th><th>Recommandation</th></tr></thead><tbody>'+(rows.map(rowHtml).join("")||'<tr><td colspan="3" class="muted">Aucune donnée.</td></tr>')+'</tbody></table>'; return w; };
+    w.innerHTML='<table class="v7-bilan"><thead><tr><th>Composant</th><th>Calcul</th><th>Reco</th></tr></thead><tbody>'+(rows.map(rowHtml).join("")||'<tr><td colspan="3" class="muted">Aucune donnée.</td></tr>')+'</tbody></table>'; return w; };
   const allRows={}; raw.concat(ratios).forEach(r=>allRows[r.key]=r);
   const wire=wrap=>{
     const toggle=(key,kind)=>{ const row=wrap.querySelector('tr.v7-info[data-for="'+key+'"]'); if(!row) return; const td=row.firstElementChild; const same=!row.classList.contains("hidden")&&row.dataset.kind===kind;
@@ -11750,6 +11750,9 @@ main summary .pg-badges .bdg.pg-notif .pg-bell{font-size:15.75px!important}
 .v7-ufc-card .v8-ifce{margin-left:-10px!important;margin-right:-10px!important;text-align:center}
 .v7-ufc-card .v8-ifce .badge,.v7-ufc-card .v8-ifce>span{display:block!important;width:100%!important;max-width:none!important;box-sizing:border-box;padding:4px 3px!important;overflow:visible!important;text-overflow:clip!important;text-align:center;font-size:clamp(9px,2.55vw,12px)!important}
 .v8-bilan small.pg-rawnote{display:none!important}
+table.v7-bilan td.c1 .pg-nmq{display:flex;align-items:center;gap:4px}
+table.v7-bilan td.c1 .pg-nmq .nm{flex:0 1 auto;min-width:0}
+table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!important;min-width:18px!important;font-size:.66rem!important;margin-left:0!important}
 .v8-bilan td.c2 .pg-mi3b{display:inline-block;vertical-align:middle;margin-left:5px;cursor:pointer;line-height:0;position:relative;background:none;border:0;padding:0}
 </style>
 <script>
@@ -11774,7 +11777,9 @@ main summary .pg-badges .bdg.pg-notif .pg-bell{font-size:15.75px!important}
     let last=true, x=el; while(x&&x!==a){ let n=x.nextElementSibling; while(n){ if(n.offsetParent&&n.getBoundingClientRect().height>0){ last=false; break; } n=n.nextElementSibling; } if(!last) break; x=x.parentElement; }
     if(last&&x===a){ const ab=ar.bottom-parseFloat(getComputedStyle(a).borderBottomWidth), gap=ab-el.getBoundingClientRect().bottom; if(Math.abs(gap)>=0.5&&gap<40){ const mb=parseFloat(getComputedStyle(el).marginBottom)||0; el.style.setProperty("margin-bottom",(mb-gap).toFixed(1)+"px","important"); } }
   }); }
-  function pass(){ try{ raw(); }catch(e){} try{ indent(); }catch(e){} }
+  function nmq(){ document.querySelectorAll('table.v7-bilan td.c1').forEach(td=>{ const nm=td.querySelector(':scope > .nm'), q=td.querySelector(':scope > .v7-q'); if(!nm||!q) return; const w=document.createElement('span'); w.className='pg-nmq'; nm.before(w); w.append(nm,q); });
+    document.querySelectorAll('table.v7-bilan th').forEach(th=>{ if(th.textContent.trim()==='Recommandation') th.textContent='Reco'; }); }
+  function pass(){ try{ raw(); }catch(e){} try{ nmq(); }catch(e){} try{ indent(); }catch(e){} }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   document.addEventListener("toggle",()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,40); },true);
   window.addEventListener("resize",()=>{ document.querySelectorAll(SEL).forEach(el=>{ el.style.removeProperty("margin-left"); el.style.removeProperty("margin-bottom"); }); clearTimeout(pass.t); pass.t=setTimeout(pass,60); });
