@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V21 — Gestion Chevaux</title>
+  <title>PONY GEST V23 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V21</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V23</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10167,6 +10167,7 @@ main:not(#z1):not(#z2):not(#z3) #info-alert-settings .cfg-group{border:1px solid
 .bdg.pg-notif.wx-lv-red .pg-nc,.bdg.pg-notif.bdg-alert .pg-nc{background:#dc2626}
 .bdg.pg-notif.wx-lv-yellow .pg-nc{background:#ea8a0c}
 .bdg.pg-notif.bdg-missing .pg-nc{background:#9a7b4f}
+.bdg.pg-notif .pg-warn{display:inline-flex;line-height:0}
 </style>
 <script>
 /* Ponygest V21 — transforme « ⚠️ 4 » en icône + petit rond avec le nombre */
@@ -10175,7 +10176,9 @@ main:not(#z1):not(#z2):not(#z3) #info-alert-settings .cfg-group{border:1px solid
     document.querySelectorAll(".bdg:not(.pg-notif)").forEach(b=>{
       const m=(b.textContent||"").trim().match(/^(\S+?)\s*(\d+)$/); if(!m) return;
       b.classList.add("pg-notif"); b.textContent="";
-      const i=document.createElement("span"); i.className="pg-ni"; i.textContent=m[1];
+      const i=document.createElement("span"); i.className="pg-ni";
+      if(/^(⚠️?|❗)$/.test(m[1])){ i.classList.add("pg-warn"); i.innerHTML='<svg viewBox="0 0 24 22" width="19" height="17" aria-label="alerte"><path d="M12 1.8 22.6 20.2H1.4Z" fill="#fff" stroke="#dc2626" stroke-width="2.4" stroke-linejoin="round"/><rect x="10.8" y="7.6" width="2.4" height="6.8" rx="1.1" fill="#111"/><circle cx="12" cy="17" r="1.35" fill="#111"/></svg>'; }
+      else i.textContent=m[1];
       const c=document.createElement("span"); c.className="pg-nc"; c.textContent=+m[2]>99?"99+":m[2];
       b.append(i,c);
     });
@@ -10185,5 +10188,14 @@ main:not(#z1):not(#z2):not(#z3) #info-alert-settings .cfg-group{border:1px solid
   pass();
 })();
 </script>
+
+<style id="pg-v22-titles">
+/* Ponygest V22 — titres de même hauteur, légèrement moins larges, 4 px d'écart */
+main:not(#z1):not(#z2):not(#z3):not(#z4) :is(#tab-horses,.tab-panel) details{margin:0 8px 4px!important;width:auto!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4) :is(#tab-horses,.tab-panel) details details{margin:4px 0 0!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4) :is(#tab-horses,.tab-panel) details>summary,main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group>h4{box-sizing:border-box!important;height:58px!important;min-height:58px!important;max-height:58px!important;padding:0 14px!important;display:flex!important;align-items:center!important;overflow:hidden}
+main:not(#z1):not(#z2):not(#z3):not(#z4) :is(#tab-horses,.tab-panel) details>:not(summary):has(details){padding:4px 8px 8px!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:0 8px 4px!important;width:auto!important;max-width:none!important;box-sizing:border-box!important}
+</style>
 </body>
 </html>
