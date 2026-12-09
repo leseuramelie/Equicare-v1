@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V161 — Gestion Chevaux</title>
+  <title>PONY GEST V162 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V161</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V162</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -13829,5 +13829,17 @@ table.v7-bilan td.c3 .pg-chr{display:block;margin-top:3px;font-size:.68rem;line-
 main:not(#u1):not(#u2):not(#u3):not(#u4) .v7-bmode{flex-direction:row!important;flex-wrap:nowrap!important;gap:12px!important;align-items:center}
 main:not(#u1):not(#u2):not(#u3):not(#u4) .v7-bmode .v7-chk{flex:0 1 auto;min-width:0;white-space:nowrap;gap:6px!important}
 </style>
+<style id="pg-v162-ifce">.wx2-ifce.bad>.bdg.pg-notif{margin:0 4px 0 0!important;vertical-align:middle;font-size:.95rem!important}</style>
+<script>
+/* Ponygest V162 : « Hors tolérance IFCE » précédé d'une cloche avec « 1 » (comptée comme une alerte) */
+(function(){
+  function pass(){ document.querySelectorAll(".wx2-ifce.bad").forEach(t=>{ if(t.querySelector(":scope > .bdg")) return;
+    const fc=t.firstChild; if(fc&&fc.nodeType===3&&/^⚠\s*/.test(fc.nodeValue)) fc.nodeValue=fc.nodeValue.replace(/^⚠\s*/,"");
+    const b=document.createElement("span"); b.className="bdg bdg-alert"; b.title="Compté comme 1 alerte"; b.textContent="⚠️ 1"; t.prepend(b); }); }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,60); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
 </body>
 </html>
