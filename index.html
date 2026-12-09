@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V101 — Gestion Chevaux</title>
+  <title>PONY GEST V102 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V101</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V102</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11857,6 +11857,10 @@ table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!im
 .pg-plan .pg-phform{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid #e2ddd3;border-radius:10px;background:#f7f4ee}
 .pg-plan .pg-phform label{display:flex;flex-direction:column;gap:3px;font-size:11.1px;color:rgb(93,104,96);margin:0}
 .pg-plan .pg-phform input{padding:6px 8px;font-size:.86rem}
+.pg-plan .pg-phform select.pg-fvs{padding:6px 8px;font-size:.86rem;border:1px solid #d6d0c4;border-radius:8px;background:#fff;width:100%}
+.pg-plan .pg-fvnew{display:flex;flex-direction:column;min-width:0;gap:6px;padding:8px;border:1px dashed #c9bfa9;border-radius:8px;background:#fff}
+.pg-plan .pg-fvnew[hidden]{display:none}
+.pg-plan .pg-fvnew label,.pg-plan .pg-fvnew input{min-width:0;max-width:100%;box-sizing:border-box}
 .pg-plan .pg-phfb{display:flex;justify-content:flex-end;gap:6px}
 .pg-plan .pg-ibtn{background:none;border:0;padding:2px 4px;cursor:pointer;font-size:1rem;line-height:1;color:#111}
 </style>
@@ -11882,13 +11886,34 @@ table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!im
   const PGHO=window.PG_careHistOpen=window.PG_careHistOpen||{};
   const meta=e=>(e.pgMeta=e.pgMeta&&typeof e.pgMeta==="object"?e.pgMeta:{});
   function vets(){ const set=new Set(); ["vaccines","dewormings"].forEach(c=>Object.values(state[c]||{}).forEach(arr=>(arr||[]).forEach(x=>Object.values((x&&x.pgMeta)||{}).forEach(m=>{ if(m&&m.vet) set.add(m.vet); })))); try{ (state.practitioners||[]).forEach(pp=>{ if(pp&&/v[ée]t/i.test((pp.specialty||pp.type||"")+" "+(pp.name||""))&&pp.name) set.add(pp.name); }); }catch(err){} return [...set]; }
+  /* V102 : vétérinaire = liste des vétérinaires des intervenants du cheval + « ＋ Nouveau vétérinaire » (créé dans les intervenants) */
+  let CUR_HID=null;
+  const normV=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  function horseVets(hid){ state.practitionerContacts=state.practitionerContacts||{}; const arr=state.practitionerContacts[hid]; return (Array.isArray(arr)?arr:[]).filter(c=>/^vet/.test(normV(c.type))); }
+  const fullN=c=>[c.firstName,c.name].filter(Boolean).join(" ");
+  function vetPick(f,m){ const hid=CUR_HID; if(!hid) return; const fv=f.querySelector(".pg-fv"); if(!fv) return; const lab=fv.closest("label");
+    const list=horseVets(hid).map(fullN).filter(Boolean); const cur=(m&&m.vet)||""; if(cur&&!list.includes(cur)) list.push(cur);
+    const sel=document.createElement("select"); sel.className="pg-fvs"; sel.setAttribute("aria-label","Vétérinaire");
+    sel.innerHTML='<option value="__new">＋ Nouveau vétérinaire</option><option value="">— Choisir —</option>'+list.map(v=>'<option value="'+escapeAttr(v)+'"'+(v===cur?" selected":"")+'>'+escapeHtml(v)+'</option>').join("");
+    if(!cur) sel.value=list.length===1?list[0]:""; fv.value=sel.value==="__new"?"":sel.value; fv.type="hidden"; fv.removeAttribute("list"); lab.appendChild(sel);
+    const nw=document.createElement("div"); nw.className="pg-fvnew"; nw.hidden=true;
+    nw.innerHTML='<label>Nom<input type="text" data-v="name" placeholder="Nom"></label><label>Prénom<input type="text" data-v="firstName" placeholder="Prénom"></label><label>Téléphone<input type="tel" data-v="phone" placeholder="06-12-34-56-78"></label><label>E-mail<input type="email" data-v="email" placeholder="E-mail"></label>';
+    lab.after(nw);
+    sel.addEventListener("change",()=>{ const n=sel.value==="__new"; nw.hidden=!n; fv.value=n?"":sel.value; if(n){ const x=nw.querySelector("input"); if(x) x.focus(); } });
+    const ok=f.querySelector(".pg-fo"); if(ok) ok.addEventListener("click",ev=>{ if(sel.value!=="__new") return; const v=k=>(nw.querySelector('[data-v="'+k+'"]').value||"").trim();
+      if(!v("name")&&!v("firstName")){ alert("Renseigne au moins le nom du nouveau vétérinaire."); ev.stopImmediatePropagation(); return; }
+      const c={id:"contact-"+Date.now(),type:"Vétérinaire",name:v("name"),firstName:v("firstName"),phone:v("phone"),email:v("email"),comments:"",template:"",photoData:""};
+      state.practitionerContacts=state.practitionerContacts||{}; if(!Array.isArray(state.practitionerContacts[hid])) state.practitionerContacts[hid]=[]; state.practitionerContacts[hid].push(c);
+      fv.value=fullN(c); });
+  }
   function form(dateVal,m,okLabel){ const f=document.createElement("div"); f.className="pg-phform"; const dl="pgvets"+Math.random().toString(36).slice(2,7);
     f.innerHTML='<label>Date<input type="date" class="pg-fd" value="'+(dateVal||"")+'" max="'+iso(new Date())+'"></label><label>Vétérinaire<input type="text" class="pg-fv" list="'+dl+'" value="'+escapeAttr((m&&m.vet)||"")+'" placeholder="Nom du vétérinaire"></label><label>N° de lot<input type="text" class="pg-fl" value="'+escapeAttr((m&&m.lot)||"")+'" placeholder="N° de lot"></label><datalist id="'+dl+'">'+vets().map(v=>'<option value="'+escapeAttr(v)+'">').join("")+'</datalist><div class="pg-phfb"><button type="button" class="btn btn-secondary btn-sm pg-fx">Annuler</button><button type="button" class="btn btn-primary btn-sm pg-fo">'+okLabel+'</button></div>';
+    try{ vetPick(f,m); }catch(err){}
     return f; }
   function find(id){ for(const c of Object.keys(CATS)){ for(const [hid,arr] of Object.entries(state[c]||{})){ if(Array.isArray(arr)){ const x=arr.find(y=>y.id===id); if(x) return {c,hid,e:x}; } } } return null; }
   function commit(card,ref){ sync(ref.e); try{ saveState(); }catch(e){} card.dataset.pgSig=""; try{ renderAllCare(); }catch(e){} try{ if(window.wxApi&&wxApi.run) wxApi.run(); }catch(e){} setTimeout(pass,60); }
   function build(card,ref){
-    const {c,hid,e}=ref, L=CATS[c], est=estimate(e), next=e.pgNext||est, isEst=!e.pgNext&&!!est, r=ruleOf(e), on=recurOn(e);
+    CUR_HID=ref.hid; const {c,hid,e}=ref, L=CATS[c], est=estimate(e), next=e.pgNext||est, isEst=!e.pgNext&&!!est, r=ruleOf(e), on=recurOn(e);
     const hn=(window.hn&&state.horses.find(h=>h.id===hid))?window.hn(state.horses.find(h=>h.id===hid)):"";
     const gl=(next&&window.pgGcalLink)?pgGcalLink(L.One+" – "+hn+" – "+(e.label||""),next,L.One+" prévu pour "+hn):"";
     const ds=dates(e);
@@ -11908,7 +11933,15 @@ table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!im
     const rn=box.querySelector(".pg-rn"), ru=box.querySelector(".pg-ru");
     const setR=()=>{ const n=Math.max(1,parseInt(rn.value,10)||1); e.pgRec={n,u:ru.value}; commit(card,ref); };
     if(rn) rn.addEventListener("change",setR); if(ru) ru.addEventListener("change",setR);
-    box.querySelector(".pg-nx").addEventListener("change",ev=>{ const v=ev.target.value; if(!v||v===est) delete e.pgNext; else e.pgNext=v; commit(card,ref); });
+    /* V102 : confirmation avant de garder une date « Prochain » ; date passée/aujourd'hui = vaccin fait → historisé puis vétérinaire/lot demandés */
+    box.querySelector(".pg-nx").addEventListener("change",ev=>{ const v=ev.target.value; const back=()=>{ ev.target.value=next||""; };
+      if(v===e.pgNext) return;
+      if(!v||v===est){ delete e.pgNext; commit(card,ref); return; }
+      if(v<=iso(new Date())){
+        if(!confirm("Confirmez-vous que "+L.le+" a bien été fait le "+fr(v)+" ?\n\nCette date sera enregistrée dans l’historique des "+L.one+"s.")){ back(); return; }
+        e.history=Array.isArray(e.history)?e.history:[]; if(e.lastDate) e.history.push(e.lastDate); e.history.push(v); delete e.pgNext; e.lastDate=""; PGHO[e.id]=1; window.PG_careEditAfter={id:e.id,d:v}; commit(card,ref); setTimeout(()=>{ const ea=window.PG_careEditAfter; window.PG_careEditAfter=null; if(!ea) return; const row=document.querySelector('#care-card-'+CSS.escape(ea.id)+' .pg-phrow[data-d="'+ea.d+'"]'); const b=row&&row.querySelector(".pg-phed"); if(b){ b.click(); const fm=row.nextElementSibling; if(fm&&fm.scrollIntoView) fm.scrollIntoView({block:"center"}); } },400); return; }
+      if(!confirm("Enregistrer le prochain "+L.one+" prévu le "+fr(v)+" ?")){ back(); return; }
+      e.pgNext=v; commit(card,ref); });
     box.querySelector(".pg-phnew").addEventListener("click",ev=>{ const add=ev.target.closest(".pg-phadd"); if(add.querySelector("input")) return;
       const f=form(iso(new Date()),null,"Enregistrer"); add.after(f); add.style.display="none"; f.querySelector(".pg-fv").focus();
       f.querySelector(".pg-fx").addEventListener("click",()=>{ f.remove(); add.style.display=""; });
@@ -11939,6 +11972,11 @@ table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!im
 .pg-tipf{position:fixed;z-index:9999;max-width:min(240px,calc(100vw - 16px));background:#1f2937;color:#fff;font-size:12px;line-height:1.35;padding:7px 9px;border-radius:7px;white-space:normal;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.18);font-family:inherit}
 .pg-tipf::after{content:"";position:absolute;top:100%;left:var(--ax,12px);border:6px solid transparent;border-top-color:#1f2937}
 .pg-tipf.pg-below::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#1f2937}
+.pg-tipf.pg-tipi{pointer-events:auto;max-width:min(260px,calc(100vw - 16px))}
+.pg-tipz{display:flex!important;align-items:flex-start;gap:7px;margin-top:7px;padding-top:7px;border-top:1px solid rgba(255,255,255,.2);font-size:12px;font-weight:600;cursor:pointer;color:#fff}
+.pg-tiplink{display:block;margin-top:5px;padding:0;border:0;background:none;color:#9fe3b8;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}
+.pg-fhl{outline:2px solid #1f7a45;outline-offset:2px;border-radius:8px;background:#eef6f0!important;transition:background 1.5s}
+.pg-tipz input{width:16px!important;height:16px!important;margin:0!important;flex:none;accent-color:#2f9e5b}
 </style>
 <script>
 /* Ponygest V98 */
@@ -11949,9 +11987,42 @@ table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!im
     let left=Math.round(r.left+r.width/2-w/2); left=Math.max(8,Math.min(vw-8-w,left));
     let top=Math.round(r.top-h-8); if(top<8){ top=Math.round(r.bottom+8); t.classList.add("pg-below"); }
     t.style.left=left+"px"; t.style.top=top+"px"; t.style.setProperty("--ax",Math.max(8,Math.min(w-20,Math.round(r.left+r.width/2-left-6)))+"px");
-    clearTimeout(tm); tm=setTimeout(()=>t.remove(),3000); }
-  window.addEventListener("click",e=>{ const ic=e.target.closest&&e.target.closest(".pg-mi3, .pg-mi3b"); if(!ic) { document.querySelectorAll(".pg-tipf").forEach(t=>t.remove()); return; }
-    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); show(ic, ic.dataset.tip||"Valeur manquante"); },true);
+    clearTimeout(tm); tm=setTimeout(()=>t.remove(),3000); return t; }
+  /* V102 : case « valeur réellement nulle » → fige la valeur à 0 (plus d'icône ni d'alerte) */
+  function zeroTarget(ic){
+    const lab=ic.closest("label.info-field"), inp=lab&&lab.querySelector('input[id^="food-nut-"]');
+    if(inp){ const m=/^food-nut-([^-]+)-(.+)$/.exec(inp.id); if(m) return {keys:[m[1]],foods:[m[2]],inp,lab,text:"La valeur est bien 0"}; }
+    const tr=ic.closest("tr[data-k]"); if(!tr||typeof state==="undefined"||!window.PG_NUT) return null; const k=tr.dataset.k; if(!PG_NUT.some(n=>n[0]===k)) return null;
+    const hid=(typeof activeInfoHorse!=="undefined")?activeInfoHorse:null; const d=(state.horseProfiles||{})[hid]||{};
+    const fids=[...new Set((d.ration||[]).filter(l=>Number(l.qty)>0).map(l=>l.foodId))].filter(id=>{ const f=(state.foods||[]).find(x=>x.id===id); const v=f&&(f.nutrition||{})[k]; return f&&(v===null||v===undefined||v===""); });
+    if(!fids.length) return null; const names=fids.map(id=>state.foods.find(x=>x.id===id).name);
+    return {keys:[k],foods:fids,text:"La valeur est bien 0 pour "+names.join(", ")};
+  }
+  /* V102 : dans Données brutes, « Valeur manquante » = lien vers le champ de l'aliment concerné */
+  function goField(fid,k){ if(typeof window.pgGoFood!=="function") return; document.querySelectorAll(".pg-tipf").forEach(t=>t.remove()); pgGoFood(fid);
+    let n=0; const tick=()=>{ const inp=document.getElementById("food-nut-"+k+"-"+fid); if(!inp){ if(++n<20) setTimeout(tick,120); return; }
+      let d=inp.closest("details"); while(d){ d.open=true; d=d.parentElement&&d.parentElement.closest("details"); }
+      setTimeout(()=>{ const lab=inp.closest("label")||inp; lab.scrollIntoView({block:"center",behavior:"instant"}); lab.classList.add("pg-fhl"); setTimeout(()=>lab.classList.remove("pg-fhl"),2600);
+        const ic=lab.querySelector(".pg-mi3"); if(ic&&lab.classList.contains("pg-empty")&&ic.offsetParent) setTimeout(()=>ic.click(),350); },250); };
+    setTimeout(tick,200); }
+  function linkify(t,ic){ if(!ic.classList.contains("pg-mi3b")) return; const z=zeroTarget(ic); if(!z||z.inp) return; t.textContent=""; t.classList.add("pg-tipi");
+    const head=document.createElement("div"); head.textContent="Valeur manquante — à compléter ou à confirmer à 0 :"; t.appendChild(head);
+    z.foods.forEach(fid=>{ const f=state.foods.find(x=>x.id===fid); const a=document.createElement("button"); a.type="button"; a.className="pg-tiplink"; a.textContent=(f?f.name:"Aliment")+" ›"; a.addEventListener("click",ev=>{ ev.stopPropagation(); goField(fid,z.keys[0]); }); t.appendChild(a); }); }
+  function addZeroBox(t,ic){ const z=zeroTarget(ic); if(!z) return; t.classList.add("pg-tipi");
+    const lb=document.createElement("label"); lb.className="pg-tipz"; lb.innerHTML='<input type="checkbox"><span></span>'; lb.querySelector("span").textContent=z.text; t.appendChild(lb);
+    clearTimeout(tm); tm=setTimeout(()=>t.remove(),8000);
+    lb.querySelector("input").addEventListener("change",ev=>{ if(!ev.target.checked) return;
+      z.foods.forEach(id=>{ const f=state.foods.find(x=>x.id===id); if(!f) return; f.nutrition=f.nutrition||{}; z.keys.forEach(k=>{ f.nutrition[k]=0; }); });
+      try{ saveState(); }catch(e){}
+      if(z.inp){ z.inp.value="0"; z.lab.classList.remove("pg-empty"); const o=z.lab.querySelector(".fld-missing"); if(o) o.remove(); }
+      setTimeout(()=>{ t.remove(); try{ if(typeof renderHorseRationSummary==="function"&&!z.inp) renderHorseRationSummary(); }catch(e){} try{ if(window.wxApi&&wxApi.run) wxApi.run(); }catch(e){} },350); });
+  }
+  window.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest(".pg-tipf.pg-tipi")){ clearTimeout(tm); tm=setTimeout(()=>document.querySelectorAll(".pg-tipf").forEach(t=>t.remove()),8000); return; }
+    const ic=e.target.closest&&e.target.closest(".pg-mi3, .pg-mi3b"); if(!ic) { document.querySelectorAll(".pg-tipf").forEach(t=>t.remove()); return; }
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); const t=show(ic, ic.dataset.tip||"Valeur manquante"); try{ linkify(t,ic); }catch(err){} addZeroBox(t,ic); place(t,ic); },true);
+  function place(t,ic){ t.classList.remove("pg-below"); const r=ic.getBoundingClientRect(), w=t.offsetWidth, h=t.offsetHeight, vw=document.documentElement.clientWidth;
+    let left=Math.round(r.left+r.width/2-w/2); left=Math.max(8,Math.min(vw-8-w,left)); let top=Math.round(r.top-h-8); if(top<8){ top=Math.round(r.bottom+8); t.classList.add("pg-below"); }
+    t.style.left=left+"px"; t.style.top=top+"px"; t.style.setProperty("--ax",Math.max(8,Math.min(w-20,Math.round(r.left+r.width/2-left-6)))+"px"); }
   window.addEventListener("scroll",()=>document.querySelectorAll(".pg-tipf").forEach(t=>t.remove()),{passive:true,capture:true});
 })();
 </script>
