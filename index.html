@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V25 — Gestion Chevaux</title>
+  <title>PONY GEST V26 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V25</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V26</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10163,10 +10163,10 @@ main:not(#z1):not(#z2):not(#z3) #info-alert-settings .cfg-group{border:1px solid
 <style id="pg-v21-notif">
 /* Ponygest V21 — pastilles façon notifications de téléphone */
 .bdg.pg-notif{background:transparent!important;color:inherit!important;padding:0 11px 0 1px!important;position:relative;display:inline-flex;align-items:center;font-size:1.05rem!important;line-height:1;margin:4px 2px 0 2px;border:0!important;box-shadow:none!important}
-.bdg.pg-notif .pg-nc{position:absolute;top:-9px;right:-2px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;font-size:10px;font-weight:800;line-height:16px;text-align:center;color:#fff;background:#b45309;border:1.5px solid #fff}
+.bdg.pg-notif .pg-nc{position:absolute;top:-9px;right:-2px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;font-size:10px;font-weight:800;line-height:16px;text-align:center;color:#fff;background:#6b7280;border:1.5px solid #fff}
 .bdg.pg-notif.wx-lv-red .pg-nc,.bdg.pg-notif.bdg-alert .pg-nc{background:#dc2626}
 .bdg.pg-notif.wx-lv-yellow .pg-nc{background:#ea8a0c}
-.bdg.pg-notif.bdg-missing .pg-nc{background:#9a7b4f}
+.bdg.pg-notif.bdg-missing .pg-nc{background:#6b7280}
 .bdg.pg-notif .pg-warn{display:inline-flex;line-height:0}
 </style>
 <script>
@@ -10177,8 +10177,8 @@ main:not(#z1):not(#z2):not(#z3) #info-alert-settings .cfg-group{border:1px solid
       const m=(b.textContent||"").trim().match(/^(\S+?)\s*(\d+)$/); if(!m) return;
       b.classList.add("pg-notif"); b.textContent="";
       const i=document.createElement("span"); i.className="pg-ni";
-      if(/^(⚠️?|❗)$/.test(m[1])){ i.classList.add("pg-warn"); i.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" aria-label="alerte" fill="none" stroke="#3b2f1a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4z" fill="#fff"/><path d="M10 20.6a2.1 2.1 0 0 0 4 0"/><path d="M12 3.2v1.6"/></svg>'; }
-      else if(/^ℹ️?$/.test(m[1])){ i.classList.add("pg-warn"); i.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" aria-label="information manquante" fill="none" stroke="#8a7a62" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="#8a7a62"/></svg>'; }
+      if(/^(⚠️?|❗)$/.test(m[1])){ i.classList.add("pg-warn"); i.innerHTML='<span class="pg-bell" aria-label="alerte">🔔</span>'; }
+      else if(/^ℹ️?$/.test(m[1])){ i.classList.add("pg-warn"); i.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" aria-label="information manquante" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="#6b7280"/></svg>'; }
       else i.textContent=m[1];
       const c=document.createElement("span"); c.className="pg-nc"; c.textContent=+m[2]>99?"99+":m[2];
       b.append(i,c);
@@ -10352,6 +10352,117 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:
       const sig=p.intervalWeeks>0?JSON.stringify(r):"off"; if(l.dataset.rc===sig) return; l.dataset.rc=sig;
       const fr=l.querySelector(".iv-freq"); if(fr) fr.remove(); const old=l.querySelector(".pg-rc-sum"); if(old) old.remove();
       if(p.intervalWeeks>0){ const b=document.createElement("button"); b.type="button"; b.className="pg-rc-sum"; b.textContent=label(r); b.title="Modifier la récurrence"; b.onclick=()=>openPresets(hid,key); l.appendChild(b); }
+    });
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,80); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<style id="pg-v26-head">
+/* Ponygest V26 — en-tête fiche (export + disquette), export carnet à côté de la synthèse IA, icônes IA harmonisées */
+.horse-profile{position:relative}
+.pg-headacts{display:flex;gap:6px;align-items:center;position:absolute;top:0;right:0}
+#horse-profile-content .horse-profile>div[style*="flex"]{padding-right:80px}
+.pg-headacts button{width:36px;height:36px;border-radius:50%;border:1px solid rgb(226,221,211);background:#fff;color:#1f7a45;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.pg-headacts button svg{width:20px;height:20px}
+.pg-headacts button.pg-saved{background:#1f7a45;color:#fff}
+#horse-profile-content details[data-sec="carnet"]>summary>.wx-export{display:none!important}
+#horse-profile-content .v7-ai-box{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#horse-profile-content .v7-ai-box>.v7-ai-out{flex:1 1 100%}
+.pg-carnet-exp{display:inline-flex;align-items:center;gap:6px}
+.pg-carnet-exp svg{width:15px;height:15px}
+#horse-profile-content .pg-hide-save{display:none!important}
+.pg-aiu{background:#fff!important;color:#1d241f!important;border:1px solid rgb(226,221,211)!important;box-shadow:none!important}
+.pg-aiu.v7-aibtn,.pg-aiu.v8-sire-ai{display:inline-flex;align-items:center;justify-content:center;font-size:1rem;line-height:1}
+</style>
+<script>
+/* Ponygest V26 */
+(function(){
+  const SVG_EXP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
+  const SVG_SAVE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h9V3"/><rect x="7" y="13" width="10" height="8" rx="1"/></svg>';
+  /* Export du seul carnet de santé (réutilise l'export complet) */
+  window.pgExportCarnet=function(hid){ const B=window.Blob; window.Blob=function(parts,opt){ let h=(parts||[]).join("");
+      if(/<h2>Carnet de santé<\/h2>/.test(h)){ h=h.replace(/<h2>Informations générales<\/h2>[\s\S]*?(?=<h2>Carnet de santé<\/h2>)/,"").replace(/<h2>Notes<\/h2>[\s\S]*?(?=<script>)/,"").replace("<title>Fiche – ","<title>Carnet de santé – ").replace("Fiche cheval – PONY GEST","Carnet de santé – PONY GEST"); }
+      return new B([h],opt); };
+    try{ pgExportPdf(hid); } finally{ window.Blob=B; } };
+  const hid=()=>(typeof activeInfoHorse!=="undefined"&&activeInfoHorse)||null;
+  function pass(){
+    const host=document.getElementById("horse-profile-content"); if(!host) return;
+    /* En-tête : export PDF puis disquette, à droite du nom */
+    const hp=host.querySelector(".horse-profile");
+    if(hp&&!hp.querySelector(".pg-headacts")){
+      const a=document.createElement("div"); a.className="pg-headacts";
+      const ex=document.createElement("button"); ex.type="button"; ex.title="Exporter la fiche en PDF"; ex.setAttribute("aria-label","Exporter la fiche en PDF"); ex.innerHTML=SVG_EXP;
+      ex.onclick=e=>{ e.preventDefault(); const h=hid(); if(h&&window.pgExportPdf) pgExportPdf(h); };
+      const sv=document.createElement("button"); sv.type="button"; sv.title="Enregistrer la fiche"; sv.setAttribute("aria-label","Enregistrer la fiche"); sv.innerHTML=SVG_SAVE;
+      sv.onclick=e=>{ e.preventDefault(); try{ saveHorseProfile(); sv.classList.add("pg-saved"); setTimeout(()=>sv.classList.remove("pg-saved"),1200); }catch(err){ console.error(err); } };
+      a.append(ex,sv); hp.appendChild(a);
+    }
+    /* Bouton « Enregistrer la fiche » du bas masqué */
+    host.querySelectorAll('button[onclick^="saveHorseProfile"]').forEach(b=>{ if(!b.closest(".pg-headacts")){ b.classList.add("pg-hide-save"); const row=b.parentElement; if(row&&row!==host&&![...row.children].some(x=>!x.classList.contains("pg-hide-save")&&x.offsetParent!==null)) row.classList.add("pg-hide-save"); } });
+    /* Carnet : export à côté de la synthèse IA */
+    const box=host.querySelector('details[data-sec="carnet"] .v7-ai-box');
+    if(box&&!box.querySelector(".pg-carnet-exp")){
+      const b=document.createElement("button"); b.type="button"; b.className="btn btn-outline btn-sm pg-carnet-exp"; b.innerHTML=SVG_EXP+"<span>Exporter le carnet</span>";
+      b.onclick=e=>{ e.preventDefault(); const h=hid(); if(h) pgExportCarnet(h); };
+      const ai=box.querySelector("[data-ai]"); if(ai){ ai.after(b); ai.textContent="✨ Synthèse IA"; } else box.prepend(b);
+    }
+    /* Icônes IA : ✨ (étoiles jaunes) sur fond blanc partout */
+    document.querySelectorAll('.v8-sire-ai,.pg-ration-ai,[data-ai],#btn-generate-activity-plan,.pg-ai,#budget-ai-btn,#btn-ai-visit-analysis,.v7-aibtn').forEach(b=>{
+      if(b.dataset.pgAiu) return; b.dataset.pgAiu="1"; b.classList.add("pg-aiu");
+      if(b.classList.contains("v8-sire-ai")) b.innerHTML='<span aria-hidden="true">✨</span>';
+      else if(!/✨/.test(b.textContent)) b.insertAdjacentHTML("afterbegin",'<span aria-hidden="true">✨</span> ');
+    });
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,80); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<style id="pg-v26-chronic">
+#horse-profile-content .v7-cust{display:none!important}
+#horse-profile-content details[data-sec="carnet-chronic"] label.chk{display:flex!important;align-items:center;gap:6px;min-height:30px}
+.pg-oth-row{display:flex;gap:8px;align-items:center;margin:6px 0 4px 26px}
+.pg-oth-row input{flex:1;min-width:0}
+.pg-oth-row button{width:38px;height:38px;flex:none;border-radius:10px;border:1px solid rgb(226,221,211);background:#fff;color:#1f7a45;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.pg-oth-row button svg{width:19px;height:19px}
+.pg-oth-row[hidden]{display:none!important}
+.bdg.pg-notif .pg-bell{display:inline-block;transform:rotate(-22deg);font-size:1.05rem;line-height:1}
+</style>
+<script>
+/* Ponygest V26 — affections chroniques personnalisées */
+(function(){
+  const SVG_SAVE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h9V3"/><rect x="7" y="13" width="10" height="8" rx="1"/></svg>';
+  const L=()=>window.PG_CHRONIC||[];
+  const custom=()=>{ state.config=state.config||{}; state.config.customChronic=state.config.customChronic||[]; return state.config.customChronic; };
+  const norm=t=>String(t||"").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  function addCustom(label){ label=String(label||"").trim(); if(!label) return null; const ex=L().find(x=>norm(x[1])===norm(label)); if(ex) return ex[0];
+    const id="cu-"+norm(label).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30)+"-"+Date.now().toString(36); custom().push([id,label]); L().push([id,label]); return id; }
+  function boot(){ if(!window.PG_CHRONIC||typeof state==="undefined") return false;
+    custom().forEach(x=>{ if(!L().some(y=>y[0]===x[0])) L().push(x); });
+    /* anciens textes « Autre affection » → affections enregistrées et cochées */
+    let ch=false; Object.keys(state.chronic||{}).forEach(hid=>{ const c=state.chronic[hid]; if(!c||!c.other||!String(c.other).trim()) return; String(c.other).split(";").map(x=>x.trim()).filter(Boolean).forEach(t=>{ const id=addCustom(t); if(id&&!c.conditions.includes(id)) c.conditions.push(id); }); c.other=""; ch=true; });
+    if(ch) try{ saveState(); }catch(e){}
+    return true; }
+  let booted=false;
+  function pass(){
+    if(!booted) booted=boot(); if(!booted) return;
+    document.querySelectorAll("#horse-profile-content input[data-other]").forEach(inp=>{
+      const lab=inp.closest("label"), box=lab&&lab.parentElement; if(!box) return;
+      const hid=(typeof activeInfoHorse!=="undefined"&&activeInfoHorse)||null; if(!hid) return; const c=pgChronicOf(hid);
+      L().forEach(x=>{ if(box.querySelector('[data-c="'+x[0]+'"]')) return; const l=document.createElement("label"); l.className="chk"; l.innerHTML='<input type="checkbox" data-c="'+x[0]+'"'+(c.conditions.includes(x[0])?" checked":"")+'> '; l.append(document.createTextNode(x[1]));
+        l.querySelector("input").addEventListener("change",()=>{ const any=box.querySelector("[data-c]:not([data-pgnew])"); if(any&&any!==l.querySelector("input")) any.dispatchEvent(new Event("change")); else { c.conditions=[...box.querySelectorAll("[data-c]:checked")].map(i=>i.dataset.c); saveState(); } });
+        const ref=box.querySelector(".pg-oth")||lab; box.insertBefore(l,ref); });
+      if(lab.dataset.pgOth) return; lab.dataset.pgOth="1"; lab.hidden=true; lab.style.display="none"; inp.value="";
+      const o=document.createElement("label"); o.className="chk pg-oth"; o.innerHTML='<input type="checkbox"> Autre affection';
+      const row=document.createElement("div"); row.className="pg-oth-row"; row.hidden=true; row.innerHTML='<input type="text" placeholder="Nom de l’affection"><button type="button" title="Enregistrer cette affection" aria-label="Enregistrer cette affection">'+SVG_SAVE+'</button>';
+      const cb=o.querySelector("input"), ti=row.querySelector("input");
+      cb.addEventListener("change",()=>{ row.hidden=!cb.checked; if(cb.checked) ti.focus(); });
+      const save=()=>{ const id=addCustom(ti.value); if(!id) { ti.focus(); return; } if(!c.conditions.includes(id)) c.conditions.push(id); saveState(); ti.value=""; cb.checked=false; row.hidden=true; pass();
+        const ip=box.querySelector('[data-c="'+id+'"]'); if(ip){ ip.checked=true; ip.dispatchEvent(new Event("change")); } };
+      row.querySelector("button").onclick=save; ti.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); save(); } });
+      box.insertBefore(o,lab); box.insertBefore(row,lab);
     });
   }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
