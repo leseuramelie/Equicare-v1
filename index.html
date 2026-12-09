@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V121 — Gestion Chevaux</title>
+  <title>PONY GEST V122 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V121</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V122</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -8974,6 +8974,12 @@ function detailHtml(all,res){
     '<table class="v7-dt"><thead><tr><th style="width:'+(ex?"20":"23")+'%">Date</th><th>Libellé'+(ex?" / poste":"")+'</th><th>Cheval</th><th style="width:22%;text-align:right">Montant</th><th style="width:18px"></th></tr></thead><tbody>'+
     rows.map((r,i)=>'<tr data-r="'+i+'" tabindex="0" role="button" aria-label="Ouvrir la source : '+esc(r.name)+'"><td>'+formatDateFR(r.date)+'</td><td>'+esc(r.label||r.name)+(ex?'<br><span class="muted">'+esc(r.cat)+'</span>':'')+'</td><td>'+esc(r.who||"")+'</td><td class="m">'+eur(r.a)+'</td><td class="go">›</td></tr>').join("")+'</tbody></table></div>';
 }
+function pgWhoSold(e){ /* V122 : fournisseur (aliments) ou intervenant (soins), sinon tiret */
+  const r=e&&e.ref||{}; let n="";
+  if(e.kind==="food"){ const id=r.supplierId; const s=id&&(state.suppliers||[]).find(x=>x.id===id); n=s?s.name:(r.supplier||""); }
+  else if(e.kind==="visit"){ n=r.provider||r.practitioner||r.vet||""; }
+  else { const id=r.supplierId; const s=id&&(state.suppliers||[]).find(x=>x.id===id); n=s?s.name:(r.supplier||r.store||""); }
+  n=String(n||"").trim(); return n||"—"; }
 function priceHtml(all){
   const withU=all.filter(e=>e.unitPrice); const cats=[...new Set(withU.map(e=>e.cat))];
   const P=BS.price; if(P.cat!=="all"&&!cats.includes(P.cat)) P.cat="all";
@@ -8990,7 +8996,7 @@ function priceHtml(all){
     const rev=hist.slice().reverse(), shown=rev.slice(0,P.n||10);
     tbl=spark+'<table class="v7-dt"><thead><tr><th style="width:24%">Date</th><th>Prix</th><th>Prix unitaire</th><th style="width:20%;text-align:right">Écart</th></tr></thead><tbody>'+
       shown.map(h=>{ const i=hist.indexOf(h), prev=hist[i-1], d=prev?((h.unitPrice-prev.unitPrice)/prev.unitPrice*100):null;
-        return '<tr data-pr="'+all.indexOf(h)+'"><td>'+formatDateFR(h.date)+'</td><td>'+eur(h.price)+'<br><span class="muted">'+Number(h.qty).toFixed(0)+" "+h.unit+'</span></td><td><b>'+h.unitPrice.toFixed(2).replace(".",",")+' €/'+h.unit+'</b></td><td class="m" style="color:'+(d===null?"inherit":(d>0?"#b91c1c":"#1e7a46"))+'">'+(d===null?"—":(d>0?"+":"")+d.toFixed(1).replace(".",",")+" %")+'</td></tr>'; }).join("")+'</tbody></table>'+
+        return '<tr data-pr="'+all.indexOf(h)+'"><td>'+formatDateFR(h.date)+'</td><td>'+eur(h.price)+'<br><span class="muted">'+Number(h.qty).toFixed(0)+" "+h.unit+'</span></td><td><b>'+h.unitPrice.toFixed(2).replace(".",",")+' €/'+h.unit+'</b><br><span class="muted pg-psup">'+esc(pgWhoSold(h))+'</span></td><td class="m" style="color:'+(d===null?"inherit":(d>0?"#b91c1c":"#1e7a46"))+'">'+(d===null?"—":(d>0?"+":"")+d.toFixed(1).replace(".",",")+" %")+'</td></tr>'; }).join("")+'</tbody></table>'+
       (rev.length>shown.length?'<button type="button" class="v7-more" data-more="1">+ suite</button>':"");
   }
   return '<details class="v7-bsec" id="v7-prices"'+(BS.openPrice?" open":"")+'><summary>Suivi des prix</summary><div class="v7-bsec-body"><div class="v7-pair"><label class="f">Poste<select data-p="cat">'+opt("all","Tous les postes",P.cat)+cats.map(c=>opt(c,c,P.cat)).join("")+'</select></label><label class="f">Produit<select data-p="prod">'+prods.map(p=>opt(p,p,P.prod)).join("")+'</select></label></div>'+tbl+'</div></details>';
@@ -9163,7 +9169,7 @@ function chartHtml(recs){   /* V110 : poids en barres (axe gauche, depuis 0) + N
   const pts=recs.map(r=>({d:r.date,kg:getEstimatedWeightRecord(r),nec:(r.bodyConditionScore===undefined||r.bodyConditionScore===null||r.bodyConditionScore==="")?null:Number(r.bodyConditionScore)}))
     .filter(p=>p.kg!==null&&Number.isFinite(p.kg)).sort((a,b)=>a.d.localeCompare(b.d));
   if(!pts.length) return '<div class="muted">Aucun poids estimé disponible. Renseigne une hauteur au garrot dans la fiche du cheval et un périmètre thoracique à chaque pesée.</div>';
-  const W=360,H=270,L=50,R=30,T=16,B=226,n=pts.length,pw=W-L-R,slot=pw/n,x=i=>L+slot*(i+.5),bw=slot;   /* V116 : barres jointives */
+  const W=360,H=270,L=50,R=30,T=16,B=226,n=pts.length,pw=W-L-R,slot=Math.min(pw/n,34),x0=L+pw-slot*n,x=i=>x0+slot*(i+.5),bw=slot;   /* V122 : barres ≤ 1 cm, calées à droite */   /* V116 : barres jointives */
   const kmax=Math.max(...pts.map(p=>p.kg)); const stepK=kmax>600?200:100; const hi=Math.max(stepK,Math.ceil(kmax*1.08/stepK)*stepK);
   const yW=v=>B-v/hi*(B-T), yN=v=>B-v/5*(B-T);
   let g='';
@@ -12612,5 +12618,71 @@ details.pg-oldfood .pg-afre{display:block;width:100%;margin-top:10px}
   setTimeout(pass,600);
 })();
 </script>
+<style>/* Ponygest V122 */
+#pg-gcmove .modal-box{max-width:370px}
+#pg-gcmove .pg-gcb{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+#pg-gcmove .pg-gcb .btn{width:100%;justify-content:center}
+#pg-gcmove .pg-gcev{background:#f7f4ee;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:.9rem}
+#pg-gcmove .pg-gcstep{font-size:.86rem;color:#374151;margin-top:10px;display:none}
+</style>
+<script>/* Ponygest V122 : date modifiée d'un RDV déjà ajouté à Google Agenda → proposer de le déplacer ou supprimer */
+(function(){
+  const E=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const fd=iso=>iso?iso.slice(8,10)+"/"+iso.slice(5,7)+"/"+iso.slice(2,4):"";
+  function cfg(){ state.config=state.config||{}; if(!Array.isArray(state.config.pgGcal)) state.config.pgGcal=[]; return state.config.pgGcal; }
+  function parse(href){ try{ const u=new URL(href); if(!/calendar\.google\.com/.test(u.host)) return null; const t=u.searchParams.get("text")||"", d=(u.searchParams.get("dates")||"").slice(0,8);
+      return {text:t,date:/^\d{8}$/.test(d)?d.slice(0,4)+"-"+d.slice(4,6)+"-"+d.slice(6,8):""}; }catch(e){ return null; } }
+  /* 1 · mémorise chaque RDV envoyé vers Google Agenda */
+  document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("a.gcal-btn,a[href*='calendar.google.com/calendar/render']"); if(!a) return;
+    const ev=parse(a.href); if(!ev||!ev.date) return; const L=cfg(); if(!L.some(x=>x.text===ev.text&&x.date===ev.date)){ L.push({text:ev.text,date:ev.date,at:new Date().toISOString().slice(0,10)}); if(L.length>300) L.splice(0,L.length-300); try{ saveState(); }catch(_){} } },true);
+  /* 2 · ancienne valeur des champs date */
+  const keep=e=>{ const i=e.target; if(i&&i.tagName==="INPUT"&&i.type==="date"&&i.dataset.pgOld===undefined) i.dataset.pgOld=i.value||""; };
+  document.addEventListener("focusin",keep,true); document.addEventListener("pointerdown",keep,true);
+  document.addEventListener("change",e=>{
+    const i=e.target; if(!i||i.tagName!=="INPUT"||i.type!=="date") return;
+    const old=i.dataset.pgOld, nv=i.value||""; delete i.dataset.pgOld; if(!old||old===nv) return;
+    const L=cfg(); let cand=L.filter(x=>x.date===old); if(!cand.length) return;
+    const box=i.closest(".item-card,.pg-plan,details,.modal-box,.card")||document.body;
+    const near=[...box.querySelectorAll("a.gcal-btn")].map(a=>parse(a.href)).filter(Boolean).map(x=>x.text);
+    let hit=cand.filter(x=>near.includes(x.text)); if(!hit.length&&cand.length===1&&!near.length) hit=cand;
+    if(!hit.length) return;
+    setTimeout(()=>ask(hit[0],old,nv),350);
+  },true);
+  function dayUrl(iso){ return "https://calendar.google.com/calendar/r/day/"+iso.replace(/-/g,"/"); }
+  function ask(ev,old,nv){
+    const o=document.getElementById("pg-gcmove"); if(o) o.remove();
+    const m=document.createElement("div"); m.className="modal-backdrop open"; m.id="pg-gcmove";
+    m.innerHTML='<div class="modal-box" role="dialog" aria-modal="true" aria-label="Google Agenda"><h3 style="margin:0 0 4px">📅 Mettre à jour Google Agenda ?</h3>'
+      +'<div class="muted" style="font-size:.9rem">Ce rendez-vous avait été ajouté à ton Google Agenda :</div>'
+      +'<div class="pg-gcev"><b>'+E(ev.text)+'</b><br>le '+fd(old)+(nv?' → nouvelle date : <b>'+fd(nv)+'</b>':' → date effacée')+'</div>'
+      +'<div class="pg-gcb">'+(nv?'<button type="button" class="btn btn-primary" data-a="mv">Modifier la date dans Google Agenda</button>':'')
+      +'<button type="button" class="btn btn-outline" data-a="rm">Supprimer de Google Agenda</button><button type="button" class="btn btn-outline" data-a="x">Ne rien changer</button></div>'
+      +'<div class="pg-gcstep"></div></div>';
+    document.body.appendChild(m);
+    const L=cfg(), idx=L.findIndex(x=>x.text===ev.text&&x.date===old);
+    const close=()=>m.remove();
+    m.addEventListener("click",e=>{ if(e.target===m){ close(); return; } const b=e.target.closest("[data-a]"); if(!b) return; const a=b.dataset.a;
+      if(a==="x"){ close(); return; }
+      window.open(dayUrl(old),"_blank","noopener");
+      if(idx>-1){ if(a==="mv") L[idx].date=nv; else L.splice(idx,1); try{ saveState(); }catch(_){} }
+      const st=m.querySelector(".pg-gcstep"); st.style.display="block";
+      st.innerHTML=(a==="mv"?'Google Agenda s’ouvre sur le <b>'+fd(old)+'</b> : touche l’événement « '+E(ev.text)+' », puis ✏️ et choisis le <b>'+fd(nv)+'</b>.'
+        :'Google Agenda s’ouvre sur le <b>'+fd(old)+'</b> : touche l’événement « '+E(ev.text)+' », puis 🗑️ pour le supprimer.')
+        +'<div style="margin-top:10px;text-align:right"><button type="button" class="btn btn-primary btn-sm" data-a="x">OK</button></div>';
+      m.querySelectorAll(".pg-gcb").forEach(x=>x.remove());
+    });
+  }
+  window.pgGcalAskMove=ask;
+})();
+</script>
+<style>/* Ponygest V122 : Budget = champs les uns sous les autres, totaux par poste retirés, mention en euros */
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget .v7-pair{display:grid!important;grid-template-columns:1fr!important;gap:4px!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget .v7-pair>label.f{width:100%!important;min-width:0}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget .v7-pair select{width:100%!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget .v7-chips{display:none!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget .v7-barwrap .v7-bar{width:96px!important;margin:0 auto!important}
+#tab-budget .v7-barwrap{justify-content:center;flex-wrap:wrap;height:auto!important;align-content:flex-end}
+#tab-budget .v7-barwrap::before{content:"Montants en euros (€)";display:block;flex:0 0 100%;width:100%;text-align:center;font-size:.78rem;color:#5d6860;margin:2px 0 4px}
+</style>
 </body>
 </html>
