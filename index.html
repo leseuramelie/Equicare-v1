@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V75 — Gestion Chevaux</title>
+  <title>PONY GEST V76 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V75</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V76</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11505,13 +11505,13 @@ body button.pg-xbtn{background:#fff!important;color:#374151!important;border:1px
 })();
 </script>
 <style id="pg-v74-sdot">
-/* Ponygest V74 — pastille jours de stock de la ligne aliment : police réduite, fond plus transparent, « de stock restant » */
-.food-nav-btn .stock-dot:not(.pg-sdot){display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap!important;font-size:.66rem!important;font-weight:700!important;height:22px!important;min-width:0!important;padding:0 8px!important}
-.food-nav-btn .stock-dot.dot-ok:not(.pg-sdot){background:rgba(21,128,61,.6)!important}
-.food-nav-btn .stock-dot.dot-warn:not(.pg-sdot){background:rgba(217,119,6,.6)!important}
-.food-nav-btn .stock-dot.dot-danger:not(.pg-sdot){background:rgba(185,28,28,.6)!important}
-.food-nav-btn .stock-dot.dot-none:not(.pg-sdot){background:rgba(156,163,175,.6)!important}
-.food-nav-btn .stock-dot:not(.dot-none):not(.pg-sdot)::after{content:"\00a0 de stock restant";font-weight:600}
+/* Ponygest V74 — pastille jours de stock du titre Stock de la fiche aliment : police réduite, fond plus transparent, « de stock restant » */
+details.pg-stockhd>summary .stock-dot.pg-sdot{display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap!important;font-size:.66rem!important;font-weight:700!important;height:22px!important;min-width:0!important;padding:0 8px!important}
+details.pg-stockhd>summary .stock-dot.dot-ok.pg-sdot{background:rgba(21,128,61,.6)!important}
+details.pg-stockhd>summary .stock-dot.dot-warn.pg-sdot{background:rgba(217,119,6,.6)!important}
+details.pg-stockhd>summary .stock-dot.dot-danger.pg-sdot{background:rgba(185,28,28,.6)!important}
+details.pg-stockhd>summary .stock-dot.dot-none.pg-sdot{background:rgba(156,163,175,.6)!important}
+details.pg-stockhd>summary .stock-dot:not(.dot-none).pg-sdot::after{content:"\00a0 de stock restant";font-weight:600}
 </style>
 <style id="pg-v75-fichebar">
 /* Ponygest V75 — fiche cheval : bandeau gauche 6px sur les titres de 1er niveau = alerte max (gris si pas de système d'alerte) */
