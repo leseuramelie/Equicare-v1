@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V166 — Gestion Chevaux</title>
+  <title>PONY GEST V167 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V166</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V167</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -6431,7 +6431,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const strong=header.querySelector("strong"); const alerts=pgHorseAlerts(h);
         if(strong){
           const b=document.createElement("button"); b.type="button"; b.className="pg-alert-ico"; b.setAttribute("aria-label","Éléments à mettre à jour"); strong.insertAdjacentElement("afterend",b);
-          b.addEventListener("click",e=>{ e.stopPropagation(); let bub=header.querySelector(".pg-bubble"); if(bub){ bub.remove(); return; } const al=pgHorseAlerts(h);
+          b.addEventListener("click",e=>{ e.stopPropagation(); let bub=header.querySelector(".pg-bubble"); if(bub){ bub.remove(); return; } const al=window.pgHorseAlerts(h);
             bub=document.createElement("div"); bub.className="pg-bubble"; bub.innerHTML='<div style="font-weight:700;margin-bottom:4px">À mettre à jour</div><div class="muted" style="font-size:.78rem;margin-bottom:4px"><span class="bdg bdg-alert">⚠️ alerte</span> <span class="bdg bdg-missing">ℹ️ information manquante</span></div>'+(al.map((a,i)=>'<button type="button" class="pg-bub-'+a.kind+'" data-i="'+i+'">'+(a.kind==="alert"?"⚠️ ":"ℹ️ ")+escapeHtml(a.text)+'</button>').join("")||'<div class="muted">Rien à signaler 👍</div>');
             header.appendChild(bub); bub.querySelectorAll("button").forEach(x=>x.addEventListener("click",()=>{ const a=al[Number(x.dataset.i)]; bub.remove(); pgGoSection(h.id,a.sec,a.sub||null,a.focus||null); })); });
         }
@@ -7069,7 +7069,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const sub=header.querySelector(".muted:not(.pg-offname)"); if(sub){ sub.style.fontSize=".72em"; sub.textContent="Propriétaire : "+([o.lastName,o.firstName].filter(Boolean).join(" ")||"non renseigné"); const ch=document.createElement("div"); ch.className="chronic-chips"; ch.innerHTML=chipsHtml(h.id); sub.insertAdjacentElement("afterend",ch); }
         const strong=header.querySelector("strong");
         if(strong){ const b=document.createElement("button"); b.type="button"; b.className="pg-alert-ico"; b.setAttribute("aria-label","Éléments à mettre à jour"); strong.insertAdjacentElement("afterend",b);
-          b.addEventListener("click",e=>{ e.stopPropagation(); let bub=header.querySelector(".pg-bubble"); if(bub){ bub.remove(); return; } const al=pgHorseAlerts(h);
+          b.addEventListener("click",e=>{ e.stopPropagation(); let bub=header.querySelector(".pg-bubble"); if(bub){ bub.remove(); return; } const al=window.pgHorseAlerts(h);
             bub=document.createElement("div"); bub.className="pg-bubble"; bub.innerHTML='<div style="font-weight:700;margin-bottom:4px">À mettre à jour</div><div class="muted" style="font-size:.82rem;margin-bottom:4px"><span class="bdg bdg-alert">⚠️ alerte</span> <span class="bdg bdg-missing">ℹ️ information manquante</span></div>'+(al.map((a,i)=>'<button type="button" class="pg-bub-'+a.kind+'" data-i="'+i+'">'+(a.kind==="alert"?"⚠️ ":"ℹ️ ")+escapeHtml(a.text)+'</button>').join("")||'<div class="muted">Rien à signaler 👍</div>');
             header.appendChild(bub); bub.querySelectorAll("button").forEach(x=>x.addEventListener("click",()=>{ const a=al[Number(x.dataset.i)]; bub.remove(); pgGoSection(h.id,a.sec,a.sub||null,a.focus||null); })); }); }
         // Informations générales : trois sous-parties
@@ -13902,6 +13902,25 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8) #si
     const t=bad?"Livret SIRE non importé : touche pour l'importer":"Voir le livret SIRE en grand"; if(b.title!==t) b.title=t; }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,80); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<style id="pg-v167-bub">
+.pg-bubble .pg-bi{display:inline-flex;align-items:center;justify-content:center;width:18px;flex:none;margin-right:6px;vertical-align:middle}
+.pg-bubble .pg-bi.b{transform:rotate(-22deg);font-size:.95rem;line-height:1}
+.pg-bubble .pg-bleg{display:flex;gap:14px;align-items:center;font-size:.82rem;margin-bottom:4px;color:#5d6860}
+.pg-bubble .pg-bleg>span{display:inline-flex;align-items:center}
+</style>
+<script>
+/* Ponygest V167 : bulle « À mettre à jour » = nouvelles icônes (cloche pour les alertes, « i » 3D pour les informations manquantes) */
+(function(){
+  const BELL='<span class="pg-bi b" aria-hidden="true">🔔</span>', INF='<span class="pg-bi" aria-hidden="true"><svg viewBox="4 0 16 24" width="12" height="18" aria-hidden="true"><g transform="translate(1.1,1.1)" fill="#111827"><use href="#pgiS"/></g><g transform="translate(.55,.55)" fill="#111827" opacity=".7"><use href="#pgiS"/></g><g fill="url(#pgiC)" stroke="rgba(0,0,0,.25)" stroke-width=".3"><use href="#pgiS"/></g><g fill="url(#pgiH)" opacity=".75" transform="translate(.2,.1) scale(.96)"><use href="#pgiS"/></g></svg></span>';
+  function pass(){ document.querySelectorAll(".pg-bubble:not([data-pgv167])").forEach(b=>{ b.dataset.pgv167="1";
+    const leg=[...b.querySelectorAll(":scope > .muted")].find(x=>x.querySelector(".bdg-alert,.bdg-missing")); if(leg){ leg.className="pg-bleg"; leg.removeAttribute("style"); leg.innerHTML='<span>'+BELL+'alerte</span><span>'+INF+'information manquante</span>'; }
+    b.querySelectorAll(".pg-bub-alert,.pg-bub-missing").forEach(x=>{ const fc=x.firstChild; if(fc&&fc.nodeType===3) fc.nodeValue=fc.nodeValue.replace(/^\s*(⚠️|⚠|ℹ️|ℹ)\s*/,"");
+      x.insertAdjacentHTML("afterbegin",x.classList.contains("pg-bub-alert")?BELL:INF); });
+  }); }
+  new MutationObserver(()=>pass()).observe(document.body,{childList:true,subtree:true});
   pass();
 })();
 </script>
