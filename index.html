@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V133 — Gestion Chevaux</title>
+  <title>PONY GEST V134 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V133</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V134</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -12872,6 +12872,58 @@ details.pg-oldfood>summary .pg-oldfico svg{position:absolute;inset:0;width:100%;
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,60); }).observe(document.body,{childList:true,subtree:true});
   pass();
+})();
+</script>
+<style>/* Ponygest V134 : rations en litres pour les aliments en kg */
+#horse-ration-editor .pg-ubtn{display:inline-flex;align-items:center;gap:3px;margin-top:2px;padding:1px 8px;border:1px solid #cfd8d2;border-radius:999px;background:#fff;font-size:11.5px;font-weight:700;color:#1f7a45;cursor:pointer}
+#horse-ration-editor .pg-ubtn.on{background:#eef6f0;border-color:#1f7a45}
+#horse-ration-editor .pg-conv{display:block;font-size:10.5px;color:#6b7280;font-weight:400;white-space:nowrap}
+#horse-ration-editor tr.pg-inL .rt-total{line-height:1.15}
+#horse-ration-editor .rt-name{flex-wrap:wrap!important}
+#horse-ration-editor .pg-urow{flex:0 0 100%;display:flex;align-items:center;gap:8px;margin-top:4px;order:9}
+#horse-ration-editor .pg-ubtn{white-space:nowrap;margin-top:0}
+#horse-ration-editor .pg-urow .pg-conv{display:inline}
+</style>
+<script>/* Ponygest V134 */
+(function(){
+  const num=v=>Number(v)||0, fr=(v,d)=>(+Number(v).toFixed(d)).toLocaleString("fr-FR");
+  const dens=f=>{ const d=Number(f&&f.nutrition&&f.nutrition.densityKgL); return d>0?d:0; };
+  function line(fid){ const d=state.horseProfiles&&state.horseProfiles[activeInfoHorse]; return d&&Array.isArray(d.ration)?d.ration.find(x=>x.foodId===fid):null; }
+  function paint(tr){
+    const fid=tr.dataset.food, f=(state.foods||[]).find(x=>x.id===fid), l=line(fid); if(!f||!l) return;
+    const L=l.pgUnit==="L"&&dens(f)>0, de=dens(f);
+    if(tr.classList.contains("pg-inL")!==L) tr.classList.toggle("pg-inL",L);
+    let u=tr.querySelector(".pg-ubtn");
+    let row=tr.querySelector(".pg-urow"); if(!row){ row=document.createElement("div"); row.className="pg-urow"; tr.querySelector(".rt-name").appendChild(row); const old=tr.querySelector(".rt-unit"); if(old) old.style.display="none"; }
+    if(!u){ u=document.createElement("button"); u.type="button"; u.className="pg-ubtn"; u.title="Saisir en kg ou en litres"; row.appendChild(u);
+      u.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); toggle(tr); }); }
+    if(u.classList.contains("on")!==L) u.classList.toggle("on",L); const uh=(L?"L":"kg")+' <span style="opacity:.55;font-weight:400">⇄ '+(L?"kg":"L")+'</span>'; if(u.innerHTML!==uh) u.innerHTML=uh;
+    let c=row.querySelector(".pg-conv"); if(de>0){ if(!c){ c=document.createElement("span"); c.className="pg-conv"; row.appendChild(c); } const ct="1 L = "+fr(de,3)+" kg"; if(c.textContent!==ct) c.textContent=ct; } else if(c) c.remove();
+    tr.querySelectorAll("input[data-slot]").forEach(inp=>{ const key={am:"qtyAm",noon:"qtyNoon",pm:"qtyPm"}[inp.dataset.slot]; if(document.activeElement===inp) return;
+      const v=L?num(l[key])/de:num(l[key]); const s=String(+v.toFixed(2)); if(inp.value!==s) inp.value=s; inp.step=L?"0.1":"0.05"; });
+    const t=tr.querySelector(".rt-total"); if(t){ const h=L?fr(l.qty/de,2)+' L<span class="pg-conv">≈ '+fr(l.qty,2)+' kg</span>':fr(l.qty,2)+" kg"+(de>0&&l.qty>0?'<span class="pg-conv">≈ '+fr(l.qty/de,2)+' L</span>':''); if(t.innerHTML!==h) t.innerHTML=h; }
+  }
+  function toggle(tr){
+    const fid=tr.dataset.food, f=(state.foods||[]).find(x=>x.id===fid), l=line(fid); if(!f||!l) return;
+    if(l.pgUnit!=="L"&&!dens(f)){
+      const a=prompt("Combien pèse 1 litre de « "+f.name+" » (en kg) ?\nAstuce : remplis un verre doseur de 1 L et pèse-le. Repères : granulés ≈ 0,65 ; orge/avoine aplatie ≈ 0,35–0,45 ; floconnés ≈ 0,30.", "0,65");
+      const v=Number(String(a||"").replace(",",".")); if(!(v>0)) return;
+      f.nutrition=f.nutrition||{}; f.nutrition.densityKgL=v; }
+    l.pgUnit=l.pgUnit==="L"?"kg":"L"; try{ saveState(); }catch(_){} paint(tr);
+  }
+  /* saisie en litres : conversion en kg avant le calcul d'origine */
+  document.addEventListener("input",e=>{
+    const inp=e.target; if(!inp||!inp.matches||!inp.matches("#horse-ration-editor tbody input[data-slot]")) return;
+    const tr=inp.closest("tr"); if(!tr||!tr.classList.contains("pg-inL")) return;
+    const f=(state.foods||[]).find(x=>x.id===tr.dataset.food), l=line(tr.dataset.food), de=dens(f); if(!l||!de) return;
+    e.stopPropagation();
+    const key={am:"qtyAm",noon:"qtyNoon",pm:"qtyPm"}[inp.dataset.slot]; l[key]=Math.max(0,num(inp.value))*de;
+    l.qty=num(l.qtyAm)+num(l.qtyNoon)+num(l.qtyPm); paint(tr); try{ renderHorseRationSummary(); }catch(_){}
+  },true);
+  function pass(){ document.querySelectorAll('#horse-ration-editor tbody tr[data-food][data-oil="0"]').forEach(paint); }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,80); }).observe(document.body,{childList:true,subtree:true});
+  setTimeout(pass,600);
 })();
 </script>
 </body>
