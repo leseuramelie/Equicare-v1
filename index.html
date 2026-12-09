@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V155 — Gestion Chevaux</title>
+  <title>PONY GEST V156 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V155</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V156</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -13525,8 +13525,13 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
     return h+'</div>'; }
   function legend(){ return '<div class="pc-leg"><span><i class="d-rdv"></i>RDV pris</span><span><i class="d-todo"></i>À prendre</span><span><i class="d-late"></i>En retard</span><span><i class="d-proj"></i>Prévisionnel</span><span><i class="d-done"></i>Fait</span></div>'; }
   function controls(){ const H=[...new Set(horses().map(h=>(window.hn?hn(h):h.name)))];
-    return '<div class="pc-bar">'+[["all","Tout"],["rdv","RDV pris"],["todo","À prendre"]].map(([k,l])=>'<button type="button" class="pc-chip'+(UI.filter===k?" on":"")+'" data-f="'+k+'">'+l+'</button>').join("")
-      +'<button type="button" class="pc-chip'+(!UI.horse?" on":"")+'" data-h="">Tous les chevaux</button>'+H.map(n=>'<button type="button" class="pc-chip'+(UI.horse===n?" on":"")+'" data-h="'+esc(n)+'">'+esc(n)+'</button>').join("")+'</div>'; }
+    const FL=[["all","Tout"],["rdv","RDV pris"],["todo","À prendre"]], fl=(FL.find(x=>x[0]===UI.filter)||FL[0])[1], hl=UI.horse||"Tous les chevaux";
+    const opt=(attr,v,l,on)=>'<button type="button" class="pc-opt pc-chip'+(on?" on":"")+'" '+attr+'="'+esc(v)+'">'+esc(l)+'</button>';
+    let h='<div class="pc-bar pc-ddbar"><button type="button" class="pc-dd'+(UI.dd==="f"?" open":"")+'" data-dd="f" aria-expanded="'+(UI.dd==="f")+'"><span>'+esc(fl)+'</span><b>▾</b></button>'
+      +'<button type="button" class="pc-dd'+(UI.dd==="h"?" open":"")+'" data-dd="h" aria-expanded="'+(UI.dd==="h")+'"><span>'+esc(hl)+'</span><b>▾</b></button></div>';
+    if(UI.dd==="f") h+='<div class="pc-ddl">'+FL.map(([k,l])=>opt("data-f",k,l,UI.filter===k)).join("")+'</div>';
+    if(UI.dd==="h") h+='<div class="pc-ddl">'+opt("data-h","","Tous les chevaux",!UI.horse)+H.map(n=>opt("data-h",n,n,UI.horse===n)).join("")+'</div>';
+    return h; }
   function grid(ym,by){ const T=today(); const [y,m]=ym.split("-").map(Number); const first=new Date(y,m-1,1,12); const start=new Date(first); start.setDate(1-((first.getDay()+6)%7));
     let h='<div class="pc-grid">'+["L","M","M","J","V","S","D"].map(x=>'<div class="pc-wd">'+x+'</div>').join("");
     for(let i=0;i<42;i++){ const d=new Date(start); d.setDate(start.getDate()+i); const s=iso(d); if(i>=28&&i%7===0&&d.getMonth()!==m-1) break; const inM=d.getMonth()===m-1; const ev=inM?(by[s]||[]).slice().sort(sortE):[];
@@ -13557,8 +13562,9 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
   document.addEventListener("click",e=>{ const box=e.target.closest&&e.target.closest("#pg-cal"); if(!box) return; const b=e.target.closest("button"); if(!b) return;
     if(b.dataset.ym){ UI.open=UI.open===b.dataset.ym?null:b.dataset.ym; UI.sel=null; render(true); const t=document.querySelector('#pg-cal .pc-msh[data-ym="'+b.dataset.ym+'"]'); if(t&&UI.open) t.scrollIntoView({block:"start",behavior:"smooth"}); return; }
     if(b.classList.contains("pc-all")){ UI.sel=null; return render(true); }
-    if(b.dataset.f){ UI.filter=b.dataset.f; return render(true); }
-    if(b.dataset.h!==undefined&&b.classList.contains("pc-chip")){ UI.horse=b.dataset.h; return render(true); }
+    if(b.dataset.dd){ UI.dd=UI.dd===b.dataset.dd?null:b.dataset.dd; return render(true); }
+    if(b.dataset.f){ UI.filter=b.dataset.f; UI.dd=null; return render(true); }
+    if(b.dataset.h!==undefined&&b.classList.contains("pc-chip")){ UI.horse=b.dataset.h; UI.dd=null; return render(true); }
     if(b.dataset.d){ UI.sel=UI.sel===b.dataset.d?null:b.dataset.d; return render(true); }
     if(b.dataset.i){ const ev=IDX[+b.dataset.i]; if(!ev) return; const g=ev.go||{};
       if(g.food){ try{ switchTab("tab-foods"); }catch(_){} setTimeout(()=>{ const c=document.getElementById("food-card-"+g.food)||document.querySelector('[data-food-id="'+g.food+'"]'); if(c) c.scrollIntoView({block:"start"}); },200); return; }
@@ -13700,5 +13706,18 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
   pass();
 })();
 </script>
+<style id="pg-v156-caldd">
+/* Ponygest V156 : filtres du Planning = 2 menus (type de RDV, cheval) qui déroulent leurs choix en dessous */
+#pg-cal .pc-ddbar{display:flex;gap:8px;flex-wrap:nowrap}
+#pg-cal .pc-dd{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px;border:1px solid #d8d2c4;background:#fff;border-radius:12px;padding:9px 12px;font:inherit;font-size:.86rem;font-weight:700;color:#1f4d36;cursor:pointer;text-align:left}
+#pg-cal .pc-dd span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pg-cal .pc-dd b{flex:none;transition:transform .15s}
+#pg-cal .pc-dd.open{border:2px solid #1f7a45;background:#eef6f0;padding:8px 11px}
+#pg-cal .pc-dd.open b{transform:rotate(180deg)}
+#pg-cal .pc-ddl{display:flex;flex-direction:column;gap:4px;margin:0 12px 10px;padding:6px;background:#fff;border:1px solid #e2ddd3;border-radius:12px}
+#pg-cal .pc-ddl .pc-opt{display:flex;align-items:center;width:100%;text-align:left;font-size:.9rem;padding:10px 12px;border-radius:9px;background:none}
+#pg-cal .pc-ddl .pc-opt.on{background:#eef6f0;box-shadow:none;color:#1f7a45;font-weight:800}
+#pg-cal .pc-ddl .pc-opt.on::after{content:"✓";margin-left:auto}
+</style>
 </body>
 </html>
