@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V132 — Gestion Chevaux</title>
+  <title>PONY GEST V133 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V132</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V133</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11035,12 +11035,13 @@ details.wx3-nut>summary .pg-nuttl{flex:1 1 auto;min-width:0;overflow:hidden;text
     {k:"luzerne",name:"Luzerne déshydratée",re:/luzerne/i,label:"Luzerne déshydratée (18 % de protéines)",kind:"fourrage",v:{ms:90.6,ufc:0.62,madc:110,ca:22.3,p:2.7,mg:2.1,starch:33,sugar:4.5,fat:2.7,k:25.6,na:0.2,mn:32,zn:30,cu:6,fe:544}},
     {k:"paille",name:"Paille de blé",re:/paille/i,label:"Paille de blé",kind:"fourrage",v:{ms:88,ufc:0.29,madc:0,ca:2,p:1,mg:1.2,starch:10,sugar:1.2,fat:1.4,k:11.2,na:0.1,mn:32,zn:17,cu:4,fe:184}},
     {k:"orge",name:"Orge aplatie",re:/orge/i,label:"Orge aplatie",kind:"concentre",v:{ms:86.7,ufc:1.14,madc:82,ca:0.8,p:4,mg:1.3,starch:597,sugar:2.8,fat:2,k:5.7,na:0.1,mn:19,zn:30,cu:12,fe:184}},
+    {k:"colza",name:"Huile de colza",re:/colza/i,label:"Huile de colza (valeurs indicatives : 99 % MS, 99 % de matières grasses ; UFC estimée d’après l’énergie digestible 9,15 Mcal/kg MS ; vitamine E ≈ 175 mg/kg)",kind:"complement",v:{ms:99.9,ufc:3,madc:0,starch:0,sugar:0,fat:99.9,vitE:260,ca:0,p:0,k:0,mg:0,na:0,densityKgL:0.915}},
     {k:"avoine",name:"Avoine aplatie",re:/avoine/i,label:"Avoine aplatie",kind:"concentre",v:{ms:88.1,ufc:0.99,madc:78,ca:1.2,p:3.6,mg:1,starch:406,sugar:1.6,fat:5.4,k:4.9,na:0.1,mn:43,zn:26,cu:3,fe:110}}
   ];
   const $=id=>document.getElementById(id);
   function apply(f,r){
     const set=(id,val)=>{ const el=$(id); if(!el) return; el.value=String(val); el.classList.add("pg-nutfill"); setTimeout(()=>el.classList.remove("pg-nutfill"),2500); };
-    Object.entries(r.v).forEach(([k,val])=>{ if(k==="ms") set("food-ms-"+f.id,val); else if(k==="ufc") set("food-ufc-"+f.id,val); else set("food-nut-"+k+"-"+f.id,val); });
+    Object.entries(r.v).forEach(([k,val])=>{ if(k==="ms") set("food-ms-"+f.id,val); else if(k==="ufc") set("food-ufc-"+f.id,val); else if(k==="densityKgL") set("food-density-"+f.id,val); else set("food-nut-"+k+"-"+f.id,val); });
     const kd=$("food-kind-"+f.id); if(kd) kd.value=r.kind;
     if(confirm("Valeurs moyennes « "+r.label+" » pré-remplies.\nSource : "+SRC+".\n\nLes enregistrer maintenant ?")) saveFoodNutrition(f.id);
   }
@@ -12826,5 +12827,52 @@ input.pg-d2in::-webkit-datetime-edit{color:transparent!important;-webkit-text-fi
 details.pg-oldfood>summary .pg-oldfico{position:relative;display:inline-grid;place-items:center;width:1.5em;height:1.5em;font-size:1.4em;margin-right:8px;flex:none;vertical-align:middle}
 details.pg-oldfood>summary .pg-oldfico svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 </style>
+<script>/* Ponygest V133 : ✨ → « Prendre l'aliment en photo » */
+(function(){
+  function pass(){
+    document.querySelectorAll('[id^="food-card-"] .pg-aimenu').forEach(m=>{
+      if(m.querySelector('[data-o="3"]')) return;
+      const b=document.createElement("button"); b.type="button"; b.className="btn btn-secondary btn-sm"; b.dataset.o="3";
+      b.innerHTML='<span class="pg-mi">📷</span><span>Prendre l’aliment en photo</span>';
+      const first=m.querySelector('[data-o]'); if(first) first.before(b); else m.prepend(b);
+    });
+  }
+  function msgOf(m){ let x=m&&m.querySelector(".pg-aimsg"); if(!x&&m){ x=document.createElement("div"); x.className="muted pg-aimsg"; m.appendChild(x); } return x||{set textContent(v){}}; }
+  const toData=file=>new Promise((ok,ko)=>{ const r=new FileReader(); r.onload=()=>ok(r.result); r.onerror=ko; r.readAsDataURL(file); });
+  document.addEventListener("click",e=>{
+    const b=e.target.closest&&e.target.closest('.pg-aimenu [data-o="3"]'); if(!b) return; e.preventDefault(); e.stopImmediatePropagation();
+    const card=b.closest('[id^="food-card-"]'), fid=card.id.slice(10), m=b.closest(".pg-aimenu");
+    const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; inp.setAttribute("capture","environment"); inp.style.display="none"; document.body.appendChild(inp);
+    inp.addEventListener("change",async()=>{
+      const file=inp.files&&inp.files[0]; inp.remove(); if(!file) return; const msg=msgOf(m);
+      try{ if(typeof saveFoodProductPhoto==="function") await saveFoodProductPhoto(fid,file); }catch(_){}
+      const f=(state.foods||[]).find(x=>x.id===fid); if(!f) return;
+      if(typeof EQUICARE_AI_ENDPOINT!=="undefined"&&EQUICARE_AI_ENDPOINT){
+        msg.textContent="Photo enregistrée. Recherche des informations nutritionnelles en cours…";
+        try{ const img=await toData(file);
+          const r=await fetch(EQUICARE_AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task:"food_nutrition_from_photo",name:f.name,unit:f.unit,image:img,web:true})});
+          const j=r.ok?await r.json():null; const v=j&&(j.values||j.nutrition);
+          if(v&&typeof v==="object"){ const n=f.nutrition=f.nutrition||{}; Object.entries(v).forEach(([k,val])=>{ if(val===""||val==null||isNaN(Number(val))) return; const key=k==="ms"?"msPercent":(k==="ufc"?"ufcPerKgMS":k); n[key]=Number(val); });
+            f.nutritionSource="Photo + recherche IA"+(j.source?" — "+j.source:""); saveState(); try{ renderFoods(); }catch(_){}
+            msg.textContent="Informations nutritionnelles trouvées et enregistrées"+(j.source?" (source : "+j.source+")":"")+"."; }
+          else msg.textContent=(j&&(j.summary||j.text))||"Aucune information trouvée pour ce produit. La photo est gardée dans les documents.";
+        }catch(_){ msg.textContent="Recherche impossible pour le moment. La photo est gardée dans les documents."; }
+      } else {
+        msg.textContent="Photo enregistrée dans les documents de l’aliment. L’analyse automatique de la photo et la recherche sur Internet seront actives dès que le service IA sera connecté.";
+      }
+    });
+    inp.click();
+  },true);
+  /* Huile de colza déjà créée : champs vides complétés une fois */
+  function initColza(){ if(typeof state==="undefined"||!state||!state.foods) return; state.config=state.config||{}; if(state.config.pgV133colza) return;
+    const r=(window.PG_FOODREF||[]).find(x=>x.k==="colza"); if(!r) return; let n=0;
+    state.foods.forEach(f=>{ if(!/colza/i.test(f.name||"")) return; const N=f.nutrition=f.nutrition||{}; Object.entries(r.v).forEach(([k,v])=>{ const key=k==="ms"?"msPercent":(k==="ufc"?"ufcPerKgMS":k); if(N[key]===undefined||N[key]===null||N[key]==="") N[key]=v; }); if(!f.kind) f.kind="complement"; f.nutritionSource=f.nutritionSource||r.label; n++; });
+    state.config.pgV133colza=true; try{ saveState(); }catch(_){} if(n){ try{ renderFoods(); }catch(_){} } }
+  setTimeout(initColza,1200);
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,60); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
 </body>
 </html>
