@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V130 — Gestion Chevaux</title>
+  <title>PONY GEST V131 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V130</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V131</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -8975,7 +8975,7 @@ function detailHtml(all,res){
   const S_=BS[sel.side], per=S_.mode==="month"?monthLabel(S_.month):(S_.from===S_.to?monthLabel(S_.from):"Du "+monthLabel(rangeOf(S_)[0]).toLowerCase()+" au "+monthLabel(rangeOf(S_)[1]).toLowerCase());
   return '<div class="v7-detail"><h4>'+esc(g.name)+' · '+eur(g.t)+'<br><span class="pg-dper">'+esc(per)+'</span></h4><div class="muted" style="margin-bottom:6px">Touche une ligne pour ouvrir l’endroit où la dépense a été saisie.</div>'+
     '<table class="v7-dt"><thead><tr><th style="width:'+(ex?"20":"23")+'%" class="pg-dsort" data-dsort="date" role="button" tabindex="0">Date'+ar("date")+'</th><th>Libellé'+(ex?" / poste":"")+'</th><th>Cheval</th><th style="width:24%;text-align:right" class="pg-dsort" data-dsort="amt" role="button" tabindex="0">Montant'+ar("amt")+'</th><th style="width:18px"></th></tr></thead><tbody>'+
-    shown.map((r,i)=>'<tr data-r="'+i+'" tabindex="0" role="button" aria-label="Ouvrir la source : '+esc(r.name)+'"><td>'+formatDateFR(r.date)+'</td><td class="pg-tr" title="'+esc(r.label||r.name)+'">'+esc(r.label||r.name)+(ex?'<br><span class="muted">'+esc(r.cat)+'</span>':'')+'</td><td class="pg-tr" title="'+esc(r.who||"")+'">'+esc(r.who||"")+'</td><td class="m">'+eur(r.a)+'</td><td class="go">›</td></tr>').join("")+'</tbody></table>'+(rest>0?'<button type="button" class="btn btn-outline btn-sm pg-dmore" data-dmore="1">Afficher 10 de plus ('+rest+' restante'+(rest>1?"s":"")+')</button>':'')+'</div>';
+    shown.map((r,i)=>'<tr data-r="'+i+'" tabindex="0" role="button" aria-label="Ouvrir la source : '+esc(r.name)+'"><td>'+formatDateFR(r.date)+'</td><td class="pg-tr" title="'+esc(r.label||r.name)+'">'+esc(r.label||r.name)+(ex?'<br><span class="muted">'+esc(r.cat)+'</span>':'')+'</td><td class="pg-tr" title="'+esc(r.who||"")+'">'+esc(/,/.test(r.who||"")?"Plusieurs":(r.who||""))+'</td><td class="m">'+eur(r.a)+'</td><td class="go">›</td></tr>').join("")+'</tbody></table>'+(rest>0?'<button type="button" class="btn btn-outline btn-sm pg-dmore" data-dmore="1">Afficher 10 de plus ('+rest+' restante'+(rest>1?"s":"")+')</button>':'')+'</div>';
 }
 function pgWhoSold(e){ /* V122 : fournisseur (aliments) ou intervenant (soins), sinon tiret */
   const r=e&&e.ref||{}; let n="";
