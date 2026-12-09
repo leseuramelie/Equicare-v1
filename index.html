@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V154 — Gestion Chevaux</title>
+  <title>PONY GEST V155 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V154</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V155</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -13670,6 +13670,31 @@ body:has(details.iv-addc[open]) .modal-backdrop.open{z-index:10200!important}
     e.preventDefault(); e.stopPropagation(); const det=x.closest('details[data-sec^="carnet-iv-"]'); const card=det&&det.querySelector(":scope > summary .pg-ivcard");
     if(card&&det.classList.contains("pg-ivc-on")) card.click(); }
   document.addEventListener("click",close,true); document.addEventListener("keydown",close,true);
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,100); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<style id="pg-v155-sec">
+/* Ponygest V155 : case à cocher devant « Secrétariat » ; décochée = coordonnées du secrétariat masquées */
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .contact-card.pg-cc .pg-cc-sec .pg-cc-sth{display:flex;align-items:center;gap:8px;cursor:pointer}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .contact-card.pg-cc .pg-cc-sec .pg-cc-sth .pg-seccb{width:20px;height:20px;margin:0;accent-color:#1f7a45;flex:none;cursor:pointer}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .contact-card.pg-cc .pg-cc-sec.pg-sec-off .pg-cc-srow{display:none!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .contact-card.pg-cc .pg-cc-sec.pg-sec-off .pg-cc-sth{margin-bottom:0;color:#8a8f88}
+</style>
+<script>
+/* Ponygest V155 */
+(function(){
+  function contact(id){ const all=(typeof state!=="undefined"&&state.practitionerContacts)||{}; for(const k of Object.keys(all)){ const a=all[k]; if(Array.isArray(a)){ const c=a.find(x=>x&&x.id===id); if(c) return c; } } return null; }
+  function isOn(c){ const st=c.secretariat||{}; return st.on!==undefined?!!st.on:!!(st.phone||st.email); }
+  function pass(){ document.querySelectorAll(".contact-card.pg-cc[id^='contact-card-'] > .pg-cc-sec").forEach(sec=>{
+    const c=contact(sec.parentElement.id.slice(13)); if(!c) return; const h=sec.querySelector(".pg-cc-sth"); if(!h) return;
+    let cb=h.querySelector(".pg-seccb"); if(!cb){ cb=document.createElement("input"); cb.type="checkbox"; cb.className="pg-seccb"; cb.setAttribute("aria-label","Ce contact a un secrétariat"); h.prepend(cb); }
+    const on=isOn(c); if(cb.checked!==on) cb.checked=on; if(sec.classList.contains("pg-sec-off")===on) sec.classList.toggle("pg-sec-off",!on); }); }
+  document.addEventListener("click",e=>{ const h=e.target.closest&&e.target.closest(".contact-card.pg-cc > .pg-cc-sec .pg-cc-sth"); if(!h) return;
+    const sec=h.parentElement, c=contact(sec.parentElement.id.slice(13)); if(!c) return; e.preventDefault(); e.stopPropagation();
+    c.secretariat=Object.assign({},c.secretariat||{},{on:!isOn(c)}); try{ saveState(); }catch(_){} pass();
+    if(c.secretariat.on){ const i=sec.querySelector("input[data-s=phone]"); if(i&&!i.value) setTimeout(()=>i.focus(),50); } },true);
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,100); }).observe(document.body,{childList:true,subtree:true});
   pass();
