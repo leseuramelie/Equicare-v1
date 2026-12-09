@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V150 — Gestion Chevaux</title>
+  <title>PONY GEST V151 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V150</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V151</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -7239,7 +7239,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       +'<div class="wx-body hidden"><div id="weight-help-panel" class="item-card hidden">'+WEIGHT_HELP+'</div>'
       +'<div class="wx-grid2"><div class="info-field"><label for="weight-date" class="wx-lbl">Date</label><input id="weight-date" type="date" value="'+todayISO(0)+'"></div>'
       +'<div class="info-field"><label for="weight-height" class="wx-lbl">Hauteur au garrot (cm)</label><input id="weight-height" type="number" value="'+esc(height)+'" readonly></div>'
-      +'<div class="info-field"><span class="wx-lbl"><label for="weight-girth">Périmètre thoracique (cm)</label><button type="button" class="info-i wx-i" data-wx-target="wx-pt-note" aria-label="Comment mesurer le périmètre thoracique">i</button></span><input id="weight-girth" type="number" min="50" max="300" step=".5" placeholder="Ex. 185" oninput="updateWeightEstimatePreview()"></div>'
+      +'<div class="info-field"><span class="wx-lbl"><label for="weight-girth">Périm. thoracique (cm)</label><button type="button" class="info-i wx-i" data-wx-target="wx-pt-note" aria-label="Comment mesurer le périmètre thoracique">i</button></span><input id="weight-girth" type="number" min="50" max="300" step=".5" placeholder="Ex. 185" oninput="updateWeightEstimatePreview()"></div>'
       +'<div class="info-field"><span class="wx-lbl"><label for="weight-nec">NEC (0 à 5)</label><button type="button" class="info-i wx-i" data-wx-target="weight-nec-help" aria-label="Comprendre la note d’état corporel">i</button></span><input id="weight-nec" type="number" min="0" max="5" step="0.25" placeholder="Ex. 3" value="'+(lastNec!==null?lastNec:'')+'"></div></div>'
       +'<div id="wx-pt-note" class="muted wx-note hidden">'+PT_NOTE+'</div>'
       +'<div id="weight-estimate-preview" class="item-card wx-prev hidden"></div>'
@@ -9246,9 +9246,13 @@ function histRows(recs){
   const rs=[...recs].sort((a,b)=>b.date.localeCompare(a.date));
   if(!rs.length) return '<div class="muted" style="padding:8px 0">Aucune pesée enregistrée pour ce cheval.</div>';
   return rs.map((r,i)=>{ const est=getEstimatedWeightRecord(r);
-    return '<div class="v8-hrow" data-id="'+escapeAttr(r.id)+'"><div class="l"><strong>'+formatDateFR(r.date)+'</strong>'+(i===0?'<span class="tag">Dernière pesée</span>':'')
-      +(r.note?'<br><span class="muted">'+esc(r.note)+'</span>':'')+(r.photoData?'<br><img src="'+r.photoData+'" alt="Photo de la pesée" style="width:76px;height:64px;object-fit:cover;border-radius:8px;margin-top:6px">':'')+'</div>'
-      +'<div class="r"><div class="info"><strong>'+(est!==null?fKg(est):(Number(r.kg||0).toLocaleString("fr-FR")+' kg'))+'</strong><div class="muted" style="white-space:nowrap">PT : '+(r.girth?esc(r.girth)+' cm':'—')+' · NEC : '+fN(r.bodyConditionScore)+'</div></div>'
+    const kg=(est!==null?fKg(est):(Number(r.kg||0).toLocaleString("fr-FR")+' kg'));
+    return '<div class="v8-hrow pg-wr'+(r.photoData?' pg-wr-ph':'')+'" data-id="'+escapeAttr(r.id)+'">'
+      +(r.photoData?'<img class="pg-wph" src="'+r.photoData+'" alt="Photo de la pesée du '+formatDateFR(r.date)+'">':'')
+      +'<div class="pg-wm"><div class="pg-w1"><strong class="pg-wd">'+formatDateFR(r.date)+'</strong> '+(i===0?'<span class="tag">Dernière pesée</span> ':'')+'<strong class="pg-wkg">'+kg+'</strong></div>'
+      +'<div class="pg-w2 muted">PT : '+(r.girth?esc(r.girth)+' cm':'—')+' · NEC : '+fN(r.bodyConditionScore)+'</div>'
+      +(r.note?'<div class="pg-w3 muted">'+esc(r.note)+'</div>':'')+'</div>'
+      +'<div class="r">'
       +'<button type="button" class="v8-pen" data-edit="'+escapeAttr(r.id)+'" title="Modifier cette pesée" aria-label="Modifier la pesée du '+formatDateFR(r.date)+'">'+PEN+'</button>'
       +'<button type="button" class="v8-del" onclick="deleteWeightRecord(\''+escapeAttr(r.id)+'\')" aria-label="Supprimer cette pesée">✕</button></div></div>'; }).join("");
 }
@@ -9266,11 +9270,11 @@ renderWeight=function(){
       +'<div class="v8-wbar"><span data-wx-toggle><button type="button" class="v8-abtn primary" id="v8-new-btn" aria-expanded="false">＋ Nouvelle pesée</button></span>'
       +'<button type="button" class="v8-abtn" id="v8-hist-btn" aria-expanded="'+V8.hist+'">Historique ('+recs.length+') ›</button></div>'
       +'<div class="wx-body hidden" style="padding:0">'
-        +'<div class="item-card"><div class="form-row" style="align-items:center"><strong id="v8-form-title" style="flex:1">Nouvelle pesée</strong><label for="weight-photo-input" class="wx-cam" title="Ajouter une photo de la pesée" aria-label="Ajouter une photo">📷</label><button type="button" class="info-i wx-help" aria-label="Aide : comment mesurer" onclick="toggleWeightHelp()">?</button></div>'
+        +'<div class="item-card"><div class="pg-wfh"><strong id="v8-form-title">Nouvelle pesée</strong><label for="weight-photo-input" class="wx-cam pg-wbtn" title="Ajouter une photo de la pesée" aria-label="Ajouter une photo">📷</label><button type="button" class="wx-help pg-wbtn" aria-label="Aide : comment mesurer" onclick="toggleWeightHelp()">?</button></div>'
         +'<div id="weight-help-panel" class="item-card hidden">'+V8.cache.help+'</div>'
         +'<div class="wx-grid2"><div class="info-field"><label for="weight-date" class="wx-lbl">Date</label><input id="weight-date" type="date" value="'+todayISO(0)+'"></div>'
         +'<div class="info-field"><label for="weight-height" class="wx-lbl">Hauteur au garrot (cm)</label><input id="weight-height" type="number" value="'+esc(height)+'" readonly></div>'
-        +'<div class="info-field"><span class="wx-lbl"><label for="weight-girth">Périmètre thoracique (cm)</label><button type="button" class="info-i wx-i" data-wx-target="wx-pt-note" aria-label="Comment mesurer le périmètre thoracique">i</button></span><input id="weight-girth" type="number" min="50" max="300" step=".5" placeholder="Ex. 185" oninput="updateWeightEstimatePreview()"></div>'
+        +'<div class="info-field"><span class="wx-lbl"><label for="weight-girth">Périm. thoracique (cm)</label><button type="button" class="info-i wx-i" data-wx-target="wx-pt-note" aria-label="Comment mesurer le périmètre thoracique">i</button></span><input id="weight-girth" type="number" min="50" max="300" step=".5" placeholder="Ex. 185" oninput="updateWeightEstimatePreview()"></div>'
         +'<div class="info-field"><span class="wx-lbl"><label for="weight-nec">NEC (0 à 5)</label><button type="button" class="info-i wx-i" data-wx-target="weight-nec-help" aria-label="Comprendre la note d’état corporel">i</button></span><input id="weight-nec" type="number" min="0" max="5" step=".25" placeholder="Ex. 3" value="'+(lastNec!==null?lastNec:'')+'"></div></div>'
         +'<div id="wx-pt-note" class="muted wx-note hidden">'+esc(V8.cache.pt)+'</div>'
         +'<div id="weight-nec-help" class="item-card hidden">'+V8.cache.nec+'</div>'
@@ -13600,5 +13604,40 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
 })();
 </script>
 <style id="pg-v150-trash">.pg-kdlg button.ok.pg-del{background:#8b1a2b;border-color:#8b1a2b;color:#fff}</style>
+<style id="pg-v151-weigh">
+/* Ponygest V151 : formulaire Nouvelle pesée + historique des pesées avec photo */
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .pg-wfh{display:flex!important;align-items:center;gap:8px;flex-wrap:nowrap;margin-bottom:10px}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .pg-wfh>strong{flex:1 1 auto;min-width:0;font-size:1.05rem}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .pg-wfh>.pg-wbtn{flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:0!important;max-width:40px!important;padding:0!important;margin:0!important;border-radius:50%!important;border:1px solid var(--border,#e2ddd3)!important;background:var(--surface-soft,#f7f4ee) center/cover no-repeat!important;display:inline-flex!important;align-items:center;justify-content:center;font-size:1.05rem;font-weight:800;color:#1e3a2f;box-shadow:none!important;cursor:pointer}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .pg-wfh>.wx-cam.has-photo{border:2px solid #1f7a45!important;font-size:0}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) #weight-add-section .wx-lbl{display:flex!important;align-items:center;gap:5px;flex-wrap:nowrap;white-space:nowrap;min-width:0}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) #weight-add-section .wx-lbl>label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) #weight-add-section .wx-lbl>.wx-i{flex:0 0 auto!important;margin:0!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .v8-hrow.pg-wr{display:flex!important;align-items:center!important;gap:10px!important;justify-content:flex-start!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .v8-hrow.pg-wr>.pg-wph{flex:0 0 58px;width:58px;height:58px;object-fit:cover;border-radius:10px;display:block;cursor:zoom-in;margin:0}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .v8-hrow.pg-wr>.pg-wm{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px;line-height:1.3}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .v8-hrow.pg-wr .pg-w1{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .v8-hrow.pg-wr .pg-w1 .tag{margin-left:0!important;white-space:nowrap}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .v8-hrow.pg-wr .pg-wkg{margin-left:auto;white-space:nowrap}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .v8-hrow.pg-wr .pg-w2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .v8-hrow.pg-wr .pg-w3{font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .v8-hrow.pg-wr>.r{flex:0 0 auto;display:flex;align-items:center;gap:6px}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .v8-hrow.pg-wr-ph .pg-w1 .tag{order:5}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .v8-hrow.pg-wr-ph .pg-w1 .pg-wkg{order:2}
+.pg-wzoom{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.pg-wzoom img{max-width:100%;max-height:100%;border-radius:12px}
+</style>
+<script>
+/* Ponygest V151 : aperçu de la photo choisie dans le bouton 📷, agrandissement de la photo d'une pesée */
+(function(){
+  document.addEventListener("change",e=>{ const t=e.target; if(!t||t.id!=="weight-photo-input") return;
+    const c=document.querySelector("#weight-add-section .pg-wfh .wx-cam"); if(!c) return; const f=t.files&&t.files[0];
+    if(!f){ c.style.removeProperty("background-image"); return; }
+    const rd=new FileReader(); rd.onload=()=>c.style.setProperty("background-image","url("+rd.result+")","important"); rd.readAsDataURL(f); });
+  document.addEventListener("click",e=>{ const im=e.target.closest&&e.target.closest(".v8-hrow .pg-wph"); if(!im) return; e.preventDefault(); e.stopPropagation();
+    const z=document.createElement("div"); z.className="pg-wzoom"; z.innerHTML='<img alt="Photo de la pesée">'; z.firstChild.src=im.src;
+    z.addEventListener("click",()=>z.remove()); document.body.appendChild(z); },true);
+})();
+</script>
 </body>
 </html>
