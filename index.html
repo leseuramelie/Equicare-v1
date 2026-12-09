@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V1 — Gestion Chevaux</title>
+  <title>PONY GEST V2 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V1</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V2</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -9386,5 +9386,265 @@ new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(run,140); }).observe(
   hook();
 })();
 </script>
+<style id="pg-v2-css">
+/* ===== Ponygest V2 — Stock : points 12, 13, 14 ===== */
+details.wx3-nut:not([open]){display:none!important}
+.pg-suivi>summary,.pg-hist>summary{display:flex;align-items:center;gap:6px}
+.pg-suivi-note{font-size:.8rem;background:var(--surface-soft);border:1px solid var(--border);border-radius:10px;padding:6px 8px;margin:4px 0}
+.pg-histtot{font-size:.85rem;background:var(--surface-soft);border:1px solid var(--border);border-radius:10px;padding:6px 8px;margin:0 0 6px}
+.pg-histsub{border:1px solid var(--border);border-radius:10px;padding:6px 8px;margin:4px 0;background:var(--surface)}
+.pg-histsub>summary{cursor:pointer;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.88rem}
+.pg-histsub .purchase-pills{margin-top:6px;display:flex;flex-direction:column-reverse;gap:4px}
+.pg-histsub .p-pill{display:flex!important;align-items:center;gap:4px;flex-wrap:nowrap;font-size:.78rem;padding:4px 6px!important;margin:0!important}
+.pg-histsub .p-pill button{flex:none;padding:2px 6px!important;min-width:0!important;height:auto!important}
+.pg-histsub .p-pill br{display:none}
+.purchase-log.pg-hide{display:none!important}
+.pg-unitf{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:0 8px 0 0}
+.pg-unitf input{border:0!important;box-shadow:none!important;background:transparent!important;width:72px!important;min-width:0}
+.pg-unitf .u{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.pg-unitf.wide input{width:96px!important}
+#new-food-extra.pg-ff{border:0;background:none;padding:0;margin:4px 0}
+#new-food-extra.pg-ff > :not(:last-child){display:none!important}
+#new-food-daily-rate{display:none!important}
+.pg-ffbtns{display:flex!important;gap:6px!important;flex-wrap:nowrap!important;width:100%}
+.pg-ffbtns .btn{flex:1}
+.pg-cart{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:var(--surface);font-size:14px;cursor:pointer;flex:none;margin-left:4px;line-height:1}
+.pg-cart.on{background:#fde68a;border-color:#d97706}
+.pg-where{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:.82rem;margin:6px 0;border:1px solid var(--border);border-radius:10px;padding:6px 8px;background:var(--surface)}
+.pg-where b{margin-right:2px}
+.pg-chip{border:1px solid var(--border);background:var(--surface-soft);border-radius:999px;padding:2px 8px;font-size:.78rem;cursor:pointer}
+.pg-chip.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.pg-cartbox{max-width:420px}
+.pg-cartbox label{display:flex;flex-direction:column;gap:3px;font-size:.85rem;margin:6px 0}
+.pg-cartbox label.chk{flex-direction:row;align-items:center;gap:8px;font-weight:700}
+.pg-cartbox label.chk input{width:20px;height:20px}
+.pg-cartbox label[hidden]{display:none!important}
+.pg-shop-count{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:#d97706;color:#fff;font-size:.7rem;padding:0 4px;margin-left:4px}
+.pg-supmgr{border:1px dashed var(--border);border-radius:10px;padding:6px 8px;margin:8px 0}
+.pg-supmgr>summary{cursor:pointer;font-weight:700}
+.pg-shopsrc{font-size:.72rem;color:var(--muted)}
+</style>
+<script>
+/* ===== Ponygest V2 — Stock : point 12 (suivi des consommations + historique), point 13 (formulaire d'ajout), point 14 (fournisseurs et caddies) ===== */
+(function(){
+  const E=s=>escapeHtml(String(s==null?"":s));
+  const $=id=>document.getElementById(id), qa=(s,r)=>Array.from((r||document).querySelectorAll(s));
+  const eur=v=>(Math.round(v*100)/100).toFixed(2).replace(".",",")+" €";
+  const nf=(v,d)=>Number(v).toLocaleString("fr-FR",{maximumFractionDigits:d==null?1:d});
+  const isHay=f=>f.unit==="round"||f.id==="foin";
+  const word=(f,pl)=>isHay(f)?(pl?"rounds":"round"):(isOilFood(f)?(pl?"bidons":"bidon"):(pl?"sacs":"sac"));
+
+  /* ---------- Point 14 : table des fournisseurs ---------- */
+  const DEFAULT_SUP=["Coopérative Kramer","Équitation","Agradi","Decathlon"];
+  const sid=()=>"sup-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  function sups(){
+    if(!Array.isArray(state.suppliers)){
+      const names=[...DEFAULT_SUP]; (state.shoppingList||[]).forEach(x=>{ if(x.store&&!names.includes(x.store)) names.push(x.store); });
+      state.suppliers=names.map(n=>({id:sid(),name:n}));
+    }
+    return state.suppliers;
+  }
+  const supName=id=>{ const s=sups().find(x=>x.id===id); return s?s.name:""; };
+  function addSupplier(name){ name=String(name||"").trim(); if(!name) return null; const ex=sups().find(s=>s.name.toLowerCase()===name.toLowerCase()); if(ex) return ex; const s={id:sid(),name}; sups().push(s); saveState(); return s; }
+  window.pgSuppliers=sups; window.pgAddSupplier=addSupplier;
+  const itemOf=(kind,id)=>kind==="food"?(state.foods||[]).find(x=>x.id===id):(state.pharmacy||[]).find(x=>x.id===id);
+  const refKey=(kind,id)=>kind+":"+id;
+
+  function syncShop(kind,it){
+    state.shoppingList=(state.shoppingList||[]).filter(x=>x.ref!==refKey(kind,it.id));
+    const r=it.rebuy;
+    if(r&&r.on) state.shoppingList.push({id:"shop-"+kind+"-"+it.id,ref:refKey(kind,it.id),name:it.name,qty:r.qty||"",supplierId:r.supplierId||"",store:supName(r.supplierId)||"Sans fournisseur",done:false});
+  }
+  function refreshAll(){ try{ if(!$("v7-shopping-panel")||!$("v7-shopping-panel").classList.contains("hidden")) renderShoppingList(); }catch(e){} paintCarts(); shopCount(); }
+
+  /* Panneau rapide du caddie individuel */
+  function openCart(kind,id){
+    const it=itemOf(kind,id); if(!it) return; sups();
+    const r=it.rebuy||{}, pre=r.supplierId||it.lastSupplierId||((it.suppliers||[])[0])||"";
+    const mine=(it.suppliers||[]).filter(x=>supName(x)), others=sups().filter(s=>!mine.includes(s.id));
+    const opt=s=>'<option value="'+E(s.id)+'"'+(s.id===pre?" selected":"")+'>'+E(s.name)+'</option>';
+    const old=$("pg-cart-modal"); if(old) old.remove();
+    const m=document.createElement("div"); m.className="modal-backdrop open"; m.id="pg-cart-modal";
+    m.innerHTML='<div class="modal-box pg-cartbox" role="dialog" aria-modal="true" aria-label="À racheter"><h3 style="margin:0 0 4px">🛒 '+E(it.name)+'</h3>'
+      +'<label class="chk"><input type="checkbox" data-on'+(r.on?" checked":"")+'> À racheter</label>'
+      +'<label>Quantité souhaitée<input type="text" data-qty value="'+E(r.qty||"")+'" placeholder="Ex. 3 '+(kind==="food"?word(it,true):"boîtes")+'"></label>'
+      +'<label>Fournisseur<select data-sup><option value="">— Choisir —</option>'+(mine.length?'<optgroup label="Lieux d’achat de ce produit">'+mine.map(x=>opt({id:x,name:supName(x)})).join("")+'</optgroup>':"")+(others.length?'<optgroup label="Autres fournisseurs">'+others.map(opt).join("")+'</optgroup>':"")+'<option value="__new">＋ Nouveau fournisseur…</option></select></label>'
+      +'<label data-newrow hidden>Nom du nouveau fournisseur<input type="text" data-new placeholder="Ex. Jardinerie, coopérative…"></label>'
+      +'<div class="form-row pg-ffbtns" style="margin-top:8px"><button type="button" class="btn btn-outline btn-sm" data-x>Annuler</button><button type="button" class="btn btn-primary btn-sm" data-ok>Enregistrer</button></div></div>';
+    document.body.appendChild(m);
+    const sel=m.querySelector("[data-sup]"), nr=m.querySelector("[data-newrow]");
+    sel.addEventListener("change",()=>{ nr.hidden=sel.value!=="__new"; if(!nr.hidden) m.querySelector("[data-new]").focus(); });
+    const close=()=>m.remove();
+    m.addEventListener("click",e=>{ if(e.target===m) close(); });
+    m.querySelector("[data-x]").onclick=close;
+    m.querySelector("[data-ok]").onclick=()=>{
+      let s=sel.value; if(s==="__new"){ const ns=addSupplier(m.querySelector("[data-new]").value); s=ns?ns.id:""; }
+      const on=m.querySelector("[data-on]").checked;
+      it.rebuy={on,qty:m.querySelector("[data-qty]").value.trim(),supplierId:s};
+      if(s){ it.lastSupplierId=s; it.suppliers=Array.isArray(it.suppliers)?it.suppliers:[]; if(!it.suppliers.includes(s)) it.suppliers.push(s); }
+      syncShop(kind,it); saveState(); close(); refreshAll(); try{ if(window.wxRun) wxRun(); }catch(e){}
+    };
+  }
+  window.pgOpenCart=openCart;
+
+  function cartBtn(kind,id){
+    const it=itemOf(kind,id), b=document.createElement("span"); b.className="pg-cart"+(it&&it.rebuy&&it.rebuy.on?" on":""); b.setAttribute("role","button"); b.tabIndex=0;
+    b.dataset.kind=kind; b.dataset.id=id; b.title="À racheter"; b.setAttribute("aria-label","À racheter"); b.textContent="🛒";
+    const go=e=>{ e.preventDefault(); e.stopPropagation(); openCart(kind,id); };
+    b.addEventListener("click",go); b.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" ") go(e); });
+    return b;
+  }
+  function paintCarts(){ qa(".pg-cart").forEach(b=>{ const it=itemOf(b.dataset.kind,b.dataset.id); b.classList.toggle("on",!!(it&&it.rebuy&&it.rebuy.on)); }); }
+
+  /* Champ « Où acheter » dans les fiches */
+  function whereNode(kind,it){
+    const d=document.createElement("div"); d.className="pg-where"; d.dataset.pgwhere=kind+":"+it.id;
+    const mine=Array.isArray(it.suppliers)?it.suppliers:[];
+    d.innerHTML='<b>🏪 Où acheter :</b>'+sups().map(s=>'<button type="button" class="pg-chip'+(mine.includes(s.id)?" on":"")+'" data-s="'+E(s.id)+'">'+E(s.name)+'</button>').join("")+'<button type="button" class="pg-chip" data-add>＋</button>';
+    d.addEventListener("click",e=>{
+      const c=e.target.closest(".pg-chip"); if(!c) return; e.stopPropagation();
+      it.suppliers=Array.isArray(it.suppliers)?it.suppliers:[];
+      if(c.hasAttribute("data-add")){ const n=prompt("Nom du fournisseur / lieu d’achat"); const s=addSupplier(n); if(s&&!it.suppliers.includes(s.id)) it.suppliers.push(s.id); }
+      else { const s=c.dataset.s, i=it.suppliers.indexOf(s); if(i>-1) it.suppliers.splice(i,1); else it.suppliers.push(s); }
+      saveState(); d.replaceWith(whereNode(kind,it));
+    });
+    return d;
+  }
+
+  /* ---------- Point 12 : graphique annuel (même modèle que le mensuel) ---------- */
+  const MSH=["jan","fév","mar","avr","mai","juin","juil","août","sep","oct","nov","déc"];
+  function yearCombo(f,monthly){
+    const by={}; (f.openedBags||[]).forEach(o=>{ if(!o||!o.date) return; const y=o.date.slice(0,monthly?7:4); by[y]=(by[y]||0)+Number(o.kgPerBag||f.bagKg||0); });
+    const ys=Object.keys(by).sort(); if(!ys.length) return null;
+    const cy=new Date().getFullYear(); const Y=[];
+    if(monthly){ const now=new Date(); for(let i=11;i>=0;i--){ const d=new Date(now.getFullYear(),now.getMonth()-i,1); Y.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")); } }
+    else for(let y=Math.max(Number(ys[0]),cy-5);y<=cy;y++) Y.push(y);
+    const oil=isOilFood(f); let daily=0;
+    (state.horses||[]).forEach(h=>{ const p=(state.horseProfiles&&state.horseProfiles[h.id])||{}; (Array.isArray(p.ration)?p.ration:[]).forEach(l=>{ if(l.foodId===f.id) daily+=Number(l.qty)||0; }); });
+    if(oil) daily/=1000;
+    const doy=y=>{ if(monthly){ const [a,b]=String(y).split("-").map(Number); const n=new Date(); return (a===n.getFullYear()&&b===n.getMonth()+1)?n.getDate():new Date(a,b,0).getDate(); } if(y<cy) return ((y%4===0&&y%100!==0)||y%400===0)?366:365; const s=new Date(cy,0,1); return Math.floor((new Date()-s)/86400000)+1; };
+    const theo=Y.map(y=>daily*doy(y)), real=Y.map(y=>by[y]===undefined?null:by[y]);
+    const W=320,H=190,pl=40,pr=8,pt=10,pb=26, max=Math.max(...theo,...real.filter(v=>v!==null),1)*1.1, n=Y.length, bw=(W-pl-pr)/n, ch=H-pt-pb;
+    const X=i=>pl+i*bw+bw/2, YY=v=>pt+ch-(v/max)*ch; let g="";
+    [0,.5,1].forEach(t=>{ const v=max/1.1*t; g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+YY(v)+'" y2="'+YY(v)+'" stroke="#e2ddd3"/><text x="'+(pl-4)+'" y="'+(YY(v)+3)+'" font-size="9" text-anchor="end" fill="#6b7280">'+Math.round(v)+'</text>'; });
+    theo.forEach((v,i)=>{ g+='<rect x="'+(pl+i*bw+bw*.2)+'" y="'+YY(v)+'" width="'+(bw*.6)+'" height="'+Math.max(0,ch-(YY(v)-pt))+'" fill="#b9d3c4"><title>'+Y[i]+' : '+Math.round(v)+' théorique</title></rect>'; });
+    let d="",pen=false; real.forEach((v,i)=>{ if(v===null){ pen=false; return; } d+=(pen?"L":"M")+X(i)+" "+YY(v)+" "; pen=true; });
+    g+='<path d="'+d+'" fill="none" stroke="#b45309" stroke-width="2.2"/>'; real.forEach((v,i)=>{ if(v!==null) g+='<circle cx="'+X(i)+'" cy="'+YY(v)+'" r="3.2" fill="#b45309"><title>'+Y[i]+' : '+Math.round(v)+' réel</title></circle>'; });
+    Y.forEach((y,i)=>{ let t; if(monthly){ const [a,b]=String(y).split("-").map(Number); if(i%2) return; t=MSH[b-1]+(b===1||i===0?" "+String(a).slice(2):""); } else t=y+(y===cy?"*":""); g+='<text x="'+X(i)+'" y="'+(H-10)+'" font-size="9" text-anchor="middle" fill="#6b7280">'+t+'</text>'; });
+    const box=document.createElement("div"); box.className="wx3-combo";
+    box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Consommation théorique et réelle par année">'+g+'</svg><div class="lg"><span><span style="color:#8fb8a0">▮</span> Théorique (ration × jours)</span><span><span style="color:#b45309">●━</span> Réelle ('+word(f,true)+' ouverts)</span><span class="muted">en '+(oil?"L":"kg")+(monthly?' · 12 derniers mois':' · * année en cours, jusqu’à aujourd’hui')+'</span></div>';
+    return box;
+  }
+  const NOTE='Le graphique compare, mois par mois ou année par année, la consommation <b>théorique</b> (somme des rations quotidiennes des chevaux × nombre de jours, barres vertes) et la consommation <b>réelle</b> (quantité des sacs ouverts, courbe orange). Une période sans ouverture enregistrée n’est pas comptée comme zéro.';
+
+  function foodCards(){
+    qa('[id^="food-card-"]').forEach(card=>{
+      const f=(state.foods||[]).find(x=>"food-card-"+x.id===card.id); if(!f) return;
+      /* Suivi des consommations */
+      const sec=qa(":scope > details.pg-sec",card).find(d=>{ const s=d.querySelector(":scope>summary"); return s&&/Consommation mensuelle|Suivi des consommations/.test(s.textContent); });
+      if(sec){
+        sec.classList.add("pg-suivi");
+        const sm=sec.querySelector(":scope>summary");
+        if(!sm.dataset.pgv2){ sm.dataset.pgv2="1"; sm.innerHTML='📈 Suivi des consommations <button type="button" class="info-i" aria-label="Comment lire ce graphique ?">i</button>';
+          const body=sec.querySelector(".pg-sec-body"); const nt=document.createElement("div"); nt.className="pg-suivi-note"; nt.hidden=true; nt.innerHTML=NOTE; body.prepend(nt);
+          sm.querySelector(".info-i").addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); nt.hidden=!nt.hidden; if(!nt.hidden) sec.open=true; }); }
+        const body=sec.querySelector(".pg-sec-body");
+        if(body&&!body.dataset.pgyc&&!body.querySelector(".wx3-combo")){ const c=yearCombo(f,!!body.querySelector('[data-mode="month"].btn-primary')); if(c){ body.dataset.pgyc="1"; qa(".chart-row",body).forEach(r=>r.remove()); qa(":scope > div > .muted, :scope > .muted",body).forEach(m=>{ if(/Total annuel|Basé sur les ouvertures/.test(m.textContent)) m.remove(); }); body.appendChild(c); } }
+        qa(".muted",body).forEach(m=>{ if(/^Basé sur les ouvertures/.test(m.textContent.trim())) m.remove(); });
+      }else{
+        const lab=qa(":scope > label.chk",card).find(l=>/suivi graphique/i.test(l.textContent));
+        if(lab&&!lab.dataset.pgv2){ lab.dataset.pgv2="1"; const inp=lab.querySelector("input"); lab.textContent=""; lab.appendChild(inp); lab.append(" Afficher le suivi des consommations (graphique)"); }
+      }
+      /* Historique : même mise en forme, sous le suivi */
+      const log=card.querySelector(":scope > details.purchase-log");
+      if(log&&!card.querySelector(":scope > details.pg-hist")){
+        const pills=qa(".purchase-pills",log), buys=pills[0], opens=pills[1];
+        const P=f.purchases||[], O=f.openedBags||[];
+        const totU=P.reduce((s,p)=>s+Number(p.bags||1),0), totQ=P.reduce((s,p)=>s+Number(p.bags||1)*Number(isHay(f)?180:(p.kgPerBag||f.bagKg||0)),0), totE=P.reduce((s,p)=>s+Number(p.totalPrice||0),0);
+        const last=a=>a.length?formatDateFR([...a].sort((x,y)=>String(y.date).localeCompare(String(x.date)))[0].date):"—";
+        const h=document.createElement("details"); h.className="pg-sec pg-hist";
+        h.innerHTML='<summary>🧾 Historique</summary><div class="pg-sec-body"><div class="pg-histtot">Total acheté cumulé : <b>'+nf(totU,0)+' '+word(f,totU>1)+'</b> · <b>'+nf(totQ)+' '+(isOilFood(f)?"L":"kg")+'</b>'+(totE>0?' · <b>'+eur(totE)+'</b>':'')+'</div>'
+          +'<details class="pg-histsub" data-k="b"><summary>🛒 Derniers '+word(f,true)+' achetés ('+P.length+')</summary></details>'
+          +'<details class="pg-histsub" data-k="o"><summary>📦 Derniers '+word(f,true)+' ouverts ('+O.length+')</summary></details></div>';
+        const rev=el=>{ if(el) [...el.children].reverse().forEach(c=>el.appendChild(c)); return el; };
+        const sb=h.querySelector('[data-k="b"]'), so=h.querySelector('[data-k="o"]');
+        if(buys) sb.appendChild(buys); else sb.insertAdjacentHTML("beforeend",'<div class="muted">Aucun achat.</div>');
+        if(opens) so.appendChild(opens); else so.insertAdjacentHTML("beforeend",'<div class="muted">Aucune ouverture.</div>');
+        log.classList.add("pg-hide");
+        const anchor=sec||qa(":scope > label.chk",card).find(l=>/suivi/i.test(l.textContent))||log;
+        anchor.insertAdjacentElement("afterend",h);
+        if(window.PG_histOpen&&PG_histOpen[f.id]) h.open=true;
+        h.addEventListener("toggle",()=>{ window.PG_histOpen=window.PG_histOpen||{}; PG_histOpen[f.id]=h.open; });
+      }
+      /* Point 14 : où acheter */
+      if(!card.querySelector(":scope > .pg-where")){ const w=whereNode("food",f); const cons=card.querySelector(":scope > .pg-cons")||card.querySelector(":scope > .pg-avgline"); if(cons) cons.insertAdjacentElement("afterend",w); else card.appendChild(w); }
+    });
+    /* Point 14 : caddie à côté du titre de chaque aliment */
+    qa("#foods-quick-nav .food-nav-btn").forEach(b=>{ if(b.querySelector(".pg-cart")) return; const nm=b.querySelector(".fn-name"); if(nm) nm.insertAdjacentElement("afterend",cartBtn("food",b.dataset.food)); });
+    /* Pharmacie */
+    qa('#pharmacy-list [id^="pharma-card-"]').forEach(card=>{
+      const id=card.id.slice(12), it=itemOf("pharma",id); if(!it) return;
+      const nm=card.querySelector(".item-name"); if(nm&&!nm.parentElement.querySelector(".pg-cart")) nm.insertAdjacentElement("afterend",cartBtn("pharma",id));
+      if(!card.querySelector(".pg-where")){ const top=card.querySelector(":scope > .item-top"); const w=whereNode("pharma",it); if(top) top.insertAdjacentElement("afterend",w); else card.appendChild(w); }
+    });
+  }
+
+  /* ---------- Point 13 : formulaire d'ajout d'aliment épuré ---------- */
+  function foodForm(){
+    const form=$("add-food-form"); if(!form||form.dataset.pgv2) return;
+    const unit=$("new-food-unit"), bags=$("new-food-bags"), qty=$("new-food-bag-qty"), price=$("new-food-price"), date=$("new-food-date"), create=$("btn-create-food"), cancel=$("btn-cancel-food");
+    if(!unit||!bags||!qty||!price||!create||!cancel) return; form.dataset.pgv2="1";
+    const wrap=(inp,u,wide)=>{ const w=document.createElement("span"); w.className="pg-unitf"+(wide?" wide":""); inp.replaceWith(w); w.appendChild(inp); const s=document.createElement("span"); s.className="u"; s.textContent=u; w.appendChild(s); inp.style.width=""; return s; };
+    const ub=wrap(bags,"sacs"), uq=wrap(qty,"kg / sac"); wrap(price,"€",true);
+    bags.placeholder="Nb"; qty.placeholder="Qté"; price.placeholder="Prix total";
+    if(date){ const l=document.createElement("label"); l.className="pg-unitf"; l.style.paddingLeft="8px"; date.replaceWith(l); l.innerHTML='<span class="u">Achat</span>'; l.appendChild(date); date.style.border="0"; }
+    const upd=()=>{ const u=unit.value; ub.textContent=u==="round"?"rounds":(u==="L"?"bidons":"sacs"); uq.textContent=u==="round"?"× 180 kg":(u==="L"?"L / bidon":"kg / sac"); qty.disabled=u==="round"; };
+    unit.addEventListener("change",upd); upd();
+    const ex=$("new-food-extra"); if(ex) ex.classList.add("pg-ff");
+    const row=create.closest(".form-row"); if(row){ row.classList.add("pg-ffbtns"); row.appendChild(cancel); row.appendChild(create); }
+    create.textContent="Enregistrer";
+    $("btn-toggle-add-food").addEventListener("click",()=>{ const r=$("new-food-daily-rate"); if(r) r.value=""; setTimeout(upd,0); });
+  }
+
+  /* ---------- Point 14 : caddie global (liste de courses par fournisseur) ---------- */
+  function shopCount(){
+    const b=$("btn-shopping-list"); if(!b) return; const n=(state.shoppingList||[]).filter(x=>!x.done).length;
+    let c=b.querySelector(".pg-shop-count"); if(!n){ if(c) c.remove(); return; } if(!c){ c=document.createElement("span"); c.className="pg-shop-count"; b.appendChild(c); } c.textContent=n;
+  }
+  renderShoppingList=function(){
+    const host=$("shopping-list"); if(!host) return; sups();
+    const sel=$("shopping-store"); if(sel){ const v=sel.value; sel.innerHTML=sups().map(s=>'<option value="'+E(s.id)+'">'+E(s.name)+'</option>').join(""); if(v&&sups().some(s=>s.id===v)) sel.value=v; }
+    const list=state.shoppingList||[];
+    const groups=sups().map(s=>({s,items:list.filter(x=>x.supplierId===s.id||(!x.supplierId&&x.store===s.name))}));
+    const orphans=list.filter(x=>!groups.some(g=>g.items.includes(x)));
+    if(orphans.length) groups.push({s:{id:"",name:"Sans fournisseur"},items:orphans});
+    const row=x=>'<div class="weight-row"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" '+(x.done?"checked":"")+' onchange="toggleShoppingItem(\''+E(x.id)+'\',this.checked)"><span style="'+(x.done?"text-decoration:line-through;opacity:.6":"")+'">'+E(x.name)+(x.qty?" — "+E(x.qty):"")+(x.ref?' <span class="pg-shopsrc">('+(x.ref.indexOf("food:")===0?"aliment":"pharmacie")+')</span>':"")+'</span></label><button class="btn btn-outline btn-sm" onclick="deleteShoppingItem(\''+E(x.id)+'\')">×</button></div>';
+    const filled=groups.filter(g=>g.items.length), empty=groups.filter(g=>!g.items.length);
+    host.innerHTML=(filled.length?filled.map(g=>'<div class="sub-section"><h3>🏪 '+E(g.s.name)+' <span class="muted">('+g.items.length+')</span></h3>'+g.items.map(row).join("")+'</div>').join(""):'<div class="muted">Liste vide. Touche 🛒 à côté d’un aliment ou d’un produit de pharmacie pour l’ajouter.</div>')
+      +(empty.length?'<div class="muted" style="font-size:.78rem;margin-top:4px">Sans article : '+empty.map(g=>E(g.s.name)).join(", ")+'</div>':"")
+      +'<details class="pg-supmgr"><summary>🏪 Fournisseurs ('+sups().length+')</summary><div style="display:flex;flex-wrap:wrap;gap:4px;margin:6px 0">'+sups().map(s=>'<span class="pg-chip">'+E(s.name)+' <button type="button" data-del="'+E(s.id)+'" aria-label="Supprimer '+E(s.name)+'" style="border:0;background:none;cursor:pointer">×</button></span>').join("")+'</div><div class="form-row"><input data-newsup placeholder="Nouveau fournisseur" style="flex:1;min-width:140px"><button type="button" class="btn btn-primary btn-sm" data-addsup>Ajouter</button></div></details>';
+    const mgr=host.querySelector(".pg-supmgr"); if(window.PG_supOpen) mgr.open=true; mgr.addEventListener("toggle",()=>{ window.PG_supOpen=mgr.open; });
+    host.querySelector("[data-addsup]").onclick=()=>{ if(addSupplier(host.querySelector("[data-newsup]").value)){ renderShoppingList(); try{ renderFoods(); }catch(e){} } };
+    qa("[data-del]",host).forEach(b=>b.onclick=()=>{ const id=b.dataset.del; if(!confirm("Supprimer ce fournisseur ?")) return; state.suppliers=sups().filter(s=>s.id!==id); [...(state.foods||[]),...(state.pharmacy||[])].forEach(it=>{ if(Array.isArray(it.suppliers)) it.suppliers=it.suppliers.filter(x=>x!==id); if(it.lastSupplierId===id) it.lastSupplierId=""; }); saveState(); renderShoppingList(); try{ renderFoods(); }catch(e){} });
+    shopCount();
+  };
+  addShoppingItem=function(){
+    const name=($("shopping-item")?.value||"").trim(); if(!name){ $("shopping-item")?.focus(); return; }
+    const s=$("shopping-store")?.value||"";
+    state.shoppingList=state.shoppingList||[]; state.shoppingList.push({id:"shop-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),name,supplierId:s,store:supName(s),qty:($("shopping-qty")?.value||"").trim(),done:false});
+    $("shopping-item").value=""; if($("shopping-qty")) $("shopping-qty").value=""; saveState(); renderShoppingList();
+  };
+  (function rebind(){ const b=$("shopping-add"); if(b){ const nb=b.cloneNode(true); b.replaceWith(nb); nb.addEventListener("click",addShoppingItem); } })();
+  const _del=deleteShoppingItem;
+  deleteShoppingItem=function(id){ const x=(state.shoppingList||[]).find(y=>y.id===id); if(x&&x.ref){ const [k,i]=x.ref.split(":"); const it=itemOf(k==="food"?"food":"pharma",i); if(it&&it.rebuy) it.rebuy.on=false; } _del(id); paintCarts(); shopCount(); };
+  const _tog=toggleShoppingItem;
+  toggleShoppingItem=function(id,done){ _tog(id,done); shopCount(); };
+
+  function run(){ try{ sups(); foodForm(); foodCards(); paintCarts(); shopCount(); }catch(e){ console.error("[Ponygest V2]",e); } }
+  function hook(){ if(window.wxApi&&wxApi.reg){ wxApi.reg(run); if(wxApi.run) wxApi.run(); } else setTimeout(hook,300); }
+  hook();
+})();
+</script>
+
 </body>
 </html>
