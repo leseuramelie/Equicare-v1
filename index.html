@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V78 — Gestion Chevaux</title>
+  <title>PONY GEST V79 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V78</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V79</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11516,7 +11516,7 @@ details.pg-stockhd>summary .stock-dot:not(.dot-none).pg-sdot::after{content:"\00
 <style id="pg-v75-fichebar">
 /* Ponygest V75 — fiche cheval : bandeau gauche 6px sur les titres de 1er niveau = alerte max (gris si pas de système d'alerte) */
 main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5) #horse-profile-content details.pg-sec:not(details details){border-left:6px solid #1f7a45!important}
-main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5) #horse-profile-content details.pg-sec:not(details details):is([data-sec="general"],[data-sec="notes"]){border-left-color:#9ca3af!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5) #horse-profile-content details.pg-sec:not(details details)[data-sec="notes"]{border-left-color:#9ca3af!important}
 main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5) #horse-profile-content details.pg-sec:not(details details)[data-pglvl="warn"]{border-left-color:#d97706!important}
 main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5) #horse-profile-content details.pg-sec:not(details details)[data-pglvl="danger"]{border-left-color:var(--danger,#dc2626)!important}
 </style>
@@ -11546,9 +11546,13 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6) #horse-profile-conten
 /* Ponygest V77 */
 (function(){
   function pass(){ document.querySelectorAll('#horse-profile-content details.pg-sec[data-sec="general"]').forEach(g=>{
-    [g,...g.querySelectorAll('details')].forEach(d=>{ const m=!!d.querySelector('.bdg.bdg-missing'); if(m!==d.hasAttribute('data-pgmiss')){ if(m) d.setAttribute('data-pgmiss',''); else d.removeAttribute('data-pgmiss'); } }); }); }
+    const REQ={"gen-identity":["#profile-name","#profile-breed","#profile-sex","#profile-birth","#profile-height"],"gen-owner":["#owner-lastname","#owner-firstname","#owner-phone"],"gen-sire":["#profile-sire","#profile-chip","#profile-sirefather","#profile-siremother"]};
+    const empty=(d)=>{ const r=REQ[d.dataset.sec]; if(!r) return false; if(r.some(sel=>{ const i=d.querySelector(sel); return i&&!String(i.value||"").trim(); })) return true; if(d.dataset.sec==="gen-sire"&&/Aucun livret/i.test(d.textContent)) return true; return false; };
+    const subs=[...g.querySelectorAll('details')]; const sm=new Map(subs.map(d=>[d,!!d.querySelector('.bdg.bdg-missing')||empty(d)]));
+    [g,...subs].forEach(d=>{ const m=d===g?(!!g.querySelector('.bdg.bdg-missing')||[...sm.values()].some(Boolean)):sm.get(d); if(m!==d.hasAttribute('data-pgmiss')){ if(m) d.setAttribute('data-pgmiss',''); else d.removeAttribute('data-pgmiss'); } }); }); }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,110); }).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener("input",e=>{ if(e.target.closest&&e.target.closest('details[data-sec="general"]')){ clearTimeout(pass.t); pass.t=setTimeout(pass,150); } },true); document.addEventListener("change",e=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,150); },true);
   pass();
 })();
 </script>
