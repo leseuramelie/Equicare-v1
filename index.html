@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V106 — Gestion Chevaux</title>
+  <title>PONY GEST V107 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V106</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V107</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -12170,6 +12170,49 @@ main:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,120); }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["open"]});
   document.addEventListener("toggle",()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,30); },true);
+  pass();
+})();
+</script>
+<style>
+/* Ponygest V107 : fiche intervenant compacte (photo 2 lignes, nom, société, coordonnées propres) */
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12) .contact-card.pg-cc .identity-layout{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12) .contact-card.pg-cc .iv-photo{flex:none!important;width:46px!important;height:46px!important;margin:0!important;padding:0!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12) .contact-card.pg-cc .iv-photo .identity-photo{width:46px!important;height:46px!important;min-width:0!important;min-height:0!important;border-radius:10px!important;font-size:22px!important;display:flex;align-items:center;justify-content:center;object-fit:cover;padding:0!important;margin:0!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12) .contact-card.pg-cc .iv-namerow{display:flex!important;align-items:center;gap:6px;line-height:1.2;margin:0!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12) .contact-card.pg-cc .iv-namerow strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12) .contact-card.pg-cc .pg-cc-soc{display:block;width:100%;box-sizing:border-box;border:0!important;background:transparent!important;padding:1px 0!important;margin:1px 0 0!important;font:inherit;font-size:.9rem!important;color:#3b2f1a;line-height:1.2;min-height:0!important;height:auto!important;box-shadow:none!important;border-radius:0!important;outline:none}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12) .contact-card.pg-cc .pg-cc-soc::placeholder{font-style:italic;color:#b8b2a7;opacity:1}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12) .contact-card.pg-cc .pg-cc-soc:focus{border-bottom:1px dashed #1f7a45!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12) .contact-card.pg-cc .pg-cc-co{margin-top:10px;border-top:1px solid #efe8da;padding-top:6px}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12) .contact-card.pg-cc .pg-cc-co>div{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;min-height:38px;color:#1f2937}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12) .contact-card.pg-cc .pg-cc-co>div>:first-child{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12) .contact-card.pg-cc .pg-cc-co .pg-cc-txt{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12) .contact-card.pg-cc .pg-cc-msg{margin-top:6px!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12) .contact-card.pg-cc .pg-cc-co .wx2-acts{flex:none;display:inline-flex;gap:6px;margin-left:auto}
+</style>
+<script>
+/* Ponygest V107 */
+(function(){
+  function contact(id){ const all=state.practitionerContacts||{}; for(const k of Object.keys(all)){ const a=all[k]; if(Array.isArray(a)){ const c=a.find(x=>x&&x.id===id); if(c) return c; } } return null; }
+  function pass(){ if(typeof state==="undefined") return; document.querySelectorAll(".contact-card[id^='contact-card-']").forEach(card=>{
+    const lay=card.querySelector(":scope > .identity-layout"); if(!lay) return; const info=lay.children[1]; if(!info) return;
+    const id=card.id.slice(13), c=contact(id); if(!c) return;
+    const muted=[...info.querySelectorAll(":scope > .muted")]; if(muted.some(m=>m.textContent.trim()&&!m.dataset.wx2c)) return;   /* attendre les icônes tél/SMS/mail */
+    card.classList.add("pg-cc");
+    const nr=info.querySelector(".iv-namerow");
+    let soc=info.querySelector(".pg-cc-soc"); if(!soc&&nr){ soc=document.createElement("input"); soc.type="text"; soc.className="pg-cc-soc"; soc.placeholder="Société"; soc.setAttribute("aria-label","Société"); nr.after(soc);
+      soc.addEventListener("change",()=>{ const cc=contact(id); if(!cc) return; cc.company=soc.value.trim(); try{ saveState(); }catch(e){} });
+      soc.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); soc.blur(); } }); }
+    if(soc&&document.activeElement!==soc&&soc.value!==(c.company||"")) soc.value=c.company||"";
+    let co=card.querySelector(":scope > .pg-cc-co"); if(!co){ co=document.createElement("div"); co.className="pg-cc-co"; lay.after(co); }
+    muted.forEach(m=>{ if(!m.textContent.trim()){ m.remove(); return; } m.removeAttribute("style");
+      if(!m.querySelector(".pg-cc-txt")){ [...m.childNodes].forEach(n=>{ if(n.nodeType===3&&n.nodeValue.trim()){ const sp=document.createElement("span"); sp.className="pg-cc-txt"; sp.textContent=n.nodeValue.trim(); n.replaceWith(sp); } }); }
+      co.appendChild(m); });
+    if(!co.children.length) co.remove();
+    const fr=info.querySelector(":scope > .form-row"); if(fr){ fr.classList.add("pg-cc-msg"); (card.querySelector(":scope > .pg-cc-co")||lay).after(fr); }
+  }); }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,140); }).observe(document.body,{childList:true,subtree:true});
   pass();
 })();
 </script>
