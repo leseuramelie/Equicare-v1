@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V114 — Gestion Chevaux</title>
+  <title>PONY GEST V115 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V114</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V115</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -12164,8 +12164,8 @@ main:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not
 (function(){
   function pass(){ document.querySelectorAll("summary").forEach(sm=>{ if(!sm.offsetParent) return;
     const nodes=[...sm.childNodes]; let last=-1; nodes.forEach((n,i)=>{ if((n.nodeType===3&&n.nodeValue.trim())||(n.nodeType===1&&n.classList.contains("pg-ivname"))) last=i; });
-    if(last<0) return; let push=null;
-    for(let i=last+1;i<nodes.length;i++){ const n=nodes[i]; if(n.nodeType!==1) continue; const cs=getComputedStyle(n); if(cs.display==="none"||cs.position==="absolute"||cs.position==="fixed") continue; push=n; break; }
+    if(last<0) return; let push=sm.querySelector(":scope > .pg-ivcard");   /* V115 : intervenants = cloche/i collées au nom, carte à droite */
+    if(!push) for(let i=last+1;i<nodes.length;i++){ const n=nodes[i]; if(n.nodeType!==1) continue; const cs=getComputedStyle(n); if(cs.display==="none"||cs.position==="absolute"||cs.position==="fixed") continue; push=n; break; }
     sm.querySelectorAll(":scope > .pg-push").forEach(x=>{ if(x!==push){ x.classList.remove("pg-push"); x.style.removeProperty("margin-left"); } });
     if(push){ push.classList.add("pg-push"); if(push.style.getPropertyValue("margin-left")!=="auto") push.style.setProperty("margin-left","auto","important"); } }); }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
@@ -12296,5 +12296,55 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
 main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12) .v8-hrow .l .tag{margin-left:0!important;white-space:nowrap}
 main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12) .v8-hrow .info>strong:first-child{display:block;line-height:1.35}
 </style>
+<style>
+/* Ponygest V115 : intervenants = cloche et i juste à droite du nom, alignés en colonne */
+details[data-sec^="carnet-iv-"]>summary>.pg-ivname{flex:0 0 auto!important}
+details[data-sec^="carnet-iv-"]>summary>.pg-badges{margin-left:10px!important;order:0!important}
+</style>
+<script>
+/* Ponygest V115 */
+(function(){
+  function pass(){ const names=[...document.querySelectorAll('#horse-profile-content details[data-sec^="carnet-iv-"] > summary > .pg-ivname')].filter(n=>n.offsetParent);
+    if(!names.length) return; names.forEach(n=>n.style.removeProperty("min-width")); const w=Math.ceil(Math.max(...names.map(n=>n.getBoundingClientRect().width)));
+    names.forEach(n=>n.style.setProperty("min-width",w+"px","important"));
+    /* le « i » reste dans sa colonne même sans cloche */
+    const bs=names.map(n=>n.parentElement.querySelector(":scope > .pg-badges")).filter(Boolean);
+    const both=bs.find(b=>b.querySelector(":scope > .bdg:not(.bdg-missing)")&&b.querySelector(":scope > .bdg-missing"));
+    bs.forEach(b=>{ const m=b.querySelector(":scope > .bdg-missing"); if(m) m.style.removeProperty("margin-left"); });
+    let off=0; if(both){ const a=both.querySelector(":scope > .bdg:not(.bdg-missing)").getBoundingClientRect(), m=both.querySelector(":scope > .bdg-missing").getBoundingClientRect(); off=Math.round(m.left-a.left); }
+    else { const a=bs.map(b=>b.querySelector(":scope > .bdg:not(.bdg-missing)")).find(Boolean); if(a) off=Math.round(a.getBoundingClientRect().width+6); }
+    if(off>0) bs.forEach(b=>{ const m=b.querySelector(":scope > .bdg-missing"); if(m&&!b.querySelector(":scope > .bdg:not(.bdg-missing)")) m.style.setProperty("margin-left",off+"px","important"); }); }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,160); }).observe(document.body,{childList:true,subtree:true});
+  window.addEventListener("resize",()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,160); });
+  pass();
+})();
+</script>
+<style>
+/* Ponygest V115 : « + Ajouter une spécialité » sous les intervenants */
+.pg-addspec{display:flex;justify-content:flex-start;margin:6px 0 6px 4px}
+.pg-addspec button{background:#fff;border:1px dashed #1f7a45;color:#1f7a45;border-radius:12px;padding:9px 14px;font:inherit;font-weight:700;font-size:.92rem;cursor:pointer}
+</style>
+<script>
+/* Ponygest V115 : nouvelle spécialité d'intervenant pour le cheval ouvert */
+(function(){
+  const norm=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+  const slug=t=>norm(t).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"autre";
+  function pass(){ const secs=[...document.querySelectorAll('#horse-profile-content details[data-sec^="carnet-iv-"]')]; if(!secs.length) return; const last=secs[secs.length-1];
+    let box=document.getElementById("pg-addspec"); if(box&&box.previousElementSibling===last) return; if(box) box.remove();
+    box=document.createElement("div"); box.id="pg-addspec"; box.className="pg-addspec"; box.innerHTML='<button type="button">＋ Ajouter une spécialité</button>'; last.after(box); }
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#pg-addspec button"); if(!b) return;
+    const hid=(typeof activeInfoHorse!=="undefined"&&activeInfoHorse)||(window.PG&&PG.sheet); if(!hid) return;
+    const name=(prompt("Nouvelle spécialité d’intervenant (ex. Kinésithérapeute, Comportementaliste) :")||"").trim(); if(!name) return;
+    state.healthVisits=state.healthVisits||{}; const pv=state.healthVisits[hid]=state.healthVisits[hid]||{};
+    if(Object.values(pv).some(p=>p&&p.label&&norm(p.label)===norm(name))){ alert("La spécialité « "+name+" » existe déjà pour ce cheval."); return; }
+    let k=slug(name), n=2; while(pv[k]) k=slug(name)+"-"+n++;
+    pv[k]={label:name,icon:"🧑‍⚕️",intervalWeeks:0,appointmentDate:"",visits:[]};
+    try{ saveState(); }catch(err){} try{ renderHorseProfile(); }catch(err){} setTimeout(()=>{ try{ if(window.pgGoSection) pgGoSection(hid,"carnet","carnet-iv-"+k); }catch(err){} },120); });
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,150); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
 </body>
 </html>
