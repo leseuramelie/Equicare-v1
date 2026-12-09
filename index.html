@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V112 — Gestion Chevaux</title>
+  <title>PONY GEST V113 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V112</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V113</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -7220,7 +7220,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const est=getEstimatedWeightRecord(r);
       return '<div class="wx-pt-row"><span><strong>'+formatDateFR(r.date)+'</strong>'+(r.note?'<br><span class="muted">'+esc(r.note)+'</span>':'')+(r.photoData?'<br><img src="'+r.photoData+'" alt="Photo de la pesée" style="width:76px;height:64px;object-fit:cover;border-radius:8px;margin-top:6px">':'')+'</span>'
         +'<span style="text-align:right"><strong>PT : '+(r.girth?esc(r.girth)+' cm':'—')+'</strong><div class="muted">'+(est!==null?est.toLocaleString("fr-FR")+' kg estimés':(Number(r.kg||0).toLocaleString("fr-FR")+' kg (ancienne donnée)'))+'</div>'
-        +(r.heightAtWithers?'<div class="muted">Garrot : '+esc(r.heightAtWithers)+' cm</div>':'')
+        +''
         +'<div class="muted">NEC : '+fmtNec(r.bodyConditionScore)+'</div>'
         +'<button class="btn btn-outline btn-sm" onclick="deleteWeightRecord(\''+escapeAttr(r.id)+'\')" aria-label="Supprimer cette pesée">✕</button></span></div>';
     }).join("")||'<div class="muted">Aucune pesée enregistrée pour ce cheval.</div>';
@@ -9190,7 +9190,7 @@ function histRows(recs){
   return rs.map((r,i)=>{ const est=getEstimatedWeightRecord(r);
     return '<div class="v8-hrow" data-id="'+escapeAttr(r.id)+'"><div class="l"><strong>'+formatDateFR(r.date)+'</strong>'+(i===0?'<span class="tag">Dernière pesée</span>':'')
       +(r.note?'<br><span class="muted">'+esc(r.note)+'</span>':'')+(r.photoData?'<br><img src="'+r.photoData+'" alt="Photo de la pesée" style="width:76px;height:64px;object-fit:cover;border-radius:8px;margin-top:6px">':'')+'</div>'
-      +'<div class="r"><div class="info"><strong>'+(est!==null?fKg(est):(Number(r.kg||0).toLocaleString("fr-FR")+' kg'))+'</strong><div class="muted">PT : '+(r.girth?esc(r.girth)+' cm':'—')+(r.heightAtWithers?' · Garrot : '+esc(r.heightAtWithers)+' cm':'')+'</div><div class="muted">NEC : '+fN(r.bodyConditionScore)+'</div></div>'
+      +'<div class="r"><div class="info"><strong>'+(est!==null?fKg(est):(Number(r.kg||0).toLocaleString("fr-FR")+' kg'))+'</strong><div class="muted" style="white-space:nowrap">PT : '+(r.girth?esc(r.girth)+' cm':'—')+' · NEC : '+fN(r.bodyConditionScore)+'</div></div>'
       +'<button type="button" class="v8-pen" data-edit="'+escapeAttr(r.id)+'" title="Modifier cette pesée" aria-label="Modifier la pesée du '+formatDateFR(r.date)+'">'+PEN+'</button>'
       +'<button type="button" class="v8-del" onclick="deleteWeightRecord(\''+escapeAttr(r.id)+'\')" aria-label="Supprimer cette pesée">✕</button></div></div>'; }).join("");
 }
@@ -12290,5 +12290,11 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
   pass();
 })();
 </script>
+<style>
+/* Ponygest V113 : historique des pesées = date, « Dernière pesée » et poids sur la même ligne */
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12) .v8-hrow .l{display:flex!important;align-items:center;gap:6px;flex-wrap:nowrap;white-space:nowrap;min-height:1.35em;line-height:1.35}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12) .v8-hrow .l .tag{margin-left:0!important;white-space:nowrap}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12) .v8-hrow .info>strong:first-child{display:block;line-height:1.35}
+</style>
 </body>
 </html>
