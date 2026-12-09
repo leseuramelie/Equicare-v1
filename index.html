@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V97 — Gestion Chevaux</title>
+  <title>PONY GEST V98 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V97</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V98</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11907,6 +11907,27 @@ table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!im
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,120); }).observe(document.body,{childList:true,subtree:true});
   pass();
+})();
+</script>
+<style id="pg-v98-tip">
+/* Ponygest V98 — infobulles « Valeur manquante » : toujours visibles à l'écran, sur plusieurs lignes si besoin */
+.pg-tipf{position:fixed;z-index:9999;max-width:min(240px,calc(100vw - 16px));background:#1f2937;color:#fff;font-size:12px;line-height:1.35;padding:7px 9px;border-radius:7px;white-space:normal;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.18);font-family:inherit}
+.pg-tipf::after{content:"";position:absolute;top:100%;left:var(--ax,12px);border:6px solid transparent;border-top-color:#1f2937}
+.pg-tipf.pg-below::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#1f2937}
+</style>
+<script>
+/* Ponygest V98 */
+(function(){
+  let tm=null;
+  function show(ic,text){ document.querySelectorAll(".pg-tip,.pg-tipf").forEach(t=>t.remove()); const t=document.createElement("div"); t.className="pg-tipf"; t.textContent=text; document.body.appendChild(t);
+    const r=ic.getBoundingClientRect(), w=t.offsetWidth, h=t.offsetHeight, vw=document.documentElement.clientWidth;
+    let left=Math.round(r.left+r.width/2-w/2); left=Math.max(8,Math.min(vw-8-w,left));
+    let top=Math.round(r.top-h-8); if(top<8){ top=Math.round(r.bottom+8); t.classList.add("pg-below"); }
+    t.style.left=left+"px"; t.style.top=top+"px"; t.style.setProperty("--ax",Math.max(8,Math.min(w-20,Math.round(r.left+r.width/2-left-6)))+"px");
+    clearTimeout(tm); tm=setTimeout(()=>t.remove(),3000); }
+  window.addEventListener("click",e=>{ const ic=e.target.closest&&e.target.closest(".pg-mi3, .pg-mi3b"); if(!ic) { document.querySelectorAll(".pg-tipf").forEach(t=>t.remove()); return; }
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); show(ic, ic.dataset.tip||"Valeur manquante"); },true);
+  window.addEventListener("scroll",()=>document.querySelectorAll(".pg-tipf").forEach(t=>t.remove()),{passive:true,capture:true});
 })();
 </script>
 </body>
