@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V63 — Gestion Chevaux</title>
+  <title>PONY GEST V64 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V63</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V64</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11274,6 +11274,49 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) [id^="food-c
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   document.addEventListener("focusin",e=>{ if(e.target&&e.target.id==="new-food-name") list(); });
   setTimeout(pass,800);
+})();
+</script>
+<style id="pg-v64-aimenu">
+/* Ponygest V64 — ✨ : l'encart Information nutritionnelle s'agrandit vers le bas avec les 2 options */
+[id^="food-card-"] .docs-actions.pg-aiopen{gap:0!important}
+[id^="food-card-"] .docs-actions.pg-aiopen>.pg-where{margin-bottom:6px!important}
+[id^="food-card-"] .docs-actions.pg-aiopen>.wx3-nutbtn{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;border-bottom:0!important}
+[id^="food-card-"] .docs-actions .pg-ai.pg-aipos{bottom:auto!important;transform:none!important}
+[id^="food-card-"] .docs-actions>.pg-aimenu{order:2;display:flex!important;flex-direction:column;gap:2px;margin:0!important;padding:4px 8px 8px!important;background:#e4d6b9!important;border:1px solid #d8c9a8!important;border-top:1px dashed #cdb98f!important;border-radius:0 0 10px 10px!important}
+[id^="food-card-"] .docs-actions>.pg-aimenu>button{display:flex!important;align-items:center;gap:10px;width:100%;text-align:left!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 4px!important;font-weight:600!important;color:#3b2f1a!important;font-size:clamp(11.5px,3.3vw,13.5px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[id^="food-card-"] .docs-actions>.pg-aimenu{min-width:0!important;overflow:hidden;box-sizing:border-box}
+[id^="food-card-"] .docs-actions>.pg-aimenu>button{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;justify-content:flex-start!important}
+[id^="food-card-"] .docs-actions>.pg-aimenu>button>span:last-child{min-width:0;white-space:normal;line-height:1.25}
+[id^="food-card-"] .docs-actions>.wx3-nutbtn{flex:0 0 auto!important}
+[id^="food-card-"] .docs-actions>.pg-aimenu>button{flex:0 0 auto!important;white-space:normal!important}
+[id^="food-card-"] .docs-actions>.pg-aimenu>button .pg-mi{font-size:20px;flex:none;width:28px;text-align:center}
+[id^="food-card-"] .docs-actions>.pg-aimenu>.pg-aimsg:empty{display:none}
+</style>
+<script>
+/* Ponygest V64 */
+(function(){
+  function pass(){
+    document.querySelectorAll('[id^="food-card-"] .docs-zone').forEach(dz=>{
+      const act=dz.querySelector(".docs-actions"); if(!act) return; const m=dz.querySelector(".pg-aimenu");
+      if(m&&m.parentElement!==act) act.appendChild(m);
+      act.classList.toggle("pg-aiopen",!!m);
+      const ai=act.querySelector(".pg-ai"), nb=act.querySelector(".wx3-nutbtn"); if(ai&&nb&&nb.offsetHeight){ const t=Math.round(nb.offsetTop+(nb.offsetHeight-ai.offsetHeight)/2)+"px"; ai.classList.add("pg-aipos"); if(ai.style.top!==t) ai.style.setProperty("top",t,"important"); }
+      if(m&&!m.dataset.pg64){ m.dataset.pg64="1";
+        const b1=m.querySelector('[data-o="1"]'), b2=m.querySelector('[data-o="2"]');
+        if(b1) b1.innerHTML='<span class="pg-mi">📄</span><span>Extraire les informations du document</span>';
+        if(b2) b2.innerHTML='<span class="pg-mi">🌐</span><span>Extraire les valeurs moyennes sur Internet</span>'; }
+    });
+  }
+  // Option « valeurs moyennes » : utilise la base de référence (INRA / IFCE)
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('.pg-aimenu [data-o="2"]'); if(!b) return;
+    const card=b.closest('[id^="food-card-"]'); if(!card) return; e.preventDefault(); e.stopImmediatePropagation();
+    const m=b.closest(".pg-aimenu"); m.remove(); pass();
+    const det=card.querySelector("details.wx3-nut"); if(det&&!det.open){ const nb=card.querySelector(".wx3-nutbtn"); if(nb) nb.click(); else det.open=true; }
+    setTimeout(()=>{ const ai=card.querySelector("details.wx3-nut .pg-nutai"); if(ai&&!card.querySelector("details.wx3-nut .pg-nutref")) ai.click(); },250);
+  },true);
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,40); }).observe(document.body,{childList:true,subtree:true});
+  pass();
 })();
 </script>
 </body>
