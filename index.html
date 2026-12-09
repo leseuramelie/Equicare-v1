@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V35 — Gestion Chevaux</title>
+  <title>PONY GEST V36 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V35</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V36</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10613,6 +10613,37 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:
     if(btn.parentElement!==w){ btn.style.marginLeft="0"; w.replaceChildren(btn); const l2=det.querySelector(".iv-l2"); if(l2) l2.classList.add("pg-noadd"); } }); }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,60); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+
+<style id="pg-v36-ivgrid">
+/* Ponygest V36 — suivi intervenant en tableau 2 colonnes */
+.iv-4l.pg-ivgrid{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:8px;row-gap:8px;align-items:center;font-size:12.5px}
+.iv-4l.pg-ivgrid>.iv-l2{grid-column:1;grid-row:1;margin:0;min-height:0}
+.iv-4l.pg-ivgrid>.iv-l4{grid-column:2;grid-row:1;display:flex!important;flex-direction:column;align-items:flex-end;gap:2px;margin:0}
+.iv-4l.pg-ivgrid>.iv-l3{grid-column:1/-1;grid-row:2;display:grid!important;grid-template-columns:subgrid;align-items:center;font-size:12.5px!important}
+.iv-4l.pg-ivgrid .pg-rdvleft{display:flex;align-items:center;gap:6px;min-width:0}
+.iv-4l.pg-ivgrid .iv-l3>.muted:last-child{margin-left:0!important;justify-self:end;font-size:12.5px!important}
+.iv-4l.pg-ivgrid .badge,.iv-4l.pg-ivgrid .pg-rdvlbl,.iv-4l.pg-ivgrid .iv-rec strong,.iv-4l.pg-ivgrid .pg-rc-sum,.iv-4l.pg-ivgrid input[type=date]{font-size:12.5px!important}
+.iv-4l.pg-ivgrid .iv-rec{gap:5px!important;white-space:nowrap}
+.iv-4l.pg-ivgrid .iv-rec input{width:16px!important;height:16px!important}
+.iv-4l.pg-ivgrid .pg-rc-sum{padding:0!important;text-align:right;max-width:170px;line-height:1.25}
+.iv-4l.pg-ivgrid .pg-rdvlbl{line-height:1.15}
+.iv-4l.pg-ivgrid .badge{white-space:nowrap!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:inline-block}
+.iv-4l.pg-ivgrid .pg-rdvleft input[type=date]{width:112px!important;flex:none}
+.iv-4l.pg-ivgrid .pg-rc-sum{max-width:100%}
+@media (max-width:380px){.iv-4l.pg-ivgrid,.iv-4l.pg-ivgrid .iv-l3,.iv-4l.pg-ivgrid .badge,.iv-4l.pg-ivgrid .pg-rdvlbl,.iv-4l.pg-ivgrid .iv-rec strong,.iv-4l.pg-ivgrid .pg-rc-sum,.iv-4l.pg-ivgrid input[type=date],.iv-4l.pg-ivgrid .iv-l3>.muted:last-child{font-size:11px!important}.iv-4l.pg-ivgrid .pg-rdvleft input[type=date]{width:98px!important;padding:3px 2px!important}.iv-4l.pg-ivgrid .pg-rdvleft{gap:4px}}
+</style>
+<script>
+/* Ponygest V36 */
+(function(){
+  function pass(){ document.querySelectorAll(".iv-4l").forEach(g=>{ const l3=g.querySelector(":scope>.iv-l3.pg-rdvline"); if(!l3) return;
+    g.classList.add("pg-ivgrid");
+    if(!l3.querySelector(":scope>.pg-rdvleft")){ const w=document.createElement("span"); w.className="pg-rdvleft"; const last=l3.lastElementChild; [...l3.children].forEach(c=>{ if(c!==last) w.appendChild(c); }); l3.prepend(w); }
+  }); }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,70); }).observe(document.body,{childList:true,subtree:true});
   pass();
 })();
 </script>
