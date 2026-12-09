@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V14 — Gestion Chevaux</title>
+  <title>PONY GEST V15 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V14</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V15</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -9734,17 +9734,21 @@ details.wx3-nut:not([open]){display:none!important}
   const cls=L=>{ const w=worst(L); return w>=3?" lv2":w>=1?" lv1":""; };
   function stat(h,ix){ if(!ix.length) return null; const T=ix.map(i=>+h.temperature_2m[i]), P=ix.map(i=>+h.precipitation[i]||0), G=ix.map(i=>+h.wind_gusts_10m[i]||0);
     const U=h.uv_index?ix.map(i=>+h.uv_index[i]||0):[0];
-    return {min:Math.min(...T),max:Math.max(...T),gust:Math.max(...G),rain:P.reduce((a,b)=>a+b,0),rainMax:Math.max(...P),uv:Math.max(...U)}; }
+    return {min:Math.min(...T),max:Math.max(...T),avg:T.reduce((a,b)=>a+b,0)/T.length,gust:Math.max(...G),rain:P.reduce((a,b)=>a+b,0),rainMax:Math.max(...P),uv:Math.max(...U)}; }
   function periods(h){
-    const now=new Date(), dS=C("dayStartH",10), dE=C("dayEndH",21), M0=6;
-    const key=(d,hr)=>d+"T"+String(hr).padStart(2,"0");
+    /* V15 : Journée = début → fin de journée, Nuit = fin de journée → début du lendemain (plages des paramètres) */
+    const now=new Date(), hr=now.getHours();
+    let dS=Math.round(C("dayStartH",10)), dE=Math.round(C("dayEndH",21));
+    if(!(dS>=0&&dS<=23)) dS=10; if(!(dE>=1&&dE<=24)) dE=21; if(dE<=dS){ dS=10; dE=21; }
+    const key=(d,x)=>d+"T"+String(x).padStart(2,"0");
     const t0=todayISO(0), t1=todayISO(1);
-    // Matin : 6h → début de journée, aujourd'hui si pas encore passé, sinon demain
-    const mDay=now.getHours()<dS?t0:t1, mA=key(mDay,M0), mB=key(mDay,dS);
-    // Nuit : fin de journée → 6h, la prochaine nuit
-    const nDay=now.getHours()<M0?todayISO(-1):t0, nA=key(nDay,dE), nB=key(addDaysISO(nDay,1),M0);
-    const morning=[],night=[]; (h.time||[]).forEach((t,i)=>{ const k=t.slice(0,13); if(k>=mA&&k<mB) morning.push(i); if(k>=nA&&k<nB) night.push(i); });
-    return {morning,night,mLabel:(mDay===t0?"Ce matin":"Demain matin")+", "+M0+" h – "+dS+" h",nLabel:"Cette nuit, "+dE+" h – "+M0+" h"};
+    const dDay=hr<dE?t0:t1, dA=key(dDay,dS), dB=dE>=24?key(addDaysISO(dDay,1),0):key(dDay,dE);
+    const nDay=t0, nA=key(nDay,dE), nB=key(addDaysISO(nDay,1),dS);
+    const day=[],night=[]; (h.time||[]).forEach((t,i)=>{ const k=t.slice(0,13); if(k>=dA&&k<dB) day.push(i); if(k>=nA&&k<nB) night.push(i); });
+    const hh=x=>(x%24)+" h";
+    return {day,night,dS,dE,
+      dLabel:(dDay===t0?"Aujourd’hui":"Demain")+", "+hh(dS)+" – "+hh(dE),
+      nLabel:"Cette nuit, "+hh(dE)+" – "+hh(dS)};
   }
   function hourTable(h,ix,title){
     const multi=ix.length&&h.time[ix[0]].slice(0,10)!==h.time[ix[ix.length-1]].slice(0,10);
@@ -9766,7 +9770,7 @@ details.wx3-nut:not([open]){display:none!important}
     const vcls=v=>{ const m=v?Math.max(v.wind||0,v.flood||0):0; return m>=3?2:m>=2?1:0; };
     const blk=(id,title,sub,body,L,vg)=>{ const c=Math.max(worst(L)>=3?2:worst(L)>=1?1:0,vcls(vg)); return '<button type="button" class="pg-wxb'+(c===2?" lv2":c===1?" lv1":"")+'" data-b="'+id+'"><h4><span>'+title+'</span><span class="pg-ics">'+icons(L)+'</span></h4>'+(sub?'<div class="l">'+sub+'</div>':"")+body+(VG&&VG.html?VG.html(vg):"")+'</button>'; };
     const per=(id,title,lab,ix)=>{ const st=stat(h,ix); if(!st) return blk(id,title,lab,'<div class="l">Pas de donnée</div>',{cold:0,heat:0,wind:0,rain:0}); const L=levels(st), vg=vgWin(new Date(tk(ix[0])),plus1(tk(ix[ix.length-1])));
-      return blk(id,title,E(lab),'<div class="big">'+Math.round(st.min)+' / '+Math.round(st.max)+' °C</div>'+rows([["Rafales",Math.round(st.gust)+" km/h"],["Pluie",fm(st.rain)+" mm"],["UV",fm(st.uv)]]),L,vg); };
+      return blk(id,title,E(lab),'<div class="big">'+Math.round(st.min)+' / '+Math.round(st.max)+' °C</div>'+rows([["Température min",fm(st.min)+" °C"],["Température max",fm(st.max)+" °C"],["Température moyenne",fm(st.avg)+" °C"],["Rafales max",Math.round(st.gust)+" km/h"],["Pluie cumulée",fm(st.rain)+" mm"],["Pluie max",fm(st.rainMax)+" mm/h"],["UV max",fm(st.uv)]]),L,vg); };
     let d7="", w7={cold:0,heat:0,wind:0,rain:0,uv:0};
     (d.time||[]).forEach((t,i)=>{ const L=levels({min:d.temperature_2m_min[i],max:d.temperature_2m_max[i],gust:d.wind_gusts_10m_max[i]||0,rainMax:(d.precipitation_hours&&d.precipitation_hours[i]>0)?d.precipitation_sum[i]/d.precipitation_hours[i]:0,uv:d.uv_index_max?d.uv_index_max[i]:0});
       Object.keys(w7).forEach(k=>w7[k]=Math.max(w7[k],L[k]));
@@ -9774,14 +9778,14 @@ details.wx3-nut:not([open]){display:none!important}
       d7+='<div class="pg-d7" data-day="'+t+'"><span class="dn">'+vds+(x=>x.charAt(0).toUpperCase()+x.slice(1))(new Date(t+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit"}))+'</span><span>'+Math.round(d.temperature_2m_min[i])+'/'+Math.round(d.temperature_2m_max[i])+'°</span><span class="pg-ics">'+icons(L)+'</span></div>'; });
     box.innerHTML='<div class="pg-wxgrid">'
       +blk("now","Actuel",E(weatherCodeLabel(cur.weather_code)),'<div class="big">'+Math.round(cur.temperature_2m)+' °C</div>'+rows([["Vent",Math.round(cur.wind_speed_10m||0)+" km/h"],["Rafales",Math.round(cur.wind_gusts_10m||0)+" km/h"],["Pluie",fm(cur.precipitation||0)+" mm"],["UV",h.uv_index?fm(+h.uv_index[ni]||0):"—"]]),Lc,vgWin(new Date(),new Date(Date.now()+3600e3)))
-      +per("morning","Matin",P.mLabel,P.morning)
+      +per("day","Journée",P.dLabel,P.day)
       +per("night","Nuit",P.nLabel,P.night)
       +blk("d7","Prévisions 7 jours","",d7,w7,(d.time&&d.time.length)?vgWin(new Date(d.time[0]+"T00:00"),new Date(Date.now()+2*864e5)):null)
       +'</div><div class="pg-wxmeta"><span>Mise à jour '+(window.__weatherAt?new Date(window.__weatherAt).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"—")+'</span><span>Touche un bloc pour le détail heure par heure</span></div>';
     box.querySelectorAll(".pg-wxb").forEach(b=>b.addEventListener("click",e=>{
       const id=b.dataset.b;
       if(id==="now") hourTable(h,nextIx,"Actuel et prochaines heures");
-      else if(id==="morning") hourTable(h,P.morning,"Matin · "+P.mLabel);
+      else if(id==="day") hourTable(h,P.day,"Journée · "+P.dLabel);
       else if(id==="night") hourTable(h,P.night,"Nuit · "+P.nLabel);
       else { const row=e.target.closest(".pg-d7"); const day=row?row.dataset.day:todayISO(0); const ix=[]; h.time.forEach((t,i)=>{ if(t.slice(0,10)===day) ix.push(i); }); hourTable(h,ix,new Date(day+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})); }
     }));
