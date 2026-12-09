@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V26 — Gestion Chevaux</title>
+  <title>PONY GEST V27 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V26</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V27</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10262,18 +10262,25 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:
     if(r.end&&r.end.type==="until"&&r.end.until) t+=", jusqu’au "+(typeof formatDateFR==="function"?formatDateFR(r.end.until):r.end.until);
     if(r.end&&r.end.type==="count") t+=", "+r.end.count+" fois";
     return t; }
-  window.pgRecurLabel=(hid,key)=>{ const r=rules()[rk(hid,key)]; return r?label(r):null; };
+  function lastVisitOf(p){ const v=[...((p&&p.visits)||[])].filter(x=>x&&x.date).sort((a,b)=>b.date.localeCompare(a.date))[0]; return v?v.date.slice(0,10):""; }
+  /* La règle part toujours de la date de la dernière visite */
+  function eff(p,r){ if(!r) return r; const lv=lastVisitOf(p); if(!lv||lv===r.start) return r; const o=Object.assign({},r,{start:lv});
+    if(r.freq==="month"&&r.monthMode==="nth"&&r.nth!==-1) o.nth=nthOf(pd(lv)).n;
+    if(r.end&&r.end.type==="count"){ const done=((p.visits)||[]).filter(x=>x&&x.date&&x.date.slice(0,10)>=r.start).length; o.end={type:"count",count:Math.max(0,(r.end.count|0)-done+1)}; }
+    return o; }
+  window.pgRecurLabel=(hid,key)=>{ const r=rules()[rk(hid,key)]; return r?label(eff(pgProv(hid,key),r)):null; };
 
   /* Calcul de la prochaine échéance selon la règle */
   const _gpn=getPractitionerNextVisitInfo;
   getPractitionerNextVisitInfo=function(p){ const base=_gpn(p); const k=p&&keyOfProv(p), r=k&&rules()[k];
     if(!r||!(p.intervalWeeks>0)) return base;
-    const last=base.lastVisit&&base.lastVisit.date; const nd=nextAfter(r,last||iso(new Date(pd(r.start).getTime()-864e5)));
+    const R=eff(p,r); if(R.end&&R.end.type==="count"&&R.end.count<=1&&lastVisitOf(p)&&lastVisitOf(p)!==r.start) return {lastVisit:base.lastVisit,nextDate:"",daysLeft:Infinity,intervalWeeks:p.intervalWeeks};
+    const last=base.lastVisit&&base.lastVisit.date; const nd=nextAfter(R,last||iso(new Date(pd(R.start).getTime()-864e5)));
     if(!nd) return {lastVisit:base.lastVisit,nextDate:"",daysLeft:Infinity,intervalWeeks:p.intervalWeeks};
     return {lastVisit:base.lastVisit,nextDate:nd,daysLeft:signedDaysFromToday(nd),intervalWeeks:p.intervalWeeks}; };
   const fixMeta=list=>{ (list||[]).forEach(x=>{ const hid=x.horseId||"shared"; const l=window.pgRecurLabel(hid,x.practitionerKey); if(l&&x.metaMessage) x.metaMessage=x.metaMessage.replace(/\(toutes les \d+ sem\.\)/,"("+l.charAt(0).toLowerCase()+l.slice(1)+")"); }); return list; };
   const _gur=getUpcomingPractitionerReminders; getUpcomingPractitionerReminders=function(){ return fixMeta(_gur.apply(this,arguments)); };
-  const _vs=window.pgVisitSub; if(_vs) window.pgVisitSub=(hid,prac)=>{ const k=keyOfProv(prac), r=k&&rules()[k]; if(!r||!(prac.intervalWeeks>0)) return _vs(hid,prac); const h=(state.horses||[]).find(x=>x.id===hid); return (h?hn(h)+" • ":"")+"Fréquence : "+label(r).toLowerCase()+"."; };
+  const _vs=window.pgVisitSub; if(_vs) window.pgVisitSub=(hid,prac)=>{ const k=keyOfProv(prac), r=k&&rules()[k]; if(!r||!(prac.intervalWeeks>0)) return _vs(hid,prac); const h=(state.horses||[]).find(x=>x.id===hid); return (h?hn(h)+" • ":"")+"Fréquence : "+label(eff(prac,r)).toLowerCase()+"."; };
 
   function apply(hid,key,r){ const p=pgProv(hid,key); if(!p) return;
     if(!r){ delete rules()[rk(hid,key)]; if(p.intervalWeeks>0) state.config.lastIntervalWeeks_=p.intervalWeeks; updatePractitionerInterval(hid,key,0); return; }
@@ -10281,9 +10288,9 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:
 
   /* ---------- Fenêtres ---------- */
   function close(ov){ ov.remove(); }
-  function refDate(hid,key){ const p=pgProv(hid,key)||{}; const v=[...(p.visits||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0]; return p.appointmentDate||(v&&v.date)||today(); }
+  function refDate(hid,key){ const p=pgProv(hid,key)||{}; const v=[...(p.visits||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0]; return (v&&v.date)||p.appointmentDate||today(); }
   function openPresets(hid,key){
-    const cur=rules()[rk(hid,key)]||null, start=(cur&&cur.start)||refDate(hid,key), s=pd(start), nt=nthOf(s);
+    const cur0=rules()[rk(hid,key)]||null, cur=cur0?eff(pgProv(hid,key),cur0):null, start=refDate(hid,key), s=pd(start), nt=nthOf(s);
     const P=[["none","Ne se répète pas",null],
       ["day","Tous les jours",{freq:"day",n:1}],
       ["week","Toutes les semaines le "+DOW[s.getDay()],{freq:"week",n:1,byDay:[s.getDay()]}],
@@ -10349,9 +10356,9 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:
       const hid=m[1], key=m[2], p=pgProv(hid,key); if(!p) return;
       let r=rules()[rk(hid,key)];
       if(p.intervalWeeks>0&&!r){ r={freq:"week",n:p.intervalWeeks,byDay:[pd(refDate(hid,key)).getDay()],start:refDate(hid,key),end:{type:"never"}}; rules()[rk(hid,key)]=r; }
-      const sig=p.intervalWeeks>0?JSON.stringify(r):"off"; if(l.dataset.rc===sig) return; l.dataset.rc=sig;
+      const sig=p.intervalWeeks>0?JSON.stringify(r)+lastVisitOf(p):"off"; if(l.dataset.rc===sig) return; l.dataset.rc=sig;
       const fr=l.querySelector(".iv-freq"); if(fr) fr.remove(); const old=l.querySelector(".pg-rc-sum"); if(old) old.remove();
-      if(p.intervalWeeks>0){ const b=document.createElement("button"); b.type="button"; b.className="pg-rc-sum"; b.textContent=label(r); b.title="Modifier la récurrence"; b.onclick=()=>openPresets(hid,key); l.appendChild(b); }
+      if(p.intervalWeeks>0){ const b=document.createElement("button"); b.type="button"; b.className="pg-rc-sum"; b.textContent=label(eff(p,r)); b.title="Modifier la récurrence"; b.onclick=()=>openPresets(hid,key); l.appendChild(b); }
     });
   }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
