@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V144 — Gestion Chevaux</title>
+  <title>PONY GEST V145 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V144</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V145</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -13244,6 +13244,18 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) [id^="food-c
       Object.entries(ADD[k]).forEach(([kk,v])=>{ if(n[kk]===undefined||n[kk]===null||n[kk]==="") n[kk]=v; }); });
     state.config.pgV143ref=true; try{ saveState(); }catch(_){} try{ renderFoods(); }catch(_){} }
   if(window.wxApi&&wxApi.reg) wxApi.reg(run); setTimeout(run,1000);
+})();
+</script>
+<style>/* Ponygest V145 : fiche de saisie d'un intervenant en fenêtre flottante */
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8) details.iv-addc[open]{position:fixed!important;left:20px!important;right:6px!important;top:50%!important;transform:translateY(-50%);z-index:10070!important;max-height:86vh;overflow:auto;background:#fff!important;border-radius:16px!important;box-shadow:0 0 0 100vmax rgba(20,16,8,.45),0 12px 34px rgba(0,0,0,.3)!important;margin:0!important}
+body:has(details.iv-addc[open])::after{content:"";position:fixed;inset:0;background:rgba(20,16,8,.45);z-index:10065}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8) details.iv-addc[open]>summary{position:sticky;top:0;z-index:1;border-radius:16px 16px 0 0!important}
+</style>
+<script>/* Ponygest V145 */
+(function(){
+  document.addEventListener("click",e=>{ const d=document.querySelector("details.iv-addc[open]"); if(!d) return; if(d.contains(e.target)) return; if(e.target.closest&&e.target.closest(".pg-dlg,.pg-kdlg,.pg-badtip2,[class*=picker]")) return;
+    e.preventDefault(); e.stopPropagation(); d.open=false; },true);
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ const d=document.querySelector("details.iv-addc[open]"); if(d) d.open=false; } });
 })();
 </script>
 </body>
