@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V47 — Gestion Chevaux</title>
+  <title>PONY GEST V48 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V47</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V48</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -9315,7 +9315,10 @@ new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(run,140); }).observe(
       /* Point 10 : consommateurs dépliables, alimentés par les rations (sans cases à cocher) */
       const cb=card.querySelector(":scope > .consumers-box");
       if(cb){ hide(cb);
-        const names=(state.horses||[]).filter(h=>{ const p=(state.horseProfiles||{})[h.id]||{}; return (Array.isArray(p.ration)?p.ration:[]).some(l=>l.foodId===f.id&&Number(l.qty)>0); }).map(h=>hn(h));
+        const qOf=h=>{ const p=(state.horseProfiles||{})[h.id]||{}; return (Array.isArray(p.ration)?p.ration:[]).filter(l=>l.foodId===f.id).reduce((a,l)=>a+(Number(l.qty)||0),0); };
+        const cons=(state.horses||[]).map(h=>({h,q:qOf(h)})).filter(x=>x.q>0), totQ=cons.reduce((a,x)=>a+x.q,0);
+        const pcts=cons.map(x=>Math.round(x.q/totQ*100)); if(pcts.length){ const diff=100-pcts.reduce((a,b)=>a+b,0); if(diff){ let mi=0; cons.forEach((x,i)=>{ if(x.q>cons[mi].q) mi=i; }); pcts[mi]+=diff; } }
+        const names=cons.map((x,i)=>hn(x.h)+" ("+pcts[i]+" %)");
         let d=card.querySelector(":scope > .pg-cons"); if(!d){ d=document.createElement("details"); d.className="pg-cons"; cb.insertAdjacentElement("beforebegin",d); }
         const open=d.open; d.innerHTML='<summary>🐴 Chevaux consommateurs ('+names.length+')</summary>'+(names.length?'<ul>'+names.map(n=>'<li>'+E(n)+'</li>').join("")+'</ul>':'<div class="muted">Aucune ration enregistrée avec cet aliment (section « Ration » de la fiche cheval).</div>'); d.open=open;
       }
