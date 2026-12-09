@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V84 — Gestion Chevaux</title>
+  <title>PONY GEST V85 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V84</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V85</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11638,5 +11638,12 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
   pass();
 })();
 </script>
+<style id="pg-v85-ration">
+/* Ponygest V85 — Ration : disquette sur la même ligne que « + Ajouter un aliment », sans croix */
+main:not(#t1):not(#t2):not(#t3):not(#t4):not(#t5):not(#t6):not(#t7):not(#t8):not(#t9):not(#t10):not(#t11) .form-row:has(>button[onclick*="addHorseRationLine"]){display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important}
+main:not(#t1):not(#t2):not(#t3):not(#t4):not(#t5):not(#t6):not(#t7):not(#t8):not(#t9):not(#t10):not(#t11) .form-row:has(>button[onclick*="addHorseRationLine"])>button[onclick*="addHorseRationLine"]{flex:1 1 auto!important;width:auto!important;margin:0!important}
+main:not(#t1):not(#t2):not(#t3):not(#t4):not(#t5):not(#t6):not(#t7):not(#t8):not(#t9):not(#t10):not(#t11) .form-row:has(>button[onclick*="addHorseRationLine"])>.pg-svrow{flex:0 0 auto!important;width:auto!important;margin:0!important}
+main:not(#t1):not(#t2):not(#t3):not(#t4):not(#t5):not(#t6):not(#t7):not(#t8):not(#t9):not(#t10):not(#t11) .form-row:has(>button[onclick*="addHorseRationLine"])>.pg-svrow>.pg-xbtn{display:none!important}
+</style>
 </body>
 </html>
