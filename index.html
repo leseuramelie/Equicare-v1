@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V116 — Gestion Chevaux</title>
+  <title>PONY GEST V117 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V116</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V117</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -12341,6 +12341,30 @@ details[data-sec^="carnet-iv-"]>summary>.pg-badges{margin-left:10px!important;or
     let k=slug(name), n=2; while(pv[k]) k=slug(name)+"-"+n++;
     pv[k]={label:name,icon:"🧑‍⚕️",intervalWeeks:0,appointmentDate:"",visits:[]};
     try{ saveState(); }catch(err){} try{ renderHorseProfile(); }catch(err){} setTimeout(()=>{ try{ if(window.pgGoSection) pgGoSection(hid,"carnet","carnet-iv-"+k); }catch(err){} },120); });
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,150); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<style>
+/* Ponygest V117 : RDV renseigné → icône Google Agenda à la place de « Estimé » */
+.iv-l3.pg-rdvline .pg-rdvgc{margin-left:auto;display:inline-flex;align-items:center}
+.iv-l3.pg-rdvline.pg-hasrdv>.muted{display:none!important}
+</style>
+<script>
+/* Ponygest V117 */
+(function(){
+  function pass(){ if(typeof state==="undefined"||!window.pgGcalLink) return; document.querySelectorAll(".iv-l3.pg-rdvline").forEach(l=>{
+    const inp=l.querySelector('input[type="date"]'); if(!inp) return; const m=/updatePractitionerAppointment\('([^']*)','([^']*)'/.exec(inp.getAttribute("onchange")||""); if(!m) return;
+    const hid=m[1], key=m[2], v=inp.value; let g=l.querySelector(":scope > .pg-rdvgc");
+    l.classList.toggle("pg-hasrdv",!!v);
+    if(!v){ if(g) g.remove(); return; }
+    if(g&&g.dataset.d===v) return;
+    const p=(window.pgProv&&pgProv(hid,key))||{}, h=(state.horses||[]).find(x=>x.id===hid), hn=h?(window.hn?window.hn(h):h.name):"";
+    if(!g){ g=document.createElement("span"); g.className="pg-rdvgc"; l.appendChild(g); }
+    g.dataset.d=v; g.innerHTML=pgGcalLink("Rendez-vous "+(p.label||"intervenant")+(hn?" – "+hn:""),v,"Rendez-vous "+(p.label||"")+(hn?" pour "+hn:"")+" – PONY GEST"); }); }
+  document.addEventListener("input",e=>{ if(e.target.closest&&e.target.closest(".iv-l3.pg-rdvline")) setTimeout(pass,30); });
+  document.addEventListener("change",e=>{ if(e.target.closest&&e.target.closest(".iv-l3.pg-rdvline")) setTimeout(pass,30); });
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,150); }).observe(document.body,{childList:true,subtree:true});
   pass();
