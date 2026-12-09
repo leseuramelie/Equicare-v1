@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V19 — Gestion Chevaux</title>
+  <title>PONY GEST V20 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V19</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V20</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10145,6 +10145,19 @@ main:not(#z1):not(#z2) :is(#tab-horses,.tab-panel) details[open]>summary{border-
 main:not(#z1):not(#z2) #info-alert-settings .cfg-group>h4{background:#fff!important}
 .pg-wxrows span,.pg-wxrows b{white-space:nowrap}
 .pg-wxrows span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+</style>
+
+<style id="pg-v20-cards">
+/* Ponygest V20 — sections arrondies pleine largeur, sous-sections façon lignes du Stock */
+main:not(#z1):not(#z2):not(#z3) :is(#tab-horses,.tab-panel) details{border:1px solid rgb(216,201,168)!important;border-radius:14px!important;background:rgb(251,247,236)!important;margin:0 0 10px!important;overflow:hidden}
+main:not(#z1):not(#z2):not(#z3) :is(#tab-horses,.tab-panel) details>summary{background:#fff!important;border-radius:0!important;padding:12px 14px!important}
+main:not(#z1):not(#z2):not(#z3) :is(#tab-horses,.tab-panel) details>:not(summary):has(details){padding:4px 10px 10px!important}
+main:not(#z1):not(#z2):not(#z3) :is(#tab-horses,.tab-panel) details details{border:1px solid rgb(226,221,211)!important;border-left:6px solid #1f7a45!important;border-radius:14px!important;background:#fff!important;margin:6px 0 0!important}
+main:not(#z1):not(#z2):not(#z3) :is(#tab-horses,.tab-panel) details details>summary{border-left:0!important;background:#fff!important;padding:12px 14px!important;font-size:15px;font-weight:700}
+main:not(#z1):not(#z2):not(#z3) :is(#tab-horses,.tab-panel) details details details{border-left-color:#8fbf9f!important;background:rgb(250,248,244)!important}
+main:not(#z1):not(#z2):not(#z3) :is(#tab-horses,.tab-panel) details details details>summary{background:rgb(250,248,244)!important}
+main:not(#z1):not(#z2):not(#z3) :is(#tab-horses,.tab-panel) details details>:not(summary):has(details){padding:4px 8px 8px!important}
+main:not(#z1):not(#z2):not(#z3) #info-alert-settings .cfg-group{border:1px solid rgb(216,201,168)!important;border-radius:14px!important;overflow:hidden;margin:0 0 10px!important}
 </style>
 </body>
 </html>
