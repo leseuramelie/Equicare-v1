@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V94 — Gestion Chevaux</title>
+  <title>PONY GEST V95 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V94</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V95</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11718,7 +11718,7 @@ main:not(#q1):not(#q2):not(#q3) #my-horses-list details.pg-oldh>summary{height:a
 /* Ponygest V87 — Propriétaire : liste déroulante remplacée par le lien « Propriétaire existant » (petit, souligné en tirets) */
 details[data-sec="gen-owner"] .v8-combo>select,details[data-sec="gen-owner"] .v8-combo>.v8-chev{display:none!important}
 details[data-sec="gen-owner"] .v8-combo>input{padding-right:10px!important}
-.form-row:has(#owner-reuse){display:none!important}
+.form-row:has(#owner-reuse),#horse-profile-content :has(> #owner-reuse),#owner-reuse{display:none!important}
 .pg-ownline{display:flex;justify-content:flex-start;align-items:center;margin:2px 0 4px}
 .pg-ownlink{font-size:.72rem;font-weight:600;color:#1f7a45;text-decoration:underline dashed;text-underline-offset:3px;cursor:pointer;background:none;border:0;padding:0;margin:0}
 .pg-ownnone{font-size:.72rem;color:#7a6a4a;margin-left:8px}
