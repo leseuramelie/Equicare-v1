@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V2 — Gestion Chevaux</title>
+  <title>PONY GEST V5 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V2</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V5</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -5765,11 +5765,11 @@ const SUPABASE_TABLE = "equicare_user_data";
         const byProd={}; entries.filter(e=>e.unitPrice).forEach(e=>{ (byProd[e.name]=byProd[e.name]||[]).push(e); });
         const prods=Object.entries(byProd).map(([n,l])=>{ l.sort((a,b)=>(a.date||"").localeCompare(b.date||"")); const last=l[l.length-1], prev=l[l.length-2]; return {n,last,prev}; });
         if(prods.length) html+='<h3 style="margin-top:18px">Suivi des prix</h3>'+prods.map(p=>'<div class="budget-row"><span>'+escapeHtml(p.n)+'<br><span class="muted">dernier achat '+formatDateFR(p.last.date)+'</span></span><strong>'+p.last.unitPrice.toFixed(2)+' €/'+p.last.unit+(p.prev?' <span class="muted">('+((p.last.unitPrice-p.prev.unitPrice)/p.prev.unitPrice*100>=0?"+":"")+Math.round((p.last.unitPrice-p.prev.unitPrice)/p.prev.unitPrice*100)+' %)</span>':"")+'</strong></div>').join("");
-        // Détail avec catégorie modifiable
-        const catList=[...new Set([...BUDGET_CATS,...entries.map(e=>e.cat)])];
-        html+='<h3 style="margin-top:18px">Détail des dépenses</h3>'+rows.sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map((r,i)=>'<div class="budget-row"><span>'+formatDateFR(r.date)+' · '+escapeHtml(r.name)+'<br><select data-bi="'+i+'" aria-label="Catégorie" class="cat-select">'+catList.map(c=>'<option '+(c===r.cat?"selected":"")+'>'+escapeHtml(c)+'</option>').join("")+'</select></span><strong>'+r.amount.toFixed(2)+' €</strong></div>').join("");
+        // Point 4 : plus de reclassement manuel des dépenses (clic sur la ligne = écran source)
+
+
         host.innerHTML=html;
-        host.querySelectorAll("[data-bi]").forEach(sel=>sel.addEventListener("change",()=>{ const r=rows[Number(sel.dataset.bi)]; if(r&&r.ref){ r.ref.budgetCategory=sel.value; saveState(); } }));
+
       };
       (function initBudget(){
         const row=$("budget-year")&&$("budget-year").closest(".form-row"); if(!row||$("budget-from")) return;
@@ -8126,10 +8126,10 @@ const SUPABASE_TABLE = "equicare_user_data";
   }
   // 27 · thèmes de seuils
   const GR=[["🕐 Plages horaires",[["dayStartH","Début de journée (h)",10],["dayEndH","Fin de journée (h)",21]]],
-    ["❄️ Froid — flocons",[["coldT1","1 flocon si ≤ (°C)",5],["coldT2","2 flocons si ≤ (°C)",0],["coldT3","3 flocons si ≤ (°C)",-5]]],
-    ["🌡️ Chaleur — thermomètres",[["heatT1","1 thermomètre si ≥ (°C)",25],["heatT2","2 thermomètres si ≥ (°C)",30],["heatT3","3 thermomètres si ≥ (°C)",35]]],
-    ["🌬️ Vent — manches à air",[["windG1","1 manche si rafales ≥ (km/h)",40],["windG2","2 manches si ≥ (km/h)",60],["windG3","3 manches si ≥ (km/h)",80]]],
-    ["💧 Pluie — gouttes",[["rainM1","1 goutte si ≥ (mm/h)",1],["rainM2","2 gouttes si ≥ (mm/h)",4],["rainM3","3 gouttes si ≥ (mm/h)",8]]]];
+    ["❄️ Froid",[["coldT1","❄️ si ≤ (°C)",5],["coldT2","❄️❄️ si ≤ (°C)",0],["coldT3","❄️❄️❄️ si ≤ (°C)",-5]]],
+    ["🌡️ Chaleur",[["heatT1","🌡️ si ≥ (°C)",25],["heatT2","🌡️🌡️ si ≥ (°C)",30],["heatT3","🌡️🌡️🌡️ si ≥ (°C)",35]]],
+    ["🌬️ Vent",[["windG1","🌬️ si rafales ≥ (km/h)",40],["windG2","🌬️🌬️ si rafales ≥ (km/h)",60],["windG3","🌬️🌬️🌬️ si rafales ≥ (km/h)",80]]],
+    ["💧 Pluie",[["rainM1","💧 si ≥ (mm/h)",1],["rainM2","💧💧 si ≥ (mm/h)",4],["rainM3","💧💧💧 si ≥ (mm/h)",8]]]];
   function settings(){
     const host=document.querySelector("#info-alert-settings .sub-section"); if(!host||host.dataset.wx3w) return; host.dataset.wx3w="1";
     GR.forEach(([t,f])=>{ const g=document.createElement("div"); g.className="cfg-group"; g.innerHTML="<h4>"+t+"</h4>"+f.map(([k,l,d])=>'<div class="form-row"><label class="muted">'+l+' : <input type="number" data-k="'+k+'" value="'+C(k,d)+'" style="width:80px"></label></div>').join("");
@@ -8965,8 +8965,8 @@ function goSource(e){
   try{
     if(e.kind==="food"){
       switchTab("tab-foods"); openAcc("Alimentation"); if(window.pgGoFood) window.pgGoFood(e.fid);
-      setTimeout(()=>{ const c=$("food-card-"+e.fid); if(!c) return; c.classList.remove("hidden"); const log=c.querySelector("details.purchase-log"); if(log) log.open=true;
-        const pill=log&&qa(".purchase-pills",log)[0]&&qa(".purchase-pills",log)[0].children[e.idx]; flash(pill||c); },500);
+      setTimeout(()=>{ const c=$("food-card-"+e.fid); if(!c) return; c.classList.remove("hidden"); const log=c.querySelector("details.pg-hist")||c.querySelector("details.purchase-log"); if(log) log.open=true; const sb=c.querySelector('.pg-histsub[data-k="b"]'); if(sb) sb.open=true;
+        const pp=qa(".purchase-pills",c)[0], pill=pp&&pp.children[e.idx]; if(pill) pill.scrollIntoView({behavior:"smooth",block:"center"}); flash(pill||c); },700);
     }else if(e.kind==="pharma"){
       switchTab("tab-foods"); openAcc("Pharmacie");
       setTimeout(()=>{ const c=$("pharma-card-"+e.pid)||qa('[id^="pharma-card-"]').find(x=>x.textContent.indexOf(e.name)>-1); flash(c||$("sub-pharmacy")); },450);
@@ -9019,7 +9019,7 @@ function priceHtml(all){
     const spark=(()=>{ if(hist.length<2) return ""; const v=hist.map(h=>h.unitPrice), mn=Math.min(...v), mx=Math.max(...v), W=320,H=150,L=44,R=8,T=10,B=30;
       const X=i=>L+i*(W-L-R)/(v.length-1), Y=y=>H-B-((mx===mn?.5:(y-mn)/(mx-mn))*(H-B-T)); const pts=v.map((y,i)=>[X(i),Y(y)]);
       const yl=[mn,(mn+mx)/2,mx].map(t=>'<text x="'+(L-4)+'" y="'+(Y(t)+3)+'" text-anchor="end" font-size="9" fill="#5d6860">'+t.toFixed(2).replace(".",",")+'</text><line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(t)+'" y2="'+Y(t)+'" stroke="#e2ddd3" stroke-dasharray="2 3"/>').join("");
-      const step=Math.max(1,Math.ceil(v.length/5)); const xl=hist.map((h,i)=>(i%step===0||i===v.length-1)?'<text x="'+X(i)+'" y="'+(H-14)+'" text-anchor="middle" font-size="8.5" fill="#5d6860">'+String(h.date||"").slice(8,10)+"/"+String(h.date||"").slice(5,7)+'</text><text x="'+X(i)+'" y="'+(H-4)+'" text-anchor="middle" font-size="8" fill="#8a948d">'+String(h.date||"").slice(0,4)+'</text>':"").join("");
+      const step=Math.max(1,Math.ceil(v.length/5)); const xl=hist.map((h,i)=>((i%step===0&&(v.length-1-i)>=step*0.6)||i===v.length-1)?'<text x="'+X(i)+'" y="'+(H-14)+'" text-anchor="middle" font-size="8.5" fill="#5d6860">'+String(h.date||"").slice(8,10)+"/"+String(h.date||"").slice(5,7)+'</text><text x="'+X(i)+'" y="'+(H-4)+'" text-anchor="middle" font-size="8" fill="#8a948d">'+String(h.date||"").slice(0,4)+'</text>':"").join("");
       return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Évolution du prix unitaire" style="width:100%;height:auto">'+yl+xl+'<polyline fill="none" stroke="#b45309" stroke-width="2.2" points="'+pts.map(p=>p.join(",")).join(" ")+'"/>'+pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="#b45309"/>').join("")+'</svg>'; })();
     const rev=hist.slice().reverse(), shown=rev.slice(0,P.n||10);
     tbl=spark+'<table class="v7-dt"><thead><tr><th style="width:24%">Date</th><th>Prix</th><th>Prix unitaire</th><th style="width:20%;text-align:right">Écart</th></tr></thead><tbody>'+
@@ -9643,6 +9643,314 @@ details.wx3-nut:not([open]){display:none!important}
   function run(){ try{ sups(); foodForm(); foodCards(); paintCarts(); shopCount(); }catch(e){ console.error("[Ponygest V2]",e); } }
   function hook(){ if(window.wxApi&&wxApi.reg){ wxApi.reg(run); if(wxApi.run) wxApi.run(); } else setTimeout(hook,300); }
   hook();
+})();
+</script>
+
+<style id="pg-v3-css">
+/* ===== Ponygest V3 — Ration IA (point 15), Budget (point 20) ===== */
+.pg-ration-ai{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0 4px;padding:10px;border-radius:12px;border:1px solid var(--primary);background:var(--accent-light);color:var(--primary);font-weight:800;cursor:pointer;font-size:.92rem}
+.pg-ration-out{white-space:normal;line-height:1.35}
+.pg-ration-out h5{margin:8px 0 2px;font-size:.88rem;color:var(--primary)}
+.pg-ration-out ul{margin:2px 0 4px 18px;padding:0}
+.pg-ration-out .src{font-size:.72rem;color:var(--muted);margin-top:6px}
+</style>
+<script>
+/* ===== Ponygest V3 — Point 15 : « Comment améliorer ma ration ? » (normes IFCE) · Point 20 : retrait du « i » du budget ===== */
+(function(){
+  const E=s=>escapeHtml(String(s==null?"":s));
+  const $=id=>document.getElementById(id), qa=(s,r)=>Array.from((r||document).querySelectorAll(s));
+  const f2=v=>(Math.round(v*100)/100).toFixed(2).replace(".",","), f1=v=>(Math.round(v*10)/10).toFixed(1).replace(".",",");
+  const FORAGE=/foin|haylage|enrubann|paille|luzerne|herbe|haycob|bouchon de foin|fibre|pulpe/i;
+  const MINERAL=/cmv|min[ée]ra|vitamin|sel\b|compl[ée]ment|oligo/i;
+  function curHorse(){ try{ const h=wxApi.sheetHorse&&wxApi.sheetHorse(); if(h) return h; }catch(e){} return (state.horses||[]).find(x=>x.id===activeInfoHorse); }
+  function analyse(h){
+    const d=state.horseProfiles[h.id]||{}, lines=(Array.isArray(d.ration)?d.ration:[]).filter(l=>Number(l.qty)>0);
+    const calc=calculateHorseRation(h.id); let t=null; try{ t=pgUfcTarget(h); }catch(e){}
+    let PV=t&&t.PV; if(!PV){ const rs=[...((state.weightRecords||{})[h.id]||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||"")); PV=rs[0]&&Number(rs[0].kg); }
+    let msFor=0,msConc=0,conc=0; const names=[], miss=[];
+    lines.forEach(l=>{ const f=(state.foods||[]).find(x=>x.id===l.foodId); if(!f) return; names.push(f.name); const n=f.nutrition||{}; if(!(Number(n.ufcPerKgMS)>0)) miss.push(f.name);
+      if(isOilFood(f)) return; const ms=(Number(n.msPercent)||88)/100, kg=Number(l.qty);
+      if(FORAGE.test(f.name)){ msFor+=kg*ms; } else { msConc+=kg*ms; conc+=kg; } });
+    const S={ok:[],act:[],info:[]};
+    if(!lines.length){ S.act.push("Aucun aliment n’est encore saisi dans la ration : ajoute le fourrage puis les compléments pour obtenir une analyse."); return {S,h}; }
+    // Énergie
+    if(t&&t.ok&&calc.complete&&calc.total>0){ const pct=(calc.total-t.value)/t.value*100;
+      if(Math.abs(pct)<=5) S.ok.push("Énergie : "+f2(calc.total)+" UFC/j pour une cible de "+f2(t.value)+" UFC/j ("+(pct>=0?"+":"")+Math.round(pct)+" %), dans la plage IFCE de ±5 %.");
+      else if(pct>0) S.act.push("Énergie trop élevée : "+f2(calc.total)+" UFC/j pour "+f2(t.value)+" visés (+"+Math.round(pct)+" %). Réduis d’abord les concentrés d’environ "+f2(calc.total-t.value)+" UFC/j plutôt que le fourrage, et surveille la note d’état corporel.");
+      else S.act.push("Énergie insuffisante : "+f2(calc.total)+" UFC/j pour "+f2(t.value)+" visés ("+Math.round(pct)+" %). Augmente d’abord le fourrage (ou un fourrage plus riche, ex. regain, luzerne), puis complète si besoin avec un aliment riche en fibres digestibles ou en matières grasses plutôt qu’en céréales.");
+    } else S.info.push("L’écart à la cible UFC ne peut pas être calculé : "+(miss.length?"valeurs nutritionnelles manquantes pour "+miss.join(", "):"poids, format ou activité du cheval à compléter")+".");
+    // Fourrage
+    if(PV){ const per100=msFor/PV*100, tot=(msFor+msConc)/PV*100;
+      if(per100<1.5) S.act.push("Fourrage insuffisant : "+f1(msFor)+" kg MS/j, soit "+f1(per100)+" kg MS pour 100 kg de poids. L’IFCE recommande au moins 1,5 kg MS/100 kg (≈ "+f1(1.5*PV/100)+" kg MS, soit ≈ "+f1(1.5*PV/100/0.88)+" kg de foin brut par jour pour "+Math.round(PV)+" kg).");
+      else S.ok.push("Fourrage : "+f1(per100)+" kg MS/100 kg de poids, conforme au minimum IFCE de 1,5 kg.");
+      if(tot>2.5) S.act.push("Quantité totale ingérée élevée ("+f1(tot)+" kg MS/100 kg) : vérifie les quantités, la capacité d’ingestion se situe habituellement entre 1,5 et 2,5 kg MS/100 kg.");
+      if(msConc>0&&msConc/PV*100>1) S.act.push("Part de concentrés importante ("+f1(conc)+" kg brut/j) : l’IFCE conseille de privilégier le fourrage et de ne pas dépasser environ 1 kg de concentré pour 100 kg de poids par jour.");
+    } else S.info.push("Ajoute une pesée récente (section Poids / UFC) pour comparer le fourrage aux normes IFCE (1,5 kg MS/100 kg de poids).");
+    if(conc>2) S.act.push("Fractionne les concentrés ("+f1(conc)+" kg/j) en au moins "+Math.max(2,Math.ceil(conc/1.5))+" repas : l’IFCE recommande de ne pas dépasser environ 2 kg par repas (limite l’amidon par repas et le risque de coliques ou d’ulcères).");
+    // Minéraux
+    if(!names.some(n=>MINERAL.test(n))) S.act.push("Aucun complément minéral et vitaminé (CMV) dans la ration : une ration à base de foin couvre rarement les besoins en minéraux (phosphore, zinc, cuivre, sélénium) et en vitamines. Ajoute un CMV adapté au fourrage et une pierre à sel en libre-service.");
+    if(miss.length) S.info.push("Complète les informations nutritionnelles de : "+miss.join(", ")+" (fiche aliment > Information nutritionnelle) pour fiabiliser le calcul.");
+    S.info.push("Eau propre et à volonté : environ 25 à 55 L/j pour un cheval de 500 kg selon l’effort et la température.");
+    return {S,h};
+  }
+  function render(out,res){
+    const sec=(t,a)=>a.length?'<h5>'+t+'</h5><ul>'+a.map(x=>'<li>'+E(x)+'</li>').join("")+'</ul>':"";
+    out.innerHTML='<div class="pg-ration-out">'+sec("✅ Points conformes",res.S.ok)+sec("🔧 Ajustements proposés",res.S.act)+sec("ℹ️ À compléter / rappels",res.S.info)+'<div class="src">Analyse indicative selon les recommandations de l’IFCE (Equipédia). Elle ne remplace pas l’avis d’un vétérinaire ou d’un nutritionniste.</div></div>';
+  }
+  async function onClick(btn){
+    const h=curHorse(); if(!h) return;
+    let out=btn.nextElementSibling; if(!out||!out.classList.contains("v7-ai-out")){ out=document.createElement("div"); out.className="v7-ai-out"; btn.insertAdjacentElement("afterend",out); }
+    else if(!out.hidden&&out.dataset.done){ out.hidden=true; out.dataset.done=""; return; }
+    out.hidden=false; out.textContent="Analyse de la ration en cours…";
+    let txt=null;
+    try{ if(typeof EQUICARE_AI_ENDPOINT!=="undefined"&&EQUICARE_AI_ENDPOINT){ const d=state.horseProfiles[h.id]||{};
+      const ration=(d.ration||[]).map(l=>{ const f=(state.foods||[]).find(x=>x.id===l.foodId)||{}; return {name:f.name,qty:l.qty,unit:f.unit,nutrition:f.nutrition||{}}; });
+      const r=await fetch(EQUICARE_AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task:"ration_improvement",norms:"IFCE",horse:{name:hn(h),profile:{format:d.format,activityLevel:d.activityLevel,birthDate:d.birthDate}},ration})});
+      if(r.ok){ const j=await r.json(); txt=j.summary||j.text||null; } } }catch(e){ txt=null; }
+    if(txt){ out.style.whiteSpace="pre-wrap"; out.textContent=txt; } else render(out,analyse(h));
+    out.dataset.done="1";
+  }
+  function run(){
+    qa("#horse-profile-content .v7-ufc2").forEach(b=>{ const nx=b.nextElementSibling; if(nx&&nx.classList.contains("pg-ration-ai")) return;
+      const btn=document.createElement("button"); btn.type="button"; btn.className="pg-ration-ai"; btn.innerHTML='<span aria-hidden="true">✨</span> Comment améliorer ma ration ?';
+      btn.addEventListener("click",()=>onClick(btn)); b.insertAdjacentElement("afterend",btn); });
+    /* Point 20 : plus d’icône « i » à côté de « Budget des chevaux » (l’icône IA reste) */
+    qa("#tab-budget .card-header .wx2-i, #tab-budget .card-header .wx-i").forEach(x=>x.remove());
+    const n=$("wx2-n7"); if(n&&n.closest("#tab-budget")) n.remove();
+  }
+  function hook(){ if(window.wxApi&&wxApi.reg){ wxApi.reg(run); if(wxApi.run) wxApi.run(); } else setTimeout(hook,300); }
+  hook();
+})();
+</script>
+
+<style id="pg-v4-css">
+/* ===== Ponygest V4 — Alerte / Météo (22), seuils (23, 24) ===== */
+#tab-home.pg-alert-v4 > :not(.pg-alertcard){display:none!important}
+.pg-alertcard .card-header{display:flex;align-items:center;justify-content:space-between}
+.pg-sunbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:#fff7d6;font-size:20px;cursor:pointer;line-height:1}
+.pg-sunbtn[aria-expanded="true"]{background:#fde68a;border-color:#d97706}
+.pg-wxgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.pg-wxb{border:1px solid var(--border);border-radius:12px;padding:8px;background:var(--surface);text-align:left;cursor:pointer;font:inherit;color:inherit;min-width:0}
+.pg-wxb h4{margin:0 0 4px;font-size:.88rem;color:var(--primary);display:flex;justify-content:space-between;gap:4px}
+.pg-wxb .big{font-size:1.4rem;font-weight:800}
+.pg-wxb .l{font-size:.76rem;color:var(--muted);line-height:1.35}
+.pg-wxb.lv1{border-color:#d97706;background:#fffbeb}.pg-wxb.lv2{border-color:#b91c1c;background:#fef2f2}
+.pg-ics{font-size:.85rem;letter-spacing:-1px;min-height:1em}
+.pg-d7{display:flex;justify-content:space-between;gap:4px;font-size:.74rem;padding:1px 0;border-bottom:1px dashed var(--border)}
+.pg-d7:last-child{border-bottom:0}
+.pg-hh{width:100%;border-collapse:collapse;font-size:.8rem}.pg-hh th,.pg-hh td{padding:4px 3px;border-bottom:1px solid var(--border);text-align:left}
+.pg-wxmeta{font-size:.74rem;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.pg-lvrow{display:block;line-height:1.9;border:1px solid var(--border);border-left-width:5px;border-radius:8px;padding:5px 8px;margin:4px 0;font-size:.84rem;background:var(--surface)}
+.pg-lvrow input{width:64px!important;padding:3px 6px!important}
+.pg-lvrow.r{border-color:#b91c1c;color:#7f1d1d}.pg-lvrow.y{border-color:#d97706;color:#78350f}.pg-lvrow.g{border-color:#15803d;color:#14532d}
+.pg-sq{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.pg-sq.r{background:#dc2626}.pg-sq.y{background:#f59e0b}.pg-sq.g{background:#16a34a}
+.pg-lvh{font-weight:800;font-size:.84rem;margin:8px 0 2px;color:var(--primary)}
+.pg-lvcrit{font-size:.74rem;color:var(--muted);margin-bottom:2px}
+</style>
+<script>
+/* ===== Ponygest V4 — Point 22 : onglet Alerte + panneau Météo · Points 23-24 : seuils d'alerte ===== */
+(function(){
+  const $=id=>document.getElementById(id), qa=(s,r)=>Array.from((r||document).querySelectorAll(s));
+  const E=s=>escapeHtml(String(s==null?"":s));
+  const C=(k,d)=>{ const v=state.config&&state.config[k]; return (v===undefined||v===null||v==="")?d:Number(v); };
+  const fm=v=>Number(v).toFixed(1).replace(".",",");
+  const lv=(v,a,b,c)=>v>=c?3:v>=b?2:v>=a?1:0;
+  function levels(t){ // t = {min,max,gust,rainMax}
+    const c1=C("coldT1",5),c2=C("coldT2",0),c3=C("coldT3",-5);
+    return {cold:t.min<=c3?3:t.min<=c2?2:t.min<=c1?1:0, heat:lv(t.max,C("heatT1",25),C("heatT2",30),C("heatT3",35)), wind:lv(t.gust,C("windG1",40),C("windG2",60),C("windG3",80)), rain:lv(t.rainMax,C("rainM1",1),C("rainM2",4),C("rainM3",8))};
+  }
+  const IC={cold:"❄️",heat:"🌡️",wind:"🌬️",rain:"💧"};
+  const icons=L=>Object.keys(IC).map(k=>L[k]?'<span title="'+k+' niveau '+L[k]+'/3">'+IC[k].repeat(L[k])+'</span>':"").join(" ");
+  const worst=L=>Math.max(L.cold,L.heat,L.wind,L.rain);
+  const cls=L=>{ const w=worst(L); return w>=3?" lv2":w>=1?" lv1":""; };
+  function stat(h,ix){ if(!ix.length) return null; const T=ix.map(i=>+h.temperature_2m[i]), P=ix.map(i=>+h.precipitation[i]||0), G=ix.map(i=>+h.wind_gusts_10m[i]||0);
+    return {min:Math.min(...T),max:Math.max(...T),gust:Math.max(...G),rain:P.reduce((a,b)=>a+b,0),rainMax:Math.max(...P)}; }
+  function periods(h){
+    const now=new Date(), dS=C("dayStartH",10), dE=C("dayEndH",21), M0=6;
+    const key=(d,hr)=>d+"T"+String(hr).padStart(2,"0");
+    const t0=todayISO(0), t1=todayISO(1);
+    // Matin : 6h → début de journée, aujourd'hui si pas encore passé, sinon demain
+    const mDay=now.getHours()<dS?t0:t1, mA=key(mDay,M0), mB=key(mDay,dS);
+    // Nuit : fin de journée → 6h, la prochaine nuit
+    const nDay=now.getHours()<M0?todayISO(-1):t0, nA=key(nDay,dE), nB=key(addDaysISO(nDay,1),M0);
+    const morning=[],night=[]; (h.time||[]).forEach((t,i)=>{ const k=t.slice(0,13); if(k>=mA&&k<mB) morning.push(i); if(k>=nA&&k<nB) night.push(i); });
+    return {morning,night,mLabel:(mDay===t0?"ce matin":"demain")+" "+M0+"h–"+dS+"h",nLabel:(nDay===t0||now.getHours()<M0?"cette nuit":"")+" "+dE+"h–"+M0+"h"};
+  }
+  function hourTable(h,ix,title){
+    const rows=ix.map(i=>'<tr><td>'+formatDateFR(h.time[i].slice(0,10)).slice(0,5)+' '+h.time[i].slice(11,16)+'</td><td>'+fm(h.temperature_2m[i])+' °C</td><td>'+fm(h.precipitation[i]||0)+' mm</td><td>'+Math.round(h.wind_gusts_10m[i]||0)+' km/h</td><td>'+(h.uv_index?fm(h.uv_index[i]||0):"")+'</td><td>'+icons(levels({min:+h.temperature_2m[i],max:+h.temperature_2m[i],gust:+h.wind_gusts_10m[i]||0,rainMax:+h.precipitation[i]||0}))+'</td></tr>').join("");
+    const ov=document.createElement("div"); ov.className="wx3-ov";
+    ov.innerHTML='<button class="wx3-x" aria-label="Fermer">×</button><h2>'+E(title)+'</h2><p class="muted">Détail heure par heure</p><table class="pg-hh"><tr><th>Heure</th><th>Temp.</th><th>Pluie</th><th>Rafales</th><th>UV</th><th></th></tr>'+(rows||'<tr><td colspan="6">Aucune donnée.</td></tr>')+'</table>';
+    ov.querySelector(".wx3-x").onclick=()=>ov.remove(); document.body.appendChild(ov);
+  }
+  function renderPanel(){
+    const box=$("pg-wxpanel"); if(!box||box.hidden) return;
+    if(typeof weatherData==="undefined"||!weatherData||!weatherData.hourly){ box.innerHTML='<div class="muted">Chargement de la météo…</div>'; return; }
+    const h=weatherData.hourly, d=weatherData.daily||{}, cur=weatherData.current||{}, P=periods(h);
+    const nowKey=todayISO(0)+"T"+String(new Date().getHours()).padStart(2,"0"); let ni=h.time.findIndex(t=>t.slice(0,13)>=nowKey); if(ni<0) ni=0;
+    const nextIx=[]; for(let i=ni;i<Math.min(ni+12,h.time.length);i++) nextIx.push(i);
+    const Lc=levels({min:+cur.temperature_2m,max:+cur.temperature_2m,gust:+cur.wind_gusts_10m||0,rainMax:+cur.precipitation||0});
+    const blk=(id,title,sub,body,L)=>'<button type="button" class="pg-wxb'+cls(L)+'" data-b="'+id+'"><h4><span>'+title+'</span><span class="pg-ics">'+icons(L)+'</span></h4>'+(sub?'<div class="l">'+sub+'</div>':"")+body+'</button>';
+    const per=(id,title,lab,ix)=>{ const st=stat(h,ix); if(!st) return blk(id,title,lab,'<div class="l">Pas de donnée</div>',{cold:0,heat:0,wind:0,rain:0}); const L=levels(st);
+      return blk(id,title,E(lab),'<div class="big">'+Math.round(st.min)+' / '+Math.round(st.max)+' °C</div><div class="l">Rafales '+Math.round(st.gust)+' km/h · Pluie '+fm(st.rain)+' mm</div>',L); };
+    let d7="", w7={cold:0,heat:0,wind:0,rain:0};
+    (d.time||[]).forEach((t,i)=>{ const L=levels({min:d.temperature_2m_min[i],max:d.temperature_2m_max[i],gust:d.wind_gusts_10m_max[i]||0,rainMax:(d.precipitation_hours&&d.precipitation_hours[i]>0)?d.precipitation_sum[i]/d.precipitation_hours[i]:0});
+      Object.keys(w7).forEach(k=>w7[k]=Math.max(w7[k],L[k]));
+      d7+='<div class="pg-d7" data-day="'+t+'"><span>'+new Date(t+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit"})+'</span><span>'+Math.round(d.temperature_2m_min[i])+'/'+Math.round(d.temperature_2m_max[i])+'°</span><span class="pg-ics">'+icons(L)+'</span></div>'; });
+    box.innerHTML='<div class="pg-wxgrid">'
+      +blk("now","Actuel",E(weatherCodeLabel(cur.weather_code)),'<div class="big">'+Math.round(cur.temperature_2m)+' °C</div><div class="l">Vent '+Math.round(cur.wind_speed_10m||0)+' km/h · rafales '+Math.round(cur.wind_gusts_10m||0)+'</div>',Lc)
+      +per("morning","Matin",P.mLabel,P.morning)
+      +per("night","Nuit",P.nLabel,P.night)
+      +blk("d7","Prévisions 7 jours","",d7,w7)
+      +'</div><div class="pg-wxmeta"><span>Mise à jour '+(window.__weatherAt?new Date(window.__weatherAt).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"—")+'</span><span>Touche un bloc pour le détail heure par heure</span></div>';
+    box.querySelectorAll(".pg-wxb").forEach(b=>b.addEventListener("click",e=>{
+      const id=b.dataset.b;
+      if(id==="now") hourTable(h,nextIx,"Actuel et prochaines heures");
+      else if(id==="morning") hourTable(h,P.morning,"Matin ("+P.mLabel.trim()+")");
+      else if(id==="night") hourTable(h,P.night,"Nuit ("+P.nLabel.trim()+")");
+      else { const row=e.target.closest(".pg-d7"); const day=row?row.dataset.day:todayISO(0); const ix=[]; h.time.forEach((t,i)=>{ if(t.slice(0,10)===day) ix.push(i); }); hourTable(h,ix,new Date(day+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})); }
+    }));
+  }
+  function buildAlertTab(){
+    const tab=$("tab-home"); if(!tab||tab.querySelector(".pg-alertcard")) return;
+    tab.classList.add("pg-alert-v4");
+    const c=document.createElement("div"); c.className="card pg-alertcard";
+    c.innerHTML='<div class="card-header"><h2 class="card-title">Alerte</h2><button type="button" class="pg-sunbtn" id="pg-sunbtn" aria-expanded="false" aria-controls="pg-wxpanel" title="Météo" aria-label="Afficher la météo">☀️</button></div><div id="pg-wxpanel" hidden></div>';
+    tab.prepend(c);
+    const b=$("pg-sunbtn"), p=$("pg-wxpanel");
+    b.addEventListener("click",()=>{ p.hidden=!p.hidden; b.setAttribute("aria-expanded",String(!p.hidden)); try{ localStorage.setItem("pg_wx_open",p.hidden?"0":"1"); }catch(e){} if(!p.hidden) renderPanel(); });
+    let wo=null; try{ wo=localStorage.getItem("pg_wx_open"); }catch(e){} if(wo==="1"){ p.hidden=false; b.setAttribute("aria-expanded","true"); }
+  }
+  /* mise à jour météo à chaque changement d’onglet (au plus une fois par minute) */
+  let lastFetch=0;
+  document.addEventListener("click",e=>{ if(!(e.target.closest&&e.target.closest(".nav-btn"))) return; const now=Date.now(); if(now-lastFetch>60000){ lastFetch=now; try{ fetchWeather(); }catch(err){} } setTimeout(renderPanel,300); });
+  let seen=0; setInterval(()=>{ if(window.__weatherAt&&window.__weatherAt!==seen){ seen=window.__weatherAt; renderPanel(); } },1500);
+
+  /* ---------- Point 24 : seuils Aliments / Santé / Pharmacie sur 3 niveaux ---------- */
+  function lvRow(c,html){ return '<div class="pg-lvrow '+c+'"><span class="pg-sq '+c+'" aria-hidden="true"></span>'+html+'</div>'; }
+  function thresholds(){
+    const groups=qa("#info-alert-settings .cfg-group"); if(!groups.length) return;
+    const byTitle=t=>groups.find(g=>{ const h=g.querySelector("h4"); return h&&h.textContent.trim()===t; });
+    const take=id=>{ const i=$(id); if(i){ i.style.width=""; } return i; };
+    const mount=(g,html,inputs)=>{ if(!g||g.dataset.pgv4) return; const ids=inputs.map(take); if(ids.some(x=>!x)) return; g.dataset.pgv4="1";
+      const h4=g.querySelector("h4"); [...g.children].forEach(ch=>{ if(ch!==h4) ch.style.display="none"; });
+      const wrap=document.createElement("div"); wrap.className="pg-lvwrap"; wrap.innerHTML=html; g.appendChild(wrap);
+      qa("[data-slot]",wrap).forEach(sl=>{ const inp=$(sl.dataset.slot); sl.replaceWith(inp); });
+      const sync=()=>qa("[data-mirror]",wrap).forEach(m=>{ const i=$(m.dataset.mirror); m.textContent=i&&i.value!==""?i.value:"…"; });
+      ids.forEach(i=>i.addEventListener("input",sync)); sync();
+    };
+    const slot=id=>'<span data-slot="'+id+'"></span>', mir=id=>'<b data-mirror="'+id+'"></b>';
+    mount(byTitle("Aliments"),
+      '<div class="pg-lvcrit">Critère : nombre de jours de stock estimés restants (stock restant ÷ consommation des rations).</div>'
+      +lvRow("r","Critique, à racheter d’urgence : moins de "+slot("cfg-stock-days")+" jours de stock")
+      +lvRow("y","Vigilance, prévoir le réassort : entre "+mir("cfg-stock-days")+" et "+mir("cfg-stock-green")+" jours de stock")
+      +lvRow("g","Normal : plus de "+slot("cfg-stock-green")+" jours de stock"),
+      ["cfg-stock-days","cfg-stock-green"]);
+    let firstRed=true;
+    const care=(lab,id,what)=>{ const red=firstRed?slot("cfg-red-days"):mir("cfg-red-days"); firstRed=false; return '<div class="pg-lvh">'+lab+'</div><div class="pg-lvcrit">Critère : nombre de jours avant '+what+'.</div>'
+      +lvRow("r","Urgent : échéance dans moins de "+red+" jours, ou dépassée"+(red.indexOf("data-slot")>-1?' <span class="muted" style="font-size:.72rem">(commun à toute la santé)</span>':""))
+      +lvRow("y","À prévoir : échéance dans "+slot(id)+" jours ou moins")
+      +lvRow("g","À jour : échéance dans plus de "+mir(id)+" jours"); };
+    mount(byTitle("Santé"), care("🪱 Vermifuges","cfg-deworm-days","l’échéance du prochain vermifuge")+care("💉 Vaccins","cfg-vaccine-days","l’échéance du rappel de vaccin")+care("🩺 Rendez-vous intervenants","cfg-visit-days","la date du prochain rendez-vous"),
+      ["cfg-red-days","cfg-deworm-days","cfg-vaccine-days","cfg-visit-days"]);
+    mount(byTitle("Pharmacie"),
+      '<div class="pg-lvcrit">Critère : nombre de jours avant la date de péremption du produit.</div>'
+      +lvRow("r","Périmé : date de péremption dépassée")
+      +lvRow("y","À remplacer bientôt : péremption dans "+slot("cfg-pharma-days")+" jours ou moins")
+      +lvRow("g","Normal : péremption dans plus de "+mir("cfg-pharma-days")+" jours"),
+      ["cfg-pharma-days"]);
+    // titres météo : icône + nom seulement (point 23)
+    groups.forEach(g=>{ const h=g.querySelector("h4"); if(h) h.textContent=h.textContent.replace(/\s+[—-]\s+.*$/,""); });
+  }
+  function run(){ try{ buildAlertTab(); thresholds(); }catch(e){ console.error("[Ponygest V4]",e); } }
+  function hook(){ if(window.wxApi&&wxApi.reg){ wxApi.reg(run); if(wxApi.run) wxApi.run(); } else setTimeout(hook,300); }
+  hook(); run();
+})();
+</script>
+
+<style id="pg-v5-css">
+/* ===== Ponygest V5 — Structure (point 25) ===== */
+#structure-content details.pg-stsec{margin:6px 0}
+#structure-content .pg-stsum{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+#structure-content .pg-stsum .v{font-weight:400;font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%}
+#structure-content .pg-stsum .v.miss{color:#b45309}
+#structure-content details.pg-nested .item-card{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important}
+</style>
+<script>
+/* ===== Ponygest V5 — Point 25 : « Structure » au format des fiches (titres dépliables, sections, sous-sections) ===== */
+(function(){
+  const qa=(s,r)=>Array.from((r||document).querySelectorAll(s)), E=s=>escapeHtml(String(s==null?"":s));
+  const ICO=[[/identit|localis/i,"📍"],[/h[ée]berg|liti/i,"🏠"],[/eau/i,"💧"]];
+  window.PG_stOpen=window.PG_stOpen||{};
+  function valOf(card){ const f=card.querySelector("input:not([type=checkbox]),select"); if(!f) return ""; if(f.tagName==="SELECT"){ const o=f.options[f.selectedIndex]; const t=o?o.text.trim():""; return /préciser/i.test(t)?"":t; } return String(f.value||"").trim(); }
+  function labelOf(card){ const l=card.querySelector("label.info-field"); if(!l) return "Information"; const t=[...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join(" ").replace(/\s+/g," ").trim(); return t||"Information"; }
+  function paint(sum,card){ const v=valOf(card), el=sum.querySelector(".v"); el.textContent=v||"à renseigner"; el.classList.toggle("miss",!v); }
+  function run(){
+    const host=document.getElementById("structure-content"); if(!host) return;
+    qa(".sub-section",host).forEach((sec,si)=>{
+      if(sec.dataset.pgv5) return; const h=sec.querySelector(":scope > .sub-section-title"); if(!h) return; sec.dataset.pgv5="1";
+      const title=h.textContent.trim(), ic=(ICO.find(x=>x[0].test(title))||[0,"📋"])[1], key="s"+si;
+      const det=document.createElement("details"); det.className="pg-sec pg-stsec"; det.open=PG_stOpen[key]!==undefined?PG_stOpen[key]:si===0;
+      det.innerHTML='<summary>'+ic+' '+E(title)+'</summary><div class="pg-sec-body"></div>';
+      det.addEventListener("toggle",()=>{ PG_stOpen[key]=det.open; });
+      const body=det.querySelector(".pg-sec-body");
+      qa(":scope > .item-card",sec).forEach((card,ci)=>{
+        const k2=key+"-"+ci, sub=document.createElement("details"); sub.className="pg-sec pg-nested pg-stsec"; sub.open=!!PG_stOpen[k2];
+        sub.innerHTML='<summary><span class="pg-stsum"><span>'+E(labelOf(card))+'</span><span class="v"></span></span></summary><div class="pg-sec-body"></div>';
+        sub.addEventListener("toggle",()=>{ PG_stOpen[k2]=sub.open; });
+        sub.querySelector(".pg-sec-body").appendChild(card); body.appendChild(sub);
+        const sm=sub.querySelector("summary"); paint(sm,card); card.addEventListener("input",()=>paint(sm,card)); card.addEventListener("change",()=>paint(sm,card));
+      });
+      qa(":scope > *",sec).forEach(c=>{ if(c!==h) body.appendChild(c); });
+      sec.replaceWith(det);
+    });
+  }
+  function hook(){ if(window.wxApi&&wxApi.reg){ wxApi.reg(run); if(wxApi.run) wxApi.run(); } else setTimeout(hook,300); }
+  hook();
+})();
+</script>
+
+<script>
+/* ===== Ponygest V5 — Point 2 : compression maximale systématique des fichiers joints ===== */
+(function(){
+  const Q=0.5, DOC=1200, PHOTO=640, BIG=180000; // ~135 Ko : au-delà, une image enregistrée est recompressée
+  const skip=new Set();
+  // 1. Toute image importée (photos, livret SIRE, documents, étiquettes) : compression maximale
+  if(typeof pgCompressDataUrl==="function"){
+    resizeImageFile=async function(file,maxSide){ const md=(maxSide||1000)<=900?PHOTO:DOC; const src=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); }); return pgCompressDataUrl(src,md,Q); };
+  }
+  // 2. Documents de visite : images compressées, PDF convertis en pages compressées avant envoi
+  if(typeof uploadVisitDocuments==="function"&&typeof pgPrepareDoc==="function"){
+    const _u=uploadVisitDocuments;
+    const toFile=(du,name)=>{ const bin=atob(du.split(",")[1]); const arr=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i); const mime=(/data:([^;]+)/.exec(du)||[])[1]||"image/jpeg"; return new File([arr],name+(mime==="image/webp"?".webp":".jpg"),{type:mime}); };
+    uploadVisitDocuments=async function(files,horseId,visitId){
+      const out=[];
+      for(const f of (files||[])){
+        const isPdf=f&&(f.type==="application/pdf"||/\.pdf$/i.test(f.name||""));
+        if(isPdf){ try{ const parts=await pgPrepareDoc(f); if(parts.length&&/^data:image/.test(parts[0].data)){ const base=(f.name||"document").replace(/\.pdf$/i,""); parts.forEach((p,i)=>out.push(toFile(p.data,base+(parts.length>1?"-p"+(i+1):"")))); continue; } }catch(e){} out.push(f); }
+        else out.push(f);
+      }
+      return _u(out,horseId,visitId);
+    };
+  }
+  // 3. À chaque enregistrement : recompression en arrière-plan des images encore volumineuses
+  function walk(o,cb,depth){ if(!o||typeof o!=="object"||depth>8) return; for(const k of Object.keys(o)){ const v=o[k]; if(typeof v==="string"){ if(v.length>BIG&&v.startsWith("data:image")&&!skip.has(v.length+":"+v.slice(-32))) cb(o,k,v); } else if(v&&typeof v==="object") walk(v,cb,depth+1); } }
+  let busy=false, timer=null;
+  async function pass(){
+    if(busy||typeof pgCompressDataUrl!=="function") return; busy=true; let changed=0;
+    try{
+      const jobs=[]; walk(state,(o,k,v)=>jobs.push([o,k,v]),0);
+      for(const [o,k,v] of jobs){
+        try{ const isPhoto=/photo|avatar/i.test(k)&&!/productPhoto/i.test(k); const out=await pgCompressDataUrl(v,isPhoto?PHOTO:DOC,Q);
+          if(out.length<v.length*0.9&&o[k]===v){ o[k]=out; changed++; } else skip.add(v.length+":"+v.slice(-32)); }catch(e){ skip.add(v.length+":"+v.slice(-32)); }
+        await new Promise(r=>setTimeout(r,0));
+      }
+    }finally{ busy=false; }
+    if(changed){ try{ _save(); }catch(e){} }
+  }
+  const _save=saveState;
+  saveState=function(){ const r=_save.apply(this,arguments); clearTimeout(timer); timer=setTimeout(()=>{ (window.requestIdleCallback||setTimeout)(pass); },1500); return r; };
+  setTimeout(pass,4000);
 })();
 </script>
 
