@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V67 — Gestion Chevaux</title>
+  <title>PONY GEST V68 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V67</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V68</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11269,7 +11269,13 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) [id^="food-c
   function list(){ const inp=document.getElementById("new-food-name"); if(!inp) return; let dl=document.getElementById("pg-foodref-list"); if(!dl){ dl=document.createElement("datalist"); dl.id="pg-foodref-list"; document.body.appendChild(dl); }
     const used=r=>(state.foods||[]).some(f=>r.re.test(f.name||"")&&(r.k!=="foin"||/foin/i.test(f.name||"")));
     const html=REF().filter(r=>!used(r)).map(r=>'<option value="'+escapeHtml(r.name)+'"></option>').join(""); if(dl.innerHTML!==html) dl.innerHTML=html;
-    if(inp.getAttribute("list")!=="pg-foodref-list") inp.setAttribute("list","pg-foodref-list"); inp.setAttribute("autocomplete","off"); }
+    if(inp.hasAttribute("list")) inp.removeAttribute("list");
+    let sel=document.getElementById("pg-foodref-sel");
+    if(!sel){ sel=document.createElement("select"); sel.id="pg-foodref-sel"; sel.setAttribute("aria-label","Choisir un aliment de base"); sel.style.cssText="flex:1 1 100%;min-width:0;width:100%";
+      sel.addEventListener("change",()=>{ if(sel.value==="__free"){ inp.value=""; inp.focus(); } else if(sel.value){ inp.value=sel.value; inp.dispatchEvent(new Event("input",{bubbles:true})); } });
+      inp.before(sel); }
+    const opts='<option value="">📚 Choisir un aliment de base…</option>'+REF().filter(r=>!used(r)).map(r=>'<option value="'+escapeHtml(r.name)+'">'+escapeHtml(r.name)+'</option>').join("")+'<option value="__free">✏️ Autre aliment (saisie libre)</option>';
+    if(sel.dataset.o!==opts){ sel.dataset.o=opts; const v=sel.value; sel.innerHTML=opts; sel.value=[...sel.options].some(o=>o.value===v)?v:""; } }
   document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#btn-create-food"); if(!b) return; const nm=((document.getElementById("new-food-name")||{}).value||"").trim(); const r=REF().find(x=>x.name.toLowerCase()===nm.toLowerCase()); if(!r) return; const before=new Set((state.foods||[]).map(f=>f.id));
     setTimeout(()=>{ const f=(state.foods||[]).find(x=>!before.has(x.id)); if(f){ applyRef(f,r,true); saveState(); try{ renderFoods(); }catch(_){} } },0); },true);
   function pass(){ initFoin(); list(); }
