@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V37 — Gestion Chevaux</title>
+  <title>PONY GEST V38 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V37</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V38</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10646,6 +10646,37 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:
   }); }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,70); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+
+<style id="pg-v38-ivdot">
+details[data-sec^="carnet-iv-"]>summary .stock-dot.pg-ivdot{margin-right:8px;font-size:.74rem}
+.iv-4l .iv-l2 .badge.pg-daysbadge{display:none!important}
+</style>
+<script>
+/* Ponygest V38 — intervenants : pastille ronde (jours avant la prochaine intervention), comme le Stock */
+(function(){
+  const td=()=>{ const d=new Date(); return new Date(d.getFullYear(),d.getMonth(),d.getDate(),12); };
+  const days=iso=>Math.round((new Date(String(iso).slice(0,10)+"T12:00:00")-td())/864e5);
+  function pass(){
+    const hid=(typeof activeInfoHorse!=="undefined"&&activeInfoHorse)||null; if(!hid) return;
+    const yel=Number((state.config||{}).visitAlertDays??15), red=Number((state.config||{}).redAlertDays??5);
+    document.querySelectorAll('#horse-profile-content details[data-sec^="carnet-iv-"]').forEach(det=>{
+      const key=det.dataset.sec.replace("carnet-iv-",""), p=pgProv(hid,key), sum=det.querySelector(":scope>summary"); if(!p||!sum) return;
+      let n=null, cls="dot-none", tip="Intervenant ponctuel (sans fréquence)";
+      const booked=p.appointmentDate&&days(p.appointmentDate)>=0;
+      if(booked){ n=days(p.appointmentDate); cls="dot-ok"; tip="Rendez-vous réservé le "+(typeof formatDateFR==="function"?formatDateFR(p.appointmentDate):p.appointmentDate); }
+      else if(p.intervalWeeks>0){ let info=null; try{ info=getPractitionerNextVisitInfo(p); }catch(e){} if(info&&isFinite(info.daysLeft)){ n=info.daysLeft; cls=n<red?"dot-danger":n<=yel?"dot-warn":"dot-ok"; tip=n<0?"Rendez-vous à prendre ("+Math.abs(n)+" j de retard)":"Prochaine intervention dans "+n+" j"; } }
+      const txt=n===null?"?":(n<0?"−"+Math.abs(n):(n>99?"99":String(n)))+(n===null?"":" J");
+      let dot=sum.querySelector(".pg-ivdot");
+      if(!dot){ dot=document.createElement("span"); dot.className="stock-dot pg-ivdot"; const t=[...sum.childNodes].find(x=>x.nodeType===3&&x.textContent.trim())||sum.firstChild; sum.insertBefore(dot,t); }
+      const c="stock-dot pg-ivdot "+cls; if(dot.className!==c) dot.className=c; if(dot.textContent!==txt) dot.textContent=txt; if(dot.title!==tip) dot.title=tip;
+      det.querySelectorAll(".iv-4l .iv-l2 .badge").forEach(b=>{ const t=b.textContent; const isDays=/\d+\s*j\b/.test(t)||/RDV à prendre|Prendre RDV|Prochaine dans/.test(t); b.classList.toggle("pg-daysbadge",isDays&&!/réservé/.test(t)); });
+    });
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,80); }).observe(document.body,{childList:true,subtree:true});
   pass();
 })();
 </script>
