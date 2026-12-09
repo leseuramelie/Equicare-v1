@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V73 — Gestion Chevaux</title>
+  <title>PONY GEST V74 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V73</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V74</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11465,5 +11465,53 @@ details.pg-stockhd>summary .pg-sdot{margin-left:auto;flex:none}
   pass();
 })();
 </script>
+<style id="pg-v74-save">
+/* Ponygest V74 — boutons Enregistrer = icône disquette + ✕ (annuler / refermer), en bas à droite */
+*:has(>.pg-svrow){flex-wrap:wrap!important}
+.pg-svrow{display:flex!important;justify-content:flex-end!important;align-items:center;gap:8px;flex:1 1 100%!important;width:100%;margin:8px 0 2px!important}
+body button.pg-svbtn,body button.pg-xbtn{width:42px!important;height:42px!important;min-width:0!important;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center;justify-content:center;flex:none!important;margin:0!important;font-size:18px!important;line-height:1!important}
+body button.pg-svbtn{background:#1f7a45!important;color:#fff!important;border:1px solid #1f7a45!important}
+body button.pg-svbtn svg{width:21px;height:21px}
+body button.pg-xbtn{background:#fff!important;color:#374151!important;border:1px solid #d1d5db!important}
+.pg-hide74{display:none!important}
+</style>
+<script>
+/* Ponygest V74 */
+(function(){
+  const SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h9V3"/><rect x="7" y="13" width="10" height="8" rx="1"/></svg>';
+  const RE=/^\s*(💾\s*)?Enregistrer/i;
+  function isSave(b){ if(b.classList.contains("pg-svbtn")) return true; if(b.id==="pg-mf-test"||b.closest(".pg-headacts,.pg-pk")) return false; return RE.test(b.textContent||""); }
+  function pass(){
+    document.querySelectorAll("button").forEach(b=>{
+      if(!isSave(b)) return;
+      const txt=(b.textContent||"").trim(); if(txt&&RE.test(txt)) b.dataset.pgLabel=txt.replace(/^💾\s*/,"");
+      if(!b.classList.contains("pg-svbtn")||!b.querySelector("svg")){ b.classList.add("pg-svbtn"); b.innerHTML=SVG; const l=b.dataset.pgLabel||"Enregistrer"; b.title=l; b.setAttribute("aria-label",l); }
+      let row=b.parentElement; if(!row.classList.contains("pg-svrow")){ const r=document.createElement("div"); r.className="pg-svrow"; b.before(r); r.appendChild(b); row=r; }
+      if(!row.querySelector(".pg-xbtn")){ const x=document.createElement("button"); x.type="button"; x.className="pg-xbtn"; x.textContent="✕"; x.title="Annuler et fermer"; x.setAttribute("aria-label","Annuler et fermer"); row.appendChild(x); }
+      const par=row.parentElement; const cancel=par&&[...par.children].find(c=>c.tagName==="BUTTON"&&/^\s*Annuler\s*$/i.test(c.textContent||""));
+      if(cancel){ cancel.classList.add("pg-hide74"); row.dataset.cancel="1"; }
+    });
+  }
+  document.addEventListener("click",e=>{ const x=e.target.closest&&e.target.closest(".pg-xbtn"); if(!x) return; e.preventDefault(); e.stopPropagation();
+    const row=x.closest(".pg-svrow"), par=row&&row.parentElement; const cancel=par&&[...par.children].find(c=>c.tagName==="BUTTON"&&/^\s*Annuler\s*$/i.test(c.textContent||""));
+    if(cancel){ cancel.click(); return; }
+    const modal=x.closest(".modal,.modal-backdrop,[class*='modal'].open"); if(modal&&modal.classList.contains("open")){ modal.classList.remove("open"); return; }
+    const det=x.closest("details"); if(det){ det.open=false; return; }
+    const card=x.closest(".item-card,.sub-section,.card"); if(card&&card.id&&/editor|form/i.test(card.id)) card.classList.add("hidden");
+  },true);
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,90); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<style id="pg-v74-sdot">
+/* Ponygest V74 — pastille jours de stock de la ligne aliment : police réduite, fond plus transparent, « de stock restant » */
+.food-nav-btn .stock-dot:not(.pg-sdot){display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap!important;font-size:.66rem!important;font-weight:700!important;height:22px!important;min-width:0!important;padding:0 8px!important}
+.food-nav-btn .stock-dot.dot-ok:not(.pg-sdot){background:rgba(21,128,61,.6)!important}
+.food-nav-btn .stock-dot.dot-warn:not(.pg-sdot){background:rgba(217,119,6,.6)!important}
+.food-nav-btn .stock-dot.dot-danger:not(.pg-sdot){background:rgba(185,28,28,.6)!important}
+.food-nav-btn .stock-dot.dot-none:not(.pg-sdot){background:rgba(156,163,175,.6)!important}
+.food-nav-btn .stock-dot:not(.dot-none):not(.pg-sdot)::after{content:"\00a0 de stock restant";font-weight:600}
+</style>
 </body>
 </html>
