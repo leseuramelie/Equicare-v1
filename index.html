@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V56 — Gestion Chevaux</title>
+  <title>PONY GEST V57 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V56</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V57</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11079,6 +11079,41 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) [id^="food-c
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,90); }).observe(document.body,{childList:true,subtree:true});
   pass();
+})();
+</script>
+<script>
+/* Ponygest V57 — crayon de l'historique des achats = même fenêtre que « Nouvel achat », pré-remplie */
+(function(){
+  let ED=null; const $=id=>document.getElementById(id);
+  const btn=$("btn-confirm-buy"); if(!btn) return; const label0=btn.textContent;
+  function reset(){ ED=null; btn.textContent=label0; }
+  editFoodPurchase=function(foodId,idx){
+    const f=(state.foods||[]).find(x=>x.id===foodId), p=f&&f.purchases&&f.purchases[idx]; if(!p) return;
+    openBuyModal(foodId);
+    ED={fid:foodId,p};
+    $("buy-modal-title").textContent="Modifier l’achat — "+f.name;
+    $("buy-date-input").value=p.date||"";
+    $("buy-bags-input").value=p.bags??1;
+    const hay=f.unit==="round"||f.id==="foin"; if(!hay) $("buy-qty-input").value=p.kgPerBag??f.bagKg??"";
+    const rc=$("buy-round-conversion"); if(rc&&hay) rc.textContent="("+(Number(p.bags||0)*180)+" kg)";
+    $("buy-price-input").value=p.totalPrice??"";
+    const sup=$("buy-supplier-input"); if(sup){ sup.value=p.supplierId&&[...sup.options].some(o=>o.value===p.supplierId)?p.supplierId:""; }
+    btn.textContent="Enregistrer les modifications";
+  };
+  window.editFoodPurchase=editFoodPurchase;
+  btn.addEventListener("click",e=>{
+    if(!ED) return; e.stopImmediatePropagation(); e.preventDefault();
+    const f=(state.foods||[]).find(x=>x.id===ED.fid), p=ED.p; if(!f||!p){ reset(); return; }
+    const hay=f.unit==="round"||f.id==="foin";
+    const date=$("buy-date-input").value, bags=Math.max(1,parseInt($("buy-bags-input").value,10)||1), qty=hay?180:parseFloat($("buy-qty-input").value);
+    if(!date||!qty||qty<=0) return;
+    p.date=date; p.bags=bags; p.kgPerBag=qty; p.totalPrice=Math.max(0,Number($("buy-price-input").value)||0);
+    const sup=$("buy-supplier-input"); if(sup){ const v=sup.value&&sup.value!=="__new"?sup.value:""; if(v) p.supplierId=v; else delete p.supplierId; }
+    f.purchases.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+    saveState(); reset(); closeBuyModal(); renderFoods(); try{ renderBudget(); }catch(_){}
+  },true);
+  const cl=$("btn-close-buy-modal"); if(cl) cl.addEventListener("click",reset,true);
+  const _ob=openBuyModal; openBuyModal=function(){ reset(); return _ob.apply(this,arguments); }; window.openBuyModal=openBuyModal;
 })();
 </script>
 </body>
