@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V151 — Gestion Chevaux</title>
+  <title>PONY GEST V152 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V151</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V152</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -6979,7 +6979,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         box.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>{ const eb=box.querySelector('[data-editbox="'+b.dataset.edit+'"]'); if(eb) eb.classList.toggle("hidden"); }));
         box.querySelectorAll("[data-cancel]").forEach(b=>b.addEventListener("click",()=>box.querySelector('[data-editbox="'+b.dataset.cancel+'"]').classList.add("hidden")));
         box.querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>pgSaveContactEdit(b.dataset.save,box.querySelector('[data-editbox="'+b.dataset.save+'"]'))));
-        const rep=box.querySelector("[data-rep-ok]"); if(rep) rep.addEventListener("click",()=>{ const i=box.querySelector("[data-rep]").value; if(i==="") return; const src=cand[Number(i)]; window.v7ConfirmContact({name:[src.firstName,src.name].filter(Boolean).join(" "),type:src.type,phone:src.phone,email:src.email,source:"intervenants déjà enregistrés"}).then(ok=>{ if(!ok) return; contactsList().push({...structuredClone(src),id:"contact-"+Date.now()}); saveState(); pgRefreshIv(); }); });
+        const rep=box.querySelector("[data-rep-ok]"); if(rep) rep.addEventListener("click",()=>{ const i=box.querySelector("[data-rep]").value; if(i==="") return; const src=cand[Number(i)]; window.v7ConfirmContact({name:[src.firstName,src.name].filter(Boolean).join(" "),type:src.type,phone:src.phone,email:src.email,source:"répertoire de vos intervenants"}).then(ok=>{ if(!ok) return; contactsList().push({...structuredClone(src),id:"contact-"+Date.now()}); saveState(); pgRefreshIv(); }); });
         const form=box.querySelector(".iv-addc .iv-form");
         form.querySelector("[data-ok]").addEventListener("click",()=>{ const v=f=>(form.querySelector('[data-f="'+f+'"]').value||"").trim(); if(!v("name")&&!v("phone")&&!v("email")){ alert("Renseigne au moins un nom, un téléphone ou un e-mail."); return; }
           contactsList().push({id:"contact-"+Date.now(),type:p.label,name:v("name"),firstName:v("firstName"),phone:v("phone"),email:v("email"),comments:v("comments"),template:"",photoData:""}); saveState(); pgRefreshIv(); });
@@ -7036,7 +7036,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         box.innerHTML='<div style="font-weight:700;margin-bottom:6px">Nouvel intervenant</div>'+(cand.length?'<label class="info-field">Appeler un intervenant déjà connu<select data-rep><option value="">Choisir…</option>'+cand.map((c,i)=>'<option value="'+i+'">'+escapeHtml([c.firstName,c.name].filter(Boolean).join(" ")+" — "+(c.type||""))+'</option>').join("")+'</select></label><button type="button" class="btn btn-secondary btn-sm" data-rep-ok>Ajouter ce contact</button><div class="muted" style="margin:6px 0">ou saisir un nouvel intervenant :</div>':"")
           +'<label class="info-field">Fonction / spécialité<input data-f="type" placeholder="Vétérinaire, kiné, moniteur…"></label><div class="form-row"><label class="info-field">Nom<input data-f="name"></label><label class="info-field">Prénom<input data-f="firstName"></label></div><div class="form-row"><label class="info-field">Téléphone<input data-f="phone" type="tel"></label><label class="info-field">E-mail<input data-f="email" type="email"></label></div><div class="form-row"><button type="button" class="btn btn-primary btn-sm" data-ok>Enregistrer l’intervenant</button><button type="button" class="btn btn-outline btn-sm" data-cancel>Annuler</button></div>';
         const done=type=>{ pgSyncProviders(hid); saveState(); renderHorseProfile(); const pr=pgProvFor(hid,type); if(pr) pgGoSection(hid,"carnet","carnet-iv-"+pr[0]); };
-        const r=box.querySelector("[data-rep-ok]"); if(r) r.addEventListener("click",()=>{ const i=box.querySelector("[data-rep]").value; if(i==="") return; const src=cand[Number(i)]; window.v7ConfirmContact({name:[src.firstName,src.name].filter(Boolean).join(" "),type:src.type,phone:src.phone,email:src.email,source:"intervenants déjà enregistrés"}).then(ok=>{ if(!ok) return; contactsList().push({...structuredClone(src),id:"contact-"+Date.now()}); done(src.type); }); });
+        const r=box.querySelector("[data-rep-ok]"); if(r) r.addEventListener("click",()=>{ const i=box.querySelector("[data-rep]").value; if(i==="") return; const src=cand[Number(i)]; window.v7ConfirmContact({name:[src.firstName,src.name].filter(Boolean).join(" "),type:src.type,phone:src.phone,email:src.email,source:"répertoire de vos intervenants"}).then(ok=>{ if(!ok) return; contactsList().push({...structuredClone(src),id:"contact-"+Date.now()}); done(src.type); }); });
         box.querySelector("[data-cancel]").addEventListener("click",()=>box.classList.add("hidden"));
         box.querySelector("[data-ok]").addEventListener("click",()=>{ const v=f=>(box.querySelector('[data-f="'+f+'"]').value||"").trim(); if(!v("type")){ alert("Renseigne la fonction de l’intervenant."); return; } if(!v("name")&&!v("phone")&&!v("email")){ alert("Renseigne au moins un nom, un téléphone ou un e-mail."); return; }
           contactsList().push({id:"contact-"+Date.now(),type:v("type"),name:v("name"),firstName:v("firstName"),phone:v("phone"),email:v("email"),comments:"",template:"",photoData:""}); done(v("type")); });
@@ -13278,7 +13278,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8) det
 </style>
 <script>/* Ponygest V145 */
 (function(){
-  document.addEventListener("click",e=>{ const d=document.querySelector("details.iv-addc[open]"); if(!d) return; if(d.contains(e.target)) return; if(e.target.closest&&e.target.closest(".pg-dlg,.pg-kdlg,.pg-badtip2,[class*=picker]")) return;
+  document.addEventListener("click",e=>{ const d=document.querySelector("details.iv-addc[open]"); if(!d) return; if(d.contains(e.target)) return; if(document.querySelector(".pg-pk-ov")||e.target===document.body||e.target===document.documentElement) return; if(e.target.closest&&e.target.closest(".pg-dlg,.pg-kdlg,.pg-badtip2,.pg-pk-ov,.pg-wzoom,.modal-backdrop,[class*=picker]")) return;
     e.preventDefault(); e.stopPropagation(); d.open=false; },true);
   document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ const d=document.querySelector("details.iv-addc[open]"); if(d) d.open=false; } });
 })();
@@ -13639,5 +13639,11 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
     z.addEventListener("click",()=>z.remove()); document.body.appendChild(z); },true);
 })();
 </script>
+<style id="pg-v152-pk">
+/* Ponygest V152 : fenêtres de choix (listes) et confirmations au-dessus des fenêtres flottantes (ex. Ajouter des coordonnées) */
+body .pg-pk-ov{z-index:10200!important}
+body .pg-kdlg{z-index:10200!important}
+body:has(details.iv-addc[open]) .modal-backdrop.open{z-index:10200!important}
+</style>
 </body>
 </html>
