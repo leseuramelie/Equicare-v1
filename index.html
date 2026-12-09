@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V140 — Gestion Chevaux</title>
+  <title>PONY GEST V141 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V140</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V141</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -1814,7 +1814,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
           <div class="sub-section">
             <h3 class="sub-section-title">Réglages des seuils d'alerte</h3>
             <p class="muted">Personnalise ici les seuils utilisés pour les alertes météo, les stocks, la pharmacie, les soins et les rendez-vous. Ces réglages ne sont plus affichés dans l'onglet Alertes &amp; Météo.</p>
-            <div class="cfg-group"><h4>Informations</h4><div class="muted">Aucun seuil pour le moment.</div></div><div class="cfg-group"><h4>Aliments</h4><div class="form-row"><label class="muted">Stock rouge si < <input type="number" id="cfg-stock-days" min="1" max="60" step="1" style="width:74px;" /> j</label><label class="muted">Stock vert si > <input type="number" id="cfg-stock-green" min="2" max="120" step="1" style="width:74px;" /> j</label></div></div><div class="cfg-group"><h4>Santé</h4><div class="form-row"><label class="muted">Vermifuge ≤ <input type="number" id="cfg-deworm-days" min="1" max="60" step="1" style="width:74px;" /> j</label><label class="muted">Vaccin ≤ <input type="number" id="cfg-vaccine-days" min="1" max="120" step="1" style="width:74px;" /> j</label><label class="muted">RDV intervenant ≤ <input type="number" id="cfg-visit-days" min="1" max="90" step="1" style="width:74px;" /> j</label></div></div><div class="cfg-group"><h4>Pharmacie</h4><div class="form-row"><label class="muted">Péremption pharma ≤ <input type="number" id="cfg-pharma-days" min="1" max="120" step="1" style="width:74px;" /> j</label></div></div><div class="cfg-group"><h4>Météo / Alertes</h4><div class="form-row"><label class="muted">Seuil journée 10h–21h : <input type="number" id="cfg-day-th" step="0.5" style="width:74px;" /> °C</label><label class="muted">Seuil nuit/matin 21h–10h : <input type="number" id="cfg-cold-th" step="0.5" style="width:74px;" /> °C</label><label class="muted">Seuil UV masque : <input type="number" id="cfg-uv-th" min="1" max="12" step="1" style="width:74px;" /> </label></div></div><div class="cfg-group"><h4>Budget</h4><div class="muted">Aucun seuil pour le moment.</div></div><div class="form-row"><button class="btn btn-primary btn-sm" id="btn-save-cfg">Enregistrer</button></div>
+            <div class="cfg-group"><h4>Informations</h4><div class="muted">Aucun seuil pour le moment.</div></div><div class="cfg-group"><h4>Aliments</h4><div class="form-row"><label class="muted">Stock rouge si < <input type="number" id="cfg-stock-days" min="1" max="60" step="1" style="width:74px;" /> j</label><label class="muted">Stock vert si > <input type="number" id="cfg-stock-green" min="2" max="120" step="1" style="width:74px;" /> j</label></div></div><div class="cfg-group"><h4>Santé</h4><div class="form-row"><label class="muted">Vermifuge ≤ <input type="number" id="cfg-deworm-days" min="1" max="60" step="1" style="width:74px;" /> j</label><label class="muted">Vaccin ≤ <input type="number" id="cfg-vaccine-days" min="1" max="120" step="1" style="width:74px;" /> j</label><label class="muted">RDV intervenant ≤ <input type="number" id="cfg-visit-days" min="1" max="90" step="1" style="width:74px;" /> j</label><label class="muted">Pesée trop ancienne si > <input type="number" id="cfg-weigh-days" min="1" max="365" step="1" style="width:74px;" /> j entre deux pesées</label></div></div><div class="cfg-group"><h4>Pharmacie</h4><div class="form-row"><label class="muted">Péremption pharma ≤ <input type="number" id="cfg-pharma-days" min="1" max="120" step="1" style="width:74px;" /> j</label></div></div><div class="cfg-group"><h4>Météo / Alertes</h4><div class="form-row"><label class="muted">Seuil journée 10h–21h : <input type="number" id="cfg-day-th" step="0.5" style="width:74px;" /> °C</label><label class="muted">Seuil nuit/matin 21h–10h : <input type="number" id="cfg-cold-th" step="0.5" style="width:74px;" /> °C</label><label class="muted">Seuil UV masque : <input type="number" id="cfg-uv-th" min="1" max="12" step="1" style="width:74px;" /> </label></div></div><div class="cfg-group"><h4>Budget</h4><div class="muted">Aucun seuil pour le moment.</div></div><div class="form-row"><button class="btn btn-primary btn-sm" id="btn-save-cfg">Enregistrer</button></div>
           </div>
         </div>
       </div>
@@ -4631,6 +4631,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       document.getElementById("cfg-vaccine-days").value = state.config.vaccineAlertDays ?? 30;
       document.getElementById("cfg-pharma-days").value = state.config.pharmaAlertDays ?? 30;
       document.getElementById("cfg-visit-days").value = state.config.visitAlertDays ?? 15;
+      document.getElementById("cfg-weigh-days").value = state.config.weighMaxDays ?? 60;
     }
 
     document.getElementById("btn-save-cfg").addEventListener("click", () => {
@@ -4643,6 +4644,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       state.config.vaccineAlertDays = parseInt(document.getElementById("cfg-vaccine-days").value, 10);
       state.config.pharmaAlertDays = parseInt(document.getElementById("cfg-pharma-days").value, 10);
       state.config.visitAlertDays = parseInt(document.getElementById("cfg-visit-days").value, 10);
+      state.config.weighMaxDays = parseInt(document.getElementById("cfg-weigh-days").value, 10) || 60;
       saveState();
       renderAlertsAndWeather();
       renderFoods();
@@ -5888,7 +5890,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         pgVisitsTodo().filter(v=>v.todo).forEach(v=>out.push({text:"Rendez-vous à prendre : "+v.label,sec:"carnet",sub:"carnet-providers"}));
         const rs=[...((state.weightRecords&&state.weightRecords[h.id])||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
         if(!rs.length) out.push({text:"Aucune pesée enregistrée",sec:"carnet",sub:"carnet-weight"});
-        else if(rs[0].date&&diffDays(rs[0].date,t)>60) out.push({text:"Dernière pesée il y a plus de 60 jours",sec:"carnet",sub:"carnet-weight"});
+        else if(rs[0].date&&diffDays(rs[0].date,t)>Number((state.config||{}).weighMaxDays||60)) out.push({text:"Dernière pesée il y a "+diffDays(rs[0].date,t)+" jours (max "+Number((state.config||{}).weighMaxDays||60)+" j)",sec:"carnet",sub:"carnet-weight"});
         if(!d.heightAtWithers) out.push({text:"Hauteur au garrot non renseignée",sec:"general",focus:"profile-height"});
         const lines=(Array.isArray(d.ration)?d.ration:[]).filter(l=>Number(l.qty)>0);
         if(!lines.length) out.push({text:"Ration non renseignée",sec:"ration"});
@@ -6276,7 +6278,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         if(!d.format||!d.activityLevel) M("Profil UFC incomplet (format, activité)","alim","alim-ufc","profile-format");
         const rs=[...((state.weightRecords&&state.weightRecords[h.id])||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
         if(!rs.length) M("Aucune pesée enregistrée","alim","alim-weight","weight-add-section");
-        else if(rs[0].date&&diffDays(rs[0].date,t)>60) A("Dernière pesée il y a plus de 60 jours","alim","alim-weight","weight-add-section");
+        else if(rs[0].date&&diffDays(rs[0].date,t)>Number((state.config||{}).weighMaxDays||60)) A("Dernière pesée il y a "+diffDays(rs[0].date,t)+" jours (max "+Number((state.config||{}).weighMaxDays||60)+" j)","alim","alim-weight","weight-add-section");
         // Carnet de santé
         [["vaccines","Vaccin",Number(cfg.vaccineAlertDays??30),"carnet-vaccines"],["dewormings","Vermifuge",Number(cfg.dewormAlertDays??7),"carnet-deworm"]].forEach(([key,label,th,sub])=>{
           const list=(state[key]&&state[key][h.id])||[]; if(!list.length) M("Aucun "+label.toLowerCase()+" enregistré","carnet",sub);
@@ -6874,7 +6876,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         else if(lines.length){ const r=calculateHorseRation(h.id); if(r.complete){ const ec=(r.total-tg.value)/tg.value*100; if(Math.abs(ec)>10) A("Ration hors tolérance UFC ("+(ec>0?"+":"")+Math.round(ec)+" %)","alim","alim-ration"); } }
         if(lines.length){ const b=pgBilanAlerts(h); b.bad.forEach(r=>A("IFCE : "+r.label+" hors recommandation","alim","alim-ration")); }
         const rs=[...((state.weightRecords&&state.weightRecords[h.id])||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-        if(!rs.length) M("Aucune pesée enregistrée","alim","alim-weight","weight-add-section"); else if(rs[0].date&&diffDays(rs[0].date,t)>60) A("Dernière pesée il y a plus de 60 jours","alim","alim-weight","weight-add-section");
+        if(!rs.length) M("Aucune pesée enregistrée","alim","alim-weight","weight-add-section"); else if(rs[0].date&&diffDays(rs[0].date,t)>Number((state.config||{}).weighMaxDays||60)) A("Dernière pesée il y a "+diffDays(rs[0].date,t)+" jours (max "+Number((state.config||{}).weighMaxDays||60)+" j)","alim","alim-weight","weight-add-section");
         [["vaccines","Vaccin",Number(cfg.vaccineAlertDays??30),"carnet-vaccines"],["dewormings","Vermifuge",Number(cfg.dewormAlertDays??7),"carnet-deworm"]].forEach(([key,label,th,sub])=>{
           const list=(state[key]&&state[key][h.id])||[]; if(!list.length) M("Aucun "+label.toLowerCase()+" enregistré","carnet",sub);
           list.forEach(e=>{ if(!e.lastDate||!e.intervalDays) return; const due=addDays(e.lastDate,e.intervalDays), days=diffDays(t,due); if(days<=th) A(label+" "+(days<0?"en retard de "+Math.abs(days)+" j":"à renouveler dans "+days+" j")+" : "+(e.label||""),"carnet",sub); }); });
@@ -9853,8 +9855,11 @@ details.wx3-nut:not([open]){display:none!important}
       +lvRow("r","Urgent : échéance dans moins de "+red+" jours, ou dépassée"+(red.indexOf("data-slot")>-1?' <span class="muted" style="font-size:.72rem">(commun à toute la santé)</span>':""))
       +lvRow("y","À prévoir : échéance dans "+slot(id)+" jours ou moins")
       +lvRow("g","À jour : échéance dans plus de "+mir(id)+" jours"); };
-    mount(byTitle("Santé"), care("🪱 Vermifuges","cfg-deworm-days","l’échéance du prochain vermifuge")+care("💉 Vaccins","cfg-vaccine-days","l’échéance du rappel de vaccin")+care("🩺 Rendez-vous intervenants","cfg-visit-days","la date du prochain rendez-vous"),
-      ["cfg-red-days","cfg-deworm-days","cfg-vaccine-days","cfg-visit-days"]);
+    mount(byTitle("Santé"), care("🪱 Vermifuges","cfg-deworm-days","l’échéance du prochain vermifuge")+care("💉 Vaccins","cfg-vaccine-days","l’échéance du rappel de vaccin")+care("🩺 Rendez-vous intervenants","cfg-visit-days","la date du prochain rendez-vous")
+      +'<div class="pg-lvh">⚖️ Pesées</div><div class="pg-lvcrit">Critère : nombre de jours écoulés depuis la dernière pesée.</div>'
+      +lvRow("y","Pesée trop ancienne : plus de "+slot("cfg-weigh-days")+" jours depuis la dernière pesée")
+      +lvRow("g","À jour : dernière pesée il y a "+mir("cfg-weigh-days")+" jours ou moins"),
+      ["cfg-red-days","cfg-deworm-days","cfg-vaccine-days","cfg-visit-days","cfg-weigh-days"]);
     mount(byTitle("Pharmacie"),
       '<div class="pg-lvcrit">Critère : nombre de jours avant la date de péremption du produit.</div>'
       +lvRow("r","Périmé : date de péremption dépassée")
@@ -13149,5 +13154,14 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) [id^="food-c
 main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) [id^="food-card-"] .docs-zone>.docs-thumbs>.doc-thumb{width:100%!important;max-width:none!important}
 main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) [id^="food-card-"] .docs-actions>.wx3-nutbtn{font-size:.78rem!important;padding:6px 30px 6px 8px!important;min-height:0!important;white-space:normal!important;line-height:1.2!important}
 </style>
+<script>/* Ponygest V141 : Exquis Confort Digest vérifié sur la fiche technique (sac) — densité 1 L = 650 g ajoutée */
+(function(){
+  function run(){ if(typeof state==="undefined"||!state||!Array.isArray(state.foods)) return; state.config=state.config||{}; if(state.config.pgV141exq) return;
+    state.foods.concat(state.archivedFoods||[]).forEach(f=>{ if(!(f&&(f.id==="exquis"||/exquis\s*confort\s*digest/i.test(f.name||"")))) return; const n=f.nutrition=f.nutrition||{};
+      if(!(Number(n.densityKgL)>0)) n.densityKgL=0.65; });
+    state.config.pgV141exq=true; try{ saveState(); }catch(_){} }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(run); setTimeout(run,900);
+})();
+</script>
 </body>
 </html>
