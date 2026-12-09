@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V86 — Gestion Chevaux</title>
+  <title>PONY GEST V88 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V86</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V88</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11437,6 +11437,7 @@ select,option,input,textarea,button{font-family:inherit}
     x.addEventListener("click",close); ov.addEventListener("click",e=>{ if(e.target===ov) close(); });
     const on=L.querySelector(".on"); if(on) on.scrollIntoView({block:"center"});
   }
+  window.pgOpenPicker=open;
   const ok=t=>t&&t.tagName==="SELECT"&&!t.multiple&&!(t.size>1)&&!t.closest("[data-native-select]");
   function grab(e){ const t=e.target; if(!ok(t)) return; e.preventDefault(); e.stopPropagation(); t.focus({preventScroll:true}); open(t); }
   document.addEventListener("mousedown",grab,true);
@@ -11706,6 +11707,69 @@ main:not(#t1):not(#t2):not(#t3):not(#t4):not(#t5):not(#t6):not(#t7):not(#t8):not
   function pass(){ try{ depart(); }catch(e){ console.error("v86 dep",e); } try{ list(); }catch(e){ console.error("v86 list",e); } }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,170); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<style id="pg-v87-ownlink">
+/* Ponygest V87 — Propriétaire : liste déroulante remplacée par le lien « Propriétaire existant » (petit, souligné en tirets) */
+details[data-sec="gen-owner"] .v8-combo>select,details[data-sec="gen-owner"] .v8-combo>.v8-chev{display:none!important}
+details[data-sec="gen-owner"] .v8-combo>input{padding-right:10px!important}
+.pg-ownline{display:flex;justify-content:flex-end;align-items:center;margin:2px 0 4px}
+.pg-ownlink{font-size:.72rem;font-weight:600;color:#1f7a45;text-decoration:underline dashed;text-underline-offset:3px;cursor:pointer;background:none;border:0;padding:0;margin:0}
+.pg-ownnone{font-size:.72rem;color:#7a6a4a;margin-left:8px}
+</style>
+<script>
+/* Ponygest V87 */
+(function(){
+  function pass(){ const d=document.querySelector('details[data-sec="gen-owner"]'); if(!d) return;
+    const sel=d.querySelector(".v8-combo>select"); if(!sel) return; const lab=sel.closest("label"); const row=lab&&lab.closest(".form-row"); if(!row||(row.previousElementSibling&&row.previousElementSibling.classList.contains("pg-ownline"))) return;
+    const a=document.createElement("button"); a.type="button"; a.className="pg-ownlink"; a.textContent="Propriétaire existant";
+    a.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation();
+      [...sel.options].forEach(o=>{ if(o.value==="__new") o.hidden=true; });
+      const n=[...sel.options].filter(o=>!o.hidden&&o.value).length;
+      if(!n){ if(!line.querySelector(".pg-ownnone")){ const m=document.createElement("span"); m.className="pg-ownnone"; m.textContent="Aucun propriétaire enregistré"; a.after(m); setTimeout(()=>m.remove(),2500); } return; }
+      sel.setAttribute("aria-label","Propriétaires existants"); if(window.pgOpenPicker) pgOpenPicker(sel); });
+    const line=document.createElement("div"); line.className="pg-ownline"; line.appendChild(a); row.before(line);
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,150); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<style id="pg-v88-misc">
+/* Ponygest V88 — tailles d'icônes homogènes dans tous les titres ; alerte IFCE sur une ligne ; données brutes : « i » 3D dans la colonne valeur */
+main summary .info-i{width:22px!important;height:22px!important;min-width:22px!important;font-size:10.8px!important;flex:none}
+main summary .pg-badges .bdg.pg-notif{font-size:15.75px!important}
+main summary .pg-badges .bdg.pg-notif svg{width:14px!important;height:21px!important}
+main summary .pg-badges .bdg.pg-notif .pg-bell{font-size:15.75px!important}
+.v8-ifce,.v8-ifce *,#horse-ration-summary .badge,details[data-sec="alim-ration"] .badge{white-space:nowrap!important}
+.v8-ifce .badge,.v8-ifce span,#horse-ration-summary .badge{font-size:clamp(9.5px,2.75vw,12px)!important;letter-spacing:-.01em;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:inline-block}
+.v8-bilan small.pg-rawnote{display:none!important}
+.v8-bilan td.c2 .pg-mi3b{display:inline-block;vertical-align:middle;margin-left:5px;cursor:pointer;line-height:0;position:relative;background:none;border:0;padding:0}
+</style>
+<script>
+/* Ponygest V88 */
+(function(){
+  const ICON='<svg viewBox="4 0 16 24" width="11" height="17" aria-hidden="true"><g transform="translate(1.1,1.1)" fill="#111827"><use href="#pgiS"/></g><g transform="translate(.55,.55)" fill="#111827" opacity=".7"><use href="#pgiS"/></g><g fill="url(#pgiC)" stroke="rgba(0,0,0,.25)" stroke-width=".3"><use href="#pgiS"/></g><g fill="url(#pgiH)" opacity=".75" transform="translate(.2,.1) scale(.96)"><use href="#pgiS"/></g></svg>';
+  function raw(){ document.querySelectorAll('.v8-bilan tr[data-k]').forEach(tr=>{
+    const sm=[...tr.querySelectorAll("td.c1 small")].find(x=>/ℹ️/.test(x.textContent)); const c2=tr.querySelector("td.c2"); if(!sm||!c2) return;
+    sm.classList.add("pg-rawnote"); if(c2.querySelector(".pg-mi3b")) return;
+    const ic=document.createElement("button"); ic.type="button"; ic.className="pg-mi3b"; ic.setAttribute("aria-label","Valeur manquante"); ic.innerHTML=ICON;
+    let t=sm.textContent.replace(/ℹ️/g,"").trim(); t=/valeur manquante/i.test(t)?"Valeur manquante":"Valeur manquante — "+t.replace(/^non renseignée\s*:\s*/i,"");
+    ic.dataset.tip=t; c2.appendChild(ic); }); }
+  document.addEventListener("click",e=>{ const ic=e.target.closest&&e.target.closest(".pg-mi3b"); if(!ic) return; e.preventDefault(); e.stopPropagation();
+    document.querySelectorAll(".pg-tip").forEach(t=>t.remove()); const t=document.createElement("span"); t.className="pg-tip"; t.style.left="auto"; t.style.right="-4px"; t.textContent=ic.dataset.tip||"Valeur manquante"; ic.appendChild(t); setTimeout(()=>t.remove(),2600); },true);
+  /* Décalage des sous-sections : bandeau gauche collé à celui de la section parente */
+  const SEL='main details details, main [id^="food-card-"] > details, main [id^="food-card-"] > .pg-instock';
+  function barAnc(el){ let a=el.parentElement; while(a&&a.tagName!=="MAIN"){ if(parseFloat(getComputedStyle(a).borderLeftWidth)>2) return a; a=a.parentElement; } return null; }
+  function indent(){ document.querySelectorAll(SEL).forEach(el=>{ if(!el.offsetParent) return; const a=barAnc(el); if(!a) return;
+    const ar=a.getBoundingClientRect(), target=ar.left+parseFloat(getComputedStyle(a).borderLeftWidth); const er=el.getBoundingClientRect(); const diff=er.left-target;
+    if(Math.abs(diff)<0.5) return; const cur=parseFloat(getComputedStyle(el).marginLeft)||0; el.style.setProperty("margin-left",(cur-diff).toFixed(1)+"px","important"); }); }
+  function pass(){ try{ raw(); }catch(e){} try{ indent(); }catch(e){} }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  document.addEventListener("toggle",()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,40); },true);
+  window.addEventListener("resize",()=>{ document.querySelectorAll(SEL).forEach(el=>el.style.removeProperty("margin-left")); clearTimeout(pass.t); pass.t=setTimeout(pass,60); });
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,140); }).observe(document.body,{childList:true,subtree:true});
   pass();
 })();
 </script>
