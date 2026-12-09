@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V43 — Gestion Chevaux</title>
+  <title>PONY GEST V44 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V43</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V44</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10854,5 +10854,24 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) details.pg-nested[open]>summary{backgro
 main:not(#z1):not(#z2):not(#z3):not(#z4) details.pg-nested[open]>.pg-sec-body{background:#f6ecd6!important}
 main:not(#z1):not(#z2):not(#z3):not(#z4) details.pg-nested[open]>.pg-sec-body .item-card{background:#fff!important;border-color:#e6dcc8!important}
 </style>
+<style id="pg-v44-lvl">
+/* Ponygest V44 — barre gauche des sous-sections = niveau d'alerte maximal de la section */
+main:not(#z1):not(#z2):not(#z3):not(#z4) :is(#tab-horses,.tab-panel) details details[data-pglvl="warn"]{border-left-color:#d97706!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4) :is(#tab-horses,.tab-panel) details details[data-pglvl="danger"]{border-left-color:var(--danger,#dc2626)!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4) .tab-panel .item-card:has(.stock-dot.dot-warn){border-left-color:#d97706!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4) .tab-panel .item-card:has(.stock-dot.dot-danger){border-left-color:var(--danger,#dc2626)!important}
+</style>
+<script>
+(function(){
+  const RED='.bdg.wx-lv-red, .stock-dot.dot-danger, .badge.wx-lv-red, .badge.badge-danger';
+  const ORA='.bdg.wx-lv-yellow, .bdg.bdg-alert, .stock-dot.dot-warn, .badge.wx-lv-yellow, .badge.badge-warn';
+  const vis=e=>!e.closest('.hidden')&&getComputedStyle(e).display!=="none"||e.matches('.bdg,.stock-dot');
+  function lvl(det){ const r=[...det.querySelectorAll(RED)].some(vis); if(r) return "danger"; const o=[...det.querySelectorAll(ORA)].some(vis); return o?"warn":""; }
+  function pass(){ document.querySelectorAll('main details details').forEach(d=>{ const l=lvl(d); if((d.dataset.pglvl||"")!==l){ if(l) d.dataset.pglvl=l; else delete d.dataset.pglvl; } }); }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,90); }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+  pass();
+})();
+</script>
 </body>
 </html>
