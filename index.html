@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V119 — Gestion Chevaux</title>
+  <title>PONY GEST V120 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V119</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V120</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -12439,6 +12439,85 @@ details[data-sec^="carnet-iv-"]>summary>.pg-badges{margin-left:10px!important;or
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   let t=null; new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(pass,180); }).observe(document.body,{childList:true,subtree:true});
   setTimeout(pass,600);
+})();
+</script>
+<style>/* Ponygest V120 */
+.wx3-combo.pg-v120 .lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;margin-top:6px}
+.wx3-combo.pg-v120 .lg i{display:inline-block;vertical-align:middle;margin-right:5px}
+.wx3-combo.pg-v120 .lg .b{width:11px;height:11px;border-radius:2px;background:#d9c7a0}
+.wx3-combo.pg-v120 .lg .t{width:16px;border-top:2.5px dashed #1f7a45}
+.wx3-combo.pg-v120 .lg .r{width:16px;border-top:2.5px solid #b45309}
+.wx3-combo.pg-v120 .lg .muted{flex-basis:100%;font-size:.75rem}</style>
+<script>/* Ponygest V120 : graphique de consommation = achats (barres), conso de référence et réelle (courbes), bilans mensuels figés */
+(function(){
+  const MSH=["jan","fév","mar","avr","mai","juin","juil","août","sep","oct","nov","déc"];
+  const ym=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+  const dim=k=>{ const [y,m]=k.split("-").map(Number); return new Date(y,m,0).getDate(); };
+  const oilOf=f=>{ try{ return isOilFood(f); }catch(e){ return f.unit==="L"; } };
+  function dailyRef(f){ try{ return Number(getFoodDailyRationTotal(f.id))||0; }catch(e){ return 0; } }
+  function bought(f){ const by={}; const def=Number(f.bagKg)||(oilOf(f)?5:20);
+    (f.purchases||[]).forEach(p=>{ if(!p||!p.date) return; const k=String(p.date).slice(0,7); by[k]=(by[k]||0)+(Number(p.bags)||1)*(Number(p.kgPerBag)||def); }); return by; }
+  function realBy(f){ const by={}; (f.openedBags||[]).forEach(o=>{ if(!o||!o.date) return; const k=String(o.date).slice(0,7); by[k]=(by[k]||0)+(Number(o.kgPerBag)||Number(f.bagKg)||0); }); return by; }
+  function firstKey(f){ const ds=[...(f.purchases||[]),...(f.openedBags||[])].map(x=>x&&x.date).filter(Boolean).sort(); return ds.length?String(ds[0]).slice(0,7):null; }
+  /* Fin de mois : enregistre conso de référence (ration du moment, figée) et réelle de chaque mois écoulé */
+  function snapshot(){
+    if(typeof state==="undefined"||!Array.isArray(state.foods)) return; state.foodMonthly=state.foodMonthly||{}; let ch=false;
+    const cur=ym(new Date());
+    state.foods.forEach(f=>{ const fk=firstKey(f); if(!fk) return; const M=state.foodMonthly[f.id]=state.foodMonthly[f.id]||{}; const R=realBy(f), d=dailyRef(f);
+      let [y,m]=fk.split("-").map(Number);
+      for(let k=fk;k<cur;){ const real=Math.round((R[k]||0)*100)/100;
+        if(!M[k]){ M[k]={ref:Math.round(d*dim(k)*100)/100,real,at:new Date().toISOString().slice(0,10)}; ch=true; }
+        else if(M[k].real!==real){ M[k].real=real; ch=true; }   // saisie tardive d'un sac ouvert : réel recalculé
+        m++; if(m>12){ m=1; y++; } k=y+"-"+String(m).padStart(2,"0"); }
+    });
+    if(ch){ try{ saveState(); }catch(e){} }
+  }
+  function series(f,monthly){
+    const M=(state.foodMonthly&&state.foodMonthly[f.id])||{}, B=bought(f), R=realBy(f), d=dailyRef(f), now=new Date(), cur=ym(now);
+    const mon=k=>{ if(k===cur) return {buy:B[k]||0,ref:d*now.getDate(),real:R[k]||0,part:true};
+      const s=M[k]; return {buy:B[k]||0,ref:s?s.ref:null,real:s?s.real:(R[k]||null)}; };
+    const out=[];
+    if(monthly){ for(let i=11;i>=0;i--){ const dt=new Date(now.getFullYear(),now.getMonth()-i,1), k=ym(dt); const v=mon(k); v.lbl=(i%2)?"":MSH[dt.getMonth()]+(dt.getMonth()===0||i===11?" "+String(dt.getFullYear()).slice(2):""); v.key=MSH[dt.getMonth()]+" "+dt.getFullYear(); out.push(v); } }
+    else { const fk=firstKey(f), cy=now.getFullYear(), y0=Math.max(fk?Number(fk.slice(0,4)):cy,cy-5);
+      for(let y=y0;y<=cy;y++){ const v={buy:0,ref:null,real:null,lbl:y+(y===cy?"*":""),key:String(y)};
+        for(let m=1;m<=12;m++){ const k=y+"-"+String(m).padStart(2,"0"); if(k>cur) break; const x=mon(k); v.buy+=x.buy; if(x.ref!=null) v.ref=(v.ref||0)+x.ref; if(x.real!=null) v.real=(v.real||0)+x.real; }
+        out.push(v); } }
+    return out;
+  }
+  function chart(f,monthly){
+    const S=series(f,monthly), u=oilOf(f)?"L":"kg";
+    const W=320,H=200,pl=46,pr=8,pt=10,pb=24, vals=S.flatMap(x=>[x.buy,x.ref,x.real]).filter(v=>v!=null);
+    const top=Math.max(...vals,1)*1.1, n=S.length, bw=(W-pl-pr)/n, ch=H-pt-pb, X=i=>pl+i*bw+bw/2, Y=v=>pt+ch-(v/top)*ch;
+    const f0=v=>Math.round(v).toLocaleString("fr-FR"); let g="";
+    [0,.5,1].forEach(t=>{ const v=top/1.1*t; g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#e2ddd3"/><text x="'+(pl-4)+'" y="'+(Y(v)+3)+'" font-size="9" text-anchor="end" fill="#6b7280">'+f0(v)+' '+u+'</text>'; });
+    S.forEach((x,i)=>{ const rw=Math.min(bw*.7,46); if(x.buy>0) g+='<rect x="'+(X(i)-rw/2)+'" y="'+Y(x.buy)+'" width="'+rw+'" height="'+(pt+ch-Y(x.buy))+'" rx="1.5" fill="#d9c7a0"><title>'+x.key+' : '+f0(x.buy)+' '+u+' achetés</title></rect>'; });
+    const line=(k,col,dash)=>{ let d="",pen=false; S.forEach((x,i)=>{ const v=x[k]; if(v==null){ pen=false; return; } d+=(pen?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)+" "; pen=true; });
+      g+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2.2"'+(dash?' stroke-dasharray="5 3"':'')+'/>';
+      S.forEach((x,i)=>{ const v=x[k]; if(v!=null) g+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3" fill="'+(x.part?"#fff":col)+'" stroke="'+col+'" stroke-width="1.6"><title>'+x.key+' : '+f0(v)+' '+u+(k==="ref"?" (référence)":" (réelle)")+'</title></circle>'; }); };
+    line("ref","#1f7a45",true); line("real","#b45309",false);
+    S.forEach((x,i)=>{ if(x.lbl) g+='<text x="'+X(i)+'" y="'+(H-8)+'" font-size="9" text-anchor="middle" fill="#6b7280">'+x.lbl+'</text>'; });
+    const box=document.createElement("div"); box.className="wx3-combo pg-v120"; box.dataset.v120=monthly?"m":"y";
+    box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Achats, consommation de référence et consommation réelle">'+g+'</svg>'
+      +'<div class="lg"><span><i class="b"></i>Quantités achetées</span><span><i class="t"></i>Conso de référence</span><span><i class="r"></i>Conso réelle</span>'
+      +'<span class="muted">'+(monthly?'12 derniers mois, en '+u+' / mois ; point blanc = mois en cours':'en '+u+' / an ; * année en cours')+'</span></div>';
+    return box;
+  }
+  const NOTE='Barres : quantités achetées sur la période. Courbe verte en pointillés : consommation de <b>référence</b> (rations des chevaux × nombre de jours). Courbe orange : consommation <b>réelle</b> (sacs ouverts dans le mois). À la fin de chaque mois, les deux valeurs du mois écoulé sont enregistrées : la référence est figée avec la ration du moment.';
+  function pass(){
+    snapshot();
+    document.querySelectorAll('[id^="food-card-"] .wx3-combo').forEach(c=>{
+      const card=c.closest('[id^="food-card-"]'), f=(state.foods||[]).find(x=>"food-card-"+x.id===card.id); if(!f) return;
+      const body=c.closest(".pg-sec-body")||c.parentElement; const monthly=!body.querySelector('[data-mode="year"].btn-primary');
+      if(c.dataset.v120===(monthly?"m":"y")) return;
+      c.replaceWith(chart(f,monthly));
+      const nt=body.querySelector(".pg-suivi-note"); if(nt&&!nt.dataset.v120){ nt.dataset.v120="1"; nt.innerHTML=NOTE; }
+    });
+  }
+  document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest('[id^="food-card-"] [data-mode]')){ setTimeout(pass,60); setTimeout(pass,300); } },true);
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  let t=null; new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(pass,200); }).observe(document.body,{childList:true,subtree:true});
+  setTimeout(pass,700);
+  setInterval(()=>{ const k=ym(new Date()); if(k!==pass.k){ pass.k=k; snapshot(); } },3600000); pass.k=ym(new Date());
 })();
 </script>
 </body>
