@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V102 — Gestion Chevaux</title>
+  <title>PONY GEST V103 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V102</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V103</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -4204,7 +4204,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     function changeHorseRationFood(i,id){const d=state.horseProfiles[activeInfoHorse];if(!d?.ration?.[i])return;d.ration[i].foodId=id;d.ration[i].qty=0;renderHorseRationEditor();}
     function changeHorseRationQty(i,v,isOil){const d=state.horseProfiles[activeInfoHorse];if(!d?.ration?.[i])return;const n=Math.max(0,Number(v)||0);d.ration[i].qty=isOil?n/1000:n;renderHorseRationSummary();}
     function removeHorseRationLine(i){const d=state.horseProfiles[activeInfoHorse];if(!d?.ration)return;d.ration.splice(i,1);renderHorseRationEditor();}
-    function calculateHorseRation(horseId){const d=state.horseProfiles[horseId]||{};let total=0,complete=true,details=[],used=0;for(const line of (d.ration||[])){const f=state.foods.find(x=>x.id===line.foodId);if(!f||!(Number(line.qty)>0))continue;const n=f.nutrition||{};const ufc=Number(n.ufcPerKgMS);const ms=Number(n.msPercent);let kgAsFed=Number(line.qty);if(isOilFood(f)){const density=Number(n.densityKgL);if(!density||!ufc||!ms){complete=false;details.push({name:f.name,missing:true});continue;}kgAsFed*=density;}if(!ufc||!ms){complete=false;details.push({name:f.name,missing:true});continue;}const contribution=kgAsFed*(ms/100)*ufc;total+=contribution;used++;details.push({name:f.name,ufc:contribution,qty:line.qty,ms,ufcKg:ufc});}if(!used)complete=false;return {total,complete,details};}
+    function calculateHorseRation(horseId){const d=state.horseProfiles[horseId]||{};let total=0,complete=true,details=[],used=0;for(const line of (d.ration||[])){const f=state.foods.find(x=>x.id===line.foodId);if(!f||!(Number(line.qty)>0))continue;const n=f.nutrition||{};const ufc=Number(n.ufcPerKgMS)||0;const ms=Number(n.msPercent)||88;let kgAsFed=Number(line.qty);if(isOilFood(f)){const density=Number(n.densityKgL)||0.92;kgAsFed*=density;}const contribution=kgAsFed*(ms/100)*ufc;total+=contribution;used++;details.push({name:f.name,ufc:contribution,qty:line.qty,ms,ufcKg:ufc});}if(!used)complete=false;return {total,complete,details};}
     function renderHorseRationSummary(){const host=document.getElementById("horse-ration-summary");if(!host)return;const result=calculateHorseRation(activeInfoHorse);const d=state.horseProfiles[activeInfoHorse]||{};const target=Number(d.targetUfcPerDay)||0;const missing=result.details.filter(x=>x.missing).map(x=>x.name);let status='';if(target>0&&result.complete){const pct=(result.total-target)/target*100;const cls=Math.abs(pct)<=5?'badge-ok':Math.abs(pct)<=10?'badge-warn':'badge-danger';status=`<span class="badge ${cls}">${Math.abs(pct)<=5?'Dans la plage cible IFCE (±5 %)':Math.abs(pct)<=10?'Tolérance élargie IFCE (±10 %)':'Hors tolérance IFCE'}</span>`;}else{status='<span class="badge badge-warn">Objectif UFC à renseigner</span>';}host.innerHTML=`<div class="stats-grid"><div class="stat-mini"><div class="k">Apport énergétique calculé</div><div class="v">${result.total.toFixed(2)} UFC/j</div></div><div class="stat-mini"><div class="k">Objectif journalier</div><div class="v">${target?target.toFixed(2)+' UFC/j':'Non renseigné'}</div></div></div><div style="margin-top:8px">${status}</div>${missing.length?`<div class="muted" style="margin-top:6px">Valeurs nutritionnelles manquantes pour : ${escapeHtml(missing.join(', '))}. Complète la fiche produit dans l’onglet Aliments.</div>`:''}<label class="info-field" style="margin-top:8px">Besoin énergétique cible selon le profil IFCE (UFC/j)<input id="ration-target-ufc" type="number" min="0" step="0.1" value="${target||''}" placeholder="À reporter depuis le calcul IFCE" onchange="updateHorseUfcTarget(this.value)"></label><div class="muted">Le besoin dépend du poids, du format, de l’activité et de l’état physiologique. L’application calcule les apports à partir des aliments, mais ne fixe pas automatiquement le besoin sans ces paramètres complets.</div>`;}
     function updateHorseUfcTarget(v){const d=state.horseProfiles[activeInfoHorse]||(state.horseProfiles[activeInfoHorse]={});d.targetUfcPerDay=Number(v)||null;renderHorseRationSummary();}
     function saveHorseRation(){const d=state.horseProfiles[activeInfoHorse];if(!d)return;d.ration=(d.ration||[]).filter(x=>x.foodId&&Number(x.qty)>=0);saveState();renderHorseRationEditor();renderFoods();alert("Ration enregistrée pour ce cheval. Les consommations de référence des aliments ont été recalculées.");}
@@ -5390,9 +5390,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       };
       function usedInAnyRation(f){ return (state.horses||[]).some(h=>{ const p=(state.horseProfiles&&state.horseProfiles[h.id])||{}; return (Array.isArray(p.ration)?p.ration:[]).some(l=>l.foodId===f.id&&Number(l.qty)>0); }); }
       function nutritionMissing(f){
-        const n=f.nutrition||{}, ufc=Number(n.ufcPerKgMS), ms=Number(n.msPercent);
-        if(isOilFood(f)) return !(Number(n.densityKgL)&&ufc&&ms);
-        return !(ufc&&ms);
+        return false; /* V103 : valeur non renseignée = 0, jamais « manquante » */
       }
       function setConsumers(f,ids){ f.consumers=ids; saveState(); renderFoods(); if($("horse-ration-editor")) renderHorseRationEditor(); }
 
@@ -6566,7 +6564,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       /* ---------- Alertes d'un aliment (rouge) / informations manquantes (orange) ---------- */
       function foodFlags(f,m){
         const used=(state.horses||[]).some(h=>{ const p=(state.horseProfiles&&state.horseProfiles[h.id])||{}; return (Array.isArray(p.ration)?p.ration:[]).some(l=>l.foodId===f.id&&Number(l.qty)>0); });
-        const n=f.nutrition||{}, miss=isOilFood(f)?!(Number(n.densityKgL)&&Number(n.ufcPerKgMS)&&Number(n.msPercent)):!(Number(n.ufcPerKgMS)&&Number(n.msPercent));
+        const n=f.nutrition||{}, miss=false; /* V103 */
         const configured=m.consumptionConfigured||m.hasEffectiveHistory;
         return {a:(configured&&m.estimatedDaysLeft<Number(state.config.stockAlertDays||5)&&m.hasStock!==false)?1:0, m:(!m.consumptionConfigured?1:0)+((miss&&used)?1:0)+(!(f.purchases||[]).length?1:0), tone:configured?pgStockTone(m.estimatedDaysLeft):"none"};
       }
@@ -6772,16 +6770,16 @@ const SUPABASE_TABLE = "equicare_user_data";
         const rows=[]; if(!PV||!lines.length) return {rows,needs:!PV?"Poids requis (aucune pesée exploitable)":"Ration non renseignée"};
         const tot={ms:0,msFour:0}; const miss={}; NUT.forEach(n=>{ tot[n[0]]=0; miss[n[0]]=[]; });
         const meal={am:{conc:0,starch:0},noon:{conc:0,starch:0},pm:{conc:0,starch:0}};
-        lines.forEach(l=>{ const f=state.foods.find(x=>x.id===l.foodId); if(!f) return; const n=f.nutrition||{}; const ms=num(n.msPercent); const dens=isOil(f)?num(n.densityKgL):1; const kind=pgFoodKind(f); const sl=slotsOf(l);
+        lines.forEach(l=>{ const f=state.foods.find(x=>x.id===l.foodId); if(!f) return; const n=f.nutrition||{}; const ms=num(n.msPercent)||88; const dens=isOil(f)?(num(n.densityKgL)||0.92):1; const kind=pgFoodKind(f); const sl=slotsOf(l);
           const kgFed=num(l.qty)*(dens||0), kgMS=kgFed*ms/100; tot.ms+=kgMS; if(kind==="fourrage") tot.msFour+=kgMS;
-          NUT.forEach(nu=>{ const k=nu[0]; const v=n[k]; if(isOil(f)&&k!=="fat"&&(v===null||v===undefined||v==="")) return; if(v===null||v===undefined||v===""){ miss[k].push(f.name); return; } const val=Number(v); if(["sugar","fat"].includes(k)) tot[k]+=kgMS*val; else tot[k]+=kgMS*val; });
+          NUT.forEach(nu=>{ const k=nu[0]; const v=n[k]; if(isOil(f)&&k!=="fat"&&(v===null||v===undefined||v==="")) return; const val=(v===null||v===undefined||v==="")?0:Number(v); if(["sugar","fat"].includes(k)) tot[k]+=kgMS*val; else tot[k]+=kgMS*val; });
           ["am","noon","pm"].forEach(s=>{ const kf=sl[s]*(dens||0); if(kind==="concentre") meal[s].conc+=kf; const st=n.starch; if(st!==null&&st!==undefined&&st!==""&&ms) meal[s].starch+=kf*ms/100*Number(st); });
         });
-        const MS=tot.ms, r=pgUfcTarget(h); const msKnown=lines.every(l=>{ const f=state.foods.find(x=>x.id===l.foodId); if(!f) return true; const n=f.nutrition||{}; return num(n.msPercent)>0&&(!isOil(f)||num(n.densityKgL)>0); });
+        const MS=tot.ms, r=pgUfcTarget(h); const msKnown=lines.every(l=>{ const f=state.foods.find(x=>x.id===l.foodId); if(!f) return true; const n=f.nutrition||{}; return true; });
         const st=(ap,lo,hi,inc)=>{ if(ap===null||ap===undefined) return "missing"; if(msKnown&&hi!==null&&ap>hi+1e-9) return "alert"; if(inc) return "missing"; if(lo!==null&&ap<lo-1e-9) return "alert"; return "ok"; };
         const add=(key,label,ap,lo,hi,unit,extra)=>rows.push({key,label,ap,lo,hi,unit,extra:extra||"",status:st(ap,lo,hi,!msKnown||(miss[key]||[]).length>0),missing:(miss[key]||[]).length?miss[key]:(!msKnown?["matière sèche d'un aliment"]:[])});
         // énergie
-        const ufcAp=(()=>{ let t=0,ok=true; lines.forEach(l=>{ const f=state.foods.find(x=>x.id===l.foodId); if(!f)return; const n=f.nutrition||{}; const ufc=num(n.ufcPerKgMS),ms=num(n.msPercent),dens=isOil(f)?num(n.densityKgL):1; if(!ufc||!ms||!dens){ ok=false; return; } t+=num(l.qty)*dens*ms/100*ufc; }); return ok?t:null; })();
+        const ufcAp=(()=>{ let t=0,ok=true; lines.forEach(l=>{ const f=state.foods.find(x=>x.id===l.foodId); if(!f)return; const n=f.nutrition||{}; const ufc=num(n.ufcPerKgMS),ms=num(n.msPercent)||88,dens=isOil(f)?(num(n.densityKgL)||0.92):1; t+=num(l.qty)*dens*ms/100*ufc; }); return ok?t:null; })();
         if(r.ok) add("ufc","UFC (énergie)",ufcAp,r.value*.9,r.value*1.1,"UFC/j");
         add("ms","Matière sèche totale",MS,.015*PV,.025*PV,"kg MS/j");
         add("msFour","Fourrage (MS minimale)",tot.msFour,.015*PV,null,"kg MS/j");
@@ -8233,8 +8231,8 @@ const SUPABASE_TABLE = "equicare_user_data";
     if(r.key==="ufc") return res.details.filter(x=>!x.missing).map(x=>escapeHtml(x.name)+" : "+x.qty+" × MS "+x.ms+" % × "+x.ufcKg+" UFC/kg MS = <b>"+f2(x.ufc)+" UFC</b>").join("<br>")||"Aucun détail disponible.";
     const d=state.horseProfiles[h.id]||{}, out=[];
     (d.ration||[]).filter(l=>Number(l.qty)>0).forEach(l=>{ const f=state.foods.find(x=>x.id===l.foodId); if(!f) return; const n=f.nutrition||{};
-      const dens=isOilFood(f)?Number(n.densityKgL):1, kgMS=Number(l.qty)*(dens||0)*Number(n.msPercent||0)/100; let v=null;
-      if(r.key==="ms") v=kgMS; else if(r.key==="msFour") v=pgFoodKind(f)==="fourrage"?kgMS:0; else if(n[r.key]!==null&&n[r.key]!==undefined&&n[r.key]!=="") v=kgMS*Number(n[r.key]);
+      const dens=isOilFood(f)?(Number(n.densityKgL)||0.92):1, kgMS=Number(l.qty)*dens*(Number(n.msPercent)||88)/100; let v=0;
+      if(r.key==="ms") v=kgMS; else if(r.key==="msFour") v=pgFoodKind(f)==="fourrage"?kgMS:0; else v=kgMS*(Number(n[r.key])||0);
       out.push(escapeHtml(f.name)+" : "+(v===null?"<i>valeur manquante</i>":"<b>"+fmt(v)+" "+escapeHtml((r.unit||"").replace(/\/j$/," /j"))+"</b>")); });
     return out.join("<br>")||"Aucun détail disponible.";
   }
@@ -8693,8 +8691,8 @@ function nameOf(r){ const u=(r.unit||"").replace(/\/j$/,""); return {n:r.label,u
 function contribHtml(h,r){
   const d=state.horseProfiles[h.id]||{}, out=[];
   (d.ration||[]).filter(l=>Number(l.qty)>0).forEach(l=>{ const f=state.foods.find(x=>x.id===l.foodId); if(!f) return; const n=f.nutrition||{};
-    const dens=isOilFood(f)?Number(n.densityKgL):1, kgMS=Number(l.qty)*(dens||0)*Number(n.msPercent||0)/100; let v=null;
-    if(r.key==="ms") v=kgMS; else if(r.key==="msFour") v=pgFoodKind(f)==="fourrage"?kgMS:0; else if(n[r.key]!==null&&n[r.key]!==undefined&&n[r.key]!=="") v=kgMS*Number(n[r.key]);
+    const dens=isOilFood(f)?(Number(n.densityKgL)||0.92):1, kgMS=Number(l.qty)*dens*(Number(n.msPercent)||88)/100; let v=0;
+    if(r.key==="ms") v=kgMS; else if(r.key==="msFour") v=pgFoodKind(f)==="fourrage"?kgMS:0; else v=kgMS*(Number(n[r.key])||0);
     out.push(esc(f.name)+" : "+(v===null?"<i>valeur manquante</i>":"<b>"+nfmt(v)+" "+esc((r.unit||"").replace(/\/j$/," /j"))+"</b>")); });
   return out.join("<br>")||"Aucun détail disponible.";
 }
@@ -8736,9 +8734,9 @@ function buildBilan(h,B,res){
   const rowHtml=r=>{ const nm=nameOf(r), isRatio=!!r.ratio, hasInfo=!!IFCE_V7[r.key];
     const info=hasInfo?'<button type="button" class="v7-q" data-i="'+r.key+'" aria-label="Informations : '+esc(nm.n)+'">?</button>':"";
     const clickable=isRatio||(!/^(sugar|fat|starchMeal|conc)$/.test(r.key)&&r.status!=="never");
-    const note=r.zero?'<small>ℹ️ non renseignée : comptée comme 0</small>':(r.status==="missing"?'<small>ℹ️ valeur manquante</small>':"");
+    const note="";
     return '<tr class="dev'+devOf(r)+'" data-k="'+r.key+'"><td class="c1"><span class="nm">'+esc(nm.n)+'</span>'+info+(nm.u?'<small>'+esc(nm.u)+'</small>':"")+note+'</td>'
-      +'<td class="c2'+(clickable?" click":"")+(r.zero?" zero":"")+'">'+nfmt(r.ap,isRatio)+'</td><td class="c3">'+recoOf(r)+'</td></tr><tr class="v7-info hidden" data-for="'+r.key+'"><td colspan="3"></td></tr>'; };
+      +'<td class="c2'+(clickable?" click":"")+'">'+nfmt(r.ap,isRatio)+'</td><td class="c3">'+recoOf(r)+'</td></tr><tr class="v7-info hidden" data-for="'+r.key+'"><td colspan="3"></td></tr>'; };
   const tbl=rows=>{ const w=document.createElement("div"); w.className="v7-bilan-wrap v7-scroll-x";
     w.innerHTML='<table class="v7-bilan"><thead><tr><th>Composant</th><th>Calcul</th><th>Reco</th></tr></thead><tbody>'+(rows.map(rowHtml).join("")||'<tr><td colspan="3" class="muted">Aucune donnée.</td></tr>')+'</tbody></table>'; return w; };
   const allRows={}; raw.concat(ratios).forEach(r=>allRows[r.key]=r);
@@ -9641,7 +9639,7 @@ details.wx3-nut:not([open]){display:none!important}
     const calc=calculateHorseRation(h.id); let t=null; try{ t=pgUfcTarget(h); }catch(e){}
     let PV=t&&t.PV; if(!PV){ const rs=[...((state.weightRecords||{})[h.id]||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||"")); PV=rs[0]&&Number(rs[0].kg); }
     let msFor=0,msConc=0,conc=0; const names=[], miss=[];
-    lines.forEach(l=>{ const f=(state.foods||[]).find(x=>x.id===l.foodId); if(!f) return; names.push(f.name); const n=f.nutrition||{}; if(!(Number(n.ufcPerKgMS)>0)) miss.push(f.name);
+    lines.forEach(l=>{ const f=(state.foods||[]).find(x=>x.id===l.foodId); if(!f) return; names.push(f.name); const n=f.nutrition||{}; 
       if(isOilFood(f)) return; const ms=(Number(n.msPercent)||88)/100, kg=Number(l.qty);
       if(FORAGE.test(f.name)){ msFor+=kg*ms; } else { msConc+=kg*ms; conc+=kg; } });
     const S={ok:[],act:[],info:[]};
@@ -12019,11 +12017,24 @@ table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!im
   }
   window.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest(".pg-tipf.pg-tipi")){ clearTimeout(tm); tm=setTimeout(()=>document.querySelectorAll(".pg-tipf").forEach(t=>t.remove()),8000); return; }
     const ic=e.target.closest&&e.target.closest(".pg-mi3, .pg-mi3b"); if(!ic) { document.querySelectorAll(".pg-tipf").forEach(t=>t.remove()); return; }
-    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); const t=show(ic, ic.dataset.tip||"Valeur manquante"); try{ linkify(t,ic); }catch(err){} addZeroBox(t,ic); place(t,ic); },true);
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); const t=show(ic, ic.dataset.tip||"Valeur manquante"); place(t,ic); },true);
   function place(t,ic){ t.classList.remove("pg-below"); const r=ic.getBoundingClientRect(), w=t.offsetWidth, h=t.offsetHeight, vw=document.documentElement.clientWidth;
     let left=Math.round(r.left+r.width/2-w/2); left=Math.max(8,Math.min(vw-8-w,left)); let top=Math.round(r.top-h-8); if(top<8){ top=Math.round(r.bottom+8); t.classList.add("pg-below"); }
     t.style.left=left+"px"; t.style.top=top+"px"; t.style.setProperty("--ax",Math.max(8,Math.min(w-20,Math.round(r.left+r.width/2-left-6)))+"px"); }
   window.addEventListener("scroll",()=>document.querySelectorAll(".pg-tipf").forEach(t=>t.remove()),{passive:true,capture:true});
+})();
+</script>
+<style>
+/* Ponygest V103 : valeur non renseignée = 0 → plus d'icône « valeur manquante » */
+details.wx3-nut .pg-mi3,details.wx3-nut .fld-missing,.pg-mi3b{display:none!important}
+</style>
+<script>
+/* Ponygest V103 : champs nutritionnels vides affichés « 0 » en gris */
+(function(){
+  function pass(){ document.querySelectorAll('details.wx3-nut input[id^="food-nut-"],details.wx3-nut input[id^="food-ufc-"]').forEach(i=>{ if(i.placeholder!=="0") i.placeholder="0"; }); }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,100); }).observe(document.body,{childList:true,subtree:true});
+  pass();
 })();
 </script>
 </body>
