@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V98 — Gestion Chevaux</title>
+  <title>PONY GEST V99 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V98</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V99</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11817,6 +11817,7 @@ table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!im
 .pg-plan .pg-pest{font-size:.82rem;color:#6b5d44;white-space:nowrap;margin-top:-4px}
 .pg-plan .pg-pest b{color:#3b2f1a}
 .pg-plan .pg-pgc{display:flex;align-items:center}
+.pg-plan input.pg-nx.pg-isest{color:#7a6a4a;font-style:italic}
 .pg-plan .pg-plast{font-size:.85rem}
 .pg-plan .pg-phist{border:1px solid rgb(226,221,211);border-radius:12px;background:#fff;margin:0}
 .pg-plan .pg-phist>.pg-phh{display:flex;align-items:center;justify-content:space-between;width:100%;padding:8px 10px;font-weight:700;font-size:.86rem;cursor:pointer;background:none;border:0;color:inherit;font-family:inherit;text-align:left}
@@ -11867,7 +11868,7 @@ table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!im
   function find(id){ for(const c of Object.keys(CATS)){ for(const [hid,arr] of Object.entries(state[c]||{})){ if(Array.isArray(arr)){ const x=arr.find(y=>y.id===id); if(x) return {c,hid,e:x}; } } } return null; }
   function commit(card,ref){ sync(ref.e); try{ saveState(); }catch(e){} card.dataset.pgSig=""; try{ renderAllCare(); }catch(e){} try{ if(window.wxApi&&wxApi.run) wxApi.run(); }catch(e){} setTimeout(pass,60); }
   function build(card,ref){
-    const {c,hid,e}=ref, L=CATS[c], est=estimate(e), next=e.pgNext||"", r=ruleOf(e), on=recurOn(e);
+    const {c,hid,e}=ref, L=CATS[c], est=estimate(e), next=e.pgNext||est, isEst=!e.pgNext&&!!est, r=ruleOf(e), on=recurOn(e);
     const hn=(window.hn&&state.horses.find(h=>h.id===hid))?window.hn(state.horses.find(h=>h.id===hid)):"";
     const gl=(next&&window.pgGcalLink)?pgGcalLink(L.One+" – "+hn+" – "+(e.label||""),next,L.One+" prévu pour "+hn):"";
     const ds=dates(e);
@@ -11876,8 +11877,8 @@ table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!im
       '<div class="pg-prec"><label><input type="checkbox" class="pg-rck"'+(on?" checked":"")+'> Récurrent</label>'+
         (on?'<span class="pg-rrule">Tous les <input type="number" min="1" max="999" class="pg-rn" value="'+r.n+'"><select class="pg-ru" aria-label="Unité de récurrence">'+UNITS.map(u=>'<option value="'+u[0]+'"'+(u[0]===r.u?" selected":"")+'>'+u[1]+'</option>').join("")+'</select></span>':'')+'</div>'+
       '<div class="pg-plast">Dernier '+L.one+' : <b>'+fr(e.lastDate)+'</b></div>'+
-      '<div class="pg-pnext"><span class="pg-plbl">Prochain<br>'+L.one+'</span><span class="pg-pin"><input type="date" class="pg-nx" value="'+(next||"")+'"></span>'+(next?'<span class="pg-pgc">'+gl+'</span>':'<span></span>')+'</div>'+
-      (!next&&on&&est?'<div class="pg-pest">Estimé : <b>'+fr(est)+'</b></div>':'')+
+      '<div class="pg-pnext"><span class="pg-plbl">Prochain<br>'+L.one+'</span><span class="pg-pin"><input type="date" class="pg-nx'+(isEst?" pg-isest":"")+'" value="'+(next||"")+'"'+(isEst?' title="Date estimée d’après la récurrence et le dernier '+L.one+'"':'')+'></span>'+(next?'<span class="pg-pgc">'+gl+'</span>':'<span></span>')+'</div>'+
+      ''+
       '<div class="pg-phist'+(card.dataset.pgHo?" pg-on":"")+'"><button type="button" class="pg-phh">Historique des '+L.one+'s ('+ds.length+')</button><div class="pg-phbody">'+
         '<div class="pg-phadd"><button type="button" class="btn btn-secondary btn-sm pg-phnew">+ Ajouter '+(c==="vaccines"?"un vaccin":"un vermifuge")+'</button></div>'+
         (ds.map(d=>'<div class="pg-phrow" data-d="'+d+'"><span class="pg-phd">'+fr(d)+'</span><span class="pg-phx"><button type="button" class="pg-ibtn pg-phed" title="Modifier la date" aria-label="Modifier la date">✎</button><button type="button" class="pg-ibtn pg-phdel" title="Supprimer" aria-label="Supprimer">🗑️</button></span></div>').join("")||'<div class="muted">Aucune date enregistrée.</div>')+
@@ -11887,7 +11888,7 @@ table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!im
     const rn=box.querySelector(".pg-rn"), ru=box.querySelector(".pg-ru");
     const setR=()=>{ const n=Math.max(1,parseInt(rn.value,10)||1); e.pgRec={n,u:ru.value}; commit(card,ref); };
     if(rn) rn.addEventListener("change",setR); if(ru) ru.addEventListener("change",setR);
-    box.querySelector(".pg-nx").addEventListener("change",ev=>{ const v=ev.target.value; if(!v) delete e.pgNext; else e.pgNext=v; commit(card,ref); });
+    box.querySelector(".pg-nx").addEventListener("change",ev=>{ const v=ev.target.value; if(!v||v===est) delete e.pgNext; else e.pgNext=v; commit(card,ref); });
     box.querySelector(".pg-phnew").addEventListener("click",ev=>{ const add=ev.target.closest(".pg-phadd"); if(add.querySelector("input")) return;
       const t=new Date(); const inp=document.createElement("input"); inp.type="date"; inp.value=iso(t); inp.max=iso(t); const ok=document.createElement("button"); ok.type="button"; ok.className="btn btn-primary btn-sm"; ok.textContent="OK";
       add.append(inp,ok); ok.addEventListener("click",()=>{ if(!inp.value) return; e.history=Array.isArray(e.history)?e.history:[]; if(e.lastDate) e.history.push(e.lastDate); e.lastDate=""; e.history.push(inp.value); card.dataset.pgHo="1"; commit(card,ref); }); });
