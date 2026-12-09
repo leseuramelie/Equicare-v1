@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V48 — Gestion Chevaux</title>
+  <title>PONY GEST V49 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V48</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V49</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10893,5 +10893,45 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #tab-horses .mc-card:has(.bdg.wx-lv-red
 main:not(#z1):not(#z2):not(#z3):not(#z4) details[data-sec="alim-ration"] #horse-ration-section.item-card{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
 main:not(#z1):not(#z2):not(#z3):not(#z4) details[data-sec="alim-ration"] #horse-ration-editor{display:block!important;width:auto!important;max-width:none!important;box-sizing:border-box!important;background:#fff!important;border:1px solid #e6dcc8!important;border-radius:14px!important;padding:10px 12px!important;margin:0 10px 8px!important}
 </style>
+<style id="pg-v49-food">
+/* Ponygest V49 — fiche aliment : ✨ dans l'encart Information nutritionnelle ; bloc « Consommations » ; moyenne/total retirés de la section */
+[id^="food-card-"] .docs-actions{position:relative}
+[id^="food-card-"] .docs-actions .wx3-nutbtn{padding-left:48px!important;padding-right:48px!important}
+[id^="food-card-"] .docs-actions .pg-ai{position:absolute!important;right:6px;top:50%;transform:translateY(-50%);margin:0!important;width:36px!important;height:36px!important;min-width:0!important;padding:0!important;border-radius:10px!important;font-size:0!important;line-height:1!important;display:inline-flex!important;align-items:center;justify-content:center;background:#fff!important;border:1px solid #d8c9a8!important;z-index:1}
+[id^="food-card-"] .docs-actions .pg-ai::before{content:"✨";font-size:18px}
+[id^="food-card-"] .docs-actions .pg-ai>*{display:none!important}
+[id^="food-card-"] .pg-avgline{display:none!important}
+.pg-consos{background:#fff;border:1px solid #e6dcc8;border-radius:12px;padding:8px 10px;margin:6px 0}
+.pg-consos>.pg-cttl{font-weight:800;font-size:.95rem;margin:0 0 6px;color:#3b2f1a}
+.pg-consos>.ref-row{margin:0 0 4px!important;padding:0!important;background:none!important;border:0!important;display:flex;align-items:center;gap:6px;font-size:.88rem}
+.pg-consos>.ref-row>span{display:none!important}
+.pg-consos>.pg-realm{display:flex;align-items:center;gap:6px;font-size:.88rem}
+</style>
+<script>
+/* Ponygest V49 */
+(function(){
+  const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  function real(f){ const n=new Date(), d=new Date(n.getFullYear(),n.getMonth()-1,1), key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"), days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+    const kg=(f.openedBags||[]).filter(o=>o&&String(o.date||"").slice(0,7)===key).reduce((a,o)=>a+Number(o.kgPerBag||f.bagKg||0),0);
+    const u=(f.unit==="L"||/huile\s*de\s*lin/i.test(f.name||""))?"L":"kg";
+    return {lbl:"Moy. conso réelle "+MOIS[d.getMonth()]+" "+String(d.getFullYear()).slice(2), val:kg>0?(kg/days).toFixed(2).replace(".",",")+" "+u+" / j":"—"}; }
+  function pass(){
+    document.querySelectorAll('[id^="food-card-"]').forEach(card=>{
+      const f=(state.foods||[]).find(x=>"food-card-"+x.id===card.id); if(!f) return;
+      let box=card.querySelector(":scope > .pg-consos"); const ref=card.querySelector(":scope > .ref-row");
+      if(!box&&!ref) return;
+      if(!box){ box=document.createElement("div"); box.className="pg-consos"; box.innerHTML='<div class="pg-cttl">Consommations</div>'; ref.before(box); }
+      if(ref){ const old=box.querySelector(":scope > .ref-row"); if(old&&old!==ref) old.remove(); box.querySelector(".pg-cttl").after(ref); }
+      const r=box.querySelector(":scope > .ref-row"); if(r&&!r.querySelector(".pg-reflbl")){ const l=document.createElement("b"); l.className="pg-reflbl"; l.style.fontWeight="400"; l.textContent="Conso de référence :"; r.prepend(l); }
+      const dz=card.querySelector(":scope > .docs-zone"); if(dz&&dz.nextElementSibling!==box) dz.after(box);
+      const m=real(f); let ln=box.querySelector(":scope > .pg-realm"); if(!ln){ ln=document.createElement("div"); ln.className="pg-realm"; box.appendChild(ln); }
+      const h='<span>'+escapeHtml(m.lbl)+' :</span><strong>'+escapeHtml(m.val)+'</strong>'; if(ln.innerHTML!==h) ln.innerHTML=h;
+    });
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,80); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
 </body>
 </html>
