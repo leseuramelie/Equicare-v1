@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V131 — Gestion Chevaux</title>
+  <title>PONY GEST V132 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V131</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V132</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -9042,11 +9042,11 @@ function drawBudget(){
   const host=$("budget-content"); if(!host) return;
   const all=budgetData(), months=monthOptions(all), cats=catPool(all).filter(c=>all.some(e=>e.cat===c));
   const res={L:compute(BS.L,all),R:compute(BS.R,all)}; BS.max=Math.max(res.L.total,res.R.total);
-  host.innerHTML='<div class="v7-bud">'+colHtml("L",all,res.L,months,cats)+colHtml("R",all,res.R,months,cats)+'</div><div id="v7-detail">'+detailHtml(all,res)+'</div>'+priceHtml(all);
+  host.innerHTML='<div class="v7-bud">'+colHtml("L",all,res.L,months,cats)+colHtml("R",all,res.R,months,cats)+'</div><details class="v7-bsec" id="v7-detsec"'+(BS.openDet?" open":"")+'><summary>Détails des dépenses</summary><div class="v7-bsec-body"><div id="v7-detail">'+detailHtml(all,res)+'</div></div></details>'+priceHtml(all);
   qa(".v7-bcol",host).forEach(col=>{ const side=col.dataset.s, S=BS[side];
     qa("[data-mode]",col).forEach(c=>c.addEventListener("change",()=>{ S.mode=c.dataset.mode; BS.sel=null; drawBudget(); }));   // [27/31] choix exclusif Mois / Période
     qa("select[data-f]",col).forEach(s=>s.addEventListener("change",()=>{ S[s.dataset.f]=s.value; if(s.dataset.f==="cat") S.sub="all"; BS.sel=null; drawBudget(); }));
-    qa(".v7-seg",col).forEach(b=>b.addEventListener("click",()=>{ const g=res[side].segs[Number(b.dataset.i)]; if(!g) return; BS.sel=(BS.sel&&BS.sel.side===side&&BS.sel.name===g.name)?null:{side,name:g.name}; BS.dn=10; drawBudget(); if(BS.sel){ const d=$("v7-detail"); if(d) d.scrollIntoView({behavior:"smooth",block:"nearest"}); } }));   // index → plus de souci d'accents/tirets (31/31)
+    qa(".v7-seg",col).forEach(b=>b.addEventListener("click",()=>{ const g=res[side].segs[Number(b.dataset.i)]; if(!g) return; BS.sel=(BS.sel&&BS.sel.side===side&&BS.sel.name===g.name)?null:{side,name:g.name}; BS.dn=10; if(BS.sel) BS.openDet=true; drawBudget(); if(BS.sel){ const d=$("v7-detail"); if(d) d.scrollIntoView({behavior:"smooth",block:"nearest"}); } }));   // index → plus de souci d'accents/tirets (31/31)
   });
   const det=$("v7-detail"); if(det&&BS.sel){ const C=res[BS.sel.side], g=C.segs.find(x=>x.name===BS.sel.name);
     if(g){ const rows=pgDetRows(C,g);
@@ -9056,6 +9056,7 @@ function drawBudget(){
   qa("select[data-p]",host).forEach(s=>s.addEventListener("change",()=>{ BS.price[s.dataset.p]=s.value; BS.price.n=10; BS.openPrice=true; drawBudget(); }));
   qa("button[data-more]",host).forEach(b=>b.addEventListener("click",()=>{ BS.price.n=(BS.price.n||10)+10; BS.openPrice=true; drawBudget(); }));
   const pr=$("v7-prices"); if(pr) pr.addEventListener("toggle",()=>{ BS.openPrice=pr.open; });
+  const ds=$("v7-detsec"); if(ds) ds.addEventListener("toggle",()=>{ BS.openDet=ds.open; });   /* V132 */
 }
 safe("25/31",()=>{ renderBudget=function(){ try{ drawBudget(); }catch(e){ console.error("[v7 budget]",e); } }; window.renderBudget=renderBudget; });
 
