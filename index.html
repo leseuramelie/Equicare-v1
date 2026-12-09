@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V163 — Gestion Chevaux</title>
+  <title>PONY GEST V164 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V163</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V164</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -13839,6 +13839,35 @@ main:not(#u1):not(#u2):not(#u3):not(#u4) .v7-bmode .v7-chk{flex:0 1 auto;min-wid
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,60); }).observe(document.body,{childList:true,subtree:true});
   pass();
+})();
+</script>
+<style id="pg-v164-refresh">#btn-refresh-weather.pg-spin{animation:pgspin .8s linear infinite}@keyframes pgspin{to{transform:rotate(360deg)}}</style>
+<script>
+/* Ponygest V164 : le bouton ↻ du bandeau recharge les données (envoi des modifications en attente, lecture de la sauvegarde en ligne si elle est plus récente, puis rechargement de l'appli) */
+(function(){
+  const btn=document.getElementById("btn-refresh-weather"); if(!btn) return;
+  btn.title="Recharger les données"; btn.setAttribute("aria-label","Recharger les données");
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  let busy=false;
+  btn.addEventListener("click",async e=>{ e.preventDefault(); e.stopImmediatePropagation(); if(busy) return; busy=true; btn.classList.add("pg-spin");
+    try{
+      if(typeof cloudUser!=="undefined"&&cloudUser&&supabaseClient){
+        if(cloudSaveTimer){ clearTimeout(cloudSaveTimer); cloudSaveTimer=null; if(cloudWriteAllowed) await _equicareSyncStateToCloud(); }
+        for(let i=0;i<40&&cloudSaveInProgress;i++) await wait(150);
+        const {data,error}=await supabaseClient.from(SUPABASE_TABLE).select("state, updated_at").eq("user_id",cloudUser.id).maybeSingle();
+        if(error) throw error;
+        if(data&&!cloudDirtyWhileBlocked&&!cloudTimesMatch(data.updated_at,cloudKnownUpdatedAt)){
+          localStorage.setItem(STORAGE_KEY,JSON.stringify(normalizeImportedState(data.state)));
+          rememberCloudUpdatedAt(cloudUser.id,data.updated_at);
+        }
+      }
+      try{ sessionStorage.setItem("pgReloaded","1"); }catch(_){}
+      location.reload();
+    }catch(err){ console.error("Rechargement",err); btn.classList.remove("pg-spin"); busy=false;
+      try{ equicareToast("Rechargement impossible : vérifie ta connexion.",true); }catch(_){}
+      try{ fetchWeather(); }catch(_){} }
+  },true);
+  try{ if(sessionStorage.getItem("pgReloaded")){ sessionStorage.removeItem("pgReloaded"); setTimeout(()=>{ try{ equicareToast("✓ Données rechargées."); }catch(_){} },900); } }catch(_){}
 })();
 </script>
 </body>
