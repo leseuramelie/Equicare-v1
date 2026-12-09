@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V110 — Gestion Chevaux</title>
+  <title>PONY GEST V111 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V110</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V111</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -9182,7 +9182,7 @@ function chartHtml(recs){   /* V110 : poids en barres (axe gauche, depuis 0) + N
   pts.forEach((p,i)=>{ if(i%step&&i!==n-1) return; g+='<text x="'+x(i).toFixed(1)+'" y="'+(B+15)+'" text-anchor="middle" font-size="9.5" fill="#5d6860">'+formatDateFR(p.d).slice(0,yr?8:5)+'</text>'; });
   if(!np.length) g+='<text x="'+(W/2)+'" y="'+(B+32)+'" text-anchor="middle" font-size="9.5" fill="#8a8f88">Aucune NEC renseignée</text>';
   return '<svg class="v8-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Évolution du poids en kg (barres) et de la note d’état corporel (courbe)">'+g+'</svg>'
-    +'<div class="v8-legend"><span><i style="background:#2f6b4a;height:10px;width:10px;border-radius:2px"></i>Poids estimé (kg, échelle de gauche)</span><span><i style="background:#d97706"></i>NEC (0 à 5, échelle de droite)</span></div>';
+    +'<div class="v8-legend"><span><i style="background:#2f6b4a;height:10px;width:10px;border-radius:2px"></i>Poids estimé (kg)</span><span><i style="background:#d97706"></i>NEC</span></div>';
 }
 function histRows(recs){
   const rs=[...recs].sort((a,b)=>b.date.localeCompare(a.date));
