@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V129 — Gestion Chevaux</title>
+  <title>PONY GEST V130 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V129</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V130</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -9174,7 +9174,7 @@ function chartHtml(recs){   /* V110 : poids en barres (axe gauche, depuis 0) + N
   const pts=recs.map(r=>({d:r.date,kg:getEstimatedWeightRecord(r),nec:(r.bodyConditionScore===undefined||r.bodyConditionScore===null||r.bodyConditionScore==="")?null:Number(r.bodyConditionScore)}))
     .filter(p=>p.kg!==null&&Number.isFinite(p.kg)).sort((a,b)=>a.d.localeCompare(b.d));
   if(!pts.length) return '<div class="muted">Aucun poids estimé disponible. Renseigne une hauteur au garrot dans la fiche du cheval et un périmètre thoracique à chaque pesée.</div>';
-  const W=360,H=270,L=50,R=30,T=16,B=226,n=pts.length,pw=W-L-R,slot=Math.min(pw/n,34),x0=L+pw-slot*n,x=i=>x0+slot*(i+.5),bw=slot;   /* V122 : barres ≤ 1 cm, calées à droite */   /* V116 : barres jointives */
+  const W=360,H=270,L=50,R=30,T=16,B=226,n=pts.length,pw=W-L-R,slot=Math.min(pw/n,34),x0=L,x=i=>x0+slot*(i+.5),bw=slot;   /* V122 : barres ≤ 1 cm ; V130 : calées à gauche */   /* V116 : barres jointives */
   const kmax=Math.max(...pts.map(p=>p.kg)); const stepK=kmax>600?200:100; const hi=Math.max(stepK,Math.ceil(kmax*1.08/stepK)*stepK);
   const yW=v=>B-v/hi*(B-T), yN=v=>B-v/5*(B-T);
   let g='';
@@ -9184,8 +9184,8 @@ function chartHtml(recs){   /* V110 : poids en barres (axe gauche, depuis 0) + N
   g+='<text x="'+(L-5)+'" y="10" text-anchor="end" font-size="9.5" font-weight="700" fill="#2f6b4a">kg</text><text x="'+(W-R+7)+'" y="10" font-size="9.5" font-weight="700" fill="#b45309">NEC</text>';
   const lbl=n<=8, step=n>8?Math.ceil(n/8):1;
   pts.forEach((p,i)=>{ const y=yW(p.kg), tip=formatDateFR(p.d)+" : "+fKg(p.kg)+(p.nec!==null?" · NEC "+fN(p.nec):"");
-    g+='<rect x="'+(x(i)-bw/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(B-y).toFixed(1)+'" fill="#2f6b4a" fill-opacity=".82" stroke="#faf7f0" stroke-width="1"><title>'+tip+'</title></rect>';
-    if(lbl&&B-y>16) g+='<text x="'+x(i).toFixed(1)+'" y="'+((y+B)/2+3.5).toFixed(1)+'" text-anchor="middle" font-size="'+(bw<22?8.5:10)+'" font-weight="700" fill="#fff">'+Math.round(p.kg)+'</text>'; });
+    g+='<rect x="'+(x(i)-bw/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(B-y).toFixed(1)+'" fill="#b9d3c4" stroke="#faf7f0" stroke-width="1"><title>'+tip+'</title></rect>';
+    if(lbl&&B-y>16) g+='<text x="'+x(i).toFixed(1)+'" y="'+((y+B)/2+3.5).toFixed(1)+'" text-anchor="middle" font-size="'+(bw<22?8.5:10)+'" font-weight="700" fill="#1f4d36">'+Math.round(p.kg)+'</text>'; });
   const np=pts.map((p,i)=>({i,p})).filter(o=>o.p.nec!==null);
   if(np.length){ g+='<path d="'+np.map((o,j)=>(j?"L":"M")+x(o.i).toFixed(1)+","+yN(o.p.nec).toFixed(1)).join(" ")+'" fill="none" stroke="#d97706" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
     np.forEach(o=>{ const cx=x(o.i), cy=yN(o.p.nec); g+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="4" fill="#fff" stroke="#d97706" stroke-width="2"><title>'+formatDateFR(o.p.d)+' : NEC '+fN(o.p.nec)+'</title></circle>'+(lbl?'<text x="'+cx.toFixed(1)+'" y="'+(cy-8).toFixed(1)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="#8a4208" paint-order="stroke" stroke="#fff" stroke-width="3">'+fN(o.p.nec)+'</text>':''); }); }
@@ -9193,7 +9193,7 @@ function chartHtml(recs){   /* V110 : poids en barres (axe gauche, depuis 0) + N
   pts.forEach((p,i)=>{ if(i%step&&i!==n-1) return; g+='<text x="'+x(i).toFixed(1)+'" y="'+(B+15)+'" text-anchor="middle" font-size="9.5" fill="#5d6860">'+formatDateFR(p.d).slice(0,yr?8:5)+'</text>'; });
   if(!np.length) g+='<text x="'+(W/2)+'" y="'+(B+32)+'" text-anchor="middle" font-size="9.5" fill="#8a8f88">Aucune NEC renseignée</text>';
   return '<svg class="v8-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Évolution du poids en kg (barres) et de la note d’état corporel (courbe)">'+g+'</svg>'
-    +'<div class="v8-legend"><span><i style="background:#2f6b4a;height:10px;width:10px;border-radius:2px"></i>Poids estimé (kg)</span><span><i style="background:#d97706"></i>NEC</span></div>';
+    +'<div class="v8-legend"><span><i style="background:#b9d3c4;height:10px;width:10px;border-radius:2px"></i>Poids estimé (kg)</span><span><i style="background:#d97706"></i>NEC</span></div>';
 }
 function histRows(recs){
   const rs=[...recs].sort((a,b)=>b.date.localeCompare(a.date));
@@ -12497,14 +12497,14 @@ details[data-sec^="carnet-iv-"]>summary>.pg-badges{margin-left:10px!important;or
   }
   function chart(f,monthly){   /* V127 : même charte que le graphique Poids / NEC */
     const S=series(f,monthly), u=oilOf(f)?"L":"kg";
-    const W=360,H=250,L=46,R=12,T=16,B=214, n=S.length, pw=W-L-R, slot=Math.min(pw/n,34), x0=L+pw-slot*n, X=i=>x0+slot*(i+.5);
+    const W=360,H=250,L=46,R=12,T=16,B=214, n=S.length, pw=W-L-R, slot=Math.min(pw/n,34), x0=L, X=i=>x0+slot*(i+.5);
     const vals=S.flatMap(x=>[x.buy,x.ref,x.real]).filter(v=>v!=null), mx=Math.max(...vals,1);
     let step=5; while(mx/step>12) step*= (String(step)[0]==="5"?2:2.5); step=Math.round(step);
     const hi=Math.max(step,Math.ceil(mx*1.05/step)*step), Y=v=>B-v/hi*(B-T), f0=v=>Math.round(v).toLocaleString("fr-FR");
     const lblEvery=(hi/step)>8?2:1; let g="", k=0;
     for(let v=0;v<=hi+1e-9;v+=step,k++){ const y=Y(v); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="'+(v?"#e4ddd0":"#bdb3a1")+'"'+(v?' stroke-dasharray="3 3"':'')+'/>'+(k%lblEvery===0?'<text x="'+(L-5)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" font-size="10" fill="#2f6b4a">'+v.toLocaleString("fr-FR")+'</text>':''); }
     g+='<line x1="'+L+'" x2="'+L+'" y1="'+T+'" y2="'+B+'" stroke="#bdb3a1"/><text x="'+(L-5)+'" y="10" text-anchor="end" font-size="9.5" font-weight="700" fill="#2f6b4a">'+u+'</text>';
-    S.forEach((x,i)=>{ if(x.buy>0){ const y=Y(x.buy); g+='<rect x="'+(X(i)-slot/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+slot.toFixed(1)+'" height="'+(B-y).toFixed(1)+'" fill="#9cc9ad" stroke="#faf7f0" stroke-width="1"><title>'+x.key+' : '+f0(x.buy)+' '+u+' achetés</title></rect>'; } });
+    S.forEach((x,i)=>{ if(x.buy>0){ const y=Y(x.buy); g+='<rect x="'+(X(i)-slot/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+slot.toFixed(1)+'" height="'+(B-y).toFixed(1)+'" fill="#b9d3c4" stroke="#faf7f0" stroke-width="1"><title>'+x.key+' : '+f0(x.buy)+' '+u+' achetés</title></rect>'; } });
     const line=(key,col,dash)=>{ const P=[]; let d="",pen=false; S.forEach((x,i)=>{ const v=x[key]; if(v==null){ pen=false; return; } d+=(pen?"L":"M")+X(i).toFixed(1)+","+Y(v).toFixed(1)+" "; pen=true; P.push([i,v]); });
       g+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"'+(dash?' stroke-dasharray="6 4"':'')+'/>';
       P.forEach(([i,v])=>{ g+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="7" fill="transparent"><title>'+S[i].key+' : '+f0(v)+' '+u+(key==="ref"?" (référence)":" (réelle)")+'</title></circle>'; }); };
@@ -12512,7 +12512,7 @@ details[data-sec^="carnet-iv-"]>summary>.pg-badges{margin-left:10px!important;or
     S.forEach((x,i)=>{ if(x.lbl) g+='<text x="'+X(i).toFixed(1)+'" y="'+(B+15)+'" text-anchor="middle" font-size="9.5" fill="#5d6860">'+x.lbl+'</text>'; });
     const box=document.createElement("div"); box.className="wx3-combo pg-v120"; box.dataset.v120=monthly?"m":"y";
     box.innerHTML='<svg class="v8-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Achats, consommation de référence et consommation réelle">'+g+'</svg>'
-      +'<div class="v8-legend"><span><i style="background:#9cc9ad;height:10px;width:10px;border-radius:2px"></i>Achats ('+u+')</span><span><i style="background:repeating-linear-gradient(90deg,#2f6b4a 0 6px,transparent 6px 10px)"></i>Conso de référence</span><span><i style="background:#d97706"></i>Conso réelle</span></div>'
+      +'<div class="v8-legend"><span><i style="background:#b9d3c4;height:10px;width:10px;border-radius:2px"></i>Achats ('+u+')</span><span><i style="background:repeating-linear-gradient(90deg,#2f6b4a 0 6px,transparent 6px 10px)"></i>Conso de référence</span><span><i style="background:#d97706"></i>Conso réelle</span></div>'
       +'<div class="muted" style="font-size:.75rem;margin-top:2px">'+(monthly?'12 derniers mois, en '+u+' / mois (mois en cours : jusqu’à aujourd’hui)':'en '+u+' / an ; * année en cours')+'</div>';
     return box;
   }
