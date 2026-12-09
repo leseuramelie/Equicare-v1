@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V61 — Gestion Chevaux</title>
+  <title>PONY GEST V62 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V61</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V62</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11193,6 +11193,63 @@ body .pg-histsub .p-pill>.pg-ptxt+button{margin-left:auto!important}
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,90); }).observe(document.body,{childList:true,subtree:true});
   pass();
+})();
+</script>
+<style id="pg-v62-ftabs">
+/* Ponygest V62 — fiche aliment : Chevaux consommateurs / Suivi / Historique en barre d'icônes */
+.pg-ftabs{display:flex;gap:10px;margin:8px 10px 4px 16px}
+.pg-ftabs>button{flex:1 1 0;height:46px;border-radius:12px;border:1px solid #e6dcc8;background:#fff;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.pg-ftabs>button.on{border:2px solid #1f7a45;background:#eef6f0}
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) [id^="food-card-"] > details.pg-ftab>summary{display:none!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) [id^="food-card-"] > details.pg-ftab:not(.pg-fton){display:none!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) [id^="food-card-"] > details.pg-ftab.pg-fton{margin-top:4px!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) [id^="food-card-"] > label.pg-suivichk{display:none!important}
+</style>
+<script>
+/* Ponygest V62 */
+(function(){
+  const ACT=window.PG_ftab=window.PG_ftab||{};
+  const TABS=[["cons","🐴","Chevaux consommateurs"],["suivi","📈","Suivi des consommations"],["hist","🧾","Historique"]];
+  function parts(card){ const q=sel=>card.querySelector(":scope > "+sel);
+    const suivi=[...card.querySelectorAll(":scope > details.pg-sec")].find(d=>{ const sm=d.querySelector(":scope>summary"); return d.classList.contains("pg-suivi")||(sm&&/Suivi des consommations|Consommation mensuelle/.test(sm.textContent)); });
+    return {cons:q("details.pg-cons"),suivi,hist:q("details.pg-hist")}; }
+  function pass(){
+    document.querySelectorAll('[id^="food-card-"]').forEach(card=>{
+      const fid=card.id.replace("food-card-",""); const P=parts(card); if(!P.cons&&!P.hist) return;
+      let bar=card.querySelector(":scope > .pg-ftabs");
+      if(!bar){ bar=document.createElement("div"); bar.className="pg-ftabs"; bar.innerHTML=TABS.map(t=>'<button type="button" data-t="'+t[0]+'" title="'+t[2]+'" aria-label="'+t[2]+'">'+t[1]+'</button>').join("");
+        bar.addEventListener("click",e=>{ const b=e.target.closest("button[data-t]"); if(!b) return; e.preventDefault(); const t=b.dataset.t; ACT[fid]=ACT[fid]===t?null:t;
+          if(ACT[fid]==="suivi"&&!parts(card).suivi){ const chk=[...card.querySelectorAll(":scope > label.chk input")].find(i=>/suivi/i.test(i.parentElement.textContent)); if(chk&&!chk.checked) chk.click(); setTimeout(pass,250); setTimeout(pass,700); }
+          pass(); }); }
+      const first=P.cons||P.suivi||P.hist; if(bar.nextElementSibling!==first) first.before(bar);
+      // ordre : cons, suivi, hist juste après la barre
+      let last=bar; ["cons","suivi","hist"].forEach(k=>{ const d=P[k]; if(!d) return; if(last.nextElementSibling!==d) last.after(d); last=d; });
+      const a=ACT[fid]||null;
+      TABS.forEach(([k])=>{ const d=P[k], b=bar.querySelector('[data-t="'+k+'"]'); if(b) b.classList.toggle("on",a===k); if(!d) return; d.classList.add("pg-ftab"); const on=a===k; d.classList.toggle("pg-fton",on); if(on&&!d.open) d.open=true; });
+    });
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,90); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<script>
+/* Ponygest V62 — à l'ouverture d'un titre, il remonte en haut de l'écran */
+(function(){
+  function topOff(){ let off=0; const el=document.elementFromPoint(Math.max(1,innerWidth/2),2); let e=el; while(e&&e!==document.body){ const ps=getComputedStyle(e).position; if(ps==="fixed"||ps==="sticky"){ off=Math.max(off,e.getBoundingClientRect().bottom); break; } e=e.parentElement; } return off; }
+  let pad=0; const setPad=v=>{ pad=Math.max(0,Math.round(v)); let sp=document.getElementById("pg-scrollpad"); if(!sp){ sp=document.createElement("div"); sp.id="pg-scrollpad"; sp.setAttribute("aria-hidden","true"); sp.style.cssText="width:1px;pointer-events:none"; document.body.appendChild(sp); } sp.style.height=pad+"px"; };
+  function go(el){ if(!el||!el.getBoundingClientRect) return; setPad(0); const y=el.getBoundingClientRect().top+scrollY-topOff()-6; const max=document.documentElement.scrollHeight-innerHeight; if(y>max) setPad(y-max); window.scrollTo({top:Math.max(0,y),behavior:"smooth"}); if(!go.again){ go.again=true; setTimeout(()=>{ go.again=false; const r=el.getBoundingClientRect().top-topOff()-6; if(Math.abs(r)>3&&el.offsetParent){ const y2=r+scrollY, m2=document.documentElement.scrollHeight-innerHeight; if(y2>m2) setPad(pad+(y2-m2)); window.scrollTo({top:Math.max(0,y2),behavior:"smooth"}); } },650); } }
+  document.addEventListener("click",e=>{ if(pad&&e.target.closest&&e.target.closest(".nav-btn")) setPad(0); },true);
+  document.addEventListener("click",e=>{
+    const t=e.target; if(!t||!t.closest) return;
+    if(t.closest("button:not(.food-nav-btn), a, input, select, label")&&!t.closest("summary")) { if(!t.closest(".food-nav-btn")) return; }
+    if(t.closest("summary button, summary .bdg, summary .pg-badges")) return;
+    const nb=t.closest(".food-nav-btn");
+    if(nb){ setTimeout(()=>{ const c=document.getElementById("food-card-"+nb.dataset.food); if(c&&!c.classList.contains("hidden")) go(nb); },380); return; }
+    const sm=t.closest("summary"); if(!sm) return; const d=sm.parentElement; if(!d||d.tagName!=="DETAILS") return;
+    if(d.open){ if(pad) setTimeout(()=>setPad(0),400); return; }
+    setTimeout(()=>{ if(d.open&&d.offsetParent) go(sm); },380);
+  },true);
 })();
 </script>
 </body>
