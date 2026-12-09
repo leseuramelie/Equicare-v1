@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V49 — Gestion Chevaux</title>
+  <title>PONY GEST V50 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V49</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V50</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10926,6 +10926,53 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) details[data-sec="alim-ration"] #horse-
       const dz=card.querySelector(":scope > .docs-zone"); if(dz&&dz.nextElementSibling!==box) dz.after(box);
       const m=real(f); let ln=box.querySelector(":scope > .pg-realm"); if(!ln){ ln=document.createElement("div"); ln.className="pg-realm"; box.appendChild(ln); }
       const h='<span>'+escapeHtml(m.lbl)+' :</span><strong>'+escapeHtml(m.val)+'</strong>'; if(ln.innerHTML!==h) ln.innerHTML=h;
+    });
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,80); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<style id="pg-v50-sup">
+/* Ponygest V50 — infos nutritionnelles sans textes d'aide ni mentions par cheval ; « Où acheter » = fournisseurs déjà utilisés */
+details.wx3-nut .muted[data-wx3l],details.wx3-nut .nut-extra>.muted:first-child,details.wx3-nut .nut-reco{display:none!important}
+.pg-where.pg-wh2{display:flex;flex-wrap:wrap;gap:6px;background:none!important;border:0!important;padding:0!important;margin:6px 0!important}
+.pg-where.pg-wh2 .pg-chip{cursor:default}
+.pg-supname{font-weight:600;color:#3b2f1a}
+#buy-supplier-wrap select{min-width:180px}
+</style>
+<script>
+/* Ponygest V50 */
+(function(){
+  const S=()=>Array.isArray(state.suppliers)?state.suppliers:(state.suppliers=[]);
+  const name=id=>{ const x=S().find(s=>s.id===id); return x?x.name:""; };
+  const sid=()=>"sup-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const E=t=>escapeHtml(String(t==null?"":t));
+  // Champ fournisseur dans la fenêtre d'achat
+  function ensureField(){
+    const price=document.getElementById("buy-price-input"); if(!price) return null;
+    let w=document.getElementById("buy-supplier-wrap");
+    if(!w){ w=document.createElement("label"); w.className="muted"; w.id="buy-supplier-wrap"; w.innerHTML='Fournisseur : <select id="buy-supplier-input"></select>';
+      const lab=price.closest("label")||price; lab.after(w);
+      w.querySelector("select").addEventListener("change",e=>{ const sel=e.target; if(sel.value!=="__new") return; const n=(prompt("Nom du nouveau fournisseur")||"").trim(); if(!n){ sel.value=""; return; }
+        let ex=S().find(s=>s.name.toLowerCase()===n.toLowerCase()); if(!ex){ ex={id:sid(),name:n}; S().push(ex); saveState(); } fill(ex.id); }); }
+    return w.querySelector("select");
+  }
+  function fill(val){ const sel=ensureField(); if(!sel) return; sel.innerHTML='<option value="">— Non renseigné —</option>'+[...S()].sort((a,b)=>a.name.localeCompare(b.name,"fr")).map(s=>'<option value="'+E(s.id)+'">'+E(s.name)+'</option>').join("")+'<option value="__new">＋ Nouveau fournisseur…</option>'; sel.value=val&&S().some(s=>s.id===val)?val:""; }
+  if(typeof openBuyModal==="function"){ const _o=openBuyModal; openBuyModal=function(fid){ const r=_o.apply(this,arguments); const f=(state.foods||[]).find(x=>x.id===fid); const last=f&&[...(f.purchases||[])].filter(p=>p.supplierId).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]; fill(last?last.supplierId:""); return r; }; window.openBuyModal=openBuyModal; }
+  const btn=document.getElementById("btn-confirm-buy");
+  if(btn) btn.addEventListener("click",()=>{ const sel=document.getElementById("buy-supplier-input"); const v=sel&&sel.value&&sel.value!=="__new"?sel.value:""; const fid=typeof buyingFoodId!=="undefined"?buyingFoodId:null; const f=fid&&(state.foods||[]).find(x=>x.id===fid); if(!f) return; const before=new Set((f.purchases||[]).map(p=>p.id));
+    setTimeout(()=>{ const np=(f.purchases||[]).find(p=>!before.has(p.id)); if(np&&v){ np.supplierId=v; saveState(); try{ renderFoods(); }catch(e){} } },0); },true);
+  // Où acheter : seulement les fournisseurs déjà utilisés ; historique : nom du fournisseur
+  function pass(){
+    document.querySelectorAll('[id^="food-card-"]').forEach(card=>{
+      const f=(state.foods||[]).find(x=>"food-card-"+x.id===card.id); if(!f) return;
+      const used=[...new Set((f.purchases||[]).map(p=>p.supplierId).filter(id=>id&&name(id)))];
+      const w=card.querySelector(":scope > .pg-where"); if(w){ const html=used.map(id=>'<span class="pg-chip on">'+E(name(id))+'</span>').join(""); const key=used.join("|");
+        if(!w.classList.contains("pg-wh2")){ const n=document.createElement("div"); n.className="pg-where pg-wh2"; n.dataset.k=key; n.innerHTML=html; w.replaceWith(n); n.style.display=used.length?"":"none"; }
+        else if(w.dataset.k!==key){ w.dataset.k=key; w.innerHTML=html; w.style.display=used.length?"":"none"; } }
+      card.querySelectorAll(".pg-hist .p-pill").forEach(pl=>{ const b=pl.querySelector('[onclick*="editFoodPurchase"]'); if(!b) return; const m=(b.getAttribute("onclick")||"").match(/,(\d+)\)/); if(!m) return; const p=(f.purchases||[])[Number(m[1])]; const nm=p&&p.supplierId?name(p.supplierId):"";
+        let sp=pl.querySelector(".pg-supname"); if(!nm){ if(sp) sp.remove(); return; } if(!sp){ sp=document.createElement("span"); sp.className="pg-supname"; b.before(sp); } const t="• "+nm+" "; if(sp.textContent!==t) sp.textContent=t; });
     });
   }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
