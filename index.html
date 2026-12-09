@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V103 — Gestion Chevaux</title>
+  <title>PONY GEST V104 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V103</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V104</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11934,12 +11934,11 @@ table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!im
     /* V102 : confirmation avant de garder une date « Prochain » ; date passée/aujourd'hui = vaccin fait → historisé puis vétérinaire/lot demandés */
     box.querySelector(".pg-nx").addEventListener("change",ev=>{ const v=ev.target.value; const back=()=>{ ev.target.value=next||""; };
       if(v===e.pgNext) return;
-      if(!v||v===est){ delete e.pgNext; commit(card,ref); return; }
-      if(v<=iso(new Date())){
-        if(!confirm("Confirmez-vous que "+L.le+" a bien été fait le "+fr(v)+" ?\n\nCette date sera enregistrée dans l’historique des "+L.one+"s.")){ back(); return; }
+      if(!v){ delete e.pgNext; commit(card,ref); return; }
+      { /* V104 : toute date saisie = « fait le » → historique */
+        if(!confirm("Confirmez-vous que ce "+L.one+" a bien été fait le "+fr(v)+" ?\n\nCette date sera enregistrée dans l’historique des "+L.one+"s.")){ back(); return; }
         e.history=Array.isArray(e.history)?e.history:[]; if(e.lastDate) e.history.push(e.lastDate); e.history.push(v); delete e.pgNext; e.lastDate=""; PGHO[e.id]=1; window.PG_careEditAfter={id:e.id,d:v}; commit(card,ref); setTimeout(()=>{ const ea=window.PG_careEditAfter; window.PG_careEditAfter=null; if(!ea) return; const row=document.querySelector('#care-card-'+CSS.escape(ea.id)+' .pg-phrow[data-d="'+ea.d+'"]'); const b=row&&row.querySelector(".pg-phed"); if(b){ b.click(); const fm=row.nextElementSibling; if(fm&&fm.scrollIntoView) fm.scrollIntoView({block:"center"}); } },400); return; }
-      if(!confirm("Enregistrer le prochain "+L.one+" prévu le "+fr(v)+" ?")){ back(); return; }
-      e.pgNext=v; commit(card,ref); });
+    });
     box.querySelector(".pg-phnew").addEventListener("click",ev=>{ const add=ev.target.closest(".pg-phadd"); if(add.querySelector("input")) return;
       const f=form(iso(new Date()),null,"Enregistrer"); add.after(f); add.style.display="none"; f.querySelector(".pg-fv").focus();
       f.querySelector(".pg-fx").addEventListener("click",()=>{ f.remove(); add.style.display=""; });
@@ -12035,6 +12034,63 @@ details.wx3-nut .pg-mi3,details.wx3-nut .fld-missing,.pg-mi3b{display:none!impor
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,100); }).observe(document.body,{childList:true,subtree:true});
   pass();
+})();
+</script>
+<style>
+/* Ponygest V104 : fenêtres de l'appli à la place des alert/confirm/prompt du navigateur (plus de « …github.io indique ») */
+.pg-dlg{position:fixed;inset:0;z-index:2147483000;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.pg-dlg-box{background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);width:min(420px,100%);padding:18px 16px 14px;font:inherit;color:#1f2937}
+.pg-dlg-msg{white-space:pre-line;font-size:15px;line-height:1.4;max-height:60vh;overflow:auto}
+.pg-dlg-in{display:block;width:100%;box-sizing:border-box;margin-top:12px;padding:10px 12px;border:1px solid #d8c9a8;border-radius:10px;font:inherit;font-size:16px}
+.pg-dlg-bt{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.pg-dlg-bt button{min-width:92px;padding:10px 14px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.pg-dlg-no{background:#fff;border:1px solid #d8c9a8;color:#3b2f1a}
+.pg-dlg-ok{background:#1f7a45;border:1px solid #1f7a45;color:#fff}
+</style>
+<script>
+/* Ponygest V104 */
+(function(){
+  const NAT={alert:window.alert.bind(window),confirm:window.confirm.bind(window),prompt:window.prompt.bind(window)};
+  const ABORT="__pgDlgAbort__";
+  const TYPES=["click","change","input","submit","keydown","keyup"];
+  let replay=null, queue=[], open=false;
+  window.addEventListener("error",e=>{ if(e&&(e.error===ABORT||e.message&&e.message.indexOf(ABORT)>=0)) e.preventDefault(); });
+  window.addEventListener("unhandledrejection",e=>{ if(e&&e.reason===ABORT) e.preventDefault(); });
+  function modal(kind,msg,def){ return new Promise(res=>{ queue.push({kind,msg:String(msg==null?"":msg),def,res}); next(); }); }
+  function next(){ if(open||!queue.length) return; open=true; const q=queue.shift();
+    const ov=document.createElement("div"); ov.className="pg-dlg"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true");
+    ov.innerHTML='<div class="pg-dlg-box"><div class="pg-dlg-msg"></div>'+(q.kind==="prompt"?'<input class="pg-dlg-in" type="text">':'')+'<div class="pg-dlg-bt">'+(q.kind==="alert"?'':'<button type="button" class="pg-dlg-no">Annuler</button>')+'<button type="button" class="pg-dlg-ok">OK</button></div></div>';
+    ov.querySelector(".pg-dlg-msg").textContent=q.msg; const inp=ov.querySelector(".pg-dlg-in"); if(inp) inp.value=q.def==null?"":String(q.def);
+    const done=v=>{ ov.remove(); open=false; document.removeEventListener("keydown",kd,true); setTimeout(()=>{ q.res(v); next(); },0); };
+    const ok=()=>done(q.kind==="prompt"?inp.value:(q.kind==="confirm"?true:undefined)), no=()=>done(q.kind==="prompt"?null:false);
+    const kd=e=>{ if(e.key==="Enter"){ e.preventDefault(); e.stopPropagation(); ok(); } else if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); q.kind==="alert"?ok():no(); } };
+    document.addEventListener("keydown",kd,true);
+    ["click","pointerdown","mousedown","touchstart","input","change"].forEach(t=>ov.addEventListener(t,e=>e.stopPropagation()));
+    ov.querySelector(".pg-dlg-ok").addEventListener("click",ok); const nb=ov.querySelector(".pg-dlg-no"); if(nb) nb.addEventListener("click",no);
+    document.body.appendChild(ov); setTimeout(()=>{ (inp||ov.querySelector(".pg-dlg-ok")).focus(); if(inp) inp.select(); },30); }
+  function rerun(ev,snap,answers){
+    const t=ev.target; replay={answers,i:0};
+    try{
+      if(t&&"value" in t&&snap.value!==undefined&&t.type!=="file") t.value=snap.value;
+      if(ev.type==="click"){ if(t&&(t.type==="checkbox"||t.type==="radio")) t.checked=!snap.checked; if(t&&typeof t.click==="function") t.click(); else if(t) t.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true})); }
+      else { if(t&&(t.type==="checkbox"||t.type==="radio")) t.checked=snap.checked;
+        const E=/^key/.test(ev.type)?new KeyboardEvent(ev.type,{key:ev.key,code:ev.code,bubbles:true,cancelable:true}):new Event(ev.type,{bubbles:true,cancelable:true}); t.dispatchEvent(E); }
+    }catch(err){ if(err!==ABORT) console.error(err); }
+    finally{ replay=null; }
+  }
+  function ask(kind,msg,def){
+    if(replay&&replay.i<replay.answers.length) return replay.answers[replay.i++];
+    const ev=window.event;
+    if(!ev||!ev.target||TYPES.indexOf(ev.type)<0||!ev.target.isConnected) return NAT[kind](msg,def);   /* hors action de l'utilisateur : fenêtre du navigateur */
+    const prev=replay?replay.answers.slice(0,replay.i):[]; const t=ev.target;
+    const snap={value:("value" in t)?t.value:undefined,checked:t.checked};
+    modal(kind,msg,def).then(a=>rerun(ev,snap,prev.concat([a])));
+    throw ABORT;   /* interrompt l'action ; elle est rejouée avec la réponse */
+  }
+  let lastA="", lastAt=0;
+  window.alert=function(msg){ const m=String(msg==null?"":msg), now=Date.now(); if(m===lastA&&now-lastAt<1500) return; lastA=m; lastAt=now; modal("alert",m); };
+  window.confirm=function(msg){ return ask("confirm",msg); };
+  window.prompt=function(msg,def){ return ask("prompt",msg,def); };
 })();
 </script>
 </body>
