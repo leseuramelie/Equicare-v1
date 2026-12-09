@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V77 — Gestion Chevaux</title>
+  <title>PONY GEST V78 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V77</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V78</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11552,5 +11552,14 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6) #horse-profile-conten
   pass();
 })();
 </script>
+<style id="pg-v78-openclean">
+/* Ponygest V78 — sous-sections ouvertes : cadre vert propre (arrondis du titre = arrondis intérieurs de la carte, à côté de la barre gauche) */
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) details details[open]>summary{border-radius:8px 13px 0 0 / 13px 13px 0 0!important}
+/* Titre Stock de la fiche aliment (pas de contenu sous le titre) : cadre porté par la carte elle-même */
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) details.pg-stockhd[open]{border-top:2px solid #1f7a45!important;border-right:2px solid #1f7a45!important;border-bottom:2px solid #1f7a45!important;background:#eef6f0!important}
+main:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8):not(#y9):not(#y10):not(#y11):not(#y12) details.pg-stockhd[open]>summary{box-shadow:none!important;border-radius:0!important;background:transparent!important}
+main:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8):not(#y9):not(#y10):not(#y11):not(#y12) details.pg-stockhd>summary .pg-sdot{margin-left:auto!important;margin-right:0!important}
+main:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8):not(#y9):not(#y10):not(#y11):not(#y12) details.pg-stockhd>summary::after{margin-left:8px!important}
+</style>
 </body>
 </html>
