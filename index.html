@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V2 — Gestion Chevaux</title>
+  <title>PONY GEST V3 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V2</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V3</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -9019,7 +9019,7 @@ function priceHtml(all){
     const spark=(()=>{ if(hist.length<2) return ""; const v=hist.map(h=>h.unitPrice), mn=Math.min(...v), mx=Math.max(...v), W=320,H=150,L=44,R=8,T=10,B=30;
       const X=i=>L+i*(W-L-R)/(v.length-1), Y=y=>H-B-((mx===mn?.5:(y-mn)/(mx-mn))*(H-B-T)); const pts=v.map((y,i)=>[X(i),Y(y)]);
       const yl=[mn,(mn+mx)/2,mx].map(t=>'<text x="'+(L-4)+'" y="'+(Y(t)+3)+'" text-anchor="end" font-size="9" fill="#5d6860">'+t.toFixed(2).replace(".",",")+'</text><line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(t)+'" y2="'+Y(t)+'" stroke="#e2ddd3" stroke-dasharray="2 3"/>').join("");
-      const step=Math.max(1,Math.ceil(v.length/5)); const xl=hist.map((h,i)=>(i%step===0||i===v.length-1)?'<text x="'+X(i)+'" y="'+(H-14)+'" text-anchor="middle" font-size="8.5" fill="#5d6860">'+String(h.date||"").slice(8,10)+"/"+String(h.date||"").slice(5,7)+'</text><text x="'+X(i)+'" y="'+(H-4)+'" text-anchor="middle" font-size="8" fill="#8a948d">'+String(h.date||"").slice(0,4)+'</text>':"").join("");
+      const step=Math.max(1,Math.ceil(v.length/5)); const xl=hist.map((h,i)=>((i%step===0&&(v.length-1-i)>=step*0.6)||i===v.length-1)?'<text x="'+X(i)+'" y="'+(H-14)+'" text-anchor="middle" font-size="8.5" fill="#5d6860">'+String(h.date||"").slice(8,10)+"/"+String(h.date||"").slice(5,7)+'</text><text x="'+X(i)+'" y="'+(H-4)+'" text-anchor="middle" font-size="8" fill="#8a948d">'+String(h.date||"").slice(0,4)+'</text>':"").join("");
       return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Évolution du prix unitaire" style="width:100%;height:auto">'+yl+xl+'<polyline fill="none" stroke="#b45309" stroke-width="2.2" points="'+pts.map(p=>p.join(",")).join(" ")+'"/>'+pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="#b45309"/>').join("")+'</svg>'; })();
     const rev=hist.slice().reverse(), shown=rev.slice(0,P.n||10);
     tbl=spark+'<table class="v7-dt"><thead><tr><th style="width:24%">Date</th><th>Prix</th><th>Prix unitaire</th><th style="width:20%;text-align:right">Écart</th></tr></thead><tbody>'+
@@ -9641,6 +9641,83 @@ details.wx3-nut:not([open]){display:none!important}
   toggleShoppingItem=function(id,done){ _tog(id,done); shopCount(); };
 
   function run(){ try{ sups(); foodForm(); foodCards(); paintCarts(); shopCount(); }catch(e){ console.error("[Ponygest V2]",e); } }
+  function hook(){ if(window.wxApi&&wxApi.reg){ wxApi.reg(run); if(wxApi.run) wxApi.run(); } else setTimeout(hook,300); }
+  hook();
+})();
+</script>
+
+<style id="pg-v3-css">
+/* ===== Ponygest V3 — Ration IA (point 15), Budget (point 20) ===== */
+.pg-ration-ai{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0 4px;padding:10px;border-radius:12px;border:1px solid var(--primary);background:var(--accent-light);color:var(--primary);font-weight:800;cursor:pointer;font-size:.92rem}
+.pg-ration-out{white-space:normal;line-height:1.35}
+.pg-ration-out h5{margin:8px 0 2px;font-size:.88rem;color:var(--primary)}
+.pg-ration-out ul{margin:2px 0 4px 18px;padding:0}
+.pg-ration-out .src{font-size:.72rem;color:var(--muted);margin-top:6px}
+</style>
+<script>
+/* ===== Ponygest V3 — Point 15 : « Comment améliorer ma ration ? » (normes IFCE) · Point 20 : retrait du « i » du budget ===== */
+(function(){
+  const E=s=>escapeHtml(String(s==null?"":s));
+  const $=id=>document.getElementById(id), qa=(s,r)=>Array.from((r||document).querySelectorAll(s));
+  const f2=v=>(Math.round(v*100)/100).toFixed(2).replace(".",","), f1=v=>(Math.round(v*10)/10).toFixed(1).replace(".",",");
+  const FORAGE=/foin|haylage|enrubann|paille|luzerne|herbe|haycob|bouchon de foin|fibre|pulpe/i;
+  const MINERAL=/cmv|min[ée]ra|vitamin|sel\b|compl[ée]ment|oligo/i;
+  function curHorse(){ try{ const h=wxApi.sheetHorse&&wxApi.sheetHorse(); if(h) return h; }catch(e){} return (state.horses||[]).find(x=>x.id===activeInfoHorse); }
+  function analyse(h){
+    const d=state.horseProfiles[h.id]||{}, lines=(Array.isArray(d.ration)?d.ration:[]).filter(l=>Number(l.qty)>0);
+    const calc=calculateHorseRation(h.id); let t=null; try{ t=pgUfcTarget(h); }catch(e){}
+    let PV=t&&t.PV; if(!PV){ const rs=[...((state.weightRecords||{})[h.id]||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||"")); PV=rs[0]&&Number(rs[0].kg); }
+    let msFor=0,msConc=0,conc=0; const names=[], miss=[];
+    lines.forEach(l=>{ const f=(state.foods||[]).find(x=>x.id===l.foodId); if(!f) return; names.push(f.name); const n=f.nutrition||{}; if(!(Number(n.ufcPerKgMS)>0)) miss.push(f.name);
+      if(isOilFood(f)) return; const ms=(Number(n.msPercent)||88)/100, kg=Number(l.qty);
+      if(FORAGE.test(f.name)){ msFor+=kg*ms; } else { msConc+=kg*ms; conc+=kg; } });
+    const S={ok:[],act:[],info:[]};
+    if(!lines.length){ S.act.push("Aucun aliment n’est encore saisi dans la ration : ajoute le fourrage puis les compléments pour obtenir une analyse."); return {S,h}; }
+    // Énergie
+    if(t&&t.ok&&calc.complete&&calc.total>0){ const pct=(calc.total-t.value)/t.value*100;
+      if(Math.abs(pct)<=5) S.ok.push("Énergie : "+f2(calc.total)+" UFC/j pour une cible de "+f2(t.value)+" UFC/j ("+(pct>=0?"+":"")+Math.round(pct)+" %), dans la plage IFCE de ±5 %.");
+      else if(pct>0) S.act.push("Énergie trop élevée : "+f2(calc.total)+" UFC/j pour "+f2(t.value)+" visés (+"+Math.round(pct)+" %). Réduis d’abord les concentrés d’environ "+f2(calc.total-t.value)+" UFC/j plutôt que le fourrage, et surveille la note d’état corporel.");
+      else S.act.push("Énergie insuffisante : "+f2(calc.total)+" UFC/j pour "+f2(t.value)+" visés ("+Math.round(pct)+" %). Augmente d’abord le fourrage (ou un fourrage plus riche, ex. regain, luzerne), puis complète si besoin avec un aliment riche en fibres digestibles ou en matières grasses plutôt qu’en céréales.");
+    } else S.info.push("L’écart à la cible UFC ne peut pas être calculé : "+(miss.length?"valeurs nutritionnelles manquantes pour "+miss.join(", "):"poids, format ou activité du cheval à compléter")+".");
+    // Fourrage
+    if(PV){ const per100=msFor/PV*100, tot=(msFor+msConc)/PV*100;
+      if(per100<1.5) S.act.push("Fourrage insuffisant : "+f1(msFor)+" kg MS/j, soit "+f1(per100)+" kg MS pour 100 kg de poids. L’IFCE recommande au moins 1,5 kg MS/100 kg (≈ "+f1(1.5*PV/100)+" kg MS, soit ≈ "+f1(1.5*PV/100/0.88)+" kg de foin brut par jour pour "+Math.round(PV)+" kg).");
+      else S.ok.push("Fourrage : "+f1(per100)+" kg MS/100 kg de poids, conforme au minimum IFCE de 1,5 kg.");
+      if(tot>2.5) S.act.push("Quantité totale ingérée élevée ("+f1(tot)+" kg MS/100 kg) : vérifie les quantités, la capacité d’ingestion se situe habituellement entre 1,5 et 2,5 kg MS/100 kg.");
+      if(msConc>0&&msConc/PV*100>1) S.act.push("Part de concentrés importante ("+f1(conc)+" kg brut/j) : l’IFCE conseille de privilégier le fourrage et de ne pas dépasser environ 1 kg de concentré pour 100 kg de poids par jour.");
+    } else S.info.push("Ajoute une pesée récente (section Poids / UFC) pour comparer le fourrage aux normes IFCE (1,5 kg MS/100 kg de poids).");
+    if(conc>2) S.act.push("Fractionne les concentrés ("+f1(conc)+" kg/j) en au moins "+Math.max(2,Math.ceil(conc/1.5))+" repas : l’IFCE recommande de ne pas dépasser environ 2 kg par repas (limite l’amidon par repas et le risque de coliques ou d’ulcères).");
+    // Minéraux
+    if(!names.some(n=>MINERAL.test(n))) S.act.push("Aucun complément minéral et vitaminé (CMV) dans la ration : une ration à base de foin couvre rarement les besoins en minéraux (phosphore, zinc, cuivre, sélénium) et en vitamines. Ajoute un CMV adapté au fourrage et une pierre à sel en libre-service.");
+    if(miss.length) S.info.push("Complète les informations nutritionnelles de : "+miss.join(", ")+" (fiche aliment > Information nutritionnelle) pour fiabiliser le calcul.");
+    S.info.push("Eau propre et à volonté : environ 25 à 55 L/j pour un cheval de 500 kg selon l’effort et la température.");
+    return {S,h};
+  }
+  function render(out,res){
+    const sec=(t,a)=>a.length?'<h5>'+t+'</h5><ul>'+a.map(x=>'<li>'+E(x)+'</li>').join("")+'</ul>':"";
+    out.innerHTML='<div class="pg-ration-out">'+sec("✅ Points conformes",res.S.ok)+sec("🔧 Ajustements proposés",res.S.act)+sec("ℹ️ À compléter / rappels",res.S.info)+'<div class="src">Analyse indicative selon les recommandations de l’IFCE (Equipédia). Elle ne remplace pas l’avis d’un vétérinaire ou d’un nutritionniste.</div></div>';
+  }
+  async function onClick(btn){
+    const h=curHorse(); if(!h) return;
+    let out=btn.nextElementSibling; if(!out||!out.classList.contains("v7-ai-out")){ out=document.createElement("div"); out.className="v7-ai-out"; btn.insertAdjacentElement("afterend",out); }
+    else if(!out.hidden&&out.dataset.done){ out.hidden=true; out.dataset.done=""; return; }
+    out.hidden=false; out.textContent="Analyse de la ration en cours…";
+    let txt=null;
+    try{ if(typeof EQUICARE_AI_ENDPOINT!=="undefined"&&EQUICARE_AI_ENDPOINT){ const d=state.horseProfiles[h.id]||{};
+      const ration=(d.ration||[]).map(l=>{ const f=(state.foods||[]).find(x=>x.id===l.foodId)||{}; return {name:f.name,qty:l.qty,unit:f.unit,nutrition:f.nutrition||{}}; });
+      const r=await fetch(EQUICARE_AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task:"ration_improvement",norms:"IFCE",horse:{name:hn(h),profile:{format:d.format,activityLevel:d.activityLevel,birthDate:d.birthDate}},ration})});
+      if(r.ok){ const j=await r.json(); txt=j.summary||j.text||null; } } }catch(e){ txt=null; }
+    if(txt){ out.style.whiteSpace="pre-wrap"; out.textContent=txt; } else render(out,analyse(h));
+    out.dataset.done="1";
+  }
+  function run(){
+    qa("#horse-profile-content .v7-ufc2").forEach(b=>{ const nx=b.nextElementSibling; if(nx&&nx.classList.contains("pg-ration-ai")) return;
+      const btn=document.createElement("button"); btn.type="button"; btn.className="pg-ration-ai"; btn.innerHTML='<span aria-hidden="true">✨</span> Comment améliorer ma ration ?';
+      btn.addEventListener("click",()=>onClick(btn)); b.insertAdjacentElement("afterend",btn); });
+    /* Point 20 : plus d’icône « i » à côté de « Budget des chevaux » (l’icône IA reste) */
+    qa("#tab-budget .card-header .wx2-i, #tab-budget .card-header .wx-i").forEach(x=>x.remove());
+    const n=$("wx2-n7"); if(n&&n.closest("#tab-budget")) n.remove();
+  }
   function hook(){ if(window.wxApi&&wxApi.reg){ wxApi.reg(run); if(wxApi.run) wxApi.run(); } else setTimeout(hook,300); }
   hook();
 })();
