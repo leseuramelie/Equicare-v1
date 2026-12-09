@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V91 — Gestion Chevaux</title>
+  <title>PONY GEST V92 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V91</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V92</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -8688,7 +8688,7 @@ const IFCE_V7={
   };
 const f2=v=>Number(v).toFixed(2).replace(".",","), nfmt=(x,ratio)=>x===null||x===undefined?"":(ratio?Number(x).toFixed(2).replace(".",","):(Math.abs(x)>=100?String(Math.round(x)):Number(x).toFixed(1).replace(".",",")));
 const devOf=r=>{ if(r.ap===null||r.ap===undefined) return 0; let e=0; if(r.lo!==null&&r.lo!==undefined&&r.ap<r.lo) e=(r.lo-r.ap)/(r.lo||1)*100; else if(r.hi!==null&&r.hi!==undefined&&r.ap>r.hi) e=(r.ap-r.hi)/(r.hi||1)*100; return e<=1e-9?0:(e<=5?1:2); };
-const recoOf=r=>{ const g=x=>nfmt(x,r.ratio); const lo=r.lo!==null&&r.lo!==undefined, hi=r.hi!==null&&r.hi!==undefined; return lo&&hi?g(r.lo)+" – "+g(r.hi):(hi?"≤ "+g(r.hi):(lo?"≥ "+g(r.lo):"—")); };
+const recoOf=r=>{ const g=x=>nfmt(x,r.ratio); const lo=r.lo!==null&&r.lo!==undefined, hi=r.hi!==null&&r.hi!==undefined; return lo&&hi?'<span class="pg-rng">'+g(r.lo)+'<br>–<br>'+g(r.hi)+'</span>':(hi?"≤ "+g(r.hi):(lo?"≥ "+g(r.lo):"—")); };
 function nameOf(r){ const u=(r.unit||"").replace(/\/j$/,""); return {n:r.label,u}; }
 function contribHtml(h,r){
   const d=state.horseProfiles[h.id]||{}, out=[];
@@ -11754,6 +11754,9 @@ main:not(#q1):not(#q2) table.v7-bilan{table-layout:fixed!important;width:100%!im
 main:not(#q1):not(#q2) table.v7-bilan th:nth-child(1){width:50%!important}
 main:not(#q1):not(#q2) table.v7-bilan th:nth-child(2){width:24%!important}
 main:not(#q1):not(#q2) table.v7-bilan th:nth-child(3){width:26%!important}
+main:not(#q1):not(#q2) table.v7-bilan :is(td.c2,td.c3){text-align:center!important;vertical-align:middle!important}
+main:not(#q1):not(#q2) table.v7-bilan th:nth-child(n+2){text-align:center!important}
+table.v7-bilan td.c3 .pg-rng{display:inline-block;line-height:1.02;text-align:center}
 table.v7-bilan td.c1 .pg-nmq{display:flex;align-items:center;gap:4px}
 table.v7-bilan td.c1 .pg-nmq .nm{flex:0 1 auto;min-width:0}
 table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!important;min-width:18px!important;font-size:.66rem!important;margin-left:0!important}
