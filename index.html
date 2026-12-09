@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V50 — Gestion Chevaux</title>
+  <title>PONY GEST V51 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V50</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V51</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10973,6 +10973,57 @@ details.wx3-nut .muted[data-wx3l],details.wx3-nut .nut-extra>.muted:first-child,
         else if(w.dataset.k!==key){ w.dataset.k=key; w.innerHTML=html; w.style.display=used.length?"":"none"; } }
       card.querySelectorAll(".pg-hist .p-pill").forEach(pl=>{ const b=pl.querySelector('[onclick*="editFoodPurchase"]'); if(!b) return; const m=(b.getAttribute("onclick")||"").match(/,(\d+)\)/); if(!m) return; const p=(f.purchases||[])[Number(m[1])]; const nm=p&&p.supplierId?name(p.supplierId):"";
         let sp=pl.querySelector(".pg-supname"); if(!nm){ if(sp) sp.remove(); return; } if(!sp){ sp=document.createElement("span"); sp.className="pg-supname"; b.before(sp); } const t="• "+nm+" "; if(sp.textContent!==t) sp.textContent=t; });
+    });
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,80); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<style id="pg-v51-nutref">
+/* Ponygest V51 — ✨ sur le titre des infos nutritionnelles : valeurs moyennes de référence (tables INRA / IFCE) */
+details.wx3-nut>summary{display:flex!important;align-items:center;gap:8px}
+details.wx3-nut>summary .pg-nutai{margin-left:auto;flex:none;width:34px;height:34px;border-radius:10px;border:1px solid #d8c9a8;background:#fff;font-size:17px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.pg-nutref{background:#fff;border:1px solid #e6dcc8;border-radius:12px;padding:8px 10px;margin:6px 0;display:flex;flex-direction:column;gap:6px}
+.pg-nutref .muted{font-size:.8rem}
+.pg-nutref button{text-align:left}
+.pg-nutref button.pg-best{border-color:#1f7a45!important;font-weight:700}
+.pg-nutfill{background:#fff7d6!important;transition:background 1.5s}
+</style>
+<script>
+/* Ponygest V51 */
+(function(){
+  const SRC="Tables INRA 2011 (reprises par l’IFCE), valeurs par kg de matière sèche";
+  const REF=[
+    {k:"foin",re:/foin|prairie|fourrage/i,label:"Foin de prairie naturelle (1er cycle, pleine épiaison)",kind:"fourrage",v:{ms:85,ufc:0.55,madc:52,ca:4.2,p:3.1,mg:2}},
+    {k:"luzerne",re:/luzerne/i,label:"Luzerne déshydratée (18 % de protéines)",kind:"fourrage",v:{ms:90.6,ufc:0.62,madc:110,ca:22.3,p:2.7}},
+    {k:"paille",re:/paille/i,label:"Paille de blé",kind:"fourrage",v:{ms:88,ufc:0.29,madc:0,ca:2,p:1}},
+    {k:"orge",re:/orge/i,label:"Orge aplatie",kind:"concentre",v:{ms:86.7,ufc:1.14,madc:82,ca:0.8,p:4}},
+    {k:"avoine",re:/avoine/i,label:"Avoine aplatie",kind:"concentre",v:{ms:88.1,ufc:0.99,madc:78,ca:1.2,p:3.6}}
+  ];
+  const $=id=>document.getElementById(id);
+  function apply(f,r){
+    const set=(id,val)=>{ const el=$(id); if(!el) return; el.value=String(val); el.classList.add("pg-nutfill"); setTimeout(()=>el.classList.remove("pg-nutfill"),2500); };
+    Object.entries(r.v).forEach(([k,val])=>{ if(k==="ms") set("food-ms-"+f.id,val); else if(k==="ufc") set("food-ufc-"+f.id,val); else set("food-nut-"+k+"-"+f.id,val); });
+    const kd=$("food-kind-"+f.id); if(kd) kd.value=r.kind;
+    if(confirm("Valeurs moyennes « "+r.label+" » pré-remplies.\nSource : "+SRC+".\n\nLes enregistrer maintenant ?")) saveFoodNutrition(f.id);
+  }
+  function menu(det,f){
+    let m=det.querySelector(":scope > .pg-nutref"); if(m){ m.remove(); return; }
+    m=document.createElement("div"); m.className="pg-nutref";
+    const best=REF.find(r=>r.re.test(f.name||""));
+    const list=best?[best,...REF.filter(r=>r!==best)]:REF;
+    m.innerHTML='<div class="muted">Valeurs moyennes de référence, à utiliser sans analyse ni étiquette. Source : '+SRC+'. Seules les valeurs publiées sont remplies.</div>'+list.map(r=>'<button type="button" class="btn btn-secondary btn-sm'+(r===best?" pg-best":"")+'" data-k="'+r.k+'">✨ '+escapeHtml(r.label)+'</button>').join("");
+    m.querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",()=>{ const r=REF.find(x=>x.k===b.dataset.k); m.remove(); apply(f,r); }));
+    det.querySelector(":scope > summary").after(m);
+  }
+  function pass(){
+    document.querySelectorAll('[id^="food-card-"] details.wx3-nut').forEach(det=>{
+      const card=det.closest('[id^="food-card-"]'); const f=(state.foods||[]).find(x=>"food-card-"+x.id===card.id); if(!f) return;
+      const sm=det.querySelector(":scope > summary"); if(!sm||sm.querySelector(".pg-nutai")) return;
+      const b=document.createElement("button"); b.type="button"; b.className="pg-nutai"; b.textContent="✨"; b.title="Valeurs moyennes de référence (INRA / IFCE)"; b.setAttribute("aria-label","Remplir avec des valeurs moyennes de référence");
+      b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); if(!det.open) det.open=true; menu(det,f); });
+      sm.appendChild(b);
     });
   }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
