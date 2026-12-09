@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V39 — Gestion Chevaux</title>
+  <title>PONY GEST V40 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V39</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V40</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10675,6 +10675,53 @@ details[data-sec^="carnet-iv-"]>summary .stock-dot.pg-ivdot{margin-right:8px;fon
       det.querySelectorAll(".iv-4l .iv-l2 .badge").forEach(b=>{ const t=b.textContent; const isDays=/\d+\s*j\b/.test(t)||/RDV à prendre|Prendre RDV|Prochaine dans/.test(t); b.classList.toggle("pg-daysbadge",isDays&&!/réservé/.test(t)); });
     });
   }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,80); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+
+<style id="pg-v40-care">
+#horse-profile-content .item-card[id^="care-card-"] .care-l3{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:6px;white-space:nowrap;overflow:visible;font-size:clamp(11px,3.3vw,13.5px)!important;margin-top:4px}
+#horse-profile-content .item-card[id^="care-card-"] .care-l3 strong,#horse-profile-content .item-card[id^="care-card-"] .care-l3 .care-date{font-size:inherit!important}
+#horse-profile-content .item-card[id^="care-card-"] .care-l3>.gcal-btn{margin-left:auto!important;flex:none;width:24px;height:24px;min-width:24px}
+#horse-profile-content .item-card[id^="care-card-"] .care-l3>.gcal-btn svg{width:19px!important;height:19px!important}
+#horse-profile-content .item-card[id^="care-card-"] .care-l3 .wx-pencil{display:none!important}
+.pg-next-edit{cursor:pointer;text-decoration:underline dotted}
+#horse-profile-content .item-card[id^="care-card-"] .item-top{display:flex;align-items:center;gap:6px}
+#horse-profile-content .item-card[id^="care-card-"] .item-top>div:first-child{flex:1;min-width:0}
+#horse-profile-content .item-card[id^="care-card-"] .item-top .pg-dwpen{order:9}
+.pg-name-edit{display:flex;gap:6px;align-items:center;flex:1;min-width:0}
+.pg-name-edit input{flex:1;min-width:0;padding:6px 8px!important;font-weight:700}
+</style>
+<script>
+/* Ponygest V40 — vaccins / vermifuges : dates plus grandes sur une ligne avec Google Agenda ; crayon = intitulé seulement */
+(function(){
+  const cats=["vaccines","dewormings"];
+  function entry(id){ for(const c of cats){ for(const arr of Object.values(state[c]||{})){ if(Array.isArray(arr)){ const x=arr.find(y=>y.id===id); if(x) return x; } } } return null; }
+  function rerender(){ try{ renderAllCare(); }catch(e){} try{ if(window.wxApi&&wxApi.run) wxApi.run(); }catch(e){} }
+  function pass(){ document.querySelectorAll('#horse-profile-content .item-card[id^="care-card-"]').forEach(card=>{
+    if(!card.querySelector(".care-l3")){ const mu=card.querySelector(".item-top .muted"); const st=mu?[...mu.querySelectorAll("strong")]:[];
+      if(mu&&st.length>=2&&/Dernier/.test(mu.textContent)){ const fq=(mu.textContent.match(/\(([^)]*)\)/)||[])[1]||"";
+        const l=document.createElement("div"); l.className="care-l3 pg-dwline"; if(fq) l.title="Fréquence : "+fq;
+        l.innerHTML='<span>Dernier : <strong>'+st[0].textContent+'</strong></span><span>Prochain : <strong>'+st[1].textContent+'</strong></span>';
+        mu.style.display="none"; card.querySelector(".item-top").after(l);
+        const nm=card.querySelector(".item-top .item-name"); if(nm&&!card.querySelector(".pg-dwpen")){ const b=document.createElement("button"); b.type="button"; b.className="wx-pencil pg-dwpen"; b.title="Modifier l’intitulé"; b.setAttribute("aria-label","Modifier l’intitulé"); b.textContent="✎"; card.querySelector(".item-top").appendChild(b); } } }
+    const l3=card.querySelector(".care-l3"); if(!l3) return;
+    card.querySelectorAll(".gcal-btn").forEach(g=>{ if(g.parentElement!==l3) l3.appendChild(g); });
+    const nx=[...l3.querySelectorAll("strong")].find(x=>/Prochain/.test((x.parentElement||{}).textContent||"")); const ed=card.querySelector(".wx-vedit");
+    if(nx&&ed&&!nx.dataset.pgEd){ nx.dataset.pgEd="1"; nx.classList.add("pg-next-edit"); nx.title="Modifier la date et la fréquence"; nx.addEventListener("click",()=>ed.classList.toggle("hidden")); }
+  }); }
+  /* crayon de l'intitulé : édition du nom uniquement */
+  document.addEventListener("click",e=>{ const pen=e.target.closest&&e.target.closest('#horse-profile-content .item-card[id^="care-card-"] .care-l1 .wx-pencil, #horse-profile-content .item-card[id^="care-card-"] .pg-dwpen'); if(!pen) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const card=pen.closest(".item-card"), id=card.id.replace("care-card-",""), it=entry(id), nameEl=card.querySelector(".care-l1 .item-name")||card.querySelector(".item-top .item-name"); if(!it||!nameEl||card.querySelector(".pg-name-edit")) return;
+    const box=document.createElement("div"); box.className="pg-name-edit"; box.innerHTML='<input type="text"><button type="button" class="btn btn-primary btn-sm">OK</button>';
+    const inp=box.querySelector("input"); inp.value=it.label||nameEl.textContent.trim(); nameEl.style.display="none"; nameEl.after(box); pen.style.visibility="hidden"; inp.focus(); inp.select();
+    const done=save=>{ if(save){ const v=inp.value.trim(); if(v){ it.label=v; try{ saveState(); }catch(err){} } } box.remove(); nameEl.style.display=""; pen.style.visibility=""; if(save) rerender(); };
+    box.querySelector("button").onclick=()=>done(true); inp.addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); done(true); } if(ev.key==="Escape") done(false); });
+  },true);
+  document.addEventListener("mouseover",e=>{ const pen=e.target.closest&&e.target.closest('#horse-profile-content .item-card[id^="care-card-"] .care-l1 .wx-pencil'); if(pen&&!pen.dataset.pgT){ pen.dataset.pgT="1"; pen.title="Modifier l’intitulé"; pen.setAttribute("aria-label","Modifier l’intitulé"); } },true);
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,80); }).observe(document.body,{childList:true,subtree:true});
   pass();
