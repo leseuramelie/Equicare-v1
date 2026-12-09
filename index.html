@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V27 — Gestion Chevaux</title>
+  <title>PONY GEST V28 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V27</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V28</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10474,6 +10474,21 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:
   }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,80); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+
+<style id="pg-v28-ponct">
+.badge.pg-ponct{background:rgb(246,239,223)!important;color:#5b4a2e!important;border:1px solid rgb(226,214,185)!important;font-weight:600}
+</style>
+<script>
+/* Ponygest V28 — « Intervenant ponctuel (sans fréquence) » : simple information sur fond beige, sans alerte */
+(function(){
+  function pass(){ document.querySelectorAll(".badge").forEach(b=>{ const t=(b.textContent||"").trim(); if(!/Intervenant ponctuel/.test(t)) return;
+    const clean=t.replace(/^[^A-Za-zÀ-ÿ]+/,""); if(b.textContent!==clean) b.textContent=clean; if(b.dataset.wxPlain) b.dataset.wxPlain=clean;
+    b.classList.remove("badge-ok","badge-warn","badge-danger","wx-lv-red","wx-lv-yellow","wx-lv-green"); b.classList.add("pg-ponct"); }); }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,60); }).observe(document.body,{childList:true,subtree:true,characterData:true});
   pass();
 })();
 </script>
