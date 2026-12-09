@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V82 — Gestion Chevaux</title>
+  <title>PONY GEST V84 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V82</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V84</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10793,14 +10793,19 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group>h4{font
         if(panel.classList.contains("hidden")||!all.length){ return; }
         const anyOpen=d.some(x=>x.open)||h.some(x=>{ const g=x.parentElement; return g&&[...g.children].some(c=>c!==x&&c.offsetParent&&c.offsetHeight>0); });
         if(anyOpen||all.length<2){ setH(all,null); return; }
+        const key=(panel.id||"p")+"|"+all.length+"|"+window.innerWidth+"|"+(panel.querySelector("#horse-sheet:not(.hidden)")?"s":"l");
+        const FH=window.PG_fitCache=window.PG_fitCache||{};
+        if(FH[key]){ setH(all,FH[key]); return; }
         let cur=58; setH(all,cur);
-        const nav=document.querySelector(".bottom-nav"); const navTop=nav&&getComputedStyle(nav).position==="fixed"?nav.getBoundingClientRect().top:window.innerHeight;
-        const lastEl=()=>{ const els=d.concat(h.map(x=>x.parentElement)); return els.reduce((a,e)=>{ const b=e.getBoundingClientRect().bottom; return b>a?b:a; },0); };
+        const nav=document.querySelector(".bottom-nav"); const vh=window.PG_fitVH=window.PG_fitVH||window.innerHeight;
+        const navTop=nav&&getComputedStyle(nav).position==="fixed"?(vh-nav.getBoundingClientRect().height):vh;
+        const lastEl=()=>{ const els=d.concat(h.map(x=>x.parentElement)); return els.reduce((a,e)=>{ const b=e.getBoundingClientRect().bottom+window.scrollY; return b>a?b:a; },0); };
         for(let k=0;k<3;k++){
           const extra=(navTop-12)-lastEl();
           const next=Math.max(58,Math.min(600,cur+extra/all.length));
           if(Math.abs(next-cur)<0.5) break; cur=next; setH(all,cur);
         }
+        FH[key]=cur;
       });
     } finally { busy=false; }
   }
@@ -11594,11 +11599,44 @@ main:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8):not
 main:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) #horse-profile-content .chronic-chips{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:5px!important;margin-top:7px!important}
 main:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) #horse-profile-content .chronic-chip{display:inline-flex!important;align-items:center;gap:4px;width:auto!important;max-width:100%;background:#fbf7ef!important;border:1px solid #d8c9a8!important;color:#5b4a2a!important;border-radius:999px!important;padding:2px 9px!important;font-size:.72rem!important;font-weight:700!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
 main:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) #horse-profile-content .chronic-chip::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:#b45309}
+
+/* V84 — idem dans la liste Mes chevaux */
+/* Ponygest V81 — affections chroniques en tête de fiche : proposition B (pastilles beige, contour fin, point orange) */
+main:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) #my-horses-list .chronic-chips{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:5px!important;margin-top:7px!important}
+main:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) #my-horses-list .chronic-chip{display:inline-flex!important;align-items:center;gap:4px;width:auto!important;max-width:100%;background:#fbf7ef!important;border:1px solid #d8c9a8!important;color:#5b4a2a!important;border-radius:999px!important;padding:2px 9px!important;font-size:.72rem!important;font-weight:700!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+main:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7) #my-horses-list .chronic-chip::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:#b45309}
 </style>
 <style id="pg-v82-corner">
 /* Ponygest V82 — carte ouverte avec bandeau gauche : angle haut-gauche presque droit pour que le cadre vert du titre rejoigne le bandeau sans être rogné */
 main:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17) details[open][data-pgbar]:not(.pg-stockhd){border-top-left-radius:6px!important}
 main:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17) details[open][data-pgbar]:not(.pg-stockhd)>summary{border-top-left-radius:0!important}
 </style>
+<style id="pg-v83-stockbody">
+/* Ponygest V83 — contenu de la sous-section Stock = même mise en page que les autres sous-sections :
+   une seule carte blanche rattachée au titre, bandeau gauche 6px, blocs séparés par un trait fin */
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13):not(#u14):not(#u15):not(#u16):not(#u17):not(#u18):not(#u19) [id^="food-card-"]:not(.pg-stock-closed) > details.pg-stockhd[open]{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;margin-bottom:0!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13):not(#u14):not(#u15):not(#u16):not(#u17):not(#u18):not(#u19) [id^="food-card-"] > .pg-instock:not(.pg-suivichk){background:#fff!important;border:0!important;border-left:6px solid var(--pgsbar,#1f7a45)!important;border-right:1px solid rgb(226,221,211)!important;border-radius:0!important;box-shadow:none!important;margin:0 0 0 16px!important;padding:10px 12px!important;width:auto!important;max-width:none!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13):not(#u14):not(#u15):not(#u16):not(#u17):not(#u18):not(#u19) [id^="food-card-"] > .pg-instock:not(.pg-suivichk) + .pg-instock:not(.pg-suivichk){border-top:1px solid #eee6d6!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13):not(#u14):not(#u15):not(#u16):not(#u17):not(#u18):not(#u19) [id^="food-card-"] > .pg-instock.pg-inlast{border-bottom:1px solid rgb(226,221,211)!important;border-bottom-left-radius:14px!important;border-bottom-right-radius:14px!important;margin-bottom:8px!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13):not(#u14):not(#u15):not(#u16):not(#u17):not(#u18):not(#u19) [id^="food-card-"] > .stats-grid.pg-instock{padding:10px 12px!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13):not(#u14):not(#u15):not(#u16):not(#u17):not(#u18):not(#u19) [id^="food-card-"] > .stats-grid.pg-instock > .stat-mini:not(.pg-hide){background:transparent!important;border:0!important;border-radius:0!important;padding:0!important}
+</style>
+<script>
+/* Ponygest V83 */
+(function(){
+  function pass(){ document.querySelectorAll('[id^="food-card-"]').forEach(card=>{
+    const hd=card.querySelector(":scope > details.pg-stockhd"); if(!hd) return;
+    const c=getComputedStyle(hd).borderLeftColor; if(card.style.getPropertyValue("--pgsbar")!==c) card.style.setProperty("--pgsbar",c);
+    const items=[...card.querySelectorAll(":scope > .pg-instock:not(.pg-suivichk)")].filter(e=>getComputedStyle(e).display!=="none");
+    const last=items[items.length-1];
+    card.querySelectorAll(":scope > .pg-inlast").forEach(e=>{ if(e!==last) e.classList.remove("pg-inlast"); });
+    if(last&&!last.classList.contains("pg-inlast")) last.classList.add("pg-inlast");
+  }); }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  document.addEventListener("toggle",()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,40); },true);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,130); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
 </body>
 </html>
