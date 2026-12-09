@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V69 — Gestion Chevaux</title>
+  <title>PONY GEST V70 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V69</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V70</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11386,6 +11386,13 @@ details.wx3-nut label.pg-nrow.pg-empty .pg-mi3{display:inline-block}
 <style id="pg-v69-whereright">
 /* Ponygest V69 — puces fournisseurs + « ＋ » alignées à droite */
 body [id^="food-card-"] .docs-actions>.pg-where.pg-wh2{justify-content:flex-end!important}
+</style>
+<style id="pg-v70-open">
+/* Ponygest V70 — élément ouvert = fond vert pâle + cadre vert (comme les boutons 🐴 📈 🧾 actifs) */
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) details[open]>summary{background:#eef6f0!important;box-shadow:inset 0 0 0 2px #1f7a45!important;border-radius:14px 14px 0 0!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) details.wx3-nut[open]>summary{border-radius:10px 10px 0 0!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) .food-nav-btn.active,main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) .food-nav-btn[aria-expanded="true"]{background:#eef6f0!important;box-shadow:inset 0 0 0 2px #1f7a45!important}
+main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) .pg-histsub[open]>summary{border-radius:10px 10px 0 0!important}
 </style>
 </body>
 </html>
