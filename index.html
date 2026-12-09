@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V164 — Gestion Chevaux</title>
+  <title>PONY GEST V165 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V164</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V165</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -9824,7 +9824,7 @@ details.wx3-nut:not([open]){display:none!important}
     ov.querySelector(".wx3-x").onclick=()=>ov.remove(); document.body.appendChild(ov);
   }
   function renderPanel(){
-    const box=$("pg-wxpanel"); if(!box||box.hidden) return;
+    const box=$("pg-wxpanel"); if(!box) return; /* V165 : rendu même fermé (pastille du bouton) */
     if(typeof weatherData==="undefined"||!weatherData||!weatherData.hourly){ box.innerHTML='<div class="muted">Chargement de la météo…</div>'; return; }
     const h=weatherData.hourly, d=weatherData.daily||{}, cur=weatherData.current||{}, P=periods(h);
     const nowKey=todayISO(0)+"T"+String(new Date().getHours()).padStart(2,"0"); let ni=h.time.findIndex(t=>t.slice(0,13)>=nowKey); if(ni<0) ni=0;
@@ -13868,6 +13868,26 @@ main:not(#u1):not(#u2):not(#u3):not(#u4) .v7-bmode .v7-chk{flex:0 1 auto;min-wid
       try{ fetchWeather(); }catch(_){} }
   },true);
   try{ if(sessionStorage.getItem("pgReloaded")){ sessionStorage.removeItem("pgReloaded"); setTimeout(()=>{ try{ equicareToast("✓ Données rechargées."); }catch(_){} },900); } }catch(_){}
+})();
+</script>
+<style id="pg-v165-wxdot">
+#pg-sunbtn{position:relative}
+#pg-sunbtn .pg-wxdot{position:absolute;top:3px;right:3px;width:11px;height:11px;border-radius:50%;border:2px solid #fff;box-sizing:content-box;pointer-events:none;background:#1f7a45}
+#pg-sunbtn .pg-wxdot.lv1{background:#ea8a0c}
+#pg-sunbtn .pg-wxdot.lv2{background:#dc2626}
+</style>
+<script>
+/* Ponygest V165 : point sur le bouton météo = niveau d'alerte max des encarts (vert : aucune ; orange : 1-2 icônes ou vigilance orange ; rouge : 3 icônes ou vigilance rouge) */
+(function(){
+  function pass(){ const b=document.getElementById("pg-sunbtn"), p=document.getElementById("pg-wxpanel"); if(!b||!p) return;
+    const bl=[...p.querySelectorAll(".pg-wxb")]; let d=b.querySelector(":scope > .pg-wxdot");
+    if(!bl.length){ if(d) d.remove(); return; }
+    const lv=bl.some(x=>x.classList.contains("lv2"))?2:bl.some(x=>x.classList.contains("lv1"))?1:0;
+    if(!d){ d=document.createElement("span"); d.className="pg-wxdot"; b.appendChild(d); }
+    const c="pg-wxdot"+(lv?" lv"+lv:""); if(d.className!==c) d.className=c;
+    const t=lv===2?"Météo : alerte forte":lv===1?"Météo : vigilance":"Météo : aucune alerte"; if(b.title!==t) b.title=t; }
+  const start=()=>{ const p=document.getElementById("pg-wxpanel"); if(!p) return setTimeout(start,500); new MutationObserver(pass).observe(p,{childList:true,subtree:true}); pass(); };
+  start();
 })();
 </script>
 </body>
