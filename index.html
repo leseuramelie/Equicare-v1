@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V2 — Gestion Chevaux</title>
+  <title>PONY GEST V1 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V2</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V1</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -2068,7 +2068,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0"></script>
 <script>
 /* PonyGest v10 — Point 3 : nom usuel prioritaire */
-window.hn=function(h){try{if(!h)return "";var p=(window.state&&state.horseProfiles&&state.horseProfiles[h.id])||{};return (p.callName&&String(p.callName).trim())||h.name||"";}catch(e){return h&&h.name||"";}};
+window.hn=function(h){try{if(!h)return "";var st=(typeof state!=="undefined")?state:window.state;var p=(st&&st.horseProfiles&&st.horseProfiles[h.id])||{};return (p.callName&&String(p.callName).trim())||h.name||"";}catch(e){return h&&h.name||"";}};
 window.hnSub=function(h){try{var p=state.horseProfiles[h.id]||{};var c=(p.callName||"").trim();return c&&h.name&&c!==h.name?h.name:"";}catch(e){return "";}};
 </script>
 
@@ -3041,7 +3041,7 @@ const SUPABASE_TABLE = "equicare_user_data";
           const appointmentAlreadyBooked = bookedDate && signedDaysFromToday(bookedDate) >= 0;
           if (info.daysLeft <= th && !appointmentAlreadyBooked) {
             const shortPrac = shortPractitionerLabel(prac);
-            const shortHorse = shortHorseLabel(h.name);
+            const shortHorse = hn(h);
             const timingBrief = info.daysLeft < 0
               ? `en retard de ${Math.abs(info.daysLeft)} j`
               : (info.daysLeft === 0 ? `aujourd'hui` : `RDV dans ${info.daysLeft} j`);
@@ -3967,7 +3967,7 @@ const SUPABASE_TABLE = "equicare_user_data";
                 <div id="pharma-ai-info-${escapeAttr(item.id)}" class="muted hidden" style="margin-top:8px;padding:10px;border-left:3px solid #789b8a;background:var(--surface-2,rgba(120,155,138,.10));border-radius:6px;white-space:normal"></div>
                 <div class="muted">Achat : <strong>${formatDateFR(item.purchaseDate||"")}</strong> • Péremption : <strong>${formatDateFR(item.expiryDate)}</strong>${item.qty ? ` • ${escapeHtml(item.qty)}` : ""}</div>
                 ${item.notes ? `<div class="muted" style="margin-top:3px;">${escapeHtml(item.notes)}</div>` : ""}
-                <div class="muted">Achat : ${Number(item.price||0).toFixed(2)} € • ${item.horseId && item.horseId!="shared" ? escapeHtml(state.horses.find(h=>h.id===item.horseId)?.name||"") : "Commun"}</div>
+                <div class="muted">Achat : ${Number(item.price||0).toFixed(2)} € • ${item.horseId && item.horseId!="shared" ? escapeHtml(hn(state.horses.find(h=>h.id===item.horseId))||"") : "Commun"}</div>
               </div>
               <span class="badge ${badgeClass}">${badgeText}</span>
             </div>
@@ -4165,9 +4165,9 @@ const SUPABASE_TABLE = "equicare_user_data";
       const d = state.horseProfiles[h.id] || {};
       const photo = d.photoData ? `<img class="horse-photo" src="${d.photoData}" alt="Photo de ${escapeHtml(hn(h))}">` : `<div class="horse-photo profile-placeholder">🐴</div>`;
       document.getElementById("horse-profile-content").innerHTML = `
-        <div class="horse-profile">${photo}<div style="flex:1"><strong style="font-size:1.15em">${escapeHtml(hn(h))}</strong>${hnSub(h)?`<div class="muted" style="font-size:.72em;line-height:1.2">${escapeHtml(hnSub(h))}</div>`:""}<div class="muted">Fiche individuelle</div><label class="btn btn-secondary btn-sm" style="margin-top:7px;cursor:pointer">📷 Ajouter / modifier la photo<input id="horse-photo-input" type="file" accept="image/*" hidden></label></div></div>
+        <div class="horse-profile">${photo}<div style="flex:1"><strong style="font-size:1.15em">${escapeHtml(hn(h))}</strong>${hnSub(h)?`<div class="muted pg-offname" style="font-size:.8em;line-height:1.2">${escapeHtml(hnSub(h))}</div>`:""}<div class="muted">Fiche individuelle</div><label class="btn btn-secondary btn-sm" style="margin-top:7px;cursor:pointer">📷 Ajouter / modifier la photo<input id="horse-photo-input" type="file" accept="image/*" hidden></label></div></div>
         <div class="form-row">
-          <label class="info-field">Nom du cheval<input id="profile-name" value="${escapeHtml(hn(h))}"></label>
+          <label class="info-field">Nom du cheval (identité)<input id="profile-name" value="${escapeHtml(h.name||"")}"></label>
           <label class="info-field">Nom usuel<input id="profile-callname" value="${escapeHtml(d.callName || "")}" placeholder="Nom d'écurie"></label>
         </div>
         <div class="form-row">
@@ -4361,7 +4361,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const c=state.practitionerContacts[activeContactHorse].find(x=>x.id===id);
       const h=state.horses.find(x=>x.id===activeContactHorse);
       if(!c||!h)return;
-      const message=(c.template||"Bonjour, je souhaiterais convenir d'un rendez-vous pour {cheval}. Quelles seraient vos prochaines disponibilités ?").replaceAll("{cheval}",h.name);
+      const message=(c.template||"Bonjour, je souhaiterais convenir d'un rendez-vous pour {cheval}. Quelles seraient vos prochaines disponibilités ?").replaceAll("{cheval}",hn(h));
       if(mode==="sms") {
         if(!c.phone){alert("Ajoute un numéro de téléphone à cet intervenant.");return;}
         window.location.href=`sms:${c.phone.replace(/\s/g,"")}?body=${encodeURIComponent(message)}`;
@@ -5271,7 +5271,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         if(!header||!nutri||!ration||!notes||!actions) return;
         // En-tête permanent : photo, nom, propriétaire
         const ownerName=[o.lastName,o.firstName].filter(Boolean).join(" ");
-        const sub=header.querySelector(".muted"); if(sub) sub.textContent="Propriétaire : "+(ownerName||"non renseigné");
+        const sub=header.querySelector(".muted:not(.pg-offname)"); if(sub) sub.textContent="Propriétaire : "+(ownerName||"non renseigné");
         // Profil nutritionnel : titre et icône « i » sur la même ligne
         const nTitle=nutri.querySelector(".item-name"); if(nTitle) nTitle.remove();
         const sum=document.createElement("span"); sum.style.cssText="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap";
@@ -5320,7 +5320,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const HORSESHOE='<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10h-4V11a3 3 0 0 0-6 0v10z" fill="currentColor"/><circle cx="7" cy="15" r="1" fill="#fff"/><circle cx="17" cy="15" r="1" fill="#fff"/><circle cx="7" cy="19" r="1" fill="#fff"/><circle cx="17" cy="19" r="1" fill="#fff"/></svg>';
       window.contactIcon=function(c){
         const t=(c.type||"").toLowerCase();
-        if(/v[ée]t[ée]rin/.test(t)) return "💉";
+        if(/v[ée]t[ée]rin/.test(t)) return "🩺";
         if(/ost[ée]o/.test(t)) return "🦴";
         if(/mar[ée]chal|ferrant/.test(t)) return HORSESHOE;
         if(/dent/.test(t)) return "🦷";
@@ -5388,7 +5388,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       window.deletePractitionerContact=function(id){ if(!confirm("Supprimer cet intervenant de cette liste ?")) return; const k=contactsKey(); state.practitionerContacts[k]=contactsList().filter(c=>c.id!==id); saveState(); renderContacts(); };
       window.prepareContactAppointment=function(id,mode){
         const c=allContacts().find(x=>x.id===id); if(!c) return;
-        const names=contactsMode()==="individual"?((state.horses.find(h=>h.id===contactsKey())||{}).name||""):state.horses.map(h=>h.name).join(" et ");
+        const names=contactsMode()==="individual"?(hn(state.horses.find(h=>h.id===contactsKey()))||""):state.horses.map(h=>hn(h)).join(" et ");
         const message=(c.template||"Bonjour, je souhaiterais convenir d’un rendez-vous pour "+names+".").split("{cheval}").join(names);
         if(mode==="sms"){ if(!c.phone){ alert("Ajoute un numéro de téléphone."); return; } location.href="sms:"+c.phone.replace(/\s/g,"")+"?body="+encodeURIComponent(message); }
         else{ if(!c.email){ alert("Ajoute une adresse e-mail."); return; } location.href="mailto:"+encodeURIComponent(c.email)+"?subject="+encodeURIComponent("Demande de rendez-vous")+"&body="+encodeURIComponent(message); }
@@ -6114,7 +6114,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         if(ph&&photoInput){ const wrap=document.createElement("label"); wrap.className="photo-edit"; wrap.title="Modifier la photo"; ph.replaceWith(wrap); wrap.append(ph,photoInput); }
         if(photoLabel) photoLabel.remove();
         const ownerName=[o.lastName,o.firstName].filter(Boolean).join(" ");
-        const sub=header.querySelector(".muted"); if(sub) sub.textContent="Propriétaire : "+(ownerName||"non renseigné");
+        const sub=header.querySelector(".muted:not(.pg-offname)"); if(sub) sub.textContent="Propriétaire : "+(ownerName||"non renseigné");
         const strong=header.querySelector("strong"); const alerts=pgHorseAlerts(h);
         if(strong&&alerts.length){
           const b=document.createElement("button"); b.type="button"; b.className="pg-alert-ico"; b.setAttribute("aria-label",alerts.length+" élément(s) à mettre à jour"); b.innerHTML="⚠️ "+alerts.length;
@@ -6186,8 +6186,8 @@ const SUPABASE_TABLE = "equicare_user_data";
         const visits=Object.values((state.healthVisits&&state.healthVisits.shared)||{}).filter(p=>p&&p.label).map(p=>{ const info=getPractitionerNextVisitInfo(p); return '<h3>'+e(p.label)+'</h3><p>Prochain rendez-vous réservé : '+fr(p.appointmentDate)+' · Fréquence : '+e(String(p.intervalWeeks||""))+' semaines</p>'+((p.visits||[]).length?'<ul>'+[...p.visits].sort((a,b)=>b.date.localeCompare(a.date)).map(v=>'<li>'+fr(v.date)+(v.provider?" — "+e(v.provider):"")+(v.details?" : "+e(v.details):"")+'</li>').join("")+'</ul>':'<p>Aucune venue enregistrée.</p>'); }).join("");
         const contacts=(contactsMode()==="individual"?(state.practitionerContacts[hid]||[]):(state.practitionerContacts.shared||[])).map(c=>'<tr><td>'+e(c.type||"")+'</td><td>'+e([c.firstName,c.name].filter(Boolean).join(" "))+'</td><td>'+e(c.phone||"")+'</td><td>'+e(c.email||"")+'</td></tr>').join("")||'<tr><td colspan="4">Aucun intervenant</td></tr>';
         const weights=rs.slice(0,12).map(x=>'<tr><td>'+fr(x.date)+'</td><td>'+(getEstimatedWeightRecord(x)?getEstimatedWeightRecord(x).toFixed(1)+" kg":"—")+'</td><td>'+(x.bodyConditionScore!==undefined&&x.bodyConditionScore!==null&&x.bodyConditionScore!==""?x.bodyConditionScore+"/5":"—")+'</td></tr>').join("")||'<tr><td colspan="3">Aucune pesée</td></tr>';
-        const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche – '+e(h.name)+'</title><style>@page{size:A4;margin:14mm}body{font-family:Arial,Helvetica,sans-serif;color:#1f2937;font-size:12px}h1{color:#1e3a2f;margin:0}h2{color:#1e3a2f;border-bottom:2px solid #1e3a2f;padding-bottom:3px;margin-top:18px}h3{margin:10px 0 2px}table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border:1px solid #d1d5db;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef3ef;width:34%}.head{display:flex;gap:14px;align-items:center}.head img{width:110px;height:110px;object-fit:cover;border-radius:10px}.pg{page-break-before:always}.pg img{max-width:100%}</style></head><body>'
-          +'<div class="head">'+(d.photoData?'<img src="'+d.photoData+'" alt="">':"")+'<div><h1>'+e(h.name)+'</h1><div>Fiche cheval – PONY GEST – éditée le '+fr(todayISO(0))+'</div><div>Propriétaire : '+e([o.lastName,o.firstName].filter(Boolean).join(" ")||"non renseigné")+'</div></div></div>'
+        const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche – '+e(hn(h))+'</title><style>@page{size:A4;margin:14mm}body{font-family:Arial,Helvetica,sans-serif;color:#1f2937;font-size:12px}h1{color:#1e3a2f;margin:0}h2{color:#1e3a2f;border-bottom:2px solid #1e3a2f;padding-bottom:3px;margin-top:18px}h3{margin:10px 0 2px}table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border:1px solid #d1d5db;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef3ef;width:34%}.head{display:flex;gap:14px;align-items:center}.head img{width:110px;height:110px;object-fit:cover;border-radius:10px}.pg{page-break-before:always}.pg img{max-width:100%}</style></head><body>'
+          +'<div class="head">'+(d.photoData?'<img src="'+d.photoData+'" alt="">':"")+'<div><h1>'+e(hn(h))+'</h1>'+(hnSub(h)?'<div style="font-size:11px;color:#6b7280">'+e(hnSub(h))+'</div>':'')+'<div>Fiche cheval – PONY GEST – éditée le '+fr(todayISO(0))+'</div><div>Propriétaire : '+e([o.lastName,o.firstName].filter(Boolean).join(" ")||"non renseigné")+'</div></div></div>'
           +'<h2>Informations générales</h2><table>'+row("Nom usuel",d.callName)+row("Race",d.breed)+row("Sexe",d.sex)+row("Date de naissance",d.birthDate?formatDateFR(d.birthDate):"")+row("Hauteur au garrot (cm)",d.heightAtWithers)+row("N° SIRE",d.sireNumber)+row("N° transpondeur",d.chipNumber)+row("Père",d.father)+row("Mère",d.mother)+'</table>'
           +'<h2>Propriétaire</h2><table>'+row("Nom",o.lastName)+row("Prénom",o.firstName)+row("Adresse",[o.address,o.postalCode,o.city].filter(Boolean).join(", "))+row("Téléphone",o.phone)+row("E-mail",o.email)+row("Commentaire",o.comment)+'</table>'
           +'<h2>Profil nutritionnel</h2><table>'+row("Poids (dernière pesée)",w?w.toFixed(1)+" kg ("+fr(rs[0].date)+")":"Aucune pesée")+row("Format",d.format)+row("Niveau d’activité",d.activityLevel)+row("Heures de travail / semaine",d.weeklyWorkHours)+row("État physiologique",d.physiologicalStage)+row("Besoin énergétique cible (UFC/j)",d.targetUfcPerDay)+row("Apport calculé (UFC/j)",r.total.toFixed(2))+'</table>'
@@ -6208,7 +6208,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         _rcl(categoryKey,horseId,containerId,tabsId);
         try{
           const th=categoryKey==="dewormings"?Number(state.config.dewormAlertDays??7):Number(state.config.vaccineAlertDays??30);
-          ((state[categoryKey]||{})[horseId]||[]).forEach(it=>{ const card=$("care-card-"+it.id); if(!card||!it.lastDate||!it.intervalDays) return; const nx=addDays(it.lastDate,it.intervalDays); if(diffDays(todayISO(0),nx)<=th){ const badge=card.querySelector(".item-top .badge"); const hn=(state.horses.find(x=>x.id===horseId)||{}).name||""; if(badge&&!card.querySelector(".gcal-btn")) badge.insertAdjacentHTML("afterend",pgGcalLink((categoryKey==="dewormings"?"Vermifuge":"Vaccin")+" – "+hn+" – "+(it.label||""),nx,"Rappel PONY GEST")); } });
+          ((state[categoryKey]||{})[horseId]||[]).forEach(it=>{ const card=$("care-card-"+it.id); if(!card||!it.lastDate||!it.intervalDays) return; const nx=addDays(it.lastDate,it.intervalDays); if(diffDays(todayISO(0),nx)<=th){ const badge=card.querySelector(".item-top .badge"); const hn=window.hn(state.horses.find(x=>x.id===horseId))||""; if(badge&&!card.querySelector(".gcal-btn")) badge.insertAdjacentHTML("afterend",pgGcalLink((categoryKey==="dewormings"?"Vermifuge":"Vaccin")+" – "+hn+" – "+(it.label||""),nx,"Rappel PONY GEST")); } });
         }catch(e){ console.error(e); }
       };
       const _rhv=renderHealthVisits;
@@ -6236,7 +6236,7 @@ const SUPABASE_TABLE = "equicare_user_data";
           }else{
             const m=/goTo(\w+)Alert\('([^']*)',\s*'([^']*)'\)/.exec(oc); if(!m) return;
             const cat=/Vaccine/i.test(m[1])?"vaccines":"dewormings"; const e=((state[cat]||{})[m[2]]||[]).find(x=>x.id===m[3]); if(!e||!e.lastDate||!e.intervalDays) return;
-            date=addDays(e.lastDate,e.intervalDays); const hn=(state.horses.find(h=>h.id===m[2])||{}).name||""; title=(cat==="vaccines"?"Vaccin":"Vermifuge")+" – "+hn+" – "+(e.label||"");
+            date=addDays(e.lastDate,e.intervalDays); const hn=window.hn(state.horses.find(h=>h.id===m[2]))||""; title=(cat==="vaccines"?"Vaccin":"Vermifuge")+" – "+hn+" – "+(e.label||"");
           }
           const wrap=document.createElement("div"); wrap.className="alert-gcal-wrap"; btn.parentNode.insertBefore(wrap,btn); wrap.appendChild(btn);
           wrap.insertAdjacentHTML("beforeend",pgGcalLink(title,date,"Rappel PONY GEST"));
@@ -6343,7 +6343,7 @@ const SUPABASE_TABLE = "equicare_user_data";
 
       renderMyHorses=function(){
         ensureHorseInfo(); const host=$("my-horses-list"); if(!host) return;
-        const list=[...state.horses].sort((a,b)=>byName(a.name,b.name));
+        const list=[...state.horses].sort((a,b)=>byName(hn(a),hn(b)));
         host.innerHTML=list.map(h=>{
           const d=state.horseProfiles[h.id]||{}, al=pgHorseAlerts(h), c={a:al.filter(x=>x.kind==="alert").length,m:al.filter(x=>x.kind==="missing").length};
           const photo=d.photoData?'<img class="mc-photo" src="'+d.photoData+'" alt="Photo de '+escapeHtml(hn(h))+'">':'<div class="mc-photo">🐴</div>';
@@ -6405,7 +6405,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const info=getPractitionerNextVisitInfo(p), booked=p.appointmentDate&&signedDaysFromToday(p.appointmentDate)>=0, rem=info.daysLeft<=th&&!booked;
         const badgeClass=booked?"badge-ok":(info.daysLeft<0?"badge-danger":(rem?"badge-warn":"badge-ok"));
         const badgeText=booked?"RDV réservé le "+formatDateFR(p.appointmentDate):(info.daysLeft<0?"RDV à prendre ("+Math.abs(info.daysLeft)+" j de retard)":(rem?"Prendre RDV ("+info.daysLeft+" j)":"Prochaine dans "+info.daysLeft+" j"));
-        const horseNames=state.horses.map(x=>x.name).join(", ");
+        const horseNames=state.horses.map(x=>hn(x)).join(", ");
         const visits=[...(p.visits||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
         const docs=visits.flatMap(v=>(v.documents||[]).map((d,i)=>({v,i}))); let n=0;
         box.innerHTML='<h4 class="iv-h">Suivi</h4><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="badge '+badgeClass+'">'+badgeText+'</span>'+((rem||p.appointmentDate||info.nextDate)?pgGcalLink("Rendez-vous "+p.label+" ("+horseNames+")",p.appointmentDate||"","Rendez-vous – PONY GEST"):"")+'</div>'
@@ -6460,7 +6460,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         if(ph&&photoInput){ const wrap=document.createElement("label"); wrap.className="photo-edit"; wrap.title="Modifier la photo"; ph.replaceWith(wrap); wrap.append(ph,photoInput); }
         if(photoLabel) photoLabel.remove();
         const ownerName=[o.lastName,o.firstName].filter(Boolean).join(" ");
-        const sub=header.querySelector(".muted"); if(sub) sub.textContent="Propriétaire : "+(ownerName||"non renseigné");
+        const sub=header.querySelector(".muted:not(.pg-offname)"); if(sub) sub.textContent="Propriétaire : "+(ownerName||"non renseigné");
         const strong=header.querySelector("strong"); const alerts=pgHorseAlerts(h);
         if(strong){
           const b=document.createElement("button"); b.type="button"; b.className="pg-alert-ico"; b.setAttribute("aria-label","Éléments à mettre à jour"); strong.insertAdjacentElement("afterend",b);
@@ -6715,7 +6715,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       window.removeContactPhoto=function(id){ const c=contactById(id); if(c){ c.photoData=""; saveState(); pgRefreshIv(); } };
       window.deletePractitionerContact=function(id){ if(!confirm("Supprimer cet intervenant de la liste de ce cheval ?")) return; state.practitionerContacts[contactsKey()]=contactsList().filter(c=>c.id!==id); saveState(); pgRefreshIv(); };
       window.prepareContactAppointment=function(id,mode){
-        const c=contactById(id); if(!c) return; const h=state.horses.find(x=>x.id===contactsKey()); const names=h?h.name:"";
+        const c=contactById(id); if(!c) return; const h=state.horses.find(x=>x.id===contactsKey()); const names=h?hn(h):"";
         const message=(c.template||"Bonjour, je souhaiterais convenir d’un rendez-vous pour "+names+".").split("{cheval}").join(names);
         if(mode==="sms"){ if(!c.phone){ alert("Ajoute un numéro de téléphone."); return; } location.href="sms:"+c.phone.replace(/\s/g,"")+"?body="+encodeURIComponent(message); }
         else{ if(!c.email){ alert("Ajoute une adresse e-mail."); return; } location.href="mailto:"+encodeURIComponent(c.email)+"?subject="+encodeURIComponent("Demande de rendez-vous")+"&body="+encodeURIComponent(message); }
@@ -6732,7 +6732,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       getPractitionerNextVisitInfo=function(p){ const iw=p&&p.intervalWeeks; if(iw===0||iw===null||iw===""){ const sv=[...((p&&p.visits)||[])].sort((a,b)=>b.date.localeCompare(a.date)); return {lastVisit:sv[0]||null,nextDate:"",daysLeft:Infinity,intervalWeeks:0}; } return _gpn(p); };
       getUpcomingPractitionerReminders=function(){
         const th=Number(state.config.visitAlertDays??15), out=[];
-        [...state.horses].sort((a,b)=>byName(a.name,b.name)).forEach(h=>provEntries(h.id).forEach(([key,p])=>{
+        [...state.horses].sort((a,b)=>byName(hn(a),hn(b))).forEach(h=>provEntries(h.id).forEach(([key,p])=>{
           if(!(p.intervalWeeks>0)) return; const info=getPractitionerNextVisitInfo(p), booked=p.appointmentDate&&signedDaysFromToday(p.appointmentDate)>=0;
           if(info.daysLeft<=th&&!booked){ const sp=shortPractitionerLabel(p); const timing=info.daysLeft<0?"en retard de "+Math.abs(info.daysLeft)+" j":(info.daysLeft===0?"aujourd'hui":"RDV dans "+info.daysLeft+" j");
             out.push({horseId:h.id,horseName:hn(h),shortHorse:hn(h),practitionerKey:key,practitionerLabel:p.label,shortPrac:sp,icon:p.icon||"🧑‍⚕️",nextDate:info.nextDate,daysLeft:info.daysLeft,intervalWeeks:info.intervalWeeks,briefMessage:sp+" — "+hn(h)+" : "+timing,metaMessage:"Prendre RDV • Prévu le "+formatDateFR(info.nextDate)+" (toutes les "+info.intervalWeeks+" sem.)"}); } }));
@@ -6741,7 +6741,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       window.pgVisitsTodoFor=function(hid){ const th=Number(state.config.visitAlertDays??15); return provEntries(hid).map(([k,p])=>{ const info=getPractitionerNextVisitInfo(p), booked=p.appointmentDate&&signedDaysFromToday(p.appointmentDate)>=0; return {key:k,label:p.label,date:p.appointmentDate||"",ponctual:!(p.intervalWeeks>0),todo:p.intervalWeeks>0&&!booked&&info.daysLeft<=th}; }); };
       window.pgRenderRdv2=function(){
         const host=$("rdv-summary-list"); if(!host) return; let html="";
-        [...state.horses].sort((a,b)=>byName(a.name,b.name)).forEach(h=>{
+        [...state.horses].sort((a,b)=>byName(hn(a),hn(b))).forEach(h=>{
           const rows=pgVisitsTodoFor(h.id); if(!rows.length) return;
           html+='<div class="rdv-horse">🐴 '+escapeHtml(hn(h))+'</div>'+rows.map(r=>'<div class="rdv-row-wrap"><button type="button" class="rdv-row" data-hid="'+escapeAttr(h.id)+'" data-key="'+escapeAttr(r.key)+'"><span>'+escapeHtml(r.label)+'</span><span class="'+(r.todo?"rdv-todo":"rdv-ok")+'">'+(r.todo?"✘ Rendez-vous à prendre":(r.ponctual&&!r.date?"✔ Ponctuel":"✔ OK"))+'</span></button>'+(r.todo?pgGcalLink("Rendez-vous "+r.label+" ("+hn(h)+")","","Rendez-vous à prendre – PONY GEST"):"")+'</div>').join("");
         });
@@ -6842,7 +6842,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       };
       window.pgNutFieldsNode=function(f){
         const box=document.createElement("div"); box.className="nut-extra"; const n=f.nutrition||{};
-        const consumers=(state.horses||[]).filter(h=>Array.isArray(f.consumers)&&f.consumers.includes(h.id)).sort((a,b)=>byName(a.name,b.name));
+        const consumers=(state.horses||[]).filter(h=>Array.isArray(f.consumers)&&f.consumers.includes(h.id)).sort((a,b)=>byName(hn(a),hn(b)));
         const used=(state.horses||[]).some(h=>((state.horseProfiles[h.id]||{}).ration||[]).some(l=>l.foodId===f.id&&num(l.qty)>0));
         const kind=pgFoodKind(f);
         let html='<label class="info-field">Type d’aliment<select id="food-kind-'+escapeAttr(f.id)+'">'+KINDS.map(k=>'<option value="'+k[0]+'"'+(k[0]===kind?" selected":"")+'>'+k[1]+'</option>').join("")+'</select></label>';
@@ -7095,7 +7095,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         // En-tête : photo cliquable, propriétaire, affections chroniques, alertes
         const ph=header.querySelector(".horse-photo"), photoLabel=[...header.querySelectorAll("label")].find(l=>l.querySelector("#horse-photo-input")), photoInput=photoLabel?photoLabel.querySelector("#horse-photo-input"):null;
         if(ph&&photoInput){ const wrap=document.createElement("label"); wrap.className="photo-edit"; wrap.title="Modifier la photo"; ph.replaceWith(wrap); wrap.append(ph,photoInput); } if(photoLabel) photoLabel.remove();
-        const sub=header.querySelector(".muted"); if(sub){ sub.textContent="Propriétaire : "+([o.lastName,o.firstName].filter(Boolean).join(" ")||"non renseigné"); const ch=document.createElement("div"); ch.className="chronic-chips"; ch.innerHTML=chipsHtml(h.id); sub.insertAdjacentElement("afterend",ch); }
+        const sub=header.querySelector(".muted:not(.pg-offname)"); if(sub){ sub.style.fontSize=".72em"; sub.textContent="Propriétaire : "+([o.lastName,o.firstName].filter(Boolean).join(" ")||"non renseigné"); const ch=document.createElement("div"); ch.className="chronic-chips"; ch.innerHTML=chipsHtml(h.id); sub.insertAdjacentElement("afterend",ch); }
         const strong=header.querySelector("strong");
         if(strong){ const b=document.createElement("button"); b.type="button"; b.className="pg-alert-ico"; b.setAttribute("aria-label","Éléments à mettre à jour"); strong.insertAdjacentElement("afterend",b);
           b.addEventListener("click",e=>{ e.stopPropagation(); let bub=header.querySelector(".pg-bubble"); if(bub){ bub.remove(); return; } const al=pgHorseAlerts(h);
@@ -7148,8 +7148,8 @@ const SUPABASE_TABLE = "equicare_user_data";
         const visits=pgProvEntries(hid).map(([k,p])=>{ const cs=contacts.filter(c=>fw(c.type)===fw(p.label)); return '<h3>'+e(p.label)+'</h3>'+(cs.length?'<p>'+cs.map(c=>e([c.firstName,c.name].filter(Boolean).join(" "))+(c.phone?" · "+e(c.phone):"")+(c.email?" · "+e(c.email):"")).join("<br>")+'</p>':"")+'<p>Prochain rendez-vous réservé : '+fr(p.appointmentDate)+' · Fréquence : '+(p.intervalWeeks>0?p.intervalWeeks+" semaines":"ponctuel")+'</p>'+((p.visits||[]).length?'<ul>'+[...p.visits].sort((a,b)=>b.date.localeCompare(a.date)).map(v=>'<li>'+fr(v.date)+(v.provider?" — "+e(v.provider):"")+(v.details?" : "+e(v.details):"")+'</li>').join("")+'</ul>':'<p>Aucune venue enregistrée.</p>'); }).join("");
         const weights=rs.slice(0,12).map(x=>'<tr><td>'+fr(x.date)+'</td><td>'+(getEstimatedWeightRecord(x)?getEstimatedWeightRecord(x).toFixed(1)+" kg":"—")+'</td><td>'+(x.bodyConditionScore!==undefined&&x.bodyConditionScore!==null&&x.bodyConditionScore!==""?x.bodyConditionScore+"/5":"—")+'</td></tr>').join("")||'<tr><td colspan="3">Aucune pesée</td></tr>';
         const protos=(state.protocols||[]).filter(p=>p.horseId===hid).map(p=>'<h3>'+e(p.problem)+'</h3><ol>'+(p.steps||[]).map(st=>'<li>'+e(st.product||"")+(st.comments?" — "+e(st.comments):"")+'</li>').join("")+'</ol>').join("")||"<p>Aucun protocole.</p>";
-        const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche – '+e(h.name)+'</title><style>@page{size:A4;margin:14mm}body{font-family:Arial,Helvetica,sans-serif;color:#1f2937;font-size:12px}h1{color:#1e3a2f;margin:0}h2{color:#1e3a2f;border-bottom:2px solid #1e3a2f;padding-bottom:3px;margin-top:18px}h3{margin:10px 0 2px}table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border:1px solid #d1d5db;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef3ef;width:34%}.head{display:flex;gap:14px;align-items:center}.head img{width:110px;height:110px;object-fit:cover;border-radius:10px}.pg{page-break-before:always}.pg img{max-width:100%}</style></head><body>'
-          +'<div class="head">'+(d.photoData?'<img src="'+d.photoData+'" alt="">':"")+'<div><h1>'+e(h.name)+'</h1><div>Fiche cheval – PONY GEST – éditée le '+fr(todayISO(0))+'</div><div>Propriétaire : '+e([o.lastName,o.firstName].filter(Boolean).join(" ")||"non renseigné")+'</div><div>Affections chroniques : '+e((pgChronicOf(hid).conditions.map(id=>(PG_CHRONIC.find(x=>x[0]===id)||[id,id])[1]).concat((pgChronicOf(hid).other||"").trim()?[pgChronicOf(hid).other.trim()]:[])).join(", ")||"aucune")+'</div></div></div>'
+        const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche – '+e(hn(h))+'</title><style>@page{size:A4;margin:14mm}body{font-family:Arial,Helvetica,sans-serif;color:#1f2937;font-size:12px}h1{color:#1e3a2f;margin:0}h2{color:#1e3a2f;border-bottom:2px solid #1e3a2f;padding-bottom:3px;margin-top:18px}h3{margin:10px 0 2px}table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border:1px solid #d1d5db;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef3ef;width:34%}.head{display:flex;gap:14px;align-items:center}.head img{width:110px;height:110px;object-fit:cover;border-radius:10px}.pg{page-break-before:always}.pg img{max-width:100%}</style></head><body>'
+          +'<div class="head">'+(d.photoData?'<img src="'+d.photoData+'" alt="">':"")+'<div><h1>'+e(hn(h))+'</h1>'+(hnSub(h)?'<div style="font-size:11px;color:#6b7280">'+e(hnSub(h))+'</div>':'')+'<div>Fiche cheval – PONY GEST – éditée le '+fr(todayISO(0))+'</div><div>Propriétaire : '+e([o.lastName,o.firstName].filter(Boolean).join(" ")||"non renseigné")+'</div><div>Affections chroniques : '+e((pgChronicOf(hid).conditions.map(id=>(PG_CHRONIC.find(x=>x[0]===id)||[id,id])[1]).concat((pgChronicOf(hid).other||"").trim()?[pgChronicOf(hid).other.trim()]:[])).join(", ")||"aucune")+'</div></div></div>'
           +'<h2>Informations générales</h2><table>'+row("Nom usuel",d.callName)+row("Race",d.breed)+row("Sexe",d.sex)+row("Date de naissance",d.birthDate?formatDateFR(d.birthDate):"")+row("Hauteur au garrot (cm)",d.heightAtWithers)+row("N° SIRE",d.sireNumber)+row("N° transpondeur",d.chipNumber)+row("Père",d.father)+row("Mère",d.mother)+'</table>'
           +'<h2>Propriétaire</h2><table>'+row("Nom",o.lastName)+row("Prénom",o.firstName)+row("Adresse",[o.address,o.postalCode,o.city].filter(Boolean).join(", "))+row("Téléphone",o.phone)+row("E-mail",o.email)+row("Commentaire",o.comment)+'</table>'
           +'<h2>Alimentation</h2><table>'+row("Poids (dernière pesée)",w?w.toFixed(1)+" kg ("+fr(rs[0].date)+")":"Aucune pesée")+row("UFC cible",tg.ok?f2(tg.value)+" UFC/j":"non calculable")+row("Apport calculé",r.total.toFixed(2)+" UFC/j")+'</table><table><tr><th></th><th>Matin</th><th>Midi</th><th>Soir</th><th>Total / jour</th></tr>'+(rationRows||'<tr><td colspan="5">Aucun aliment</td></tr>')+'</table>'
@@ -7364,7 +7364,7 @@ const SUPABASE_TABLE = "equicare_user_data";
 
   /* ===================== §4.3 Spécialités et intervenants ===================== */
   reg(function intervenants(){
-    const h=sheetHorse(); const hn=h?h.name:"";
+    const h=sheetHorse(); const hn=h?window.hn(h):"";
     qa('#horse-profile-content details[data-sec^="carnet-iv-"]').forEach(det=>{
       const body=q(":scope > .pg-sec-body",det), frag=body&&body.firstElementChild, box=frag&&frag.firstElementChild; if(!box||box.dataset.wx) return; box.dataset.wx="1";
       qa(".gcal-btn",box).forEach(g=>g.remove());
@@ -7921,7 +7921,7 @@ const SUPABASE_TABLE = "equicare_user_data";
   reg(function chronicInfo(){
     const det=q('#horse-profile-content details[data-sec="carnet-chronic"]'); if(!det) return;
     qa("label.chk",det).forEach(l=>{
-      if(l.dataset.wx2) return; const inp=q("input[data-c]",l); if(!inp) return; const info=CHRONIC_INFO[inp.dataset.c]; if(!info) return; l.dataset.wx2="1";
+      if(l.dataset.wx2) return; const inp=q("input[data-c]",l); if(!inp) return; if(inp.dataset.c==="sme") return; const info=CHRONIC_INFO[inp.dataset.c]; if(!info) return; l.dataset.wx2="1";
       const row=document.createElement("div"); row.className="wx2-chkrow"; l.replaceWith(row); row.appendChild(l);
       const label=l.textContent.trim(), id="wx2-chr-"+inp.dataset.c;
       const btn=mkInfoBtn(id,"Informations sur : "+label); row.appendChild(btn);
@@ -8544,7 +8544,7 @@ const SHOE='<svg class="v7-shoe" viewBox="0 0 24 24" role="img" aria-label="Fer 
 /* ---------- [10/31] « Mon [spécialité] » + tête de bonhomme ---------- */
 const monLabel=t=>{ t=String(t||"").replace(/^[^\p{L}]+/u,"").replace(/^Mon\s+/i,"").trim(); return t?"Mon "+t.charAt(0).toLowerCase()+t.slice(1):""; };
 window.v7MonLabel=monLabel;
-window.v7ProvTitle=function(p){ const lab=monLabel(p&&p.label), t=String(lab||"").toLowerCase(); const ic=/v[ée]t[ée]rin/.test(t)?"💉":/ost[ée]o/.test(t)?"🦴":/mar[ée]chal|ferrant/.test(t)?"🔨":/dent/.test(t)?"🦷":/kin[ée]|physio|massage/.test(t)?"💆":/moniteur|enseignant|instructeur|coach|cavalier/.test(t)?"🏇":/comportement/.test(t)?"🧠":"🩺"; return ic+" "+lab; };
+window.v7ProvTitle=function(p){ const lab=monLabel(p&&p.label), t=String(lab||"").toLowerCase(); const ic=/v[ée]t[ée]rin/.test(t)?"🩺":/ost[ée]o/.test(t)?"🦴":/mar[ée]chal|ferrant/.test(t)?"🔨":/dent/.test(t)?"🦷":/kin[ée]|physio|massage/.test(t)?"💆":/moniteur|enseignant|instructeur|coach|cavalier/.test(t)?"🏇":/comportement/.test(t)?"🧠":"🩺"; return ic+" "+lab; };
 
 /* ---------- [8/31] Confirmation avant création d'un contact importé ---------- */
 window.v7ConfirmContact=function(info){
@@ -8645,7 +8645,7 @@ function chronicCustom(){
   const items=()=>other.value.split(";").map(x=>x.trim()).filter(Boolean);
   const commit=arr=>{ other.value=arr.join(" ; "); other.dispatchEvent(new Event("input",{bubbles:true})); paint(); };
   function paint(){
-    const a=items(); list.innerHTML=a.map((x,i)=>'<span class="v7-cust-chip">'+esc(x)+'<button type="button" data-i="'+i+'" aria-label="Retirer '+esc(x)+'">×</button></span>').join("")||'<span class="muted">Aucune affection personnalisée.</span>';
+    const a=items(); list.innerHTML=a.map((x,i)=>'<span class="v7-cust-chip">'+esc(x)+'<button type="button" data-i="'+i+'" aria-label="Retirer '+esc(x)+'">×</button></span>').join("");
     qa("button[data-i]",list).forEach(b=>b.addEventListener("click",()=>{ const c=items(); c.splice(Number(b.dataset.i),1); commit(c); }));
     const n=qa("input[data-c]:checked",body).length+a.length, c=det.querySelector(".wx-count-circle"); if(c){ c.textContent=n; c.classList.toggle("zero",n===0); c.title=n+" affection(s) chronique(s)"; }
   }
