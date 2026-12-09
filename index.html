@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V158 — Gestion Chevaux</title>
+  <title>PONY GEST V159 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V158</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V159</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -8773,7 +8773,7 @@ function buildBilan(h,B,res){
     const clickable=isRatio||r.status!=="never";
     const note="";
     return '<tr class="dev'+devOf(r)+'" data-k="'+r.key+'"><td class="c1"><span class="nm">'+esc(nm.n)+'</span>'+info+(nm.u?'<small>'+esc(nm.u)+'</small>':"")+note+'</td>'
-      +'<td class="c2'+(clickable?" click":"")+'">'+nfmt(r.ap,isRatio)+'</td><td class="c3">'+recoOf(r)+'</td></tr><tr class="v7-info hidden" data-for="'+r.key+'"><td colspan="3"></td></tr>'; };
+      +'<td class="c2'+(clickable?" click":"")+'">'+nfmt(r.ap,isRatio)+'</td><td class="c3">'+recoOf(r)+(Array.isArray(r.chron)&&r.chron.length?'<small class="pg-chr">'+r.chron.map(esc).join("<br>")+'</small>':"")+'</td></tr><tr class="v7-info hidden" data-for="'+r.key+'"><td colspan="3"></td></tr>'; };
   const tbl=rows=>{ const w=document.createElement("div"); w.className="v7-bilan-wrap v7-scroll-x";
     w.innerHTML='<table class="v7-bilan"><thead><tr><th>Composant</th><th>Calcul</th><th>Reco</th></tr></thead><tbody>'+(rows.map(rowHtml).join("")||'<tr><td colspan="3" class="muted">Aucune donnée.</td></tr>')+'</tbody></table>'; return w; };
   const allRows={}; raw.concat(ratios).forEach(r=>allRows[r.key]=r);
@@ -11637,7 +11637,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6) #horse-profile-conten
 /* Ponygest V77 */
 (function(){
   function pass(){ document.querySelectorAll('#horse-profile-content details.pg-sec[data-sec="general"]').forEach(g=>{
-    const REQ={"gen-identity":["#profile-name","#profile-breed","#profile-sex","#profile-birth","#profile-height"],"gen-owner":["#owner-lastname","#owner-firstname","#owner-phone","#owner-address","#owner-postal","#owner-city","#owner-email"],"gen-sire":["#profile-sire","#profile-chip","#profile-sirefather"]};
+    const REQ={"gen-identity":["#profile-name","#profile-breed","#profile-sex","#profile-birth","#profile-height"],"gen-owner":["#owner-lastname","#owner-firstname","#owner-phone","#owner-address","#owner-postal","#owner-city","#owner-email"],"gen-sire":["#profile-sire","#profile-chip"]};
     const empty=(d)=>{ const r=REQ[d.dataset.sec]; if(!r) return false; if(r.some(sel=>{ const i=d.querySelector(sel); return i&&!String(i.value||"").trim(); })) return true; if(d.dataset.sec==="gen-sire"&&/Aucun livret/i.test(d.textContent)) return true; return false; };
     const subs=[...g.querySelectorAll('details')]; const sm=new Map(subs.map(d=>[d,!!d.querySelector('.bdg.bdg-missing')||empty(d)]));
     [g,...subs].forEach(d=>{ const m=d===g?(!!g.querySelector('.bdg.bdg-missing')||[...sm.values()].some(Boolean)):sm.get(d); if(m!==d.hasAttribute('data-pgmiss')){ if(m) d.setAttribute('data-pgmiss',''); else d.removeAttribute('data-pgmiss'); } }); }); }
@@ -13163,7 +13163,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) .pg-badbox{o
 </style>
 <script>/* Ponygest V140 */
 (function(){
-  const REQ=["#profile-name","#profile-breed","#profile-sex","#profile-birth","#profile-height","#owner-lastname","#owner-firstname","#owner-phone","#owner-address","#owner-postal","#owner-city","#owner-email","#profile-sire","#profile-chip","#profile-sirefather","#profile-format","#profile-activity"];
+  const REQ=["#profile-name","#profile-breed","#profile-sex","#profile-birth","#profile-height","#owner-lastname","#owner-firstname","#owner-phone","#owner-address","#owner-postal","#owner-city","#owner-email","#profile-sire","#profile-chip","#profile-format","#profile-activity"];
   const ACT={};
   function hid(){ return (typeof PG!=="undefined"&&PG.sheet)||(typeof activeInfoHorse!=="undefined"?activeInfoHorse:null); }
   function setBad(el,cls,msg,act){ if(!el) return null; if(!el.classList.contains(cls)) el.classList.add(cls); if(msg!=null&&el.getAttribute("data-pgmsg")!==msg) el.setAttribute("data-pgmsg",msg); if(act) ACT[msg]=act; return el; }
@@ -13780,9 +13780,46 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
     const M=(l,sub,focus)=>out.push({text:l+" non renseigné(e)",kind:"missing",sec:"general",sub,focus});
     [["Nom",h.name,"profile-name"],["Race",d.breed,"profile-breed"],["Sexe",d.sex,"profile-sex"],["Date de naissance",d.birthDate,"profile-birth"],["Hauteur au garrot",d.heightAtWithers,"profile-height"]].forEach(([l,x,f])=>{ if(!v(x)) M(l,"gen-identity",f); });
     [["Nom du propriétaire",o.lastName,"owner-lastname"],["Prénom du propriétaire",o.firstName,"owner-firstname"],["Téléphone du propriétaire",o.phone,"owner-phone"],["Adresse du propriétaire",o.address,"owner-address"],["Code postal du propriétaire",o.postalCode,"owner-postal"],["Ville du propriétaire",o.city,"owner-city"],["E-mail du propriétaire",o.email,"owner-email"]].forEach(([l,x,f])=>{ if(!v(x)) M(l,"gen-owner",f); });
-    [["N° SIRE",d.sireNumber,"profile-sire"],["N° transpondeur",d.chipNumber,"profile-chip"],["Nom du père",d.father,"profile-sirefather"]].forEach(([l,x,f])=>{ if(!v(x)) M(l,"gen-sire",f); });
+    [["N° SIRE",d.sireNumber,"profile-sire"],["N° transpondeur",d.chipNumber,"profile-chip"]].forEach(([l,x,f])=>{ if(!v(x)) M(l,"gen-sire",f); });
     if(!(Array.isArray(d.sirePages)&&d.sirePages.length)) out.push({text:"Livret SIRE non importé",kind:"missing",sec:"general",sub:"gen-sire",focus:"sire-preview"});
     return out;
+  };
+  try{ if(typeof pgRefreshBadges==="function") pgRefreshBadges(); }catch(e){}
+})();
+</script>
+<style id="pg-v159-rcard">
+/* Ponygest V159 : Ration = un encart par aliment (carte blanche arrondie, barre verte à gauche, comme les lignes du Stock) */
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) #horse-ration-editor{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) #horse-ration-editor .ration-table tr[data-food]{background:#fff!important;border:1px solid #e2ddd3!important;border-left:6px solid #1f7a45!important;border-radius:12px!important;padding:10px 12px 12px!important;margin:0 0 8px!important;box-shadow:0 1px 2px rgba(60,45,20,.06)}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) #horse-ration-editor .ration-table tr:not([data-food]){border:0!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) #horse-ration-editor .ration-table tr:not([data-food]):not(:has(td:not(:empty))){display:none!important}
+</style>
+<style id="pg-v159-chr">
+table.v7-bilan td.c3 .pg-chr{display:block;margin-top:3px;font-size:.68rem;line-height:1.15;font-weight:700;color:#b45309;font-style:italic;white-space:normal}
+</style>
+<script>
+/* Ponygest V159 : repères IFCE adaptés aux affections chroniques renseignées (mention de l'affection sous le seuil, colonne Reco)
+   Ulcères gastriques (consensus ECEIM 2015) : amidon ≤ 1 g/kg PV/j et ≤ 0,5 g/kg PV/repas.
+   SME, Cushing (PPID), fourbure (consensus ECEIM SME 2019) : sucres + amidon (glucides non structuraux) ≤ 10 % MS ; amidon ≤ 0,5 g/kg PV/repas. */
+(function(){
+  const _b=window.pgBilan; if(typeof _b!=="function") return;
+  const SHORT={ulceres:"Ulcères",sme:"SME",cushing:"Cushing",fourbure:"Fourbure"};
+  window.pgBilan=function(h){
+    const B=_b.apply(this,arguments); if(!B||!Array.isArray(B.rows)||!B.rows.length) return B;
+    let ch=[]; try{ ch=(pgChronicOf(h.id).conditions||[]).filter(c=>SHORT[c]); }catch(e){} if(!ch.length) return B;
+    const by={}; B.rows.forEach(r=>by[r.key]=r);
+    const PV=(by.starchMeal&&by.starchMeal.hi)||(by.ms&&by.ms.lo/.015); if(!PV) return B;
+    const tag=(r,c)=>{ r.chron=r.chron||[]; if(!r.chron.includes(SHORT[c])) r.chron.push(SHORT[c]); };
+    const lower=(r,hi,c)=>{ if(!r) return; if(r.hi===null||r.hi===undefined||hi<r.hi-1e-9){ r.hi=hi; r.chron=[]; } if(Math.abs(r.hi-hi)<1e-9) tag(r,c);
+      if(r.status!=="missing"&&r.ap!==null&&r.ap!==undefined) r.status=r.ap>r.hi+1e-9?"alert":((r.lo!==null&&r.lo!==undefined&&r.ap<r.lo-1e-9)?"alert":"ok"); };
+    const ms=by.ms&&by.ms.ap;
+    ch.forEach(c=>{
+      if(c==="ulceres"){ lower(by.starch,1*PV,c); lower(by.starchMeal,.5*PV,c); }
+      else{ lower(by.starchMeal,.5*PV,c);
+        const sg=by.sugar; if(sg){ if(!sg.pgNsc){ sg.pgNsc=1; sg.label="Sucres + amidon"; if(sg.ap!==null&&sg.ap!==undefined&&by.starch&&by.starch.ap!=null&&ms>0) sg.ap=Number(sg.ap)+Number(by.starch.ap)/(ms*10); }
+          lower(sg,10,c); } }
+    });
+    return B;
   };
   try{ if(typeof pgRefreshBadges==="function") pgRefreshBadges(); }catch(e){}
 })();
