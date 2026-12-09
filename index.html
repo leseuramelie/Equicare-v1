@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V118 — Gestion Chevaux</title>
+  <title>PONY GEST V119 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V118</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V119</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -12398,6 +12398,47 @@ details[data-sec^="carnet-iv-"]>summary>.pg-badges{margin-left:10px!important;or
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,150); }).observe(document.body,{childList:true,subtree:true});
   pass();
+})();
+</script>
+<style>/* Ponygest V119 */
+.v7-last .pg-bagleft{grid-column:1/-1;margin-top:-4px;font-size:.84rem;color:#5d6860;white-space:nowrap}
+.v7-last .pg-bagleft strong{color:#1f2937}</style>
+<script>/* Ponygest V119 : kg estimés restant dans le sac en cours */
+(function(){
+  function iso(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function dd(a,b){ return Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/86400000); }
+  function fmt(x){ return (Math.round(x*10)/10).toFixed(1).replace(/\.0$/,"").replace(".",","); }
+  function est(f){
+    const O=[...(f.openedBags||[])].filter(o=>o&&o.date).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+    if(!O.length) return null; const last=O[O.length-1];
+    const hay=f.unit==="round"||f.id==="foin";
+    let qty=Number(last.kgPerBag)||0;
+    if(!qty){ const P=[...(f.purchases||[])].filter(p=>Number(p.kgPerBag)>0).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+      qty=(hay&&window.pgRoundKg)?window.pgRoundKg(f,last.date)*(Number(last.rounds)||1):(P.length?Number(P[P.length-1].kgPerBag):0)||Number(f.bagKg)||0; }
+    if(!qty) return null;
+    let rate=0; try{ rate=Number(getFoodDailyRationTotal(f.id))||0; }catch(e){}
+    if(!(rate>0)){ try{ const m=computeFoodMetrics(f); rate=Number(m.purchaseHistoryRate)||0; }catch(e){} }
+    if(!(rate>0)&&O.length>=2){ const span=dd(O[0].date,last.date); const kg=O.slice(0,-1).reduce((a,o)=>a+(Number(o.kgPerBag)||Number(f.bagKg)||0),0); if(span>0&&kg>0) rate=kg/span; }
+    if(!(rate>0)) return null;
+    const days=Math.max(0,dd(last.date,iso(new Date())));
+    return Math.max(0,qty-days*rate);
+  }
+  function pass(){
+    document.querySelectorAll('[id^="food-card-"] .v7-last').forEach(g=>{
+      const card=g.closest('[id^="food-card-"]'); const f=(state.foods||[]).find(x=>"food-card-"+x.id===card.id); if(!f) return;
+      const btn=g.querySelector('[data-a="open"]'); if(!btn) return;
+      const oil=f.unit==="L"||/huile\s*de\s*lin/i.test(f.name||""), hay=f.unit==="round"||f.id==="foin";
+      const w=oil?"bidon":(hay?"round":"sac"), u=oil?"L":"kg";
+      const r=est(f); const txt=r==null?"":'(<strong>'+fmt(r)+' '+u+'</strong> estimés dans le '+w+' en cours)';
+      let el=g.querySelector(".pg-bagleft");
+      if(!txt){ if(el) el.remove(); return; }
+      if(!el){ el=document.createElement("span"); el.className="pg-bagleft"; btn.after(el); }
+      if(el.innerHTML!==txt) el.innerHTML=txt;
+    });
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  let t=null; new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(pass,180); }).observe(document.body,{childList:true,subtree:true});
+  setTimeout(pass,600);
 })();
 </script>
 </body>
