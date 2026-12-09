@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V139 — Gestion Chevaux</title>
+  <title>PONY GEST V140 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V139</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V140</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -13081,6 +13081,73 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) .food-nav-btn .pg-bad
 main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) summary>.pg-x{margin-left:8px!important;order:98!important}
 main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) details[open]>summary::after{order:99!important}
 main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) summary:not(:has(>.pg-push))>.pg-x{margin-left:auto!important}
+</style>
+<style>/* Ponygest V140 : RÈGLE éléments à corriger = bordeaux souligné de tirets, dans tout le site ; icônes des titres jamais écrasées */
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) summary>.pg-badges,main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) summary>.pg-badges>.bdg,main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) summary>.pg-badges svg,main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) summary>.pg-ivcard,main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) summary>.stock-dot,main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) summary>.pg-x{flex-shrink:0!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) summary>.pg-badges{min-width:max-content!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) summary{min-width:0}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) .pg-badt.pg-badl{color:#8b1a2b!important;text-decoration:underline dashed #8b1a2b!important;text-underline-offset:3px;text-decoration-thickness:1.5px!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) label:has(>.pg-badt.pg-badl)>.fld-ico.fld-missing{display:none!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) .pg-bad2{color:#8b1a2b!important;text-decoration:underline dashed #8b1a2b!important;text-underline-offset:3px;text-decoration-thickness:1.5px!important;cursor:pointer}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) .pg-bad2 *{color:#8b1a2b!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) .pg-badbox{outline:1.5px dashed #8b1a2b!important;outline-offset:2px;border-radius:8px}
+.pg-badtip2{position:fixed;z-index:10050;max-width:300px;background:#fff;border:1.5px solid #8b1a2b;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px 12px;font-size:.86rem;line-height:1.35;color:#2b2118}
+.pg-badtip2 .t{font-weight:700;color:#8b1a2b;margin-bottom:2px;padding-right:16px}
+.pg-badtip2 .a{margin-top:8px}.pg-badtip2 .a button{border:1.5px solid #1f7a45;background:#eef6f0;color:#1f4d36;border-radius:999px;padding:4px 10px;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer}
+.pg-badtip2 .x{position:absolute;top:4px;right:8px;border:0;background:none;font-size:1rem;color:#8b1a2b;cursor:pointer}
+</style>
+<script>/* Ponygest V140 */
+(function(){
+  const REQ=["#profile-name","#profile-breed","#profile-sex","#profile-birth","#profile-height","#owner-lastname","#owner-firstname","#owner-phone","#owner-address","#owner-postal","#owner-city","#owner-email","#profile-sire","#profile-chip","#profile-sirefather","#profile-siremother","#profile-format","#profile-activity"];
+  const ACT={};
+  function hid(){ return (typeof PG!=="undefined"&&PG.sheet)||(typeof activeInfoHorse!=="undefined"?activeInfoHorse:null); }
+  function setBad(el,cls,msg,act){ if(!el) return null; if(!el.classList.contains(cls)) el.classList.add(cls); if(msg!=null&&el.getAttribute("data-pgmsg")!==msg) el.setAttribute("data-pgmsg",msg); if(act) ACT[msg]=act; return el; }
+  function labSpan(l){ let sp=l.querySelector(":scope > .pg-badt"); if(sp) return sp; const tn=[...l.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim()); if(!tn) return null; sp=document.createElement("span"); sp.className="pg-badt"; l.insertBefore(sp,tn); sp.appendChild(tn); return sp; }
+  function pass(){
+    const root=document.getElementById("horse-profile-content"); const keep=new Set();
+    if(root&&root.offsetParent!==null){
+      /* 1) champs obligatoires vides */
+      REQ.forEach(sel=>{ const i=root.querySelector(sel); if(!i) return; const l=i.closest("label"); if(!l) return; if(!String(i.value||"").trim()) keep.add(setBad(labSpan(l),"pg-badl",null)); });
+      root.querySelectorAll("label .fld-ico.fld-missing").forEach(ic=>{ const l=ic.closest("label"), i=l&&l.querySelector("input,select,textarea"); if(l&&(!i||!String(i.value||"").trim())) keep.add(setBad(labSpan(l),"pg-badl",null)); });
+      /* 2) alertes / manques hors champs */
+      const own=document.querySelector("#horse-profile-content .horse-profile .muted:not(.pg-offname)"); if(own&&/non renseigné/.test(own.textContent)) keep.add(setBad(own,"pg-bad2","Propriétaire non renseigné — Renseigne le propriétaire dans Informations générales › Propriétaire.",()=>pgGoSection(hid(),"general","gen-owner","owner-lastname")));
+      const id=hid(), h=id&&(state.horses||[]).find(x=>x.id===id); let al=[]; try{ al=h?pgHorseAlerts(h):[]; }catch(_){}
+      al.forEach(a=>{
+        if(/^Ration non renseignée/.test(a.text)){ const hb=root.querySelector("#ration-to-foods"); const p=hb&&hb.parentElement; if(p) keep.add(setBad(p,"pg-bad2",a.text+" — ajoute au moins un aliment avec « + Ajouter un aliment à la ration ».",()=>{ try{ addHorseRationLine(); }catch(_){} })); }
+        if(/pesée/i.test(a.text)&&a.focus==="weight-add-section"){ const w=root.querySelector(".pg-weight strong"); if(w) keep.add(setBad(w,"pg-bad2",a.text+".",()=>pgGoSection(id,"alim","alim-weight","weight-add-section"))); }
+        if(/^Rendez-vous à prendre/.test(a.text)&&a.sub){ const d=root.querySelector('details[data-sec="'+a.sub+'"]'), e=d&&d.querySelector(".pg-rdvest"); if(e) keep.add(setBad(e,"pg-bad2",a.text+" — Le rendez-vous estimé approche. Réserve-le puis saisis la date dans « Prochain RDV réservé le ».",()=>{ const inp=d.querySelector('.pg-rdvlbl')&&d.querySelector('input[type=date]'); if(inp){ inp.focus(); try{ inp.showPicker(); }catch(_){} } })); }
+        if(/^Coordonnées de l’intervenant/.test(a.text)&&a.sub){ const d=root.querySelector('details[data-sec="'+a.sub+'"]'), c=d&&d.querySelector(":scope > summary > .pg-ivcard"); if(c) keep.add(setBad(c,"pg-badbox",a.text+". Ouvre la carte de visite pour importer ou saisir l’intervenant.",()=>c.click())); }
+        if(/^(Vaccin|Vermifuge) /.test(a.text)&&a.sub){ const d=root.querySelector('details[data-sec="'+a.sub+'"]'); if(!d) return; const lab=a.text.split(" : ").slice(1).join(" : ");
+          d.querySelectorAll(".pg-plan").forEach(pl=>{ let c=pl.parentElement; while(c&&c!==d&&c.querySelectorAll(".pg-plan").length===1&&!(c.textContent||"").includes(lab)) c=c.parentElement; if(!c||c===d||!lab||c.querySelectorAll(".pg-plan").length!==1) return; const lb=pl.querySelector(".pg-plbl"); if(lb) keep.add(setBad(lb,"pg-bad2",a.text+". Saisis la date dans « Prochain » une fois fait.",()=>{ const i=pl.querySelector(".pg-nx"); if(i){ i.focus(); try{ i.showPicker(); }catch(_){} } })); }); }
+      });
+    }
+    keep.delete(null); document.querySelectorAll(".pg-badl,.pg-bad2,.pg-badbox").forEach(el=>{ if(!keep.has(el)){ el.classList.remove("pg-badl","pg-bad2","pg-badbox"); if(el.hasAttribute("data-pgmsg")) el.removeAttribute("data-pgmsg"); } });
+  }
+  function close(){ document.querySelectorAll(".pg-badtip2").forEach(x=>x.remove()); }
+  let at=0;
+  document.addEventListener("click",e=>{ const t=e.target; if(t.closest&&t.closest(".pg-badtip2")) return;
+    const el=t.closest&&t.closest(".pg-bad2[data-pgmsg],.pg-badbox[data-pgmsg]"); if(!el){ close(); return; }
+    if(el.classList.contains("pg-badbox")&&document.querySelector(".pg-badtip2")){ close(); return; }
+    e.preventDefault(); e.stopPropagation(); close(); at=Date.now();
+    const msg=el.getAttribute("data-pgmsg"), act=ACT[msg], b=document.createElement("div"); b.className="pg-badtip2";
+    const [t1,...rest]=msg.split(/ — |\. /);
+    b.innerHTML='<button type="button" class="x" aria-label="Fermer">✕</button><div class="t">'+escapeHtml(t1.replace(/\.$/,""))+'</div>'+(rest.length?'<div>'+escapeHtml(rest.join(". "))+'</div>':"")+(act?'<div class="a"><button type="button" class="go">Corriger</button></div>':"");
+    document.body.appendChild(b); const r=el.getBoundingClientRect(), w=b.offsetWidth, h=b.offsetHeight;
+    let x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8), y=r.bottom+8; if(y+h>innerHeight-70) y=Math.max(8,r.top-h-8); b.style.left=x+"px"; b.style.top=y+"px";
+    b.addEventListener("click",ev=>{ ev.stopPropagation(); if(ev.target.closest(".x")) return close(); if(ev.target.closest(".go")){ close(); act&&act(); } }); },true);
+  addEventListener("scroll",()=>{ if(Date.now()-at>500) close(); },{passive:true,capture:true});
+  document.addEventListener("input",e=>{ if(e.target.closest&&e.target.closest("#horse-profile-content")){ clearTimeout(pass.t); pass.t=setTimeout(pass,150); } },true);
+  document.addEventListener("change",()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,150); },true);
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,130); }).observe(document.body,{childList:true,subtree:true});
+  setTimeout(pass,700);
+})();
+</script>
+<style>/* Ponygest V140 : bouton Information nutritionnelle réduit (≤ 50 %), photo élargie */
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) [id^="food-card-"] .docs-zone>.docs-actions{flex:0 0 50%!important;max-width:50%!important;min-width:0!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) [id^="food-card-"] .docs-zone>.docs-thumbs{flex:1 1 auto!important;min-width:0!important;max-width:none!important;width:auto!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) [id^="food-card-"] .docs-zone>.docs-thumbs>.doc-thumb{width:100%!important;max-width:none!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) [id^="food-card-"] .docs-actions>.wx3-nutbtn{font-size:.78rem!important;padding:6px 30px 6px 8px!important;min-height:0!important;white-space:normal!important;line-height:1.2!important}
 </style>
 </body>
 </html>
