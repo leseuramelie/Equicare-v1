@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V92 — Gestion Chevaux</title>
+  <title>PONY GEST V93 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V92</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V93</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -10779,7 +10779,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group>h4{font
 (function(){
   let busy=false;
   function tops(panel){
-    const d=[...panel.querySelectorAll("details")].filter(x=>x.offsetParent&&!x.parentElement.closest("details"));
+    const d=[...panel.querySelectorAll("details")].filter(x=>x.offsetParent&&!x.parentElement.closest("details")&&!x.classList.contains("pg-oldh"));
     const h=[...panel.querySelectorAll("#info-alert-settings .cfg-group>h4")].filter(x=>x.offsetParent);
     return {d,h};
   }
@@ -11660,8 +11660,9 @@ main:not(#t1):not(#t2):not(#t3):not(#t4):not(#t5):not(#t6):not(#t7):not(#t8):not
 #my-horses-list details.pg-oldh>summary .pg-oldn{margin-left:auto;font-size:.8rem;font-weight:700;color:#7a6a4a}
 #my-horses-list details.pg-oldh>.pg-oldbody{display:grid;gap:8px;padding:8px;background:#f7f4ee}
 #my-horses-list details.pg-oldh .mc-card{opacity:.75;filter:grayscale(.5)}
-.pg-oldico{position:relative;display:inline-grid;place-items:center;width:30px;height:30px;font-size:22px;line-height:1;flex:none}
-.pg-oldico svg{position:absolute;inset:0;width:30px;height:30px}
+main:not(#q1):not(#q2):not(#q3) #my-horses-list details.pg-oldh>summary{height:auto!important;min-height:0!important;max-height:none!important;padding:10px 12px!important}
+#my-horses-list details.pg-oldh>summary .mc-photo.pg-oldico{position:relative;display:grid!important;place-items:center;flex:none;margin:0!important}
+#my-horses-list details.pg-oldh>summary .pg-oldico svg{position:absolute;left:12%;top:12%;width:76%;height:76%;pointer-events:none}
 </style>
 <script>
 /* Ponygest V86 */
@@ -11688,8 +11689,9 @@ main:not(#t1):not(#t2):not(#t3):not(#t4):not(#t5):not(#t6):not(#t7):not(#t8):not
     const arch=cards.filter(c=>{ const m=/openHorseSheet\('([^']*)'\)/.exec(c.getAttribute("onclick")||""); if(!m) return false; const h=state.horses.find(x=>escapeAttr(x.id)===m[1]); return h&&state.horseProfiles&&state.horseProfiles[h.id]&&state.horseProfiles[h.id].archived; });
     let sec=host.querySelector(":scope > details.pg-oldh");
     if(!arch.length){ if(sec){ [...sec.querySelectorAll(".mc-card")].forEach(c=>host.insertBefore(c,sec)); sec.remove(); } return; }
-    if(!sec){ sec=document.createElement("details"); sec.className="pg-oldh"; sec.innerHTML='<summary><span class="pg-oldico">🐴'+X+'</span>Anciens chevaux<span class="pg-oldn"></span></summary><div class="pg-oldbody"></div>'; }
+    if(!sec){ sec=document.createElement("details"); sec.className="pg-oldh"; sec.innerHTML='<summary><div class="mc-photo pg-oldico">🐴'+X+'</div>Anciens chevaux<span class="pg-oldn"></span></summary><div class="pg-oldbody"></div>'; }
     if(host.lastElementChild!==sec) host.appendChild(sec);
+    { const sm=sec.querySelector(':scope>summary'); [["height","auto"],["min-height","0"],["max-height","none"],["padding","10px 12px"]].forEach(([k,v])=>{ if(sm.style.getPropertyValue(k)!==v) sm.style.setProperty(k,v,"important"); }); }
     const body=sec.querySelector(".pg-oldbody");
     arch.forEach(c=>{ if(c.parentElement!==body) body.appendChild(c); });
     [...body.querySelectorAll(".mc-card")].forEach(c=>{ if(!arch.includes(c)) host.insertBefore(c,sec); });
@@ -11820,7 +11822,9 @@ table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!im
 .pg-plan .pg-prec{flex-wrap:nowrap!important}
 .pg-plan .pg-prec .pg-rrule{white-space:nowrap}
 .pg-plan .pg-prec .pg-rrule input{width:44px!important}
-.pg-plan .pg-prec .pg-rrule select{width:auto!important;max-width:110px}
+.pg-plan .pg-prec .pg-rrule{min-width:0;gap:4px!important}
+.pg-plan .pg-prec .pg-rrule select{width:72px!important;max-width:72px!important;min-width:0!important;padding:4px 18px 4px 6px!important;font-size:.8rem!important}
+.pg-plan .pg-prec .pg-rrule input{width:38px!important;padding:4px 4px!important;font-size:.8rem!important;text-align:center}
 .pg-plan .pg-phbody{padding:6px 10px 10px;display:flex;flex-direction:column;gap:6px}
 .pg-plan .pg-phadd{display:flex;align-items:center;gap:6px;justify-content:flex-start;flex-wrap:wrap}
 .pg-plan .pg-phrow{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid #eee6d6;font-size:.86rem}
@@ -11841,7 +11845,7 @@ table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!im
 /* Ponygest V89 */
 (function(){
   const CATS={vaccines:{one:"vaccin",One:"Vaccin",le:"le vaccin"},dewormings:{one:"vermifuge",One:"Vermifuge",le:"le vermifuge"}};
-  const UNITS=[["j","jour(s)"],["s","semaine(s)"],["m","mois"],["a","an(s)"]];
+  const UNITS=[["j","jours"],["s","sem."],["m","mois"],["a","ans"]];
   const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const parse=x=>{ const [y,m,d]=x.split("-").map(Number); return new Date(y,m-1,d); };
   const fr=x=>x?(typeof formatDateFR==="function"?formatDateFR(x):x):"—";
