@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V124 — Gestion Chevaux</title>
+  <title>PONY GEST V125 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1615,7 +1615,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V124</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V125</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -12395,7 +12395,7 @@ details[data-sec^="carnet-iv-"]>summary>.pg-badges{margin-left:10px!important;or
 (function(){
   function pass(){ document.querySelectorAll(".iv-4l").forEach(box=>{ const l3=box.querySelector(".iv-l3.pg-rdvline"); if(!l3) return;
     const lbl=l3.querySelector(".pg-rdvlbl"), inp=l3.querySelector('input[type="date"]');
-    if(lbl&&lbl.dataset.v118!=="1"){ lbl.dataset.v118="1"; lbl.innerHTML="Prochain rendez-vous<br>réservé le"; }
+    if(lbl&&lbl.dataset.v118!=="2"){ lbl.dataset.v118="2"; lbl.innerHTML='<span class="pg-rdvck">✔</span>Prochain RDV réservé le'; }
     if(lbl) lbl.classList.toggle("pg-rdvon",!!(inp&&inp.value));
     box.querySelectorAll(".iv-l2 .badge.wx-lv-green").forEach(b=>{ if(/RDV réservé/i.test(b.textContent)) b.classList.add("pg-rdvbadge"); });
     const l2=box.querySelector(".iv-l2"); if(l2){ const vis=[...l2.children].some(c=>getComputedStyle(c).display!=="none"); l2.classList.toggle("pg-l2empty",!vis); }
@@ -12718,6 +12718,12 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) #tab-budget label.f>s
 #v7-detail table.v7-dt th.pg-dsort{cursor:pointer;user-select:none;white-space:nowrap;color:#1f2937}
 #v7-detail .pg-dper{font-weight:400;font-size:.85rem;color:#5d6860}
 #v7-detail .pg-dmore{display:block;width:100%;margin-top:8px}
+</style>
+<style>/* Ponygest V125 : « ✔ Prochain RDV réservé le » sur une ligne */
+.iv-4l .iv-l3.pg-rdvline{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:6px}
+.iv-4l .iv-l3.pg-rdvline .pg-rdvlbl{white-space:nowrap!important;flex:0 0 auto}
+.iv-4l .iv-l3.pg-rdvline input[type=date]{flex:1 1 auto;min-width:0;margin-left:auto}
+.iv-4l .pg-rdvck{color:#1f7a45;font-weight:800;margin-right:4px}
 </style>
 </body>
 </html>
