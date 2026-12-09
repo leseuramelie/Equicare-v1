@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V7 — Gestion Chevaux</title>
+  <title>PONY GEST V8 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1613,7 +1613,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V7</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V8</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -8129,6 +8129,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     ["❄️ Froid",[["coldT1","❄️ si ≤ (°C)",5],["coldT2","❄️❄️ si ≤ (°C)",0],["coldT3","❄️❄️❄️ si ≤ (°C)",-5]]],
     ["🌡️ Chaleur",[["heatT1","🌡️ si ≥ (°C)",25],["heatT2","🌡️🌡️ si ≥ (°C)",30],["heatT3","🌡️🌡️🌡️ si ≥ (°C)",35]]],
     ["🌪️ Vent",[["windG1","🌪️ si rafales ≥ (km/h)",40],["windG2","🌪️🌪️ si rafales ≥ (km/h)",60],["windG3","🌪️🌪️🌪️ si rafales ≥ (km/h)",80]]],
+    ["☀️ UV",[["uvT1","☀️ si indice UV ≥",3],["uvT2","☀️☀️ si indice UV ≥",6],["uvT3","☀️☀️☀️ si indice UV ≥",8]]],
     ["💧 Pluie",[["rainM1","💧 si ≥ (mm/h)",1],["rainM2","💧💧 si ≥ (mm/h)",4],["rainM3","💧💧💧 si ≥ (mm/h)",8]]]];
   function settings(){
     const host=document.querySelector("#info-alert-settings .sub-section"); if(!host||host.dataset.wx3w) return; host.dataset.wx3w="1";
@@ -9759,14 +9760,15 @@ details.wx3-nut:not([open]){display:none!important}
   const lv=(v,a,b,c)=>v>=c?3:v>=b?2:v>=a?1:0;
   function levels(t){ // t = {min,max,gust,rainMax}
     const c1=C("coldT1",5),c2=C("coldT2",0),c3=C("coldT3",-5);
-    return {cold:t.min<=c3?3:t.min<=c2?2:t.min<=c1?1:0, heat:lv(t.max,C("heatT1",25),C("heatT2",30),C("heatT3",35)), wind:lv(t.gust,C("windG1",40),C("windG2",60),C("windG3",80)), rain:lv(t.rainMax,C("rainM1",1),C("rainM2",4),C("rainM3",8))};
+    return {cold:t.min<=c3?3:t.min<=c2?2:t.min<=c1?1:0, heat:lv(t.max,C("heatT1",25),C("heatT2",30),C("heatT3",35)), wind:lv(t.gust,C("windG1",40),C("windG2",60),C("windG3",80)), rain:lv(t.rainMax,C("rainM1",1),C("rainM2",4),C("rainM3",8)), uv:lv(Number(t.uv)||0,C("uvT1",3),C("uvT2",6),C("uvT3",8))};
   }
-  const IC={cold:"❄️",heat:"🌡️",wind:"🌪️",rain:"💧"};
+  const IC={cold:"❄️",heat:"🌡️",wind:"🌪️",rain:"💧",uv:"☀️"};
   const icons=L=>Object.keys(IC).map(k=>L[k]?'<span title="'+k+' niveau '+L[k]+'/3">'+IC[k].repeat(L[k])+'</span>':"").join(" ");
-  const worst=L=>Math.max(L.cold,L.heat,L.wind,L.rain);
+  const worst=L=>Math.max(L.cold,L.heat,L.wind,L.rain,L.uv||0);
   const cls=L=>{ const w=worst(L); return w>=3?" lv2":w>=1?" lv1":""; };
   function stat(h,ix){ if(!ix.length) return null; const T=ix.map(i=>+h.temperature_2m[i]), P=ix.map(i=>+h.precipitation[i]||0), G=ix.map(i=>+h.wind_gusts_10m[i]||0);
-    return {min:Math.min(...T),max:Math.max(...T),gust:Math.max(...G),rain:P.reduce((a,b)=>a+b,0),rainMax:Math.max(...P)}; }
+    const U=h.uv_index?ix.map(i=>+h.uv_index[i]||0):[0];
+    return {min:Math.min(...T),max:Math.max(...T),gust:Math.max(...G),rain:P.reduce((a,b)=>a+b,0),rainMax:Math.max(...P),uv:Math.max(...U)}; }
   function periods(h){
     const now=new Date(), dS=C("dayStartH",10), dE=C("dayEndH",21), M0=6;
     const key=(d,hr)=>d+"T"+String(hr).padStart(2,"0");
@@ -9780,7 +9782,7 @@ details.wx3-nut:not([open]){display:none!important}
   }
   function hourTable(h,ix,title){
     const multi=ix.length&&h.time[ix[0]].slice(0,10)!==h.time[ix[ix.length-1]].slice(0,10);
-    const rows=ix.map(i=>'<tr><td>'+(multi?formatDateFR(h.time[i].slice(0,10)).slice(0,5)+' ':'')+h.time[i].slice(11,16)+'</td><td>'+fm(h.temperature_2m[i])+' °C</td><td>'+fm(h.precipitation[i]||0)+' mm</td><td>'+Math.round(h.wind_gusts_10m[i]||0)+' km/h</td><td>'+(h.uv_index?fm(h.uv_index[i]||0):"")+'</td><td>'+icons(levels({min:+h.temperature_2m[i],max:+h.temperature_2m[i],gust:+h.wind_gusts_10m[i]||0,rainMax:+h.precipitation[i]||0}))+'</td></tr>').join("");
+    const rows=ix.map(i=>'<tr><td>'+(multi?formatDateFR(h.time[i].slice(0,10)).slice(0,5)+' ':'')+h.time[i].slice(11,16)+'</td><td>'+fm(h.temperature_2m[i])+' °C</td><td>'+fm(h.precipitation[i]||0)+' mm</td><td>'+Math.round(h.wind_gusts_10m[i]||0)+' km/h</td><td>'+(h.uv_index?fm(h.uv_index[i]||0):"")+'</td><td>'+icons(levels({min:+h.temperature_2m[i],max:+h.temperature_2m[i],gust:+h.wind_gusts_10m[i]||0,rainMax:+h.precipitation[i]||0,uv:h.uv_index?+h.uv_index[i]||0:0}))+'</td></tr>').join("");
     const ov=document.createElement("div"); ov.className="wx3-ov";
     ov.innerHTML='<button class="wx3-x" aria-label="Fermer">×</button><h2>'+E(title)+'</h2><p class="muted">Détail heure par heure</p><table class="pg-hh"><tr><th>Heure</th><th>Temp.</th><th>Pluie</th><th>Rafales</th><th>UV</th><th></th></tr>'+(rows||'<tr><td colspan="6">Aucune donnée.</td></tr>')+'</table>';
     ov.querySelector(".wx3-x").onclick=()=>ov.remove(); document.body.appendChild(ov);
@@ -9791,19 +9793,23 @@ details.wx3-nut:not([open]){display:none!important}
     const h=weatherData.hourly, d=weatherData.daily||{}, cur=weatherData.current||{}, P=periods(h);
     const nowKey=todayISO(0)+"T"+String(new Date().getHours()).padStart(2,"0"); let ni=h.time.findIndex(t=>t.slice(0,13)>=nowKey); if(ni<0) ni=0;
     const nextIx=[]; for(let i=ni;i<Math.min(ni+12,h.time.length);i++) nextIx.push(i);
-    const Lc=levels({min:+cur.temperature_2m,max:+cur.temperature_2m,gust:+cur.wind_gusts_10m||0,rainMax:+cur.precipitation||0});
-    const blk=(id,title,sub,body,L)=>'<button type="button" class="pg-wxb'+cls(L)+'" data-b="'+id+'"><h4><span>'+title+'</span><span class="pg-ics">'+icons(L)+'</span></h4>'+(sub?'<div class="l">'+sub+'</div>':"")+body+'</button>';
-    const per=(id,title,lab,ix)=>{ const st=stat(h,ix); if(!st) return blk(id,title,lab,'<div class="l">Pas de donnée</div>',{cold:0,heat:0,wind:0,rain:0}); const L=levels(st);
-      return blk(id,title,E(lab),'<div class="big">'+Math.round(st.min)+' / '+Math.round(st.max)+' °C</div><div class="l">Rafales '+Math.round(st.gust)+' km/h · Pluie '+fm(st.rain)+' mm</div>',L); };
-    let d7="", w7={cold:0,heat:0,wind:0,rain:0};
-    (d.time||[]).forEach((t,i)=>{ const L=levels({min:d.temperature_2m_min[i],max:d.temperature_2m_max[i],gust:d.wind_gusts_10m_max[i]||0,rainMax:(d.precipitation_hours&&d.precipitation_hours[i]>0)?d.precipitation_sum[i]/d.precipitation_hours[i]:0});
+    const Lc=levels({min:+cur.temperature_2m,max:+cur.temperature_2m,gust:+cur.wind_gusts_10m||0,rainMax:+cur.precipitation||0,uv:h.uv_index?+h.uv_index[ni]||0:0});
+    const VG=window.pgVigi, tk=i=>h.time[i], plus1=t=>{ const x=new Date(t); x.setHours(x.getHours()+1); return x; };
+    const vgWin=(a,b)=>VG&&VG.forWindow?VG.forWindow(a,b):null;
+    const vcls=v=>{ const m=v?Math.max(v.wind||0,v.flood||0):0; return m>=3?2:m>=2?1:0; };
+    const blk=(id,title,sub,body,L,vg)=>{ const c=Math.max(worst(L)>=3?2:worst(L)>=1?1:0,vcls(vg)); return '<button type="button" class="pg-wxb'+(c===2?" lv2":c===1?" lv1":"")+'" data-b="'+id+'"><h4><span>'+title+'</span><span class="pg-ics">'+icons(L)+'</span></h4>'+(sub?'<div class="l">'+sub+'</div>':"")+body+(VG&&VG.html?VG.html(vg):"")+'</button>'; };
+    const per=(id,title,lab,ix)=>{ const st=stat(h,ix); if(!st) return blk(id,title,lab,'<div class="l">Pas de donnée</div>',{cold:0,heat:0,wind:0,rain:0}); const L=levels(st), vg=vgWin(new Date(tk(ix[0])),plus1(tk(ix[ix.length-1])));
+      return blk(id,title,E(lab),'<div class="big">'+Math.round(st.min)+' / '+Math.round(st.max)+' °C</div><div class="l">Rafales '+Math.round(st.gust)+' km/h · Pluie '+fm(st.rain)+' mm · UV '+fm(st.uv)+'</div>',L,vg); };
+    let d7="", w7={cold:0,heat:0,wind:0,rain:0,uv:0};
+    (d.time||[]).forEach((t,i)=>{ const L=levels({min:d.temperature_2m_min[i],max:d.temperature_2m_max[i],gust:d.wind_gusts_10m_max[i]||0,rainMax:(d.precipitation_hours&&d.precipitation_hours[i]>0)?d.precipitation_sum[i]/d.precipitation_hours[i]:0,uv:d.uv_index_max?d.uv_index_max[i]:0});
       Object.keys(w7).forEach(k=>w7[k]=Math.max(w7[k],L[k]));
-      d7+='<div class="pg-d7" data-day="'+t+'"><span>'+new Date(t+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit"})+'</span><span>'+Math.round(d.temperature_2m_min[i])+'/'+Math.round(d.temperature_2m_max[i])+'°</span><span class="pg-ics">'+icons(L)+'</span></div>'; });
+      const vd=vgWin(new Date(t+"T00:00"),new Date(t+"T23:59")), vds=(window.pgVigi&&pgVigi.squares)?pgVigi.squares(vd):"";
+      d7+='<div class="pg-d7" data-day="'+t+'"><span>'+vds+new Date(t+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit"})+'</span><span>'+Math.round(d.temperature_2m_min[i])+'/'+Math.round(d.temperature_2m_max[i])+'°</span><span class="pg-ics">'+icons(L)+'</span></div>'; });
     box.innerHTML='<div class="pg-wxgrid">'
-      +blk("now","Actuel",E(weatherCodeLabel(cur.weather_code)),'<div class="big">'+Math.round(cur.temperature_2m)+' °C</div><div class="l">Vent '+Math.round(cur.wind_speed_10m||0)+' km/h · rafales '+Math.round(cur.wind_gusts_10m||0)+'</div>',Lc)
+      +blk("now","Actuel",E(weatherCodeLabel(cur.weather_code)),'<div class="big">'+Math.round(cur.temperature_2m)+' °C</div><div class="l">Vent '+Math.round(cur.wind_speed_10m||0)+' km/h · rafales '+Math.round(cur.wind_gusts_10m||0)+'</div>',Lc,vgWin(new Date(),new Date(Date.now()+3600e3)))
       +per("morning","Matin",P.mLabel,P.morning)
       +per("night","Nuit",P.nLabel,P.night)
-      +blk("d7","Prévisions 7 jours","",d7,w7)
+      +blk("d7","Prévisions 7 jours","",d7,w7,(d.time&&d.time.length)?vgWin(new Date(d.time[0]+"T00:00"),new Date(Date.now()+2*864e5)):null)
       +'</div><div class="pg-wxmeta"><span>Mise à jour '+(window.__weatherAt?new Date(window.__weatherAt).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"—")+'</span><span>Touche un bloc pour le détail heure par heure</span></div>';
     box.querySelectorAll(".pg-wxb").forEach(b=>b.addEventListener("click",e=>{
       const id=b.dataset.b;
@@ -9832,6 +9838,7 @@ details.wx3-nut:not([open]){display:none!important}
   /* mise à jour météo à chaque changement d’onglet (au plus une fois par minute) */
   let lastFetch=0;
   document.addEventListener("click",e=>{ if(!(e.target.closest&&e.target.closest(".nav-btn"))) return; const now=Date.now(); if(now-lastFetch>60000){ lastFetch=now; try{ fetchWeather(); }catch(err){} } setTimeout(renderPanel,300); });
+  document.addEventListener("pg-vigi",()=>renderPanel());
   let seen=0; setInterval(()=>{ if(window.__weatherAt&&window.__weatherAt!==seen){ seen=window.__weatherAt; renderPanel(); } },1500);
 
   /* ---------- Point 24 : seuils Aliments / Santé / Pharmacie sur 3 niveaux ---------- */
@@ -9869,6 +9876,7 @@ details.wx3-nut:not([open]){display:none!important}
       ["cfg-pharma-days"]);
     // titres météo : icône + nom seulement (point 23)
     groups.forEach(g=>{ const h=g.querySelector("h4"); if(h) h.textContent=h.textContent.replace(/\s+[—-]\s+.*$/,""); });
+    const mw=byTitle("Météo / Alertes"); if(mw) mw.style.display="none"; /* doublon avec les seuils météo détaillés (champs conservés pour l’enregistrement) */
   }
   function run(){ try{ buildAlertTab(); thresholds(); }catch(e){ console.error("[Ponygest V4]",e); } }
   function hook(){ if(window.wxApi&&wxApi.reg){ wxApi.reg(run); if(wxApi.run) wxApi.run(); } else setTimeout(hook,300); }
@@ -9959,6 +9967,97 @@ details.wx3-nut:not([open]){display:none!important}
   const _save=saveState;
   saveState=function(){ const r=_save.apply(this,arguments); clearTimeout(timer); timer=setTimeout(()=>{ (window.requestIdleCallback||setTimeout)(pass); },1500); return r; };
   setTimeout(pass,4000);
+})();
+</script>
+
+<style id="pg-v8-css">
+/* ===== Ponygest V8 — Vigilances Météo-France (tempête, inondation) ===== */
+.pg-vg{display:flex;flex-direction:column;gap:2px;margin-top:4px;font-size:.74rem;line-height:1.25}
+.pg-vg span{display:flex;align-items:center;gap:4px}
+.pg-vsq{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none}
+.pg-vsq.c2{background:#facc15}.pg-vsq.c3{background:#f97316}.pg-vsq.c4{background:#dc2626}
+.pg-vg .ok{color:var(--muted)}
+.pg-vgnote{font-size:.72rem;color:var(--muted);margin-top:4px}
+.pg-d7 .pg-vsq{margin-right:2px}
+</style>
+<script>
+/* ===== Ponygest V8 — Vigilances Météo-France : tempête (vent violent) et inondation (pluie-inondation, crues, vagues-submersion) =====
+   Source : API « Données Publiques Vigilance » de Météo-France (portail-api.meteofrance.fr, compte gratuit requis).
+   Réglage dans Informations > Seuils d’alerte > Vigilance Météo-France : clé API, ou URL d’un relais (Cloudflare Worker) si le navigateur bloque l’appel direct. */
+(function(){
+  const MF_URL="https://public-api.meteofrance.fr/public/DPVigilance/v1/cartevigilance/encours";
+  const WIND=[1], FLOOD=[2,4,9];
+  const MSG={2:"Soyez attentif",3:"Soyez très vigilant",4:"Vigilance absolue"};
+  const V={data:null,at:0,err:"",dept:""};
+  const cfg=()=>state.config||(state.config={});
+  function dept(){
+    const s=state.structure||{}; let cp=String(s.postalCode||"").replace(/\s/g,"");
+    if(!/^\d{5}$/.test(cp)) return "";
+    if(cp.startsWith("20")) return Number(cp)<20200?"2A":"2B";
+    if(cp.startsWith("97")) return cp.slice(0,3);
+    return cp.slice(0,2);
+  }
+  async function fetchVigi(){
+    V.dept=dept(); const key=(cfg().mfApiKey||"").trim(), relay=(cfg().mfRelayUrl||"").trim();
+    if(!V.dept){ V.err="Code postal de la structure à renseigner (Informations > Structure)."; return; }
+    if(!key&&!relay){ V.err="Vigilance Météo-France non configurée (clé API à renseigner dans Seuils d’alerte)."; return; }
+    try{
+      const r=await fetch(relay||MF_URL,relay?{}:{headers:{apikey:key,accept:"application/json"}});
+      if(!r.ok) throw new Error("HTTP "+r.status);
+      V.data=await r.json(); V.at=Date.now(); V.err="";
+    }catch(e){ V.err="Vigilance Météo-France indisponible ("+(e.message||"réseau")+(relay?"":" — si l’erreur persiste, utilise un relais")+")."; }
+    try{ document.dispatchEvent(new Event("pg-vigi")); }catch(e){}
+  }
+  function forWindow(a,b){
+    if(!V.data||!V.dept) return null;
+    const A=+a, B=+b, out={wind:1,flood:1,wB:"",fB:""};
+    const periods=((V.data.product||V.data).periods)||[];
+    periods.forEach(p=>{
+      const tls=Array.isArray(p.timelaps)?p.timelaps:(p.timelaps?[p.timelaps]:[]);
+      const doms=[]; tls.forEach(t=>{ (t.domain_ids||[]).forEach(d=>doms.push(d)); }); (p.domain_ids||[]).forEach(d=>doms.push(d));
+      doms.filter(d=>String(d.domain_id)===V.dept).forEach(d=>(d.phenomenon_items||[]).forEach(ph=>{
+        const id=Number(ph.phenomenon_id); const k=WIND.includes(id)?"wind":(FLOOD.includes(id)?"flood":null); if(!k) return;
+        const items=ph.timelaps_items||[];
+        if(items.length) items.forEach(it=>{ const s=Date.parse(it.begin_time), e=Date.parse(it.end_time); if(s<B&&e>A) out[k]=Math.max(out[k],Number(it.color_id)||1); });
+        else { const s=Date.parse(p.begin_validity_time), e=Date.parse(p.end_validity_time); if(s<B&&e>A) out[k]=Math.max(out[k],Number(ph.phenomenon_max_color_id)||1); }
+      }));
+    });
+    return out;
+  }
+  function html(v){
+    if(!v) return (V.err&&!html.once)?"":"";
+    const line=(ico,lab,c)=>c>=2?'<span><i class="pg-vsq c'+c+'"></i>'+ico+' '+lab+' : '+MSG[c]+'</span>':"";
+    const a=line("🌪️","Tempête",v.wind), b=line("🌊","Inondation",v.flood);
+    return '<div class="pg-vg">'+(a||b?a+b:'<span class="ok">✓ Pas de vigilance tempête ni inondation</span>')+'</div>';
+  }
+  function squares(v){ if(!v) return ""; let s=""; if(v.wind>=2) s+='<i class="pg-vsq c'+v.wind+'" title="Vigilance tempête"></i>'; if(v.flood>=2) s+='<i class="pg-vsq c'+v.flood+'" title="Vigilance inondation"></i>'; return s; }
+  window.pgVigi={fetch:fetchVigi,forWindow,html,squares,state:V};
+
+  /* Mise à jour en même temps que la météo */
+  if(typeof fetchWeather==="function"){ const _fw=fetchWeather; fetchWeather=async function(){ const r=_fw.apply(this,arguments); try{ await fetchVigi(); }catch(e){} return r; }; }
+  setTimeout(fetchVigi,1500);
+  /* Note de source / d’erreur sous le panneau météo + rafraîchissement */
+  function note(){ const box=document.getElementById("pg-wxpanel"); if(!box||box.hidden) return; let n=box.querySelector(".pg-vgnote"); if(!n){ n=document.createElement("div"); n.className="pg-vgnote"; box.appendChild(n); }
+    n.textContent=V.err?V.err:(V.at?"Vigilances Météo-France (dép. "+V.dept+") · màj "+new Date(V.at).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+" · tempête et inondation couvertes sur aujourd’hui et demain":""); }
+  document.addEventListener("pg-vigi",()=>note());
+  new MutationObserver(()=>note()).observe(document.body,{childList:true,subtree:false});
+  setInterval(note,1500);
+
+  /* Réglages : Informations > Seuils d’alerte */
+  function settings(){
+    const host=document.querySelector("#info-alert-settings .sub-section"); if(!host||document.getElementById("pg-mf-group")) return;
+    const g=document.createElement("div"); g.className="cfg-group"; g.id="pg-mf-group";
+    g.innerHTML='<h4>🇫🇷 Vigilance Météo-France</h4><div class="muted" style="font-size:.8rem;margin:4px 0">Alertes tempête (vent violent) et inondation (pluie-inondation, crues, vagues-submersion) du département de la structure ('+(dept()||"code postal à renseigner")+'). Clé gratuite : crée un compte sur portail-api.meteofrance.fr, abonne-toi à l’API « Données Publiques Vigilance » et génère une clé API.</div>'
+      +'<label class="info-field">Clé API Météo-France<input type="password" id="pg-mf-key" autocomplete="off" placeholder="Colle ici ta clé API"></label>'
+      +'<label class="info-field">URL du relais (facultatif)<input type="url" id="pg-mf-relay" placeholder="https://…workers.dev"></label>'
+      +'<div class="form-row"><button type="button" class="btn btn-primary btn-sm" id="pg-mf-test">Enregistrer et tester</button><span class="muted" id="pg-mf-msg" style="font-size:.8rem"></span></div>';
+    host.insertBefore(g,host.querySelector(".cfg-group"));
+    document.getElementById("pg-mf-key").value=cfg().mfApiKey||""; document.getElementById("pg-mf-relay").value=cfg().mfRelayUrl||"";
+    document.getElementById("pg-mf-test").onclick=async()=>{ cfg().mfApiKey=document.getElementById("pg-mf-key").value.trim(); cfg().mfRelayUrl=document.getElementById("pg-mf-relay").value.trim(); saveState();
+      const m=document.getElementById("pg-mf-msg"); m.textContent="Test en cours…"; await fetchVigi(); m.textContent=V.err||("✓ Vigilances reçues pour le département "+V.dept+"."); };
+  }
+  function hook(){ if(window.wxApi&&wxApi.reg){ wxApi.reg(settings); if(wxApi.run) wxApi.run(); } else setTimeout(hook,300); }
+  hook();
 })();
 </script>
 
