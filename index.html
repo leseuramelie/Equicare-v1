@@ -14126,6 +14126,9 @@ window.PG_stOpen=window.PG_stOpen||{}; if(PG_stOpen.s0===undefined){ PG_stOpen.s
 .pg-plan-grid{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:.86rem;margin:4px 0 8px}
 .pg-plan-grid>span:nth-child(odd){color:var(--muted,#6b7280)}
 .pg-plan-grid>span:nth-child(even){font-weight:700;text-align:right}
+.pg-plan-grid>span{white-space:nowrap}
+#profile-modal .v7-pbody{font-size:.9rem}
+#profile-modal .pg-plan-grid{font-size:.84rem}
 .pg-plan-bar{height:6px;border-radius:4px;background:#e9e4da;overflow:hidden;margin:2px 0 6px}
 .pg-plan-bar>i{display:block;height:100%;background:#1f7a45}
 .pg-plan-row{display:flex;gap:6px;align-items:center;margin-top:6px}
@@ -14178,7 +14181,7 @@ window.PG_stOpen=window.PG_stOpen||{}; if(PG_stOpen.s0===undefined){ PG_stOpen.s
     var h='<div class="pg-plan-grid"><span>Plan</span><span>'+E(ACC.plan_label||ACC.plan_code)+'</span>';
     if(ACC.is_beta_tester) h+='<span>Fin de la période de test</span><span>'+d(ACC.beta_expires_at)+'</span>';
     h+='<span>Chevaux</span><span>'+n+' / '+(ACC.max_horses>=999?"illimité":ACC.max_horses)+'</span>';
-    h+='<span>Analyses IA ce mois-ci</span><span>'+(aiL?(aiL-aiU)+" restante(s) sur "+aiL:"non incluses")+'</span>';
+    h+='<span>Analyses IA (mois)</span><span>'+(aiL?Math.max(0,aiL-aiU)+" / "+aiL:"non incluses")+'</span>';
     h+='</div>'+(aiL?'<div class="pg-plan-bar"><i style="width:'+pct+'%"></i></div>':'');
     h+='<div class="pg-plan-grid"><span>Stockage des fichiers</span><span>'+mb(ACC.storage_limit_mb)+'</span></div>';
     if(!ACC.is_admin&&["owner_pro","owner_ai_plus","stable_pro"].indexOf(ACC.plan_code)<0){
