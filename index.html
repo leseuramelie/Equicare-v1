@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V168 — Gestion Chevaux</title>
+  <title>PONY GEST V169 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1607,6 +1607,8 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
 .v8-pen svg{width:16px;height:16px}
 .v8-del{width:32px;height:32px;border-radius:9px;border:1px solid var(--border,#cfc8b8);background:var(--surface,#fff);color:#9b1c2c;cursor:pointer;padding:0}
 </style>
+  <style id="pg-v169-boot">html.pg-boot{background:#f4f1ea}html.pg-boot body{visibility:hidden}</style>
+  <script>/* V169 : pas d'ancien affichage au chargement — page masquée jusqu'à la fin des retouches (filet 5 s) */document.documentElement.classList.add("pg-boot");setTimeout(function(){document.documentElement.classList.remove("pg-boot")},5000);</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs><radialGradient id="pgib" cx="50%" cy="38%" r="62%"><stop offset="0" stop-color="#d6dade"/><stop offset=".55" stop-color="#9aa1a9"/><stop offset="1" stop-color="#5f666e"/></radialGradient><linearGradient id="pgig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="pgiC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fa772"/><stop offset=".5" stop-color="#1f7a45"/><stop offset="1" stop-color="#0d4426"/></linearGradient><linearGradient id="pgiH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><g id="pgiS"><circle cx="14.2" cy="4.6" r="2.6"/><path d="M9.2 10.6c2-1.7 4.6-2.3 5.3-1.1.5.8-.1 2.1-.6 3.4l-2.2 6c-.3.9.2 1.3.9.8l1.4-1 .7.8c-2 2-4.8 3.1-5.8 1.9-.6-.7-.3-2 .2-3.3l2.1-5.6c.3-.8 0-1.3-.8-.8l-1.3.9z"/></g></defs></svg>
@@ -1615,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V168</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V169</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -13947,6 +13949,41 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8) #si
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,120); }).observe(document.body,{childList:true,subtree:true});
   pass();
+})();
+</script>
+<style id="pg-v169-mct">
+main:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8) #my-horses-list .pg-mct{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);margin-top:6px;border:1px solid #e2ddd3;border-radius:8px;overflow:hidden;font-size:.8rem;background:#fff}
+main:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8) #my-horses-list .pg-mct>div{padding:5px 7px;min-width:0}
+main:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8) #my-horses-list .pg-mct-l{border-right:1px solid #e2ddd3;display:flex;flex-direction:column;justify-content:center;gap:2px}
+main:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8) #my-horses-list .pg-mct-l>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted,#6b7280)}
+main:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8) #my-horses-list .pg-mct-r{display:flex;align-items:center}
+main:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8) #my-horses-list .pg-mct-r .chronic-chips{margin:0!important;gap:3px 4px!important;min-width:0;max-width:100%}
+main:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8) #my-horses-list .pg-mct-r .chronic-chip{white-space:normal!important;line-height:1.2;font-size:.66rem!important;padding:1px 7px!important;gap:3px!important;max-width:100%!important;min-width:0}
+main:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8) #my-horses-list .pg-mct-none{color:#9ca3af;font-style:italic;font-size:.75rem}
+</style>
+<script>
+/* V169 : cartes Mes chevaux = sans nom officiel ; tableau 2 colonnes (âge, race | affections chroniques) */
+(function(){
+  function pass(){
+    document.querySelectorAll("#my-horses-list .mc-card").forEach(function(card){
+      var info=card.querySelector(":scope > div:not(.mc-photo)"); if(!info||info.querySelector(":scope > .pg-mct")) return;
+      var m=/openHorseSheet\('([^']+)'/.exec(card.getAttribute("onclick")||""); var h=m&&state.horses.find(function(x){return x.id===m[1]||escapeAttr(x.id)===m[1];});
+      var mu=[].slice.call(info.querySelectorAll(":scope > .muted"));
+      if(h&&window.hnSub&&hnSub(h)&&mu.length>2) mu.shift().remove(); else mu=mu.filter(function(e){ if(/font-size:\s*\.7em/.test(e.getAttribute("style")||"")){ e.remove(); return false; } return true; });
+      var breed=mu[0], age=mu[1]; var chips=info.querySelector(":scope > .chronic-chips");
+      var t=document.createElement("div"); t.className="pg-mct";
+      var l=document.createElement("div"); l.className="pg-mct-l"; var r=document.createElement("div"); r.className="pg-mct-r";
+      [age,breed].forEach(function(e){ if(e){ var d=document.createElement("div"); d.textContent=e.textContent; d.title=e.textContent; l.appendChild(d); e.remove(); } });
+      if(chips&&chips.children.length){ r.appendChild(chips); } else { if(chips) chips.remove(); r.innerHTML='<span class="pg-mct-none">Aucune affection chronique</span>'; }
+      t.appendChild(l); t.appendChild(r); info.appendChild(t);
+    });
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(function(){ clearTimeout(pass.t); pass.t=setTimeout(pass,60); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+  /* fin du masquage de démarrage : après le chargement et les premières retouches */
+  function reveal(){ try{ pass(); if(window.wxRun) wxRun(); }catch(e){} requestAnimationFrame(function(){ requestAnimationFrame(function(){ setTimeout(function(){ document.documentElement.classList.remove("pg-boot"); },150); }); }); }
+  if(document.readyState==="complete") reveal(); else window.addEventListener("load",reveal);
 })();
 </script>
 </body>
