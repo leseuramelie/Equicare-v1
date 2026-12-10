@@ -15833,6 +15833,17 @@ body .pg-bubble.pg-b6 .pg-bgrp{padding:2px 0!important}
 .pg-avmenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;font:inherit;font-size:.92rem;color:#1f2421;border-radius:8px;cursor:pointer}
 .pg-avmenu button:active{background:#f4f1ea}
 #profile-modal .pg-svrow{margin-top:8px}
+#profile-modal .v7-pbody label{gap:1px!important;line-height:1.15!important}
+#profile-modal .v7-pbody label>input,#profile-modal .v7-pbody label>select,#profile-modal .v7-pbody label>.wx2-inwrap{margin-top:0!important}
+.pg-admwrap{padding:8px 10px 10px!important;display:flex;flex-direction:column;gap:6px}
+#profile-modal .pg-admwrap>details.pg-admsub,#info-account .pg-admwrap>details.pg-admsub{background:#fff!important;border:1px solid #e2ddd3!important;border-left:6px solid #c9b48f!important;border-radius:6px 12px 12px 6px!important;box-shadow:none!important;margin:0!important;overflow:hidden;display:block}
+#profile-modal .pg-admwrap>details.pg-admsub>summary,#info-account .pg-admwrap>details.pg-admsub>summary{justify-content:space-between;min-height:44px;box-sizing:border-box;display:flex;align-items:center;font-size:15px!important;font-weight:700;color:#3b2f1a;padding:8px 10px!important;cursor:pointer}
+#profile-modal .pg-admwrap>details.pg-admsub[open]>summary,#info-account .pg-admwrap>details.pg-admsub[open]>summary{background:#f7f1e5;box-shadow:inset 0 0 0 2px #c9b48f;border-radius:0 12px 12px 0}
+.pg-admwrap>details.pg-admsub>.v7-pbody{padding:8px 10px 10px}
+body:not(#q1):not(#q2):not(#q3):not(#q4) .pg-admwrap>details.pg-admsub>summary{list-style:none;font-size:15px!important;min-height:44px!important;height:auto!important}
+.pg-admwrap>details.pg-admsub>summary::-webkit-details-marker{display:none}
+.pg-admwrap>details.pg-admsub:not(.v7-psec)>summary::after{content:"▾";opacity:.6;margin-left:auto}
+.pg-admwrap>details.pg-admsub:not(.v7-psec)[open]>summary::after{content:"▴"}
 #profile-modal .pg-planpill{margin-left:auto;margin-right:8px;font-size:.8rem;font-weight:600;color:#1f5f3a;background:#e3f0e7;border-radius:8px;padding:2px 8px;white-space:nowrap}
 </style>
 <script>
@@ -15843,6 +15854,14 @@ body .pg-bubble.pg-b6 .pg-bgrp{padding:2px 0!important}
       h.appendChild(x); }
     const ps=m.querySelector('details.v7-psec[data-sec="pgplan"]>summary'); if(ps){ const a=window.PG_account&&PG_account(); const lbl=a?(a.plan_label||a.plan_code||""):"";
       let pp=ps.querySelector('.pg-planpill'); if(!lbl){ if(pp) pp.remove(); } else { if(!pp){ pp=document.createElement('span'); pp.className='pg-planpill'; const x=ps.querySelector('.pg-x'); ps.insertBefore(pp,x||null); } if(pp.textContent!==lbl) pp.textContent=lbl; } }
+    document.querySelectorAll('#profile-modal details[data-sec="pgadmin"], #info-account details[data-sec="pgadmin"]').forEach(ad=>{
+      const body=ad.querySelector(':scope > .v7-pbody'); if(!body) return;
+      let wrap=ad.querySelector(':scope > .pg-admwrap');
+      if(!wrap){ wrap=document.createElement('div'); wrap.className='pg-admwrap v7-pbody'; const s1=document.createElement('details'); s1.className='pg-admsub'; s1.innerHTML='<summary>Compte testeur</summary>'; body.before(wrap); wrap.appendChild(s1); s1.appendChild(body); body.classList.remove('v7-pbody'); body.classList.add('pg-admbody','v7-pbody'); }
+      const root=ad.parentElement, fm=root&&root.querySelector(':scope > details[data-sec="pgfoodmod"]');
+      if(fm&&fm.parentElement!==wrap){ fm.classList.add('pg-admsub'); wrap.appendChild(fm); }
+      const fs=wrap.querySelector(':scope > details[data-sec="pgfoodmod"] > summary'); if(fs){ const tn=[...fs.childNodes].find(n=>n.nodeType===3); if(tn&&tn.nodeValue!=='Aliment à valider') tn.nodeValue='Aliment à valider'; }
+    });
     const fr=document.getElementById('v7-p-cancel'); if(fr){ const row=fr.parentElement; const solo=row&&[...row.children].every(c=>c===fr||getComputedStyle(c).display==='none'); if(row&&solo&&row.style.display!=='none') row.style.display='none'; } }
   document.addEventListener('click',e=>{ const w=e.target.closest&&e.target.closest('#profile-modal .pg-avwrap');
     const open=document.querySelector('.pg-avmenu');
