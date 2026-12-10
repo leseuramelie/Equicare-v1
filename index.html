@@ -10871,6 +10871,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group>h4{font
         const {d,h}=tops(panel); const sums=d.map(x=>x.querySelector(":scope>summary")).filter(Boolean);
         const all=sums.concat(h);
         if(panel.classList.contains("hidden")||!all.length){ return; }
+        if(panel.id==="tab-info"){ setH(all,null); return; } /* V204 : pas de titres étirés dans Informations / Paramètres */
         if(panel.id==="tab-horses"&&panel.querySelector("#horse-sheet:not(.hidden)")&&window.PG_actSec&&!panel.contains(window.PG_actSec)) return; /* V157 : fiche pas encore complète */
         const anyOpen=d.some(x=>x.open)||h.some(x=>{ const g=x.parentElement; return g&&[...g.children].some(c=>c!==x&&c.offsetParent&&c.offsetHeight>0); });
         if(anyOpen||all.length<2){ setH(all,null); return; }
@@ -15456,5 +15457,36 @@ summary .pg-blk,summary .pg-mskimg{width:46px!important;height:46px!important;ma
 })();
 </script>
 
+<style id="pg-v204-settings">
+/* Ponygest V204 : Paramètres harmonisés (sections dépliables comme la fiche cheval, lignes libellé | champ) */
+#info-alert-settings>.sub-section>.sub-section-title,#info-alert-settings>.sub-section>p.muted{display:none!important}
+#info-alert-settings details.pg-cfgsec{margin:0 0 6px}
+#info-alert-settings details.pg-cfgsec>.pg-sec-body{padding:8px 0 4px}
+#info-alert-settings .cfg-group label.muted,#info-alert-settings .cfg-group .form-row>label{display:flex;align-items:center;gap:8px;width:100%;padding:9px 4px;margin:0;color:#1f2937!important;font-size:.92rem;border-top:1px solid #efe8da}
+#info-alert-settings .cfg-group label.muted:first-child,#info-alert-settings .cfg-group .form-row>label:first-child{border-top:0}
+#info-alert-settings .cfg-group .form-row{flex-direction:column;gap:0!important}
+#info-alert-settings .cfg-group input[type=number],#info-alert-settings .cfg-group input[type=time]{margin-left:auto;width:78px!important;flex:0 0 auto;text-align:center;font-size:16px;padding:8px 6px;border:1px solid #d8c9a8;border-radius:10px;background:#fbf7ef;font-family:inherit}
+</style>
+<script>
+/* Ponygest V204 : Seuils d'alerte regroupés en 2 sections (Météo / Suivi de l'écurie), icônes sur chaque groupe, groupe vide « Informations » masqué */
+(function(){
+  const ICO={"Informations":"📋","Aliments":"🌾","Santé":"🩺","Pharmacie":"🩹","Budget":"💶"};
+  const METEO=/pluie|uv|vent|chaleur|froid|plages|vigilance/i;
+  function mk(key,title){ const d=document.createElement("details"); d.className="pg-sec wx3-sec pg-cfgsec"; d.dataset.sec=key; d.dataset.grp="cfg";
+    const s=document.createElement("summary"); s.textContent=title; const b=document.createElement("div"); b.className="pg-sec-body"; d.append(s,b);
+    d.addEventListener("toggle",()=>{ if(d.open) d.parentElement.querySelectorAll(":scope>details.pg-cfgsec").forEach(o=>{ if(o!==d) o.open=false; }); }); return d; }
+  function pass(){
+    const host=document.querySelector("#info-alert-settings>.sub-section"); if(!host) return;
+    const groups=[...host.querySelectorAll(":scope>.cfg-group")]; if(!groups.length) return;
+    let m=host.querySelector(':scope>details[data-sec="cfg-meteo"]'), f=host.querySelector(':scope>details[data-sec="cfg-suivi"]');
+    if(!m){ m=mk("cfg-meteo","🌦️ Météo"); f=mk("cfg-suivi","🔔 Suivi de l’écurie"); groups[0].before(m); m.after(f); }
+    groups.forEach(g=>{ const h=g.querySelector(":scope>h4"); const t=h?h.textContent.trim():"";
+      if(h&&ICO[t]&&!h.dataset.pgi){ h.dataset.pgi="1"; h.textContent=ICO[t]+" "+t; }
+      if(/^(📋 )?Informations$/.test(t)&&/Aucun seuil/.test(g.textContent)){ if(g.style.display!=="none") g.style.display="none"; }
+      const dest=METEO.test(t)?m.lastChild:f.lastChild; dest.appendChild(g); });
+  }
+  let tm=null; new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(pass,150); }).observe(document.body,{childList:true,subtree:true}); setTimeout(pass,400);
+})();
+</script>
 </body>
 </html>
