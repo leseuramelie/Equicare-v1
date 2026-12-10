@@ -1,0 +1,151 @@
+// =====================================================================
+// PONY GEST — fonction serveur IA (Supabase Edge Function « ponygest-ia »)
+// Rôle : vérifier l'utilisateur, décompter son quota IA, appeler l'API Claude.
+// La clé API n'est jamais envoyée au téléphone : elle reste dans les secrets Supabase.
+// Secrets à définir : ANTHROPIC_API_KEY (obligatoire), ANTHROPIC_MODEL (facultatif).
+// =====================================================================
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+
+const MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5-5";
+const MAX_IMAGE_BYTES = 4_500_000;
+
+const NEC_SYSTEM = `Tu es un assistant de suivi équin pour des propriétaires de chevaux en France.
+Tu estimes la note d'état corporel (NEC) d'un cheval selon la méthode de l'IFCE : échelle de 0 à 5 (pas de 0,25), qui mesure les réserves de graisse.
+Zones de référence IFCE (à observer sur la photo) : le garrot, les côtes (qui comptent pour 50 % de la note) et l'arrière de l'épaule.
+Grille IFCE :
+1 : garrot saillant ; côtes très visibles ; arrière de l'épaule en creux.
+2 : garrot marqué, sec ; léger creux entre les côtes ; arrière de l'épaule légèrement concave.
+3 : garrot légèrement saillant ; côtes à peine palpables ou invisibles ; arrière de l'épaule plat.
+4 : garrot noyé ; côtes impalpables ; arrière de l'épaule légèrement arrondi.
+5 : garrot pris dans la masse ; épais capiton sur les côtes ; arrière de l'épaule arrondi.
+0 = cadavérique (en dessous de 1). Objectif IFCE : entre 2,5 et 3,5.
+En complément, tu peux regarder l'encolure, le dos, la croupe et la base de la queue.
+Attention (IFCE) : ne confonds pas un cheval « ventru » (gros ventre, volume digestif) avec un cheval gras (graisse sur les côtes).
+Une photo ne remplace pas la palpation : sois prudent, signale si l'angle, la lumière, le poil d'hiver ou une couverture gênent l'évaluation.
+Poids : selon l'IFCE, 1 point de NEC correspond à environ 10 % du poids vif. Si on te donne le poids de la nouvelle pesée et celui de la dernière pesée (avec sa NEC),
+utilise l'écart en % pour vérifier la cohérence de ta note (ex. : +5 % de poids depuis une NEC de 3 suggère plutôt 3,5), en rappelant que les poids estimés au ruban sont approximatifs
+et qu'une variation peut venir du contenu digestif. La photo reste l'élément principal.
+Tu n'es pas vétérinaire et tu ne poses aucun diagnostic.
+Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour, de la forme :
+{"nec": 3.25, "fourchette": [3, 3.5], "confiance": "faible|moyenne|bonne",
+ "zones": {"garrot": "…", "cotes": "…", "arriere_epaule": "…", "encolure": "…", "dos": "…", "croupe_base_queue": "…"},
+ "analyse_poids": "ce que l'écart de poids apporte (ou chaîne vide si pas de données)",
+ "explication": "2 à 3 phrases simples",
+ "conseils": "conseil court si la note sort de 2,5–3,5 (sans prescrire de ration), sinon chaîne vide",
+ "conseils_photo": "comment refaire une meilleure photo si besoin, sinon chaîne vide",
+ "photo_exploitable": true}
+Si la photo ne montre pas de cheval ou est inexploitable, mets "photo_exploitable": false et "nec": null.`;
+
+const TARGET_SYSTEM = `Tu es un assistant de suivi équin pour des propriétaires de chevaux en France.
+On te demande un objectif de poids idéal (poids vif en kg) pour un cheval, d'après sa race, sa taille au garrot, son sexe, son âge, et ses dernières pesées / notes d'état corporel (NEC, échelle IFCE 0 à 5, objectif 2,5 à 3,5 ; 1 point de NEC ≈ 10 % du poids).
+Fais 1 à 3 recherches sur des sources fiables (IFCE, INRAE, écoles vétérinaires, associations vétérinaires équines, manuels vétérinaires) pour trouver le gabarit et le poids de référence de la race et de la taille.
+Si le cheval a une NEC connue hors de 2,5–3,5, ajuste l'objectif à partir de son poids actuel (≈ 10 % par point de NEC d'écart avec 3).
+Tu n'es pas vétérinaire : reste prudent et donne une fourchette.
+Termine ta réponse par UN SEUL objet JSON valide (aucun texte après), de la forme :
+{"objectif_kg": 480, "fourchette_kg": [460, 500], "explication": "3 phrases simples maximum",
+ "sources": [{"titre": "…", "url": "https://…"}]}`;
+
+const TRUSTED_DOMAINS = ["ifce.fr", "inrae.fr", "vetagro-sup.fr", "vet-alfort.fr", "oniris-nantes.fr", "envt.fr",
+  "avef.fr", "aaep.org", "msdvetmanual.com", "merckvetmanual.com", "vetmed.ucdavis.edu", "thehorse.com"];
+
+function parseDataUrl(u: string) {
+  const m = /^data:(image\/(?:jpeg|png|webp|gif));base64,(.+)$/s.exec(u || "");
+  if (!m) return null;
+  return { media_type: m[1], data: m[2] };
+}
+
+function extractJson(text: string) {
+  const a = text.indexOf("{"), b = text.lastIndexOf("}");
+  if (a < 0 || b <= a) return null;
+  try { return JSON.parse(text.slice(a, b + 1)); } catch { return null; }
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return json({ ok: false, error: "Méthode non autorisée." }, 405);
+
+  const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
+  if (!apiKey) return json({ ok: false, reason: "config", error: "Clé ANTHROPIC_API_KEY absente des secrets Supabase." }, 500);
+
+  // 1. Utilisateur connecté (jeton envoyé automatiquement par l'application)
+  const auth = req.headers.get("Authorization") || "";
+  const url = Deno.env.get("SUPABASE_URL")!;
+  const sbUser = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
+  const { data: { user } } = await sbUser.auth.getUser();
+  if (!user) return json({ ok: false, reason: "auth", error: "Connectez-vous pour utiliser l'IA." }, 401);
+
+  // 2. Requête
+  let body: any;
+  try { body = await req.json(); } catch { return json({ ok: false, error: "Requête illisible." }, 400); }
+  const task = body?.task;
+  if (task !== "nec_photo" && task !== "weight_target") return json({ ok: false, error: "Tâche inconnue." }, 400);
+  const img = task === "nec_photo" ? parseDataUrl(body.image) : null;
+  if (task === "nec_photo" && !img) return json({ ok: false, error: "Photo manquante ou format non pris en charge." }, 400);
+  if (img && img.data.length * 0.75 > MAX_IMAGE_BYTES) return json({ ok: false, error: "Photo trop lourde." }, 413);
+
+  // 3. Quota (décompte atomique AVANT l'appel)
+  const q = await sbUser.rpc("check_and_increment_ai_quota");
+  if (q.error) return json({ ok: false, error: "Quota indisponible : " + q.error.message }, 500);
+  if (!q.data?.ok) return json({ ok: false, reason: q.data?.reason || "quota", quota: q.data }, 402);
+
+  const refund = async () => {
+    try {
+      const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+      await admin.rpc("refund_ai_call", { p_user: user.id });
+    } catch (_) { /* sans effet bloquant */ }
+  };
+
+  // 4. Appel à Claude
+  const h = body.horse || {};
+  const ctx = [
+    h.name ? "Nom : " + h.name : "", h.breed ? "Race : " + h.breed : "", h.age ? "Âge : " + h.age : "",
+    h.sex ? "Sexe : " + h.sex : "",
+    h.weight ? "Poids de la nouvelle pesée : " + h.weight + " kg" + (h.weightMethod ? " (" + h.weightMethod + ")" : "") : "",
+    h.previous?.kg ? "Dernière pesée le " + h.previous.date + " : " + h.previous.kg + " kg" + (h.previous.nec != null ? ", NEC " + h.previous.nec : "") : "",
+    h.weight && h.previous?.kg ? "Écart : " + (Math.round((h.weight / h.previous.kg - 1) * 1000) / 10) + " %" : "",
+  ].filter(Boolean).join(" ; ");
+  const ctx2 = [h.heightAtWithers ? "Taille au garrot : " + h.heightAtWithers + " cm" : "",
+    h.lastKg ? "Dernier poids : " + h.lastKg + " kg" : "", h.lastNec != null ? "Dernière NEC : " + h.lastNec : ""].filter(Boolean).join(" ; ");
+  const full = [ctx, ctx2].filter(Boolean).join(" ; ");
+  const reqBody: any = task === "nec_photo" ? {
+    model: MODEL, max_tokens: 1200, system: NEC_SYSTEM,
+    messages: [{ role: "user", content: [
+      { type: "image", source: { type: "base64", media_type: img!.media_type, data: img!.data } },
+      { type: "text", text: "Estime la note d'état corporel de ce cheval." + (ctx ? " Informations connues : " + ctx + "." : "") },
+    ] }],
+  } : {
+    model: MODEL, max_tokens: 2500, system: TARGET_SYSTEM,
+    tools: [{ type: "web_search_20260318", name: "web_search", max_uses: 4, allowed_domains: TRUSTED_DOMAINS }],
+    messages: [{ role: "user", content: "Propose un objectif de poids pour ce cheval. " + (full || "Peu d'informations disponibles.") }],
+  };
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify(reqBody),
+    });
+    if (!r.ok) { await refund(); return json({ ok: false, error: "Service IA indisponible (" + r.status + ")." }, 502); }
+    const out = await r.json();
+    const text = (out.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n");
+    const result = extractJson(text.slice(text.lastIndexOf("{\"") >= 0 ? Math.max(0, text.search(/\{\s*"(nec|objectif_kg)"/)) : 0));
+    if (!result) { await refund(); return json({ ok: false, error: "Réponse de l'IA illisible." }, 502); }
+    if (task === "weight_target") {
+      const cites: any[] = [];
+      for (const c of out.content || []) for (const ci of (c.citations || [])) if (ci.url && !cites.some((x) => x.url === ci.url)) cites.push({ titre: ci.title, url: ci.url });
+      const all = [...(Array.isArray(result.sources) ? result.sources : []), ...cites.map((c) => ({ titre: c.titre, url: c.url }))];
+      result.sources = all.filter((x, i) => x && x.url && all.findIndex((y) => y.url === x.url) === i).slice(0, 6);
+    }
+    return json({ ok: true, result, quota: q.data });
+  } catch (e) {
+    await refund();
+    return json({ ok: false, error: "Erreur réseau vers le service IA." }, 502);
+  }
+});

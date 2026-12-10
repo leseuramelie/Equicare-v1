@@ -245,6 +245,16 @@ begin
   return jsonb_build_object('ok', true, 'used', used, 'limit', p.ai_calls_limit, 'remaining', p.ai_calls_limit - used);
 end $$;
 
+-- Remboursement d'un appel IA en échec (appelé UNIQUEMENT par la fonction serveur, clé service_role)
+create or replace function public.refund_ai_call(p_user uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  update public.usage_quotas set ai_calls_used = greatest(ai_calls_used - 1, 0), updated_at = now()
+  where user_id = p_user and month_key = public.pg_month_key();
+end $$;
+revoke all on function public.refund_ai_call(uuid) from public, anon, authenticated;
+grant execute on function public.refund_ai_call(uuid) to service_role;
+
 -- ---------------------------------------------------------------------
 -- 7. Fonctions d'administration (réservées aux comptes is_admin)
 -- ---------------------------------------------------------------------
