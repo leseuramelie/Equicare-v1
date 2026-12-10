@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V176 — Gestion Chevaux</title>
+  <title>PONY GEST V177 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1617,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V176</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V177</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -14374,7 +14374,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
     var lbl=n<=8, step=n>8?Math.ceil(n/8):1;
     pts.forEach(function(p,i){ var y=yW(p.kg), tip=formatDateFR(p.d)+" : "+fKg(p.kg)+(p.nec!==null?" · NEC "+fN(p.nec):"");
       g+='<rect x="'+(x(i)-bw/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(B-y).toFixed(1)+'" fill="#b9d3c4" stroke="#faf7f0" stroke-width="1"><title>'+tip+'</title></rect>';
-      if(lbl&&B-y>16) g+='<text x="'+x(i).toFixed(1)+'" y="'+((y+B)/2+3.5).toFixed(1)+'" text-anchor="middle" font-size="'+(bw<22?8.5:10)+'" font-weight="700" fill="#1f4d36">'+Math.round(p.kg)+'</text>'; });
+      if(lbl) g+='<text x="'+x(i).toFixed(1)+'" y="'+(B-y>18?y+12:y-4).toFixed(1)+'" text-anchor="middle" font-size="'+(bw<22?8.5:10)+'" font-weight="700" fill="#1f4d36">'+Math.round(p.kg)+'</text>'; });
     if(target){ y=yW(target); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="6 4"><title>Objectif : '+fKg(target)+'</title></line><text x="'+(W-R-3)+'" y="'+(y-4).toFixed(1)+'" text-anchor="end" font-size="9.5" font-weight="700" fill="#2563eb" paint-order="stroke" stroke="#fff" stroke-width="3">Objectif '+Math.round(target)+' kg</text>'; }
     var np=pts.map(function(p,i){ return {i:i,p:p}; }).filter(function(o){ return o.p.nec!==null; });
     if(np.length){ g+='<path d="'+np.map(function(o,j){ return (j?"L":"M")+x(o.i).toFixed(1)+","+yN(o.p.nec).toFixed(1); }).join(" ")+'" fill="none" stroke="#d97706" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
@@ -14389,7 +14389,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
     var host=document.getElementById("weight-content"), wrap=host&&host.querySelector(".v8-chartwrap"), h=hid(); if(!wrap||!h) return;
     var t=Number(prof(h).weightTarget)||0, key=h+"|"+t+"|"+(state.weightRecords[h]||[]).length;
     if(wrap.dataset.pgtgt===key) return;
-    if(t||wrap.dataset.pgtgt){ var html=chart([...(state.weightRecords[h]||[])],t||null); if(html) wrap.innerHTML=html; }
+    var html=chart([...(state.weightRecords[h]||[])],t||null); if(html) wrap.innerHTML=html; /* V177 : toujours ce graphique (poids en haut des barres) */
     wrap.dataset.pgtgt=key;
   }
   function pass(){
@@ -14574,5 +14574,8 @@ details.pg-quiz[open]>summary::after{content:"▴"}
   pass();
 })();
 </script>
+<style id="pg-v177">
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13):not(#u14):not(#u15) #weight-add-section .pg-wfh{margin-top:10px!important;padding-top:4px}
+</style>
 </body>
 </html>
