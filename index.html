@@ -14913,11 +14913,11 @@ body.pg-vopen #pg-mic{display:none}
     else if(auto) start();
   }
   /* V204 : dictée plus patiente — la reconnaissance est relancée après chaque coupure du navigateur ;
-     l'envoi n'a lieu qu'après SIL secondes de silence (state.config.pgVoiceSilence, 3 s par défaut) ou un nouvel appui sur le micro. */
+     l'envoi n'a lieu qu'après SIL secondes de silence (state.config.pgVoiceSilence, 7 s par défaut, demande de la personne) ou un nouvel appui sur le micro. */
   let sess=null;
   function start(){
     if(!SR||recOn||busy) return; try{ speechSynthesis.cancel(); }catch(e){}
-    const SIL=Math.max(1.5,Math.min(10,Number(st().pgVoiceSilence)||3))*1000;
+    const SIL=Math.max(1.5,Math.min(10,Number(st().pgVoiceSilence)||7))*1000;
     const S=sess={acc:"",cur:"",last:Date.now(),said:false,done:false,timer:null};
     const show=()=>{ const t=(S.acc+" "+S.cur).trim(); if(!t) return; if(!live) live=bubble("me live",""); live.textContent=t; body.scrollTop=body.scrollHeight; };
     const finish=()=>{ if(S.done) return; S.done=true; clearInterval(S.timer); try{ rec&&rec.abort(); }catch(e){}
@@ -14930,7 +14930,7 @@ body.pg-vopen #pg-mic{display:none}
       r.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed"){ S.done=true; clearInterval(S.timer); recOn=false; mbtn&&mbtn.classList.remove("rec"); bubble("err","Autorisez l’accès au micro pour PONY GEST dans les réglages du navigateur."); } };
       r.onend=()=>{ if(S.cur){ S.acc=(S.acc+" "+S.cur).trim(); S.cur=""; } if(S.done) return; setTimeout(()=>{ if(!S.done) try{ one(); }catch(e){ finish(); } },120); };
       try{ r.start(); }catch(e){ finish(); } };
-    S.timer=setInterval(()=>{ const q=Date.now()-S.last; if(S.said&&q>SIL) finish(); else if(!S.said&&q>10000) finish(); },250);
+    S.timer=setInterval(()=>{ const q=Date.now()-S.last; if(S.said&&q>SIL) finish(); else if(!S.said&&q>12000) finish(); },250);
     recOn=true; mbtn.classList.add("rec"); one();
   }
   function stop(){ if(sess&&sess.finish) sess.finish(); else if(rec&&recOn){ try{ rec.stop(); }catch(e){} } }
