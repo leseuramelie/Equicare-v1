@@ -8450,13 +8450,12 @@ safe("3/31",()=>{ window.pgBrandSub(); const hs=$("header-sub"); if(hs){ hs.titl
 const PROFILE_SECTIONS=[];
 window.registerProfileSection=function(sec){ PROFILE_SECTIONS.push(sec); };   // point d'extension : type d'utilisateur, fonctions avancées…
 const fld=(label,key,type,ph,extra)=>'<label>'+label+'<input type="'+(type||"text")+'" data-pk="'+key+'" placeholder="'+esc(ph||"")+'" '+(extra||"")+'></label>';
-registerProfileSection({id:"identity",title:"Identité",open:true,
+registerProfileSection({id:"identity",title:"Mon profil",open:true,
   html:()=>'<div class="v7-avrow"><div class="v7-avatar" id="v7-avatar">👤</div><div style="display:flex;flex-direction:column;gap:6px"><label class="btn btn-outline btn-sm" style="cursor:pointer">Choisir une photo<input type="file" accept="image/*" id="v7-avatar-file" hidden></label><button type="button" class="btn btn-outline btn-sm" id="v7-avatar-del">Retirer</button></div></div>'+
     fld("Nom de la structure","structureName","text","Ex. Écurie des Pins, Domaine…","autocomplete=\"organization\"")+
     '<div class="v7-prow">'+fld("Prénom","firstName","text","","autocomplete=\"given-name\"")+fld("Nom","lastName","text","","autocomplete=\"family-name\"")+'</div>'+
-    fld("Pseudo / nom affiché","nickname","text","")});
-registerProfileSection({id:"contact",title:"Coordonnées",
-  html:()=>fld("Adresse e-mail","email","email","nom@exemple.fr","autocomplete=\"email\"")+fld("Téléphone","phone","tel","06 00 00 00 00","autocomplete=\"tel\"")+fld("Adresse postale","address","text","Numéro et rue","autocomplete=\"street-address\"")+fld("Commune","city","text","")});
+    fld("Pseudo / nom affiché","nickname","text","")+
+    fld("Adresse e-mail","email","email","nom@exemple.fr","autocomplete=\"email\"")+fld("Téléphone","phone","tel","06 00 00 00 00","autocomplete=\"tel\"")+fld("Adresse postale","address","text","Numéro et rue","autocomplete=\"street-address\"")+fld("Commune","city","text","")});
 registerProfileSection({id:"prefs",title:"Préférences",
   html:()=>'<label>Langue<select data-pk="lang"><option value="fr">Français</option><option value="en">English</option></select></label>'+
     '<label>Unités<select data-pk="units"><option value="metric">Système métrique (kg, L, °C)</option></select></label>'+
@@ -15813,11 +15812,12 @@ body .pg-bubble.pg-b6 .pg-bgrp{padding:2px 0!important}
 #profile-modal .modal-box>h3+p.muted{font-size:.8rem;margin:0 0 8px!important}
 .pg-accx{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid #d8d2c4;background:#fff;color:#1f2421;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 #profile-modal #v7-p-cancel,#profile-modal .pg-svrow .pg-xbtn{display:none!important}
-#profile-modal details.v7-psec{background:#fff!important;border:0!important;border-left:6px solid #1f7a45!important;border-radius:6px 14px 14px 6px!important;box-shadow:0 1px 2px rgba(0,0,0,.07);margin:0 0 6px!important;overflow:hidden}
+#profile-modal details.v7-psec{background:#fff!important;border:0!important;border-left:6px solid #c9b48f!important;border-radius:6px 14px 14px 6px!important;box-shadow:0 1px 2px rgba(0,0,0,.07);margin:0 0 6px!important;overflow:hidden}
 #profile-modal details.v7-psec>summary{min-height:52px;box-sizing:border-box;display:flex;align-items:center;font-size:17px!important;font-weight:800;color:#3b2f1a;padding:10px 12px!important}
-#profile-modal details.v7-psec[open]>summary{background:#eef6f0;box-shadow:inset 0 0 0 2px #1f7a45;border-radius:0 14px 14px 0}
+#profile-modal details.v7-psec[open]>summary{background:#f7f1e5;box-shadow:inset 0 0 0 2px #c9b48f;border-radius:0 14px 14px 0}
 #profile-modal details.v7-psec .v7-pbody{padding:10px 12px 12px}
 #profile-modal .pg-svrow{margin-top:8px}
+#profile-modal .pg-planpill{margin-left:auto;margin-right:8px;font-size:.8rem;font-weight:600;color:#1f5f3a;background:#e3f0e7;border-radius:8px;padding:2px 8px;white-space:nowrap}
 </style>
 <script>
 (function(){
@@ -15825,6 +15825,8 @@ body .pg-bubble.pg-b6 .pg-bgrp{padding:2px 0!important}
     if(!h.querySelector('.pg-accx')){ const x=document.createElement('button'); x.type='button'; x.className='pg-accx'; x.textContent='✕'; x.title='Fermer'; x.setAttribute('aria-label','Fermer');
       x.addEventListener('click',e=>{ e.stopPropagation(); const c=m.querySelector('.pg-svrow .pg-xbtn')||document.getElementById('v7-p-cancel'); if(c) c.click(); else document.getElementById('profile-modal').classList.remove('open'); });
       h.appendChild(x); }
+    const ps=m.querySelector('details.v7-psec[data-sec="pgplan"]>summary'); if(ps){ const a=window.PG_account&&PG_account(); const lbl=a?(a.plan_label||a.plan_code||""):"";
+      let pp=ps.querySelector('.pg-planpill'); if(!lbl){ if(pp) pp.remove(); } else { if(!pp){ pp=document.createElement('span'); pp.className='pg-planpill'; const x=ps.querySelector('.pg-x'); ps.insertBefore(pp,x||null); } if(pp.textContent!==lbl) pp.textContent=lbl; } }
     const fr=document.getElementById('v7-p-cancel'); if(fr){ const row=fr.parentElement; const solo=row&&[...row.children].every(c=>c===fr||getComputedStyle(c).display==='none'); if(row&&solo&&row.style.display!=='none') row.style.display='none'; } }
   let t=null; new MutationObserver(()=>{ if(t) return; t=setTimeout(()=>{ t=null; pass(); },80); }).observe(document.body,{childList:true,subtree:true});
   pass();
