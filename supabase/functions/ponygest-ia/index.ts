@@ -87,9 +87,10 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ ok: false, error: "Requête illisible." }, 400); }
   const task = body?.task;
   if (task !== "nec_photo" && task !== "weight_target") return json({ ok: false, error: "Tâche inconnue." }, 400);
-  const img = task === "nec_photo" ? parseDataUrl(body.image) : null;
-  if (task === "nec_photo" && !img) return json({ ok: false, error: "Photo manquante ou format non pris en charge." }, 400);
-  if (img && img.data.length * 0.75 > MAX_IMAGE_BYTES) return json({ ok: false, error: "Photo trop lourde." }, 413);
+  const raw: string[] = task === "nec_photo" ? (Array.isArray(body.images) ? body.images : (body.image ? [body.image] : [])) : [];
+  const imgs = raw.slice(0, 5).map(parseDataUrl).filter(Boolean) as { media_type: string; data: string }[];
+  if (task === "nec_photo" && !imgs.length) return json({ ok: false, error: "Photo manquante ou format non pris en charge." }, 400);
+  if (imgs.reduce((t, i) => t + i.data.length * 0.75, 0) > MAX_IMAGE_BYTES * 2) return json({ ok: false, error: "Photos trop lourdes." }, 413);
 
   // 3. Quota (décompte atomique AVANT l'appel)
   const q = await sbUser.rpc("check_and_increment_ai_quota");
@@ -118,8 +119,10 @@ Deno.serve(async (req) => {
   const reqBody: any = task === "nec_photo" ? {
     model: MODEL, max_tokens: 1200, system: NEC_SYSTEM,
     messages: [{ role: "user", content: [
-      { type: "image", source: { type: "base64", media_type: img!.media_type, data: img!.data } },
-      { type: "text", text: "Estime la note d'état corporel de ce cheval." + (ctx ? " Informations connues : " + ctx + "." : "") },
+      ...imgs.map((im) => ({ type: "image", source: { type: "base64", media_type: im.media_type, data: im.data } })),
+      { type: "text", text: (imgs.length > 1 ? "Voici " + imgs.length + " photos du même cheval, prises le même jour sous différents angles : utilise-les toutes. " : "")
+        + "Estime la note d'état corporel de ce cheval." + (ctx ? " Informations connues : " + ctx + "." : "")
+        + (h.questionnaire ? " Évaluation du propriétaire au toucher (grille IFCE) : " + h.questionnaire + ". Tiens-en compte : la palpation est plus fiable qu'une photo." : "") },
     ] }],
   } : {
     model: MODEL, max_tokens: 2500, system: TARGET_SYSTEM,

@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V174 — Gestion Chevaux</title>
+  <title>PONY GEST V175 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1617,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V174</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V175</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -14291,12 +14291,13 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
   function fmt(n){ return String(n).replace(".",","); }
   async function run(){
     var c=null, u=null; try{ c=supabaseClient; u=cloudUser; }catch(e){}
-    var img=await photo();
+    var imgs=(window.PG_wPhotos&&PG_wPhotos().length)?PG_wPhotos().slice(0,5):[]; if(!imgs.length){ var one=await photo(); if(one) imgs=[one]; }
+    var img=imgs[0];
     if(!img) return show('Ajoutez d’abord une photo du cheval avec 📷 : de profil, debout sur un sol plat, en pleine lumière, sans couverture.',true);
     if(!c||!u||!c.functions) return show('Connectez-vous (Mon compte › Synchronisation) pour utiliser l’IA.',true);
-    show('Analyse de la photo en cours…');
+    show('Analyse '+(imgs.length>1?'des '+imgs.length+' photos':'de la photo')+' en cours…');
     var res;
-    try{ res=await c.functions.invoke("ponygest-ia",{body:{task:"nec_photo",image:img,horse:context()}}); }catch(e){ res={error:e}; }
+    try{ var ctx=context(); if(window.PG_necQuiz){ var qz=PG_necQuiz(); if(qz) ctx.questionnaire=qz; } res=await c.functions.invoke("ponygest-ia",{body:{task:"nec_photo",images:imgs,horse:ctx}}); }catch(e){ res={error:e}; }
     var data=res&&res.data, er=res&&res.error;
     if(er&&!data){ try{ if(er.context&&er.context.json) data=await er.context.json(); }catch(x){} }
     if(!data||!data.ok){
@@ -14436,6 +14437,137 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
     if(t.closest("#pg-goal-ai .x")){ document.getElementById("pg-goal-ai").remove(); return; }
     var ap=t.closest(".pg-goal-apply"); if(ap){ var h=hid(); prof(h).weightTarget=Number(ap.dataset.kg); saveState(); var inp=document.getElementById("pg-goal-in"); if(inp) inp.value=ap.dataset.kg; document.getElementById("pg-goal-ai").remove(); draw(); if(window.equicareToast) equicareToast("🎯 Objectif de poids : "+ap.dataset.kg+" kg."); }
   },true);
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(function(){ clearTimeout(pass.t); pass.t=setTimeout(pass,60); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<style id="pg-v175-w">
+.pg-wphs{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px}
+.pg-wphs .t{position:relative;flex:none}
+.pg-wphs img{width:64px;height:64px;object-fit:cover;border-radius:10px;display:block;cursor:zoom-in}
+.pg-wphs .d{position:absolute;top:-5px;right:-5px;width:20px;height:20px;border-radius:50%;border:0;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);font-size:.7rem;line-height:20px;text-align:center;padding:0;cursor:pointer}
+.pg-wcnt{position:absolute;right:-4px;bottom:-4px;min-width:16px;height:16px;border-radius:8px;background:#1f7a45;color:#fff;font-size:10px;font-weight:800;line-height:16px;text-align:center;padding:0 3px}
+.pg-wfh>.wx-cam{position:relative}
+.v8-hrow .pg-wphw{position:relative;flex:none}
+.pg-wzoom.pg-gal{flex-direction:column;gap:10px;overflow-y:auto;justify-content:flex-start}
+.pg-wzoom.pg-gal img{max-height:none;width:100%;max-width:560px}
+.pg-wtip{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fffbea;border:1px solid #f1dfa0;font-size:.82rem;line-height:1.38}
+.pg-wtip .h{display:flex;align-items:center;font-weight:800;margin-bottom:4px}
+.pg-wtip .h .x{margin-left:auto;border:0;background:none;font-size:1.05rem;cursor:pointer;color:#6b7280}
+.pg-wtip ul{margin:4px 0 0;padding-left:18px}.pg-wtip li{margin:2px 0}
+.pg-wtip .s{color:var(--muted,#6b7280);font-size:.74rem;margin-top:6px}
+details.pg-quiz{margin:0 0 10px;border:1px solid #e2ddd3;border-radius:12px;background:#fff}
+details.pg-quiz>summary{list-style:none;cursor:pointer;padding:10px 12px;font-weight:800;font-size:.9rem;display:flex;align-items:center;gap:6px}
+details.pg-quiz>summary::-webkit-details-marker{display:none}
+details.pg-quiz>summary::after{content:"▾";margin-left:auto;color:#6b7280}
+details.pg-quiz[open]>summary::after{content:"▴"}
+.pg-quiz .b{padding:0 12px 12px}
+.pg-quiz .q{margin:8px 0 4px;font-weight:700;font-size:.85rem}
+.pg-quiz .q small{font-weight:400;color:var(--muted,#6b7280)}
+.pg-quiz .o{display:flex;flex-direction:column;gap:4px}
+.pg-quiz .o label{display:flex;gap:8px;align-items:flex-start;font-size:.82rem;padding:6px 8px;border:1px solid #ece6da;border-radius:8px;cursor:pointer}
+.pg-quiz .o label:has(input:checked){border-color:#1f7a45;background:#eef6f0}
+.pg-quiz .o input{margin-top:2px;flex:none}
+.pg-quiz .res{margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.86rem}
+.pg-quiz .res b{font-size:1.15rem;color:#1f7a45}
+.pg-quiz .res .btn{margin-left:auto}
+</style>
+<script>
+/* V175 : pesée = plusieurs photos (vignettes, suppression, galerie), utilisées par l'IA ; bulle « 💡 Conseil » (méthode IFCE) à chaque nouvelle pesée ;
+   questionnaire NEC au toucher (sites IFCE : côtes 60 %, arrière de l'épaule 25 %, garrot 15 %). */
+(function(){
+  var PH=[], EDIT=null, TIP_SHOWN=false;
+  var E=function(t){ return escapeHtml(String(t==null?"":t)); };
+  window.PG_wPhotos=function(){ return PH; };
+  function hid(){ try{ return activeWeightHorse; }catch(e){ return null; } }
+  function recs(){ var h=hid(); return (h&&state.weightRecords&&state.weightRecords[h])||[]; }
+  function photosOf(r){ return (r&&Array.isArray(r.photos)&&r.photos.length)?r.photos.slice():(r&&r.photoData?[r.photoData]:[]); }
+  function fmt(n){ return String(n).replace(".",","); }
+  /* ---------- photos ---------- */
+  function strip(){
+    var hd=document.querySelector("#weight-add-section .pg-wfh"); if(!hd) return;
+    var st=document.querySelector("#weight-add-section .pg-wphs");
+    if(!st){ st=document.createElement("div"); st.className="pg-wphs"; hd.insertAdjacentElement("afterend",st); }
+    st.innerHTML=PH.map(function(src,i){ return '<span class="t"><img src="'+src+'" alt="Photo '+(i+1)+'" data-i="'+i+'"><button type="button" class="d" data-i="'+i+'" aria-label="Retirer la photo">✕</button></span>'; }).join("");
+    st.style.display=PH.length?"":"none";
+    var cam=hd.querySelector(".wx-cam"); if(cam){ cam.classList.toggle("has-photo",!!PH.length); if(PH.length) cam.style.setProperty("background-image","url("+PH[0]+")","important"); else cam.style.removeProperty("background-image");
+      var c=cam.querySelector(".pg-wcnt"); if(PH.length>1){ if(!c){ c=document.createElement("span"); c.className="pg-wcnt"; cam.appendChild(c); } c.textContent=PH.length; } else if(c) c.remove();
+      cam.title=PH.length?"Ajouter d’autres photos ("+PH.length+" déjà)":"Ajouter des photos de la pesée"; }
+    var inp=document.getElementById("weight-photo-input"); if(inp&&!inp.multiple) inp.multiple=true;
+  }
+  document.addEventListener("change",async function(e){
+    var t=e.target; if(!t||t.id!=="weight-photo-input") return; e.stopImmediatePropagation();
+    var fs=[].slice.call(t.files||[]); t.value="";
+    for(var i=0;i<fs.length&&PH.length<8;i++){ try{ PH.push(await resizeImageFile(fs[i],900,.72)); }catch(er){} }
+    if(fs.length&&PH.length>=8&&window.equicareToast) equicareToast("8 photos maximum par pesée.");
+    strip();
+  },true);
+  document.addEventListener("click",function(e){
+    var t=e.target; if(!t.closest) return;
+    var d=t.closest(".pg-wphs .d"); if(d){ e.preventDefault(); if(confirm("Retirer cette photo de la pesée ?")){ PH.splice(+d.dataset.i,1); strip(); } return; }
+    var im=t.closest(".pg-wphs img"); if(im){ gallery(PH,+im.dataset.i); return; }
+    if(t.closest("#v8-new-btn")){ setTimeout(function(){ var title=document.getElementById("v8-form-title"); if(title&&!/^Modifier/.test(title.textContent)){ EDIT=null; PH=[]; strip(); quizReset(); tip(true); } },60); }
+    var ed=t.closest("[data-edit]"); if(ed&&document.getElementById("weight-content")&&document.getElementById("weight-content").contains(ed)){ EDIT=ed.dataset.edit; var r=recs().find(function(x){ return x.id===EDIT; }); PH=photosOf(r); setTimeout(function(){ strip(); quizReset(); },80); }
+    var hp=t.closest(".v8-hrow .pg-wph"); if(hp){ var row=hp.closest(".v8-hrow"), pen=row&&row.querySelector("[data-edit]"), rr=pen&&recs().find(function(x){ return x.id===pen.dataset.edit; }); var all=photosOf(rr); if(all.length>1) setTimeout(function(){ gallery(all,0); },0); }
+  },true);
+  function gallery(list,start){
+    document.querySelectorAll(".pg-wzoom").forEach(function(z){ z.remove(); });
+    var z=document.createElement("div"); z.className="pg-wzoom pg-gal"; z.innerHTML=list.map(function(src){ return '<img alt="Photo de la pesée" src="'+src+'">'; }).join("");
+    z.addEventListener("click",function(){ z.remove(); }); document.body.appendChild(z);
+    var im=z.querySelectorAll("img")[start||0]; if(im) setTimeout(function(){ im.scrollIntoView({block:"start"}); },30);
+  }
+  /* enregistrement : toutes les photos sur la pesée */
+  var orig=window.addWeightRecord;
+  if(typeof orig==="function") window.addWeightRecord=async function(){
+    var h=hid(), before=recs().map(function(r){ return r.id; }), title=document.getElementById("v8-form-title"), ed=title&&/^Modifier/.test(title.textContent)?EDIT:null, keep=PH.slice();
+    var out=await orig.apply(this,arguments);
+    var list=(state.weightRecords&&state.weightRecords[h])||[];
+    var r=ed?list.find(function(x){ return x.id===ed; }):list.find(function(x){ return before.indexOf(x.id)<0; });
+    if(r){ if(keep.length){ r.photos=keep; r.photoData=keep[0]; } else { delete r.photos; delete r.photoData; } saveState(); try{ renderWeight(); }catch(e){} }
+    if(r||!ed){ PH=[]; EDIT=null; }
+    return out;
+  };
+  /* ---------- 💡 Conseil (IFCE) ---------- */
+  var TIP='<div class="h">💡 Conseil : bien évaluer la NEC<button type="button" class="x" aria-label="Fermer">✕</button></div><ul>'
+    +'<li>Notez l’état corporel <b>une fois par mois</b>, dans les mêmes conditions. Objectif : <b>entre 2,5 et 3,5</b>.</li>'
+    +'<li>Combinez <b>l’œil et la main</b> : les <b>côtes</b> sont le site principal, puis l’<b>arrière de l’épaule</b> et le <b>garrot</b>. L’encolure, la croupe et l’attache de la queue complètent.</li>'
+    +'<li><b>Côtes</b> : passez la main à plat sur la peau. Sent-on les côtes ou une couche de graisse ?</li>'
+    +'<li><b>Arrière de l’épaule</b> : main à plat juste au-dessus du coude, un peu en avant de la sangle. Roulez les doigts pour sentir le rebond de la graisse.</li>'
+    +'<li><b>Encolure</b> : pincez le milieu du chignon pour juger le dépôt de graisse.</li>'
+    +'<li>Garrot, dos et croupe : attention à ne pas confondre <b>graisse et muscle</b>. Un cheval « ventru » (gros ventre) n’est pas forcément gras.</li>'
+    +'<li>📷 Pour l’IA : plusieurs photos, de profil des deux côtés et de 3/4 arrière, cheval debout d’aplomb sur sol plat, en pleine lumière, sans couverture.</li></ul>'
+    +'<div class="s">Source : IFCE (équipédia, guide « 10 bonnes pratiques pour nourrir le cheval »). Le dernier point est un conseil PONY GEST.</div>';
+  function tip(force){
+    var hd=document.querySelector("#weight-add-section .pg-wfh"); if(!hd) return; var el=document.querySelector("#weight-add-section .pg-wtip");
+    if(force&&!el){ el=document.createElement("div"); el.className="pg-wtip"; el.innerHTML=TIP; var st=document.querySelector("#weight-add-section .pg-wphs"); (st||hd).insertAdjacentElement("afterend",el); }
+  }
+  document.addEventListener("click",function(e){ var x=e.target.closest&&e.target.closest(".pg-wtip .x"); if(x){ x.closest(".pg-wtip").remove(); } });
+  /* ---------- questionnaire NEC (IFCE) ---------- */
+  var Q=[
+    {k:"c",w:.6,t:"Les côtes",h:"main à plat sur la peau",o:["On les voit très nettement, même de loin","On les voit un peu, léger creux entre les côtes","On ne les voit pas mais on les sent facilement sous la main","On les sent difficilement, il faut appuyer","On ne les sent pas du tout : épaisse couche de graisse"]},
+    {k:"e",w:.25,t:"L’arrière de l’épaule",h:"main à plat au-dessus du coude, rouler les doigts",o:["En creux","Légèrement creux (concave)","Plat","Légèrement arrondi, la graisse rebondit sous les doigts","Bien arrondi, bourrelet de graisse"]},
+    {k:"g",w:.15,t:"Le garrot",h:"regarder et toucher",o:["Très saillant, os bien visibles","Marqué, sec","Légèrement saillant","Noyé dans les tissus","Pris dans la masse, on ne le distingue plus"]}
+  ];
+  function quizHtml(){ return '<summary>📝 Questionnaire NEC au toucher</summary><div class="b"><div class="muted" style="font-size:.78rem">Répondez à 3 questions : la note est calculée selon la méthode IFCE (côtes 60 %, épaule 25 %, garrot 15 %).</div>'
+    +Q.map(function(q){ return '<div class="q">'+q.t+' <small>('+q.h+')</small></div><div class="o">'+q.o.map(function(o,i){ return '<label><input type="radio" name="pgq-'+q.k+'" value="'+(i+1)+'">'+o+'</label>'; }).join("")+'</div>'; }).join("")
+    +'<div class="res"></div></div>'; }
+  function quizVals(){ var v={}; Q.forEach(function(q){ var c=document.querySelector('input[name="pgq-'+q.k+'"]:checked'); if(c) v[q.k]=+c.value; }); return v; }
+  function quizScore(){ var v=quizVals(); if(v.c==null||v.e==null||v.g==null) return null; return Math.round((v.c*.6+v.e*.25+v.g*.15)*4)/4; }
+  window.PG_necQuiz=function(){ var v=quizVals(), parts=[]; Q.forEach(function(q){ if(v[q.k]) parts.push(q.t.replace(/^L[ea]s? |^L’/,"")+" : "+q.o[v[q.k]-1].toLowerCase()+" (note "+v[q.k]+")"); }); var s=quizScore(); return parts.length?parts.join(" ; ")+(s!=null?" ; note calculée "+s:""):""; };
+  function quizPaint(){ var box=document.querySelector("details.pg-quiz .res"); if(!box) return; var s=quizScore(), v=quizVals(), n=Object.keys(v).length;
+    box.innerHTML=s==null?'<span class="muted">'+n+' réponse(s) sur 3</span>':'NEC calculée : <b>'+fmt(s)+' / 5</b>'+(s<2.5?' <span style="color:#d97706">(maigre)</span>':s>3.5?' <span style="color:#d97706">(gras)</span>':' <span style="color:#1f7a45">(dans l’objectif)</span>')+'<button type="button" class="btn btn-primary btn-sm pg-quiz-apply" data-nec="'+s+'">Appliquer</button>'; }
+  function quizReset(){ document.querySelectorAll('details.pg-quiz input[type=radio]').forEach(function(i){ i.checked=false; }); var d=document.querySelector("details.pg-quiz"); if(d) d.open=false; quizPaint(); }
+  document.addEventListener("change",function(e){ if(e.target.closest&&e.target.closest("details.pg-quiz")) quizPaint(); });
+  document.addEventListener("click",function(e){ var a=e.target.closest&&e.target.closest(".pg-quiz-apply"); if(!a) return; var n=document.getElementById("weight-nec"); if(n){ n.value=a.dataset.nec; n.dispatchEvent(new Event("input",{bubbles:true})); n.dispatchEvent(new Event("change",{bubbles:true})); } a.closest("details").open=false; if(window.equicareToast) equicareToast("NEC "+fmt(a.dataset.nec)+" appliquée — pensez à enregistrer la pesée."); });
+  function pass(){
+    var hd=document.querySelector("#weight-add-section .pg-wfh"); if(!hd) return;
+    if(!document.querySelector("#weight-add-section .pg-wphs")) strip();
+    var nec=document.getElementById("weight-nec"), fld=nec&&nec.closest(".wx-grid2");
+    if(fld&&!document.querySelector("#weight-add-section details.pg-quiz")){ var d=document.createElement("details"); d.className="pg-quiz"; d.innerHTML=quizHtml(); fld.insertAdjacentElement("afterend",d); quizPaint(); }
+    /* historique : nombre de photos sur la vignette */
+    document.querySelectorAll("#weight-content .v8-hrow").forEach(function(row){ var pen=row.querySelector("[data-edit]"), im=row.querySelector(".pg-wph"); if(!pen||!im||row.querySelector(".pg-wcnt")) return; var r=recs().find(function(x){ return x.id===pen.dataset.edit; }), n=photosOf(r).length; if(n>1){ var w=document.createElement("span"); w.className="pg-wphw"; im.parentNode.insertBefore(w,im); w.appendChild(im); var c=document.createElement("span"); c.className="pg-wcnt"; c.textContent=n; w.appendChild(c); } });
+  }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(function(){ clearTimeout(pass.t); pass.t=setTimeout(pass,60); }).observe(document.body,{childList:true,subtree:true});
   pass();
