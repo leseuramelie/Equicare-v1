@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V179 — Gestion Chevaux</title>
+  <title>PONY GEST V180 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1617,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V179</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V180</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -14601,5 +14601,9 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
   pass();
 })();
 </script>
+<style id="pg-v180">
+/* V180 : plus de titre « Poids et état corporel » au-dessus de l'objectif de poids */
+.iv-h:has(+ #sub-weight){display:none!important}
+</style>
 </body>
 </html>
