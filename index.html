@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V194 — Gestion Chevaux</title>
+  <title>PONY GEST V195 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1617,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V194</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V195</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -15224,12 +15224,17 @@ main:not(#v1):not(#v2) .item-card.pg-single>details.v8-params{width:auto!importa
 .pg-mc-row .u{flex:0 0 auto;min-width:22px;align-self:center;color:#6b7280;font-size:.85rem}
 .pg-mc-st{margin-top:8px;padding:9px 11px;border-radius:10px;background:#f7f4ee;font-size:.88rem;color:#3b2f1a;line-height:1.35}
 .pg-mc-st b{color:#1f7a45}.pg-mc-st.on b{color:#d97706}
+.pg-blk{width:1.75em;height:1.4em;vertical-align:-.3em;flex:0 0 auto}
+.pg-mc-st .pg-blk{width:1.6em;height:1.28em}
 .pg-mc-warn{margin-top:6px;color:#8b1a2b;font-size:.82rem}
 </style>
 <script>
 /* Ponygest V194 : fiche cheval = section « 🧥 Masque et couverture » avant Activité ; seuils par cheval (horseProfiles[hid].pgMC = {uv, light, mid, heavy}) */
 (function(){
   const DEF={uv:3,light:12,mid:6,heavy:0};
+  /* V195 : icône couverture (cheval couvert, dessin maison inspiré de l’image envoyée) */
+  const BLK="<svg class=\"pg-blk\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 80\"><g stroke-linejoin=\"round\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M41 56 L37 72 L34 72 M83 55 L79 72 L76 72\" stroke=\"#7a9c88\" stroke-width=\"3\"/><path d=\"M20 4 L24 11 C30 13 36 18 41 24 C43 26 45 27 47 27 C56 29 66 28 76 28 C84 28 88 31 89 36 C93 42 94 52 92 61 C90 55 89 48 88 43 L87 49 L88 73 L84 74 L82 54 C74 56 56 56 45 55 L44 73 L40 74 L38 55 C35 52 33 46 33 40 C32 35 30 31 27 29 C24 29 22 30 19 31 L11 33 C7 33 5 30 7 27 L15 15 L18 10 Z\" stroke=\"#1f4d36\" stroke-width=\"3.2\" fill=\"#fff\"/><path d=\"M34.5 40 C36 34 39 29 43 26.5 C45 27.6 46 27.8 47.5 28 C56 29.8 66 28.8 76 28.8 C83 28.8 86.6 31.6 87.4 36.6 L87.4 51 L37.2 51 C35.4 47.4 34.5 44 34.5 40 Z\" fill=\"#b9d3c4\" stroke=\"#1f4d36\" stroke-width=\"2.4\"/><path d=\"M37 46.5 H87.4\" stroke=\"#1f4d36\" stroke-width=\"1.5\" opacity=\".6\"/><circle cx=\"15\" cy=\"20\" r=\"1.4\" fill=\"#1f4d36\" stroke=\"none\"/></g></svg>"; window.PG_BLANKET_SVG=BLK;
+  const ttl=(t)=>{ const f=document.createDocumentFragment(); const sp=document.createElement("span"); sp.innerHTML=BLK; f.appendChild(sp.firstChild); f.appendChild(document.createTextNode(" "+t)); return f; };
   const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const fm=v=>(Math.round(v*10)/10).toString().replace(".",",");
   function prof(hid){ state.horseProfiles=state.horseProfiles||{}; return state.horseProfiles[hid]=state.horseProfiles[hid]||{}; }
@@ -15246,7 +15251,7 @@ main:not(#v1):not(#v2) .item-card.pg-single>details.v8-params{width:auto!importa
     if(kind==="uv"){ const U=h.uv_index?ix.map(i=>+h.uv_index[i]||0):[0]; const mx=Math.max(...U); const on=mx>=c.uv;
       box.className="pg-mc-st"+(on?" on":""); box.innerHTML="Prochaines 24 h : UV max <b>"+fm(mx)+"</b> → "+(on?"<b>😎 Masque conseillé</b>":"<b>pas besoin de masque</b>"); }
     else { const T=ix.map(i=>+h.temperature_2m[i]); const mn=Math.min(...T); const b=blanket(c,mn);
-      box.className="pg-mc-st"+(b?" on":""); box.innerHTML="Prochaines 24 h : min <b>"+fm(mn)+" °C</b> → "+(b?"<b>🧥 "+b+"</b>":"<b>pas besoin de couverture</b>"); }
+      box.className="pg-mc-st"+(b?" on":""); box.innerHTML="Prochaines 24 h : min <b>"+fm(mn)+" °C</b> → "+(b?"<b>"+BLK+" "+b+"</b>":"<b>pas besoin de couverture</b>"); }
   }
   function row(hid,k,label,unit,onCh){ const r=document.createElement("div"); r.className="pg-mc-row";
     r.innerHTML='<span class="l">'+label+'</span><input type="number" step="'+(k==="uv"?"1":"0.5")+'" '+(k==="uv"?'min="0" max="15" inputmode="numeric"':'')+' value="'+E(cfg(hid)[k])+'" aria-label="'+E(label)+'"><span class="u">'+unit+'</span>';
@@ -15264,9 +15269,9 @@ main:not(#v1):not(#v2) .item-card.pg-single>details.v8-params{width:auto!importa
     const cSt=document.createElement("div"), warn=document.createElement("div"); warn.className="pg-mc-warn";
     const chk=()=>{ status(hid,cSt,"t"); const c=cfg(hid); warn.textContent=(c.light>c.mid&&c.mid>c.heavy)?"":"Attention : les seuils doivent aller du plus chaud (légère) au plus froid (grosse)."; };
     cBox.append(row(hid,"light","Couverture légère sous","°C",chk), row(hid,"mid","Couverture moyenne sous","°C",chk), row(hid,"heavy","Grosse couverture sous","°C",chk), warn, cSt); chk();
-    const sec=pgSec("mc","🧥 Masque et couverture",[
+    const sec=pgSec("mc",ttl("Masque et couverture"),[
       pgSec("mc-mask","😎 Masque",[mBox],"pg-nested",{grp:"mc"}),
-      pgSec("mc-blanket","🧥 Couverture",[cBox],"pg-nested",{grp:"mc"})]);
+      pgSec("mc-blanket",ttl("Couverture"),[cBox],"pg-nested",{grp:"mc"})]);
     sec.dataset.h=hid; sec._pgSt=()=>{ status(hid,mSt,"uv"); status(hid,cSt,"t"); };
     return sec; }
   window.PG_placeAct=function(carnet,act){
