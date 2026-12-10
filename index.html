@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V177 — Gestion Chevaux</title>
+  <title>PONY GEST V178 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1617,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V177</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V178</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -14452,7 +14452,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
 .v8-hrow .pg-wphw{position:relative;flex:none}
 .pg-wzoom.pg-gal{flex-direction:column;gap:10px;overflow-y:auto;justify-content:flex-start}
 .pg-wzoom.pg-gal img{max-height:none;width:100%;max-width:560px}
-.pg-wtip{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fffbea;border:1px solid #f1dfa0;font-size:.82rem;line-height:1.38}
+details.pg-wtip .b{font-size:.82rem;line-height:1.38}
 .pg-wtip .h{display:flex;align-items:center;font-weight:800;margin-bottom:4px}
 .pg-wtip .h .x{margin-left:auto;border:0;background:none;font-size:1.05rem;cursor:pointer;color:#6b7280}
 .pg-wtip ul{margin:4px 0 0;padding-left:18px}.pg-wtip li{margin:2px 0}
@@ -14508,7 +14508,7 @@ details.pg-quiz[open]>summary::after{content:"▴"}
     if(PH.length>=5&&t.closest("#weight-add-section .pg-wfh .wx-cam")){ e.preventDefault(); e.stopPropagation(); if(window.equicareToast) equicareToast("5 photos maximum par pesée : retirez-en une pour en ajouter une autre."); return; }
     var d=t.closest(".pg-wphs .d"); if(d){ e.preventDefault(); if(confirm("Retirer cette photo de la pesée ?")){ PH.splice(+d.dataset.i,1); strip(); } return; }
     var im=t.closest(".pg-wphs img"); if(im){ gallery(PH,+im.dataset.i); return; }
-    if(t.closest("#v8-new-btn")){ setTimeout(function(){ var title=document.getElementById("v8-form-title"); if(title&&!/^Modifier/.test(title.textContent)){ EDIT=null; PH=[]; strip(); quizReset(); tip(true); } },60); }
+    if(t.closest("#v8-new-btn")){ setTimeout(function(){ var title=document.getElementById("v8-form-title"); if(title&&!/^Modifier/.test(title.textContent)){ EDIT=null; PH=[]; strip(); quizReset(); var tw=document.querySelector('#weight-add-section details.pg-wtip'); if(tw) tw.open=false; } },60); }
     var ed=t.closest("[data-edit]"); if(ed&&document.getElementById("weight-content")&&document.getElementById("weight-content").contains(ed)){ EDIT=ed.dataset.edit; var r=recs().find(function(x){ return x.id===EDIT; }); PH=photosOf(r); setTimeout(function(){ strip(); quizReset(); },80); }
     var hp=t.closest(".v8-hrow .pg-wph"); if(hp){ var row=hp.closest(".v8-hrow"), pen=row&&row.querySelector("[data-edit]"), rr=pen&&recs().find(function(x){ return x.id===pen.dataset.edit; }); var all=photosOf(rr); if(all.length>1) setTimeout(function(){ gallery(all,0); },0); }
   },true);
@@ -14530,7 +14530,7 @@ details.pg-quiz[open]>summary::after{content:"▴"}
     return out;
   };
   /* ---------- 💡 Conseil (IFCE) ---------- */
-  var TIP='<div class="h">💡 Conseil : bien évaluer la NEC<button type="button" class="x" aria-label="Fermer">✕</button></div><ul>'
+  var TIP='<summary>💡 Conseil</summary><div class="b"><ul>'
     +'<li>Notez l’état corporel <b>une fois par mois</b>, dans les mêmes conditions. Objectif : <b>entre 2,5 et 3,5</b>.</li>'
     +'<li>Combinez <b>l’œil et la main</b> : les <b>côtes</b> sont le site principal, puis l’<b>arrière de l’épaule</b> et le <b>garrot</b>. L’encolure, la croupe et l’attache de la queue complètent.</li>'
     +'<li><b>Côtes</b> : passez la main à plat sur la peau. Sent-on les côtes ou une couche de graisse ?</li>'
@@ -14538,12 +14538,12 @@ details.pg-quiz[open]>summary::after{content:"▴"}
     +'<li><b>Encolure</b> : pincez le milieu du chignon pour juger le dépôt de graisse.</li>'
     +'<li>Garrot, dos et croupe : attention à ne pas confondre <b>graisse et muscle</b>. Un cheval « ventru » (gros ventre) n’est pas forcément gras.</li>'
     +'<li>📷 Pour l’IA : plusieurs photos, de profil des deux côtés et de 3/4 arrière, cheval debout d’aplomb sur sol plat, en pleine lumière, sans couverture.</li></ul>'
-    +'<div class="s">Source : IFCE (équipédia, guide « 10 bonnes pratiques pour nourrir le cheval »). Le dernier point est un conseil PONY GEST.</div>';
-  function tip(force){
-    var hd=document.querySelector("#weight-add-section .pg-wfh"); if(!hd) return; var el=document.querySelector("#weight-add-section .pg-wtip");
-    if(force&&!el){ el=document.createElement("div"); el.className="pg-wtip"; el.innerHTML=TIP; var st=document.querySelector("#weight-add-section .pg-wphs"); (st||hd).insertAdjacentElement("afterend",el); }
+    +'<div class="s">Source : IFCE (équipédia, guide « 10 bonnes pratiques pour nourrir le cheval »). Le dernier point est un conseil PONY GEST.</div></div>';
+  /* V178 : le conseil est une partie dépliable « 💡 Conseil » (fermée par défaut), juste au-dessus du questionnaire */
+  function tip(){
+    var q=document.querySelector("#weight-add-section details.pg-nquiz"); if(!q||document.querySelector("#weight-add-section details.pg-wtip")) return;
+    var d=document.createElement("details"); d.className="pg-quiz pg-wtip"; d.innerHTML=TIP; q.insertAdjacentElement("beforebegin",d);
   }
-  document.addEventListener("click",function(e){ var x=e.target.closest&&e.target.closest(".pg-wtip .x"); if(x){ x.closest(".pg-wtip").remove(); } });
   /* ---------- questionnaire NEC (IFCE) ---------- */
   var Q=[
     {k:"c",w:.6,t:"Les côtes",h:"main à plat sur la peau",o:["On les voit très nettement, même de loin","On les voit un peu, léger creux entre les côtes","On ne les voit pas mais on les sent facilement sous la main","On les sent difficilement, il faut appuyer","On ne les sent pas du tout : épaisse couche de graisse"]},
@@ -14556,16 +14556,17 @@ details.pg-quiz[open]>summary::after{content:"▴"}
   function quizVals(){ var v={}; Q.forEach(function(q){ var c=document.querySelector('input[name="pgq-'+q.k+'"]:checked'); if(c) v[q.k]=+c.value; }); return v; }
   function quizScore(){ var v=quizVals(); if(v.c==null||v.e==null||v.g==null) return null; return Math.round((v.c*.6+v.e*.25+v.g*.15)*4)/4; }
   window.PG_necQuiz=function(){ var v=quizVals(), parts=[]; Q.forEach(function(q){ if(v[q.k]) parts.push(q.t.replace(/^L[ea]s? |^L’/,"")+" : "+q.o[v[q.k]-1].toLowerCase()+" (note "+v[q.k]+")"); }); var s=quizScore(); return parts.length?parts.join(" ; ")+(s!=null?" ; note calculée "+s:""):""; };
-  function quizPaint(){ var box=document.querySelector("details.pg-quiz .res"); if(!box) return; var s=quizScore(), v=quizVals(), n=Object.keys(v).length;
+  function quizPaint(){ var box=document.querySelector("details.pg-nquiz .res"); if(!box) return; var s=quizScore(), v=quizVals(), n=Object.keys(v).length;
     box.innerHTML=s==null?'<span class="muted">'+n+' réponse(s) sur 3</span>':'NEC calculée : <b>'+fmt(s)+' / 5</b>'+(s<2.5?' <span style="color:#d97706">(maigre)</span>':s>3.5?' <span style="color:#d97706">(gras)</span>':' <span style="color:#1f7a45">(dans l’objectif)</span>')+'<button type="button" class="btn btn-primary btn-sm pg-quiz-apply" data-nec="'+s+'">Appliquer</button>'; }
-  function quizReset(){ document.querySelectorAll('details.pg-quiz input[type=radio]').forEach(function(i){ i.checked=false; }); var d=document.querySelector("details.pg-quiz"); if(d) d.open=false; quizPaint(); }
-  document.addEventListener("change",function(e){ if(e.target.closest&&e.target.closest("details.pg-quiz")) quizPaint(); });
+  function quizReset(){ document.querySelectorAll('details.pg-nquiz input[type=radio]').forEach(function(i){ i.checked=false; }); var d=document.querySelector("details.pg-nquiz"); if(d) d.open=false; quizPaint(); }
+  document.addEventListener("change",function(e){ if(e.target.closest&&e.target.closest("details.pg-nquiz")) quizPaint(); });
   document.addEventListener("click",function(e){ var a=e.target.closest&&e.target.closest(".pg-quiz-apply"); if(!a) return; var n=document.getElementById("weight-nec"); if(n){ n.value=a.dataset.nec; n.dispatchEvent(new Event("input",{bubbles:true})); n.dispatchEvent(new Event("change",{bubbles:true})); } a.closest("details").open=false; if(window.equicareToast) equicareToast("NEC "+fmt(a.dataset.nec)+" appliquée — pensez à enregistrer la pesée."); });
   function pass(){
     var hd=document.querySelector("#weight-add-section .pg-wfh"); if(!hd) return;
     if(!document.querySelector("#weight-add-section .pg-wphs")) strip();
     var nec=document.getElementById("weight-nec"), fld=nec&&nec.closest(".wx-grid2");
-    if(fld&&!document.querySelector("#weight-add-section details.pg-quiz")){ var d=document.createElement("details"); d.className="pg-quiz"; d.innerHTML=quizHtml(); fld.insertAdjacentElement("afterend",d); quizPaint(); }
+    if(fld&&!document.querySelector("#weight-add-section details.pg-quiz")){ var d=document.createElement("details"); d.className="pg-quiz pg-nquiz"; d.innerHTML=quizHtml(); fld.insertAdjacentElement("afterend",d); quizPaint(); }
+    tip();
     /* historique : nombre de photos sur la vignette */
     document.querySelectorAll("#weight-content .v8-hrow").forEach(function(row){ var pen=row.querySelector("[data-edit]"), im=row.querySelector(".pg-wph"); if(!pen||!im||row.querySelector(".pg-wcnt")) return; var r=recs().find(function(x){ return x.id===pen.dataset.edit; }), n=photosOf(r).length; if(n>1){ var w=document.createElement("span"); w.className="pg-wphw"; im.parentNode.insertBefore(w,im); w.appendChild(im); var c=document.createElement("span"); c.className="pg-wcnt"; c.textContent=n; w.appendChild(c); } });
   }
