@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V188 — Gestion Chevaux</title>
+  <title>PONY GEST V189 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1617,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V188</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V189</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -14987,5 +14987,100 @@ main:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not
 main:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13) details.pg-stockhd>summary:has(>.pg-sdot)>.pg-x{margin-left:8px!important}
 main:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13) details.pg-stockhd>summary>.pg-sdot{margin-left:auto!important}
 </style>
+<style id="pg-v189">
+.pg-shov{position:fixed;inset:0;z-index:2147483000;background:rgba(17,24,39,.38);display:flex;align-items:flex-end;justify-content:center}
+.pg-shbox{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.18);font-family:var(--pg-font,inherit)}
+.pg-shbox h4{margin:0 0 8px;font-size:1.05rem;color:#3b2f1a;display:flex;align-items:center;gap:8px}
+.pg-shbox p{margin:0 0 8px;font-size:.88rem;line-height:1.45;color:#4b4335}
+.pg-shbox .muted{font-size:.78rem;color:#6b7280}
+.pg-shbox .r{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+.pg-shbox .r button{border-radius:12px;padding:10px 16px;font-weight:800;font-family:inherit;font-size:.92rem;cursor:pointer}
+.pg-shbox .no{background:#fff;border:1px solid #d8c9a8;color:#3b2f1a}.pg-shbox .yes{background:#1f7a45;border:0;color:#fff}
+.pg-modf>div{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #efe8da;font-size:.85rem}
+.pg-modf>div .t{flex:1;min-width:0}.pg-modf>div .t small{display:block;color:#6b7280}
+.pg-modf button{width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;flex:none}
+.pg-modf .ok{background:#1f7a45;color:#fff}.pg-modf .ko{background:#f3f4f6;color:#374151}
+</style>
+<script>
+/* Ponygest V189 : base commune d'aliments (Supabase foods_catalog) — proposée dans « Nouvel aliment » ; partage communautaire des aliments saisis (validation par l'admin) */
+(function(){
+  const LS="pgFoodCatalog", E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const cli=()=>{ try{ return supabaseClient||null; }catch(e){ return null; } }, usr=()=>{ try{ return cloudUser||null; }catch(e){ return null; } };
+  const norm=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  let CAT=[]; try{ const c=JSON.parse(localStorage.getItem(LS)||"null"); if(c&&Array.isArray(c.items)) CAT=c.items; }catch(e){}
+  const disp=x=>(/^g[ée]n[ée]rique/i.test(x.brand||"")||!x.brand)?x.name:(x.brand+" "+x.name);
+  window.PG_catalog=()=>CAT;
+  async function load(force){
+    const c=cli(); if(!c||!c.from) return; let ts=0; try{ ts=(JSON.parse(localStorage.getItem(LS)||"{}").ts)||0; }catch(e){}
+    if(!force&&CAT.length&&Date.now()-ts<12*3600e3) return;
+    try{ const r=await c.from("foods_catalog").select("id,brand,name,category,form,nutrition_ms,remarks").eq("status","approved").order("brand").order("name");
+      if(r.error||!Array.isArray(r.data)) return; CAT=r.data; localStorage.setItem(LS,JSON.stringify({ts:Date.now(),items:CAT})); sel(); }catch(e){}
+  }
+  window.PG_catalogReload=()=>load(true);
+  const usedName=nm=>(state.foods||[]).some(f=>norm(f.name)===norm(nm));
+  // 1) liste « Nouvel aliment » : groupe « Base PONY GEST »
+  function sel(){ const s=document.getElementById("pg-foodref-sel"); if(!s) return; let g=s.querySelector("optgroup.pg-cat");
+    const items=CAT.filter(x=>!usedName(disp(x))); const sig=items.map(x=>x.id).join(",");
+    if(g&&g.dataset.sig===sig) return; if(g) g.remove(); if(!items.length) return;
+    g=document.createElement("optgroup"); g.className="pg-cat"; g.label="Base PONY GEST (marques et matières premières)"; g.dataset.sig=sig;
+    items.forEach(x=>{ const o=document.createElement("option"); o.value=disp(x); o.textContent=disp(x)+(x.category?" — "+x.category:""); g.appendChild(o); });
+    const free=s.querySelector('option[value="__free"]'); if(free) s.insertBefore(g,free); else s.appendChild(g); }
+  // création d'un aliment choisi dans la base : valeurs nutritionnelles appliquées
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#btn-create-food"); if(!b) return;
+    const nm=((document.getElementById("new-food-name")||{}).value||"").trim(); const x=CAT.find(y=>norm(disp(y))===norm(nm)); if(!x) return;
+    const before=new Set((state.foods||[]).map(f=>f.id));
+    setTimeout(()=>{ const f=(state.foods||[]).find(z=>!before.has(z.id)); if(!f) return; const n=f.nutrition=f.nutrition||{};
+      Object.entries(x.nutrition_ms||{}).forEach(([k,v])=>{ if(v!==null&&v!==""&&(n[k]===undefined||n[k]===null||n[k]==="")) n[k]=v; });
+      f.pgCatalogId=x.id; f.pgShare="catalog"; f.nutritionSource="Base PONY GEST"+(x.brand&&!/^g[ée]n[ée]rique/i.test(x.brand)?" — "+x.brand:" — tables INRAE");
+      if(/huile/i.test(x.name)) f.kind=f.kind||"huile"; else if(/fourrage|fibre/i.test(x.category||"")) f.kind=f.kind||"fourrage"; else f.kind=f.kind||"concentre";
+      try{ saveState(); renderFoods(); }catch(_){} },0); },true);
+
+  // 2) partage communautaire après l'enregistrement des valeurs nutritionnelles d'un aliment hors base
+  const inRef=f=>(window.PG_FOODREF||[]).some(r=>r.re.test(f.name||""));
+  const hasVals=f=>{ const n=f.nutrition||{}; return Object.entries(n).filter(([k,v])=>k!=="msPercent"&&v!==null&&v!==""&&Number(v)>0).length>=2; };
+  function ask(f){
+    if(document.querySelector(".pg-shov")) return;
+    const ov=document.createElement("div"); ov.className="pg-shov";
+    ov.innerHTML='<div class="pg-shbox" role="dialog"><h4>🌍 Partager avec la communauté ?</h4><p>« <b>'+E(f.name)+'</b> » n’est pas encore dans la base PONY GEST. Voulez-vous proposer ses valeurs nutritionnelles pour que tous les utilisateurs en profitent ?</p>'
+      +'<div class="muted">Seuls le nom, le type et les valeurs nutritionnelles sont partagés : jamais vos stocks, prix, fournisseurs ni chevaux. L’aliment est vérifié avant publication.</div>'
+      +'<div class="r"><button type="button" class="no">Non merci</button><button type="button" class="yes">Partager</button></div></div>';
+    document.body.appendChild(ov);
+    const done=v=>{ f.pgShare=v; try{ saveState(); }catch(e){} ov.remove(); };
+    ov.querySelector(".no").addEventListener("click",()=>done("declined"));
+    ov.addEventListener("click",e=>{ if(e.target===ov) done("declined"); });
+    ov.querySelector(".yes").addEventListener("click",async()=>{ const c=cli(); const b=ov.querySelector(".yes"); b.disabled=true; b.textContent="Envoi…";
+      const nut={}; Object.entries(f.nutrition||{}).forEach(([k,v])=>{ if(v!==null&&v!==""&&!isNaN(Number(v))) nut[k]=Number(v); });
+      try{ const r=await c.rpc("pg_propose_food",{p_brand:"",p_name:String(f.name||"").trim(),p_category:f.kind||null,p_form:f.unit||null,p_nutrition:nut,p_remarks:null});
+        if(r.error) throw r.error; const d=r.data||{};
+        done(d.ok?"pending":"exists");
+        const t=d.ok?"Merci ! L’aliment sera ajouté à la base commune après vérification.":"Cet aliment est déjà dans la base commune.";
+        try{ if(typeof showToast==="function") showToast(t); else if(window.equicareToast) equicareToast(t); }catch(e){} }
+      catch(e){ b.disabled=false; b.textContent="Réessayer"; let m=ov.querySelector(".err"); if(!m){ m=document.createElement("div"); m.className="muted err"; m.style.color="#b91c1c"; ov.querySelector(".r").before(m); }
+        m.textContent=/foods_catalog|pg_propose_food|function|schema/i.test(e.message||"")?"La base commune n’est pas encore installée sur Supabase.":("Envoi impossible : "+(e.message||e)); } });
+  }
+  function maybeShare(id){ const f=(state.foods||[]).find(x=>x.id===id); if(!f||f.pgShare||f.pgCatalogId||inRef(f)||!hasVals(f)) return;
+    if(CAT.some(x=>norm(disp(x))===norm(f.name))){ f.pgShare="catalog"; return; }
+    if(!cli()||!usr()) return; ask(f); }
+  window.PG_shareFood=id=>{ const f=(state.foods||[]).find(x=>x.id===id); if(f){ delete f.pgShare; maybeShare(id); } };
+  function wrap(){ if(typeof saveFoodNutrition!=="function"||saveFoodNutrition.pg189) return; const o=saveFoodNutrition;
+    const w=function(id){ const r=o.apply(this,arguments); setTimeout(()=>maybeShare(id),350); return r; }; w.pg189=true; saveFoodNutrition=w; window.saveFoodNutrition=w; }
+
+  // 3) Administration : aliments proposés à valider
+  async function modLoad(root){ const c=cli(); const box=root&&root.querySelector(".pg-modf"); if(!c||!box) return;
+    const r=await c.from("foods_catalog").select("id,brand,name,category,nutrition_ms,created_at").eq("status","pending").order("created_at");
+    if(r.error){ box.innerHTML='<div class="muted">Base commune non installée ('+E(r.error.message)+').</div>'; return; }
+    box.innerHTML=(r.data||[]).map(x=>{ const n=x.nutrition_ms||{}; return '<div data-id="'+E(x.id)+'"><span class="t"><b>'+E(disp(x))+'</b><small>'+E(x.category||"")+' · MS '+E(n.msPercent??"?")+' % · UFC '+E(n.ufcPerKgMS??"?")+' · MADC '+E(n.madc??"?")+'</small></span><button type="button" class="ko" title="Refuser">✕</button><button type="button" class="ok" title="Publier">✔</button></div>'; }).join("")||'<div class="muted">Aucun aliment en attente.</div>';
+    box.querySelectorAll("[data-id]").forEach(row=>row.querySelectorAll("button").forEach(b=>b.addEventListener("click",async()=>{ const ok=b.classList.contains("ok");
+      const rr=await c.rpc("pg_admin_review_food",{p_id:row.dataset.id,p_approve:ok}); if(rr.error){ alert("Erreur : "+rr.error.message); return; } row.remove(); if(ok) load(true); }))); }
+  if(window.registerProfileSection) registerProfileSection({id:"pgfoodmod",title:"Aliments proposés",html:()=>'<div class="muted" style="font-size:.8rem">Aliments partagés par les utilisateurs, en attente de validation pour la base commune.</div><div class="pg-modf"><div class="muted">—</div></div>',
+    mount:b=>{ const a=window.PG_account&&PG_account(); if(a&&a.is_admin) modLoad(b); }});
+  function hideMod(){ const a=window.PG_account&&PG_account(); document.querySelectorAll('details[data-sec="pgfoodmod"]').forEach(d=>{ const v=(a&&a.is_admin)?"":"none"; if(d.style.display!==v) d.style.display=v; }); }
+
+  function pass(){ wrap(); sel(); hideMod(); }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  document.addEventListener("focusin",e=>{ if(e.target&&(e.target.id==="new-food-name"||e.target.id==="pg-foodref-sel")) sel(); });
+  setTimeout(()=>{ pass(); load(false); },1500); setInterval(()=>{ if(usr()) load(false); },60000);
+})();
+</script>
 </body>
 </html>
