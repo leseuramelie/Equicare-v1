@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V192 — Gestion Chevaux</title>
+  <title>PONY GEST V193 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1617,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V192</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V193</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -14784,7 +14784,7 @@ body.pg-vopen #pg-mic{display:none}
     const P=state.horseProfiles||{};
     const horses=(state.horses||[]).map(h=>{ const p=P[h.id]||{}; let ch=null; try{ ch=window.pgChronicOf?pgChronicOf(h.id):null; }catch(e){}
       return {id:h.id,nom:(window.hn?hn(h):h.name),nom_officiel:h.name||"",race:p.breed||"",sexe:p.sex||"",naissance:p.birthDate||"",age_ans:age(p.birthDate),taille_cm:p.heightAtWithers||null,
-        parti:!!p.archived,derniere_pesee:lastW(h.id),objectif_kg:p.weightTarget||null,objectif_nec:p.necTarget||null,
+        parti:!!(p.archived||p.departed),date_depart:p.departureDate||"",derniere_pesee:lastW(h.id),objectif_kg:p.weightTarget||null,objectif_nec:p.necTarget||null,
         affections:ch?[...(ch.conditions||[]),ch.other||""].filter(Boolean):[],notes:String(p.notes||"").slice(0,300),
         ration:rationOf(h.id,p),ufc_cible_par_jour:Number(p.targetUfcPerDay)||null}; });
     const foods=(state.foods||[]).map(f=>{ let m=null; try{ m=computeFoodMetrics(f); }catch(e){}
@@ -14795,6 +14795,8 @@ body.pg-vopen #pg-mic{display:none}
       let next=e.pgNext||""; if(!next&&e.lastDate&&e.intervalDays){ try{ next=addDaysISO(e.lastDate,e.intervalDays); }catch(x){} }
       soins.push({horse_id:hid,categorie:cat,id:e.id,nom:e.label||e.name||"",dernier:e.lastDate||"",prochain:next}); })));
     const ctx={chevaux:horses,aliments:foods,soins};
+    /* V193 : saisie supplémentaire « statut du cheval » (décrite ici pour fonctionner même avant la mise à jour de la fonction en ligne) */
+    ctx.saisies_supplementaires=['{"action":"horse_status","horse_id":"…","status":"parti|present","date":"AAAA-MM-JJ"} → déclarer un cheval parti (il est archivé dans « Chevaux partis ») ou de nouveau présent / revenu (réintégré). Utilise-la quand l’utilisateur dit qu’un cheval est parti, vendu, sorti de l’écurie, ou qu’il est revenu / rentré. Champ "summary" obligatoire comme pour les autres saisies.'];
     /* V192 : accès en lecture à TOUTES les données de l'écurie (sans photos ni fichiers), dans la limite de taille du service */
     try{ ctx.donnees_completes=fullData(78000-JSON.stringify(ctx).length); }catch(e){}
     return ctx;
@@ -14832,6 +14834,8 @@ body.pg-vopen #pg-mic{display:none}
       case "care_done": { if(!H(a.horse_id)) return "Cheval introuvable."; if(a.category!=="vaccines"&&a.category!=="dewormings") return "Soin inconnu.";
         return ((state[a.category]||{})[a.horse_id]||[]).some(e=>e&&e.id===a.item_id)?"":"Soin introuvable."; }
       case "note": return H(a.horse_id)?(String(a.text||"").trim()?"":"Note vide."):"Cheval introuvable.";
+      case "horse_status": { if(!H(a.horse_id)) return "Cheval introuvable."; const p=(state.horseProfiles||{})[a.horse_id]||{}; const out=!!(p.archived||p.departed);
+        if(a.status==="parti") return out?"Ce cheval est déjà déclaré parti.":""; if(a.status==="present") return out?"":"Ce cheval est déjà présent."; return "Statut inconnu."; }
     } return "Action non prise en charge.";
   }
   function run(a){
@@ -14857,6 +14861,9 @@ body.pg-vopen #pg-mic{display:none}
       e.lastDate=u[u.length-1]; e.history=u.slice(0,-1); if(e.pgNext&&e.pgNext<=e.lastDate) delete e.pgNext; }
     else if(a.action==="note"){ state.horseProfiles=state.horseProfiles||{}; const p=state.horseProfiles[a.horse_id]=state.horseProfiles[a.horse_id]||{};
       const line=fr(today())+" : "+String(a.text).trim(); p.notes=p.notes?String(p.notes).replace(/\s+$/,"")+"\n"+line:line; }
+    else if(a.action==="horse_status"){ state.horseProfiles=state.horseProfiles||{}; const p=state.horseProfiles[a.horse_id]=state.horseProfiles[a.horse_id]||{};
+      if(a.status==="parti"){ p.departed=true; p.archived=true; p.departureDate=d; } else { p.departed=false; p.archived=false; p.departureDate=""; }
+      try{ if(typeof renderMyHorses==="function") renderMyHorses(); }catch(e){} }
     try{ saveState(); }catch(e){}
     refresh();
   }

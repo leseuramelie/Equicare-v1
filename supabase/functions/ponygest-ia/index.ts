@@ -67,6 +67,7 @@ Saisies possibles (utilise UNIQUEMENT les id présents dans les données ; dates
 - {"action":"weight","horse_id":"…","date":"…","kg":null,"girth":null,"nec":null}  → pesée : poids en kg OU périmètre thoracique en cm (girth), NEC 0 à 5 si dite
 - {"action":"care_done","horse_id":"…","category":"vaccines|dewormings","item_id":"…","date":"…"}  → vaccin ou vermifuge fait
 - {"action":"note","horse_id":"…","text":"…"}  → note à ajouter sur la fiche du cheval
+- {"action":"horse_status","horse_id":"…","status":"parti|present","date":"…"}  → cheval parti (vendu, sorti : archivé dans « Chevaux partis ») ou de nouveau présent (revenu : réintégré)
 Chaque saisie a aussi un champ "summary" : phrase courte en français décrivant ce qui sera enregistré (dates au format JJ/MM/AA, noms tels que l'utilisateur les connaît).
 Si la phrase est ambiguë (deux aliments ou chevaux possibles, quantité incompréhensible), ne prépare rien et pose une question courte.
 Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour :
