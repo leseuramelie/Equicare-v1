@@ -8450,7 +8450,7 @@ safe("3/31",()=>{ window.pgBrandSub(); const hs=$("header-sub"); if(hs){ hs.titl
 const PROFILE_SECTIONS=[];
 window.registerProfileSection=function(sec){ PROFILE_SECTIONS.push(sec); };   // point d'extension : type d'utilisateur, fonctions avancées…
 const fld=(label,key,type,ph,extra)=>'<label>'+label+'<input type="'+(type||"text")+'" data-pk="'+key+'" placeholder="'+esc(ph||"")+'" '+(extra||"")+'></label>';
-registerProfileSection({id:"identity",title:"Mon profil",open:true,
+registerProfileSection({id:"identity",title:"Mon profil",open:false,
   html:()=>'<div class="v7-avrow pg-avrow6"><div class="pg-avwrap"><div class="v7-avatar" id="v7-avatar" title="Modifier la photo">👤</div><span class="pg-avpen" aria-hidden="true">✎</span></div><div class="pg-avacts" style="display:none"><label class="btn btn-outline btn-sm">Choisir une photo<input type="file" accept="image/*" id="v7-avatar-file" hidden></label><button type="button" class="btn btn-outline btn-sm" id="v7-avatar-del">Retirer</button></div><div class="pg-avfields"><div class="v7-prow">'+
     fld("Prénom","firstName","text","","autocomplete=\"given-name\"")+fld("Nom","lastName","text","","autocomplete=\"family-name\"")+'</div>'+fld("Pseudo / nom affiché","nickname","text","")+'</div></div>'+
     fld("Nom de la structure","structureName","text","Ex. Écurie des Pins, Domaine…","autocomplete=\"organization\"")+
@@ -15785,9 +15785,11 @@ body .pg-bubble.pg-b6 .pg-bgrp{padding:2px 0!important}
 </style>
 <style id="pg-v206-dots">
 /* V206 : en-tête de la fiche cheval = rond rouge plein (alertes) + rond vert pâle (infos manquantes) en haut à gauche de la photo ; cloche/i de l'en-tête masqués */
-#horse-sheet .horse-profile .photo-edit{position:relative;overflow:visible}
+#horse-sheet .horse-profile{position:relative}
 .pg-phdots{position:absolute;top:-9px;left:-7px;display:flex;flex-direction:column;align-items:flex-start;gap:5px;z-index:3}
-.pg-phdot{min-width:28px;height:28px;padding:0 7px;box-sizing:border-box;border-radius:14px;display:flex;align-items:center;justify-content:center;font:800 14px/1 system-ui,sans-serif;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.22);cursor:pointer}
+.pg-phdot{position:relative;min-width:28px;height:28px;padding:0 7px;box-sizing:border-box;border-radius:14px;display:flex;align-items:center;justify-content:center;font:800 14px/1 system-ui,sans-serif;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.22);cursor:pointer}
+.pg-phdot::before{content:"";position:absolute;inset:-10px -14px -6px -10px}
+.pg-phdots{padding:0 6px 6px 0}
 .pg-phdot.r{background:#dc2626;color:#fff}
 .pg-phdot.g{background:#e3f0e7;color:#1f5f3a}
 #horse-sheet .horse-profile .pg-alert-ico{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important;margin:0!important;float:none!important}
@@ -15796,10 +15798,11 @@ body .pg-bubble.pg-b6 .pg-bgrp{padding:2px 0!important}
 (function(){
   function pass(){ const hp=document.querySelector('#horse-sheet .horse-profile'); if(!hp) return; const ph=hp.querySelector('.photo-edit'), ico=hp.querySelector('.pg-alert-ico'); if(!ph||!ico) return;
     const a=((ico.querySelector('.bdg:not(.bdg-missing) .pg-nc')||{}).textContent||'').trim(), m=((ico.querySelector('.bdg-missing .pg-nc')||{}).textContent||'').trim();
-    let d=ph.querySelector(':scope > .pg-phdots'); if(!d){ d=document.createElement('div'); d.className='pg-phdots'; ph.appendChild(d);
+    const old=ph.querySelector('.pg-phdots'); if(old) old.remove(); let d=hp.querySelector(':scope > .pg-phdots'); if(!d){ d=document.createElement('div'); d.className='pg-phdots'; hp.insertBefore(d,hp.firstChild);
       d.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); const i=document.querySelector('#horse-sheet .horse-profile .pg-alert-ico'); if(i) i.click(); }); }
     const h=(a?'<span class="pg-phdot r" title="'+a+' alerte(s)">'+a+'</span>':'')+(m?'<span class="pg-phdot g" title="'+m+' information(s) manquante(s)">'+m+'</span>':'');
-    if(d.innerHTML!==h) d.innerHTML=h; }
+    if(d.innerHTML!==h) d.innerHTML=h;
+    const L=Math.round(ph.offsetLeft-7)+'px', T=Math.round(ph.offsetTop-9)+'px'; if(d.style.left!==L) d.style.left=L; if(d.style.top!==T) d.style.top=T; }
   let t=null; new MutationObserver(()=>{ if(t) return; t=setTimeout(()=>{ t=null; pass(); },60); }).observe(document.body,{childList:true,subtree:true,characterData:true});
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass); pass();
 })();
