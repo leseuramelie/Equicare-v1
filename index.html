@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V170 — Gestion Chevaux</title>
+  <title>PONY GEST V171 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1617,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V170</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V171</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -14013,6 +14013,41 @@ main:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8) #my
   var op=window.pgOpenProfile; if(op) window.pgOpenProfile=function(){ home(); return op.apply(this,arguments); };
   /* après « Enregistrer » dans l'onglet, le contenu reste affiché */
   document.addEventListener("click",function(e){ if(e.target.closest&&e.target.closest("#info-account #v7-p-save")) setTimeout(function(){ var m=document.getElementById("profile-modal"); if(m) m.classList.remove("open"); },0); },true);
+})();
+</script>
+<style id="pg-v171-st">
+#structure-content details.pg-stsub .item-card{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0 0 6px!important}
+</style>
+<script>
+/* V171 : Structure = une seule section « Hébergement, litière et eau » découpée en 3 sous-sections dépliables (Hébergement, Litière, Eau) */
+(function(){
+  window.PG_stOpen=window.PG_stOpen||{};
+  function card(id){ var el=document.getElementById(id); return el&&el.closest(".item-card"); }
+  function sub(key,title,cards){
+    var d=document.createElement("details"); d.className="pg-sec pg-stsub"; d.dataset.pgst=key; d.open=!!PG_stOpen["v171"+key];
+    d.innerHTML='<summary>'+title+'</summary><div class="pg-sec-body"></div>';
+    d.addEventListener("toggle",function(){ PG_stOpen["v171"+key]=d.open; });
+    var b=d.querySelector(".pg-sec-body"); cards.forEach(function(c){ if(c) b.appendChild(c); }); return d;
+  }
+  function pass(){
+    var host=document.getElementById("structure-content"); if(!host) return;
+    var secs=[].slice.call(host.querySelectorAll("details.pg-stsec")); var hb=null, eau=null;
+    secs.forEach(function(d){ var t=(d.querySelector(":scope > summary")||{}).textContent||""; if(/h[ée]berg/i.test(t)&&!d.dataset.v171) hb=d; else if(/gestion de l.eau/i.test(t)) eau=d; });
+    if(!hb||!eau) return;
+    var st=state.structure=state.structure||{}, sc=st.sectionComments=st.sectionComments||{};
+    if(!st.pgV171merged){ var e=String(sc.eau||"").trim(); if(e){ sc.hebergement=(String(sc.hebergement||"").trim()?sc.hebergement+"\n":"")+e; } sc.eau=""; st.pgV171merged=true; try{ saveState(); }catch(x){} }
+    var body=hb.querySelector(":scope > .pg-sec-body");
+    var cm=body.querySelector(":scope > .pg-stcomment"); if(cm){ var ta=cm.querySelector("textarea"); if(ta) ta.value=sc.hebergement||""; }
+    var s1=sub("heb","🏠 Hébergement",[card("structure-shelter")]);
+    var s2=sub("lit","🌾 Litière",[card("structure-bedding"),card("structure-litter-cleaning")]);
+    var s3=sub("eau","💧 Eau",[card("structure-water"),card("structure-trough-cleaning")]);
+    body.insertBefore(s3,cm||null); body.insertBefore(s2,s3); body.insertBefore(s1,s2);
+    var sm=hb.querySelector(":scope > summary"); if(sm&&sm.firstChild&&sm.firstChild.nodeType===3) sm.firstChild.nodeValue="🏠 Hébergement, litière et eau";
+    hb.dataset.v171="1"; eau.remove();
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(function(){ clearTimeout(pass.t); pass.t=setTimeout(pass,40); }).observe(document.body,{childList:true,subtree:true});
+  pass();
 })();
 </script>
 </body>
