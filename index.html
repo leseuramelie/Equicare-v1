@@ -9653,7 +9653,7 @@ details.wx3-nut:not([open]){display:none!important}
     const groups=sups().map(s=>({s,items:list.filter(x=>x.supplierId===s.id||(!x.supplierId&&x.store===s.name))}));
     const orphans=list.filter(x=>!groups.some(g=>g.items.includes(x)));
     if(orphans.length) groups.push({s:{id:"",name:"Sans fournisseur"},items:orphans});
-    const row=x=>'<div class="weight-row"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" '+(x.done?"checked":"")+' onchange="toggleShoppingItem(\''+E(x.id)+'\',this.checked)"><span style="'+(x.done?"text-decoration:line-through;opacity:.6":"")+'">'+E(x.name)+(x.qty?" — "+E(x.qty):"")+(x.ref?' <span class="pg-shopsrc">('+(x.ref.indexOf("food:")===0?"aliment":"pharmacie")+')</span>':"")+'</span></label><button class="btn btn-outline btn-sm" onclick="deleteShoppingItem(\''+E(x.id)+'\')">×</button></div>';
+    const row=x=>'<div class="weight-row"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" '+(x.done?"checked":"")+' onchange="toggleShoppingItem(\''+E(x.id)+'\',this.checked)"><span style="'+(x.done?"text-decoration:line-through;opacity:.6":"")+'">'+E(x.name)+(x.qty?" — "+E(x.qty):"")+((ob=>ob?' <span class="pg-shopwhen">· à commander le '+E(ob.slice(8,10)+"/"+ob.slice(5,7)+"/"+ob.slice(2,4))+'</span>':"")((()=>{ if(x.foodId&&x.leadDays!=null&&!x.done){ try{ const f=(state.foods||[]).find(y=>y.id===x.foodId), dl=Number(computeFoodMetrics(f).estimatedDaysLeft); if(f&&isFinite(dl)){ const w=new Date(); w.setHours(12,0,0,0); w.setDate(w.getDate()+Math.max(0,Math.floor(dl-x.leadDays))); const z=n=>String(n).padStart(2,"0"); return w.getFullYear()+"-"+z(w.getMonth()+1)+"-"+z(w.getDate()); } }catch(e){} } return x.orderBy||""; })()))+(x.ref?' <span class="pg-shopsrc">('+(x.ref.indexOf("food:")===0?"aliment":"pharmacie")+')</span>':"")+'</span></label><button class="btn btn-outline btn-sm" onclick="deleteShoppingItem(\''+E(x.id)+'\')">×</button></div>';
     const filled=groups.filter(g=>g.items.length), empty=groups.filter(g=>!g.items.length);
     host.innerHTML=(filled.length?filled.map(g=>'<div class="sub-section"><h3>🏪 '+E(g.s.name)+' <span class="muted">('+g.items.length+')</span></h3>'+g.items.map(row).join("")+'</div>').join(""):'<div class="muted">Liste vide. Touche 🛒 à côté d’un aliment ou d’un produit de pharmacie pour l’ajouter.</div>')
       +(empty.length?'<div class="muted" style="font-size:.78rem;margin-top:4px">Sans article : '+empty.map(g=>E(g.s.name)).join(", ")+'</div>':"")
@@ -14128,6 +14128,7 @@ window.PG_stOpen=window.PG_stOpen||{}; if(PG_stOpen.s0===undefined){ PG_stOpen.s
 .pg-plan-grid>span:nth-child(odd){color:var(--muted,#6b7280)}
 .pg-plan-grid>span:nth-child(even){font-weight:700;text-align:right}
 .pg-plan-grid>span{white-space:nowrap}
+.pg-shopwhen{color:#b45309;font-size:.82rem;font-weight:600}
 .pg-upgrade{display:block;width:100%;margin-top:12px;border-radius:10px;font-weight:700}
 .pg-upgrade-msg{font-size:.8rem;text-align:center;margin-top:6px}
 #profile-modal .v7-pbody{font-size:.9rem}
@@ -14808,7 +14809,9 @@ body.pg-vopen #pg-mic{display:none}
     const ctx={chevaux:horses,aliments:foods,soins};
     /* V193 : saisie supplémentaire « statut du cheval » (décrite ici pour fonctionner même avant la mise à jour de la fonction en ligne) */
     ctx.saisies_supplementaires=['{"action":"horse_status","horse_id":"…","status":"parti|present","date":"AAAA-MM-JJ"} → déclarer un cheval parti (il est archivé dans « Chevaux partis ») ou de nouveau présent / revenu (réintégré). Utilise-la quand l’utilisateur dit qu’un cheval est parti, vendu, sorti de l’écurie, ou qu’il est revenu / rentré. Champ "summary" obligatoire comme pour les autres saisies.',
-      '{"action":"blanket_thresholds","horse_id":"… ou \"*\" pour tous les chevaux présents","light":null,"mid":null,"heavy":null,"uv":null} → régler les seuils du cheval : couverture légère si température ≤ light °C, moyenne si ≤ mid °C, épaisse si ≤ heavy °C ; masque à partir de l’indice UV uv. Ne remplis que les valeurs dites (les autres à null). Valeurs actuelles dans chevaux[].seuils_masque_couverture. Champ "summary" obligatoire.'];
+      '{"action":"blanket_thresholds","horse_id":"… ou \"*\" pour tous les chevaux présents","light":null,"mid":null,"heavy":null,"uv":null} → régler les seuils du cheval : couverture légère si température ≤ light °C, moyenne si ≤ mid °C, épaisse si ≤ heavy °C ; masque à partir de l’indice UV uv. Ne remplis que les valeurs dites (les autres à null). Valeurs actuelles dans chevaux[].seuils_masque_couverture. Champ "summary" obligatoire.',
+      '{"action":"shopping_add","food_id":"… ou null","name":"article","qty":"8 rounds","lead_days":7} → ajouter un article à la liste de courses. food_id = id de l’aliment concerné s’il y en a un (sinon null, et name obligatoire). lead_days = nombre de jours AVANT l’épuisement du stock où il faut commander (ex. « une semaine avant la fin du stock » → 7) ; null si l’achat n’est pas lié au stock. Champ "summary" obligatoire.',
+      'RÈGLE : une saisie n’est enregistrée qu’après validation ✔ par l’utilisateur. Ne dis jamais « c’est fait » ou « c’est ajouté » : dis « je vous propose d’ajouter… validez avec ✔ ». Si aucune saisie ne correspond à la demande, dis honnêtement que tu ne peux pas le faire.'];
     /* V192 : accès en lecture à TOUTES les données de l'écurie (sans photos ni fichiers), dans la limite de taille du service */
     try{ ctx.donnees_completes=fullData(78000-JSON.stringify(ctx).length); }catch(e){}
     return ctx;
@@ -14853,6 +14856,8 @@ body.pg-vopen #pg-mic{display:none}
         for(const id of ids){ const c=Object.assign({light:12,mid:6,heavy:0},((state.horseProfiles||{})[id]||{}).pgMC||{}); ks.forEach(k=>{ c[k]=Number(String(a[k]).replace(",",".")); });
           if(!(Number(c.light)>Number(c.mid)&&Number(c.mid)>Number(c.heavy))) return "Les seuils doivent aller du plus chaud (légère) au plus froid (épaisse)."; }
         return ""; }
+      case "shopping_add": { if(a.food_id&&!F(a.food_id)) return "Aliment introuvable."; if(!a.food_id&&!String(a.name||"").trim()) return "Article manquant.";
+        if(a.lead_days!=null&&a.lead_days!==""&&!(Number(a.lead_days)>=0&&Number(a.lead_days)<=365)) return "Délai invalide."; return ""; }
       case "horse_status": { if(!H(a.horse_id)) return "Cheval introuvable."; const p=(state.horseProfiles||{})[a.horse_id]||{}; const out=!!(p.archived||p.departed);
         if(a.status==="parti") return out?"Ce cheval est déjà déclaré parti.":""; if(a.status==="present") return out?"":"Ce cheval est déjà présent."; return "Statut inconnu."; }
     } return "Action non prise en charge.";
@@ -14887,6 +14892,13 @@ body.pg-vopen #pg-mic{display:none}
       /* V200 : la section Masque et couverture ouverte est reconstruite avec les nouvelles valeurs */
       document.querySelectorAll('details[data-sec="mc"]').forEach(d=>{ if(!ids.includes(d.dataset.h)) return; const m=state.horseProfiles[d.dataset.h].pgMC;
         const inp=[...d.querySelectorAll(".pg-mc-row input")]; ["uv","light","mid","heavy"].forEach((k,n)=>{ if(inp[n]&&m[k]!=null) inp[n].value=m[k]; }); try{ d._pgSt&&d._pgSt(); }catch(e){} }); }
+    else if(a.action==="shopping_add"){ const f=a.food_id?F(a.food_id):null; let sup="", when="";
+      if(f){ let last=null; try{ last=latestFoodPurchase(f); }catch(e){} sup=(last&&last.supplierId)||f.lastSupplierId||((f.pgSuppliers||f.suppliers||[])[0])||"";
+        if(a.lead_days!=null&&a.lead_days!==""){ let m=null; try{ m=computeFoodMetrics(f); }catch(e){} const dl=m&&Number(m.estimatedDaysLeft);
+          if(isFinite(dl)){ const w=new Date(); w.setHours(12,0,0,0); w.setDate(w.getDate()+Math.max(0,Math.floor(dl-Number(a.lead_days)))); when=iso(w); } } }
+      let sn=""; try{ sn=(window.pgSuppliers?pgSuppliers():[]).find(x=>x.id===sup)?.name||""; }catch(e){}
+      state.shoppingList=state.shoppingList||[]; state.shoppingList.push({id:"shop-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),name:String(a.name||"").trim()||(f&&f.name)||"Article",qty:String(a.qty||"").trim(),supplierId:sup,store:sn||"Sans fournisseur",done:false,orderBy:when,leadDays:(a.lead_days!=null&&a.lead_days!=="")?Number(a.lead_days):null,foodId:f?f.id:""});
+      try{ if(typeof renderShoppingList==="function") renderShoppingList(); }catch(e){} }
     else if(a.action==="horse_status"){ state.horseProfiles=state.horseProfiles||{}; const p=state.horseProfiles[a.horse_id]=state.horseProfiles[a.horse_id]||{};
       if(a.status==="parti"){ p.departed=true; p.archived=true; p.departureDate=d; } else { p.departed=false; p.archived=false; p.departureDate=""; }
       try{ if(typeof renderMyHorses==="function") renderMyHorses(); }catch(e){} }
