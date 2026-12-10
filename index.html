@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V189 — Gestion Chevaux</title>
+  <title>PONY GEST V190 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1617,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V189</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V190</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -15013,16 +15013,16 @@ main:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   async function load(force){
     const c=cli(); if(!c||!c.from) return; let ts=0; try{ ts=(JSON.parse(localStorage.getItem(LS)||"{}").ts)||0; }catch(e){}
     if(!force&&CAT.length&&Date.now()-ts<12*3600e3) return;
-    try{ const r=await c.from("foods_catalog").select("id,brand,name,category,form,nutrition_ms,remarks").eq("status","approved").order("brand").order("name");
+    try{ const r=await c.from("foods_catalog").select("*").eq("status","approved").order("brand").order("name");
       if(r.error||!Array.isArray(r.data)) return; CAT=r.data; localStorage.setItem(LS,JSON.stringify({ts:Date.now(),items:CAT})); sel(); }catch(e){}
   }
   window.PG_catalogReload=()=>load(true);
   const usedName=nm=>(state.foods||[]).some(f=>norm(f.name)===norm(nm));
   // 1) liste « Nouvel aliment » : groupe « Base PONY GEST »
   function sel(){ const s=document.getElementById("pg-foodref-sel"); if(!s) return; let g=s.querySelector("optgroup.pg-cat");
-    const items=CAT.filter(x=>!usedName(disp(x))); const sig=items.map(x=>x.id).join(",");
+    const items=CAT.filter(x=>(/^g[ée]n[ée]rique/i.test(x.brand||"")||!x.brand)&&!usedName(disp(x))&&!(window.PG_FOODREF||[]).some(r=>r.re.test(x.name))); /* V190 : marques dans Marque | Produit */ const sig=items.map(x=>x.id).join(",");
     if(g&&g.dataset.sig===sig) return; if(g) g.remove(); if(!items.length) return;
-    g=document.createElement("optgroup"); g.className="pg-cat"; g.label="Base PONY GEST (marques et matières premières)"; g.dataset.sig=sig;
+    g=document.createElement("optgroup"); g.className="pg-cat"; g.label="Autres matières premières (base PONY GEST)"; g.dataset.sig=sig;
     items.forEach(x=>{ const o=document.createElement("option"); o.value=disp(x); o.textContent=disp(x)+(x.category?" — "+x.category:""); g.appendChild(o); });
     const free=s.querySelector('option[value="__free"]'); if(free) s.insertBefore(g,free); else s.appendChild(g); }
   // création d'un aliment choisi dans la base : valeurs nutritionnelles appliquées
@@ -15050,7 +15050,7 @@ main:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
     ov.addEventListener("click",e=>{ if(e.target===ov) done("declined"); });
     ov.querySelector(".yes").addEventListener("click",async()=>{ const c=cli(); const b=ov.querySelector(".yes"); b.disabled=true; b.textContent="Envoi…";
       const nut={}; Object.entries(f.nutrition||{}).forEach(([k,v])=>{ if(v!==null&&v!==""&&!isNaN(Number(v))) nut[k]=Number(v); });
-      try{ const r=await c.rpc("pg_propose_food",{p_brand:"",p_name:String(f.name||"").trim(),p_category:f.kind||null,p_form:f.unit||null,p_nutrition:nut,p_remarks:null});
+      try{ const args={p_brand:"",p_name:String(f.name||"").trim(),p_category:f.kind||null,p_form:f.unit||null,p_nutrition:nut,p_remarks:null}; if(CAT.length&&("pack_kg" in CAT[0])&&Number(f.bagKg)>0) args.p_pack_kg=Number(f.bagKg); const r=await c.rpc("pg_propose_food",args);
         if(r.error) throw r.error; const d=r.data||{};
         done(d.ok?"pending":"exists");
         const t=d.ok?"Merci ! L’aliment sera ajouté à la base commune après vérification.":"Cet aliment est déjà dans la base commune.";
@@ -15080,6 +15080,79 @@ main:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   document.addEventListener("focusin",e=>{ if(e.target&&(e.target.id==="new-food-name"||e.target.id==="pg-foodref-sel")) sel(); });
   setTimeout(()=>{ pass(); load(false); },1500); setInterval(()=>{ if(usr()) load(false); },60000);
+})();
+</script>
+<style id="pg-v190">
+/* V190 : suivi graphique toujours actif (case retirée) ; Nouvel aliment = Marque | Produit (base commune) + saisie libre */
+#new-food-extra label.chk:has(#new-food-monthly){display:none!important}
+#add-food-form #new-food-name.pg-v190h:not(.pg-v190free){display:none!important}
+.pg-bp .or{grid-column:1/-1;font-size:.78rem;font-weight:700;color:#6b7280;margin-top:2px}
+.pg-bp{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-bottom:8px}
+.pg-bp>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pg-bp label{font-size:.75rem;font-weight:700;color:#6b7280}
+.pg-bp select,.pg-bp input{width:100%!important;min-width:0!important;box-sizing:border-box}
+.pg-bp input[hidden]{display:none!important}
+.pg-bp .hint{grid-column:1/-1;font-size:.75rem;color:#1f7a45;font-weight:600}
+</style>
+<script>
+/* Ponygest V190 */
+(function(){
+  const GEN="__gen", NEW="__new", E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const norm=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  const isGen=b=>!b||/^g[ée]n[ée]rique/i.test(b);
+  const cat=()=>(window.PG_catalog?PG_catalog():[])||[];
+  const used=nm=>(state.foods||[]).some(f=>norm(f.name)===norm(nm));
+  // 1) suivi graphique toujours actif
+  function charts(){ let n=0; (state.foods||[]).forEach(f=>{ if(!f.monthlyChart){ f.monthlyChart=true; n++; } }); if(n){ try{ saveState(); renderFoods(); }catch(e){} } }
+  // 2) listes Marque / Produit
+  function brands(){ const m=new Map(); cat().forEach(x=>{ if(!isGen(x.brand)) m.set(norm(x.brand),x.brand); }); return [...m.values()].sort((a,b)=>a.localeCompare(b,"fr",{sensitivity:"base"})); }
+  function products(b){ // [{label,name}] name = nom final de l'aliment
+    if(b===GEN){ const out=[]; cat().filter(x=>isGen(x.brand)).forEach(x=>out.push({label:x.name,name:x.name}));
+      (window.PG_FOODREF||[]).forEach(r=>{ if(!out.some(o=>r.re.test(o.name))) out.push({label:r.name,name:r.name}); });
+      return out.filter(o=>!used(o.name)).sort((a,b)=>a.label.localeCompare(b.label,"fr")); }
+    return cat().filter(x=>norm(x.brand)===norm(b)).map(x=>({label:x.name,name:x.brand+" "+x.name})).filter(o=>!used(o.name)).sort((a,b)=>a.label.localeCompare(b.label,"fr")); }
+  function build(){
+    const form=document.getElementById("add-food-form"), inp=document.getElementById("new-food-name"); if(!form||!inp) return;
+    let row=form.querySelector(".pg-bp"); if(row) return row;
+    row=document.createElement("div"); row.className="pg-bp";
+    row.innerHTML='<div class="or">ou aliment du commerce :</div><div><label for="pg-bp-b">Marque</label><select id="pg-bp-b" aria-label="Marque"></select><input type="text" id="pg-bp-bn" placeholder="Nom de la marque" hidden></div>'
+      +'<div><label for="pg-bp-p">Produit</label><select id="pg-bp-p" aria-label="Produit"></select><input type="text" id="pg-bp-pn" placeholder="Nom du produit" hidden></div><div class="hint" hidden></div>';
+    const base=document.getElementById("pg-foodref-sel"); if(base) base.after(row); else inp.closest(".form-row").before(row); inp.classList.add("pg-v190h"); row.style.flex="1 1 100%";
+    if(base&&!base.dataset.pg190){ base.dataset.pg190=1; base.addEventListener("change",()=>{ inp.classList.toggle("pg-v190free",base.value==="__free"); if(base.value){ sb.value=""; fillP(); sp.value=""; bn.hidden=true; pn.hidden=true; hint.hidden=true; } }); }
+    const sb=row.querySelector("#pg-bp-b"), sp=row.querySelector("#pg-bp-p"), bn=row.querySelector("#pg-bp-bn"), pn=row.querySelector("#pg-bp-pn"), hint=row.querySelector(".hint");
+    sb.addEventListener("change",()=>{ fillP(); sync(); if(sb.value===NEW) setTimeout(()=>bn.focus(),50); });
+    sp.addEventListener("change",()=>{ sync(); if(sp.value===NEW) setTimeout(()=>pn.focus(),50); });
+    bn.addEventListener("input",sync); pn.addEventListener("input",sync);
+    row._fillB=fillB; row._fillP=fillP;
+    function fillB(){ const v=sb.value; const bs=brands();
+      sb.innerHTML='<option value="">Choisir…</option>'+bs.map(b=>'<option value="'+E(b)+'">'+E(b)+'</option>').join("")+'<option value="'+NEW+'">＋ Nouvelle marque…</option>';
+      sb.value=[...sb.options].some(o=>o.value===v)?v:""; }
+    function fillP(){ const v=sp.value; const b=sb.value; const list=(b&&b!==NEW)?products(b):[];
+      sp.innerHTML='<option value="">'+(b?"Choisir…":"—")+'</option>'+list.map(o=>'<option value="'+E(o.name)+'">'+E(o.label)+'</option>').join("")+(b?'<option value="'+NEW+'">＋ Nouveau produit…</option>':"");
+      sp.disabled=!b; if(b===NEW) sp.value=NEW; else sp.value=[...sp.options].some(o=>o.value===v)?v:""; }
+    function sync(){ const b=sb.value, p=sp.value; bn.hidden=b!==NEW; pn.hidden=p!==NEW;
+      const base=document.getElementById("pg-foodref-sel"); if(!b&&!p&&base&&base.value) return; if(b&&base&&base.value){ base.value=""; inp.classList.remove("pg-v190free"); }
+      let name="";
+      if(p&&p!==NEW) name=p;
+      else if(p===NEW){ const brand=b===NEW?bn.value.trim():(b===GEN?"":b); const prod=pn.value.trim(); name=prod?((brand?brand+" ":"")+prod):""; }
+      inp.value=name; inp.dispatchEvent(new Event("input",{bubbles:true}));
+      if(p&&p!==NEW) prefill(cat().find(x=>norm(x.brand+" "+x.name)===norm(p)));
+      const fromBase=p&&p!==NEW; hint.hidden=!fromBase; hint.textContent=fromBase?"✓ Valeurs nutritionnelles de la base PONY GEST remplies automatiquement":""; }
+    fillB(); fillP(); sync(); return row; }
+  /* V190 : champs de l'achat pré-remplis d'après la base (unité, type, poids du sac si connu) */
+  function prefill(x){ if(!x) return; const oil=/huile/i.test(x.name)||/huile/i.test(x.category||"");
+    const u=document.getElementById("new-food-unit"); if(u){ const want=oil?"L":"kg"; if(u.value!==want&&[...u.options].some(o=>o.value===want)){ u.value=want; u.dispatchEvent(new Event("change",{bubbles:true})); } }
+    const c=String(x.category||""), k=oil?"huile":/fourrage|fibre/i.test(c)?"fourrage":/cmv|compl/i.test(c)?"complement":"concentre";
+    const ks=document.getElementById("pg-newfood-kind"); if(ks&&[...ks.options].some(o=>o.value===k)) ks.value=k;
+    const q=document.getElementById("new-food-bag-qty"); if(q&&Number(x.pack_kg)>0){ q.value=String(Number(x.pack_kg)); q.dispatchEvent(new Event("input",{bubbles:true})); } }
+  function reset(){ const row=build(); if(!row) return; const sb=row.querySelector("#pg-bp-b"), sp=row.querySelector("#pg-bp-p"); row._fillB(); sb.value=""; row._fillP(); sp.value="";
+    row.querySelector("#pg-bp-bn").value=""; row.querySelector("#pg-bp-pn").value=""; row.querySelector("#pg-bp-bn").hidden=true; row.querySelector("#pg-bp-pn").hidden=true; row.querySelector(".hint").hidden=true; }
+  document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("#btn-toggle-add-food")) setTimeout(reset,30);
+    if(e.target.closest&&e.target.closest("#btn-create-food")){ const v=((document.getElementById("new-food-name")||{}).value||"").trim(); if(!v){ e.preventDefault(); e.stopImmediatePropagation(); alert("Choisissez une marque et un produit, ou saisissez un nouveau produit."); return; } setTimeout(()=>{ charts(); reset(); },400); } },true);
+  let lastCat=-1;
+  function pass(){ charts(); const row=build(); if(row&&cat().length!==lastCat){ lastCat=cat().length; row._fillB(); row._fillP(); } }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  setTimeout(pass,1600); setInterval(()=>{ if(cat().length!==lastCat) pass(); },5000);
 })();
 </script>
 </body>
