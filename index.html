@@ -15318,5 +15318,143 @@ summary .pg-blk,summary .pg-mskimg{width:46px!important;height:46px!important;ma
   let last=null; setInterval(()=>{ const h=wx(); if(h===last) return; last=h; document.querySelectorAll('details[data-sec="mc"]').forEach(d=>{ try{ d._pgSt&&d._pgSt(); }catch(e){} }); },3000);
 })();
 </script>
+<style id="pg-v204-photo">
+/* Ponygest V204 : photos des chevaux en relief (effet 3D) + menu IA détourage / avatar */
+.horse-profile .photo-edit .horse-photo,img.mc-photo{border:3px solid #fff!important;border-radius:16px!important;box-shadow:0 10px 18px -8px rgba(40,25,10,.55),0 3px 6px rgba(40,25,10,.18),0 0 0 1px rgba(0,0,0,.06)!important;transform:translateZ(0)}
+.horse-profile .photo-edit .horse-photo.pg-cut,img.mc-photo.pg-cut{border:0!important;box-shadow:none!important;background:radial-gradient(ellipse 46% 9% at 50% 93%,rgba(40,25,10,.32),rgba(40,25,10,0) 70%),linear-gradient(180deg,#fbf7ef,#efe6d4)!important;object-fit:contain!important;padding:3px;filter:drop-shadow(0 5px 4px rgba(40,25,10,.45)) drop-shadow(0 1px 1px rgba(40,25,10,.3))}
+.pg-phm{position:fixed;inset:0;z-index:10200;background:rgba(20,16,8,.45);display:flex;align-items:flex-end;justify-content:center}
+.pg-phm>div{width:100%;max-width:520px;background:#fff;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.2)}
+.pg-phm h4{margin:0 4px 10px;font-size:1rem;color:#3b2f1a;display:flex;align-items:center;gap:10px}
+.pg-phm h4 img{width:46px;height:46px;object-fit:cover;border-radius:10px}
+.pg-phm button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#f7f4ee;border:0;border-radius:12px;padding:13px 14px;margin:0 0 8px;font:inherit;font-size:.95rem;color:#1f2937;cursor:pointer}
+.pg-phm button small{display:block;color:#6b7280;font-size:.76rem;margin-top:2px}
+.pg-phm button .ic{font-size:1.3rem;width:28px;text-align:center;flex:0 0 auto}
+.pg-phm button.cancel{background:#fff;border:1px solid #e2ddd3;justify-content:center}
+.pg-phm .busy{display:flex;align-items:center;gap:12px;padding:16px 6px;color:#3b2f1a}
+.pg-phm .spin{width:26px;height:26px;border:3px solid #d8c9a8;border-top-color:#1f7a45;border-radius:50%;animation:pgSpin 1s linear infinite;flex:0 0 auto}
+@keyframes pgSpin{to{transform:rotate(360deg)}}
+.pg-phm .prev{display:flex;gap:10px;justify-content:center;margin:4px 0 12px}
+.pg-phm .prev img{width:44%;max-height:42vh;object-fit:contain;border-radius:12px;background:linear-gradient(180deg,#fbf7ef,#efe6d4);filter:drop-shadow(0 4px 4px rgba(40,25,10,.35))}
+.pg-phm .row{display:flex;gap:8px}.pg-phm .row button{justify-content:center;margin:0}
+.pg-phm .row .ok{background:#1f7a45;color:#fff;font-weight:700}
+.pg-phm .err{color:#8b1a2b;font-size:.88rem;margin:6px 4px 12px}
+</style>
+<script>
+/* Ponygest V204 : clic sur la photo du cheval (fiche) = menu : changer la photo, ✨ détourer (aspect réel), ✨ avatar dessin, revenir à l'original.
+   Détourage 100 % dans le navigateur (gratuit) : MediaPipe Image Segmenter + modèle DeepLab v3 (classe « horse »), Apache 2.0. Avatar = effet dessin (aplats + contours) calculé sur le détourage. */
+(function(){
+  const CDN="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0";
+  const MODEL="https://storage.googleapis.com/mediapipe-models/image_segmenter/deeplab_v3/float32/1/deeplab_v3.tflite";
+  const ANIM=["horse","cow","dog","sheep","cat"];
+  let segP=null;
+  function segmenter(){ if(segP) return segP;
+    segP=(async()=>{ const V=await import(CDN+"/vision_bundle.mjs"); const fs=await V.FilesetResolver.forVisionTasks(CDN+"/wasm");
+      return V.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:MODEL,delegate:"CPU"},runningMode:"IMAGE",outputCategoryMask:false,outputConfidenceMasks:true}); })();
+    segP.catch(()=>{ segP=null; }); return segP; }
+  const prof=()=>{ state.horseProfiles=state.horseProfiles||{}; return state.horseProfiles[activeInfoHorse]=state.horseProfiles[activeInfoHorse]||{}; };
+  function loadImg(src){ return new Promise((ok,ko)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>ko(new Error("image")); i.src=src; }); }
+  function canvas(w,h){ const c=document.createElement("canvas"); c.width=w; c.height=h; return c; }
+  /* ---- détourage ---- */
+  async function cutout(src){
+    const img=await loadImg(src); const S=await segmenter();
+    const r=S.segment(img); const labels=S.getLabels().map(x=>String(x).toLowerCase());
+    const masks=r.confidenceMasks||[]; if(!masks.length) throw new Error("Aucun résultat du modèle.");
+    const mw=masks[0].width, mh=masks[0].height; const pick=(names)=>names.map(n=>labels.indexOf(n)).filter(i=>i>=0&&masks[i]);
+    const arr=(ids)=>{ const out=new Float32Array(mw*mh); ids.forEach(i=>{ const a=masks[i].getAsFloat32Array(); for(let k=0;k<a.length;k++) if(a[k]>out[k]) out[k]=a[k]; }); return out; };
+    let conf=arr(pick(["horse"])); let area=0; for(const v of conf) if(v>.5) area++;
+    if(area<mw*mh*.03){ conf=arr(pick(ANIM)); area=0; for(const v of conf) if(v>.5) area++; }
+    if(area<mw*mh*.03){ const bi=labels.indexOf("background"); if(bi>=0&&masks[bi]){ const bg=masks[bi].getAsFloat32Array(); conf=new Float32Array(bg.length); area=0; for(let k=0;k<bg.length;k++){ conf[k]=1-bg[k]; if(conf[k]>.5) area++; } } }
+    try{ r.close&&r.close(); }catch(e){}
+    if(area<mw*mh*.02) throw new Error("Je ne trouve pas de cheval sur cette photo.");
+    /* nettoyage : on garde la plus grande silhouette et on bouche les trous intérieurs */
+    { const N=mw*mh, lab=new Int32Array(N), st=new Int32Array(N); let nl=0, best=0, bestN=0;
+      for(let k=0;k<N;k++){ if(conf[k]<=.5||lab[k]) continue; nl++; let sp=0, n=0; st[sp++]=k; lab[k]=nl;
+        while(sp){ const q=st[--sp]; n++; const x=q%mw, y=(q/mw)|0;
+          if(x>0&&!lab[q-1]&&conf[q-1]>.5){lab[q-1]=nl;st[sp++]=q-1;} if(x<mw-1&&!lab[q+1]&&conf[q+1]>.5){lab[q+1]=nl;st[sp++]=q+1;}
+          if(y>0&&!lab[q-mw]&&conf[q-mw]>.5){lab[q-mw]=nl;st[sp++]=q-mw;} if(y<mh-1&&!lab[q+mw]&&conf[q+mw]>.5){lab[q+mw]=nl;st[sp++]=q+mw;} }
+        if(n>bestN){bestN=n;best=nl;} }
+      const out=new Uint8Array(N); let sp=0;
+      const push=q=>{ if(!out[q]&&lab[q]!==best){ out[q]=1; st[sp++]=q; } };
+      for(let x=0;x<mw;x++){ push(x); push((mh-1)*mw+x); } for(let y=0;y<mh;y++){ push(y*mw); push(y*mw+mw-1); }
+      while(sp){ const q=st[--sp], x=q%mw, y=(q/mw)|0; if(x>0)push(q-1); if(x<mw-1)push(q+1); if(y>0)push(q-mw); if(y<mh-1)push(q+mw); }
+      for(let k=0;k<N;k++){ if(lab[k]===best||!out[k]) conf[k]=Math.max(conf[k],1); else if(lab[k]) conf[k]=0; else conf[k]=Math.min(conf[k],.45); } }
+    /* masque basse résolution → pleine taille, lissé */
+    const mc=canvas(mw,mh), mx=mc.getContext("2d"), md=mx.createImageData(mw,mh);
+    for(let k=0;k<conf.length;k++){ const a=Math.max(0,Math.min(1,(conf[k]-.3)/.4)); md.data[k*4+3]=Math.round(a*255); }
+    mx.putImageData(md,0,0);
+    const W=img.naturalWidth, H=img.naturalHeight; const c=canvas(W,H), x=c.getContext("2d");
+    x.drawImage(img,0,0); x.globalCompositeOperation="destination-in"; x.imageSmoothingEnabled=true; x.imageSmoothingQuality="high"; x.filter="blur("+Math.max(1,Math.round(W/600))+"px)"; x.drawImage(mc,0,0,W,H); x.filter="none"; x.globalCompositeOperation="source-over";
+    /* recadrage sur la silhouette (+4 %) */
+    const d=x.getImageData(0,0,W,H).data; let x0=W,y0=H,x1=0,y1=0;
+    for(let y=0;y<H;y+=2) for(let xx=0;xx<W;xx+=2){ if(d[(y*W+xx)*4+3]>60){ if(xx<x0)x0=xx; if(xx>x1)x1=xx; if(y<y0)y0=y; if(y>y1)y1=y; } }
+    const m=Math.round(Math.max(x1-x0,y1-y0)*.04); x0=Math.max(0,x0-m); y0=Math.max(0,y0-m); x1=Math.min(W-1,x1+m); y1=Math.min(H-1,y1+m);
+    const out=canvas(x1-x0+1,y1-y0+1); out.getContext("2d").drawImage(c,x0,y0,out.width,out.height,0,0,out.width,out.height);
+    return fit(out,800);
+  }
+  function fit(c,max){ const k=Math.min(1,max/Math.max(c.width,c.height)); if(k>=1) return c; const o=canvas(Math.round(c.width*k),Math.round(c.height*k)); const x=o.getContext("2d"); x.imageSmoothingQuality="high"; x.drawImage(c,0,0,o.width,o.height); return o; }
+  /* ---- avatar dessin : aplats de couleurs + contours ---- */
+  function avatar(cut){
+    const W=cut.width,H=cut.height;
+    const sm=canvas(W,H), s=sm.getContext("2d"); const k=5; const tiny=canvas(Math.max(1,Math.round(W/k)),Math.max(1,Math.round(H/k)));
+    tiny.getContext("2d").drawImage(cut,0,0,tiny.width,tiny.height); s.imageSmoothingQuality="high"; s.filter="saturate(1.35) contrast(1.08)"; s.drawImage(tiny,0,0,W,H); s.filter="none";
+    const id=s.getImageData(0,0,W,H), p=id.data, src=cut.getContext("2d").getImageData(0,0,W,H).data;
+    /* palette 8 couleurs (k-means rapide) */
+    const pts=[]; for(let i=0;i<p.length;i+=4*7) if(src[i+3]>128) pts.push([p[i],p[i+1],p[i+2]]);
+    let C=[]; for(let j=0;j<8;j++) C.push(pts[Math.floor(j*(pts.length-1)/7)]||[128,96,64]);
+    for(let it=0;it<8;it++){ const acc=C.map(()=>[0,0,0,0]); for(const q of pts){ let b=0,bd=1e9; C.forEach((c,j)=>{ const dd=(q[0]-c[0])**2+(q[1]-c[1])**2+(q[2]-c[2])**2; if(dd<bd){bd=dd;b=j;} }); const a=acc[b]; a[0]+=q[0];a[1]+=q[1];a[2]+=q[2];a[3]++; } C=acc.map((a,j)=>a[3]?[a[0]/a[3],a[1]/a[3],a[2]/a[3]]:C[j]); }
+    const lum=new Float32Array(W*H);
+    for(let i=0,n=0;i<p.length;i+=4,n++){ let b=0,bd=1e9; for(let j=0;j<8;j++){ const c=C[j]; const dd=(p[i]-c[0])**2+(p[i+1]-c[1])**2+(p[i+2]-c[2])**2; if(dd<bd){bd=dd;b=j;} } p[i]=C[b][0];p[i+1]=C[b][1];p[i+2]=C[b][2];p[i+3]=src[i+3]>110?255:0; lum[n]=.3*p[i]+.59*p[i+1]+.11*p[i+2]; }
+    /* contours : bords entre aplats + silhouette */
+    const lw=Math.max(1,Math.round(W/260));
+    for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++){ const n=y*W+x, i=n*4; if(!p[i+3]) continue;
+      const g=Math.abs(lum[n+1]-lum[n-1])+Math.abs(lum[n+W]-lum[n-W]); const edge=g>95||!p[i+3+4]||!p[i+3-4]||!p[i+3+W*4]||!p[i+3-W*4];
+      if(edge){ for(let dy=0;dy<lw;dy++) for(let dx=0;dx<lw;dx++){ const m=((y+dy)*W+(x+dx))*4; if(m<p.length&&p[m+3]){ p[m]=46;p[m+1]=30;p[m+2]=18; } } } }
+    s.putImageData(id,0,0);
+    /* reflet doux pour le relief */
+    const o=canvas(W,H), ox=o.getContext("2d"); ox.drawImage(sm,0,0); ox.globalCompositeOperation="source-atop";
+    const gr=ox.createLinearGradient(0,0,0,H); gr.addColorStop(0,"rgba(255,255,255,.18)"); gr.addColorStop(.5,"rgba(255,255,255,0)"); gr.addColorStop(1,"rgba(0,0,0,.12)"); ox.fillStyle=gr; ox.fillRect(0,0,W,H);
+    return o;
+  }
+  const toData=c=>{ let u=""; try{ u=c.toDataURL("image/webp",.86); }catch(e){} if(!/^data:image\/webp/.test(u)) u=c.toDataURL("image/png"); return u; };
+  window.PG_horseCutout=async src=>toData(await cutout(src)); window.PG_horseAvatar=async src=>toData(avatar(await cutout(src)));
+  /* ---- menu ---- */
+  let dlg=null; const close=()=>{ if(dlg) dlg.remove(); dlg=null; };
+  function sheet(html){ close(); dlg=document.createElement("div"); dlg.className="pg-phm"; dlg.innerHTML="<div>"+html+"</div>"; dlg.addEventListener("click",e=>{ if(e.target===dlg&&!dlg.querySelector(".busy")) close(); }); document.body.appendChild(dlg); return dlg; }
+  function menu(input){
+    const p=prof(); const src=p.photoData; const orig=p.photoOrig;
+    const d=sheet('<h4><img src="'+src+'" alt="">Photo du cheval</h4>'
+      +'<button type="button" data-a="change"><span class="ic">📷</span><span>Changer la photo</span></button>'
+      +'<button type="button" data-a="cut"><span class="ic">✨</span><span>Détourer le cheval<small>Garde la vraie silhouette, sans le décor</small></span></button>'
+      +'<button type="button" data-a="avatar"><span class="ic">✨</span><span>Créer un avatar dessiné<small>Silhouette détourée, style dessin</small></span></button>'
+      +(orig?'<button type="button" data-a="orig"><span class="ic">↩</span><span>Revenir à la photo d’origine</span></button>':'')
+      +'<button type="button" class="cancel" data-a="x">Annuler</button>');
+    d.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ const a=b.dataset.a;
+      if(a==="x") return close();
+      if(a==="change"){ close(); input.click(); return; }
+      if(a==="orig"){ p.photoData=p.photoOrig; delete p.photoOrig; delete p.photoKind; save(); close(); return; }
+      run(a,orig||src); })); }
+  function save(){ try{ saveState(); }catch(e){} try{ renderHorseProfile(); }catch(e){} try{ if(typeof renderMyHorses==="function") renderMyHorses(); }catch(e){} }
+  async function run(kind,src){
+    const d=sheet('<div class="busy"><span class="spin"></span><span>'+(kind==="cut"?"Détourage du cheval…":"Création de l’avatar…")+'<small style="display:block;color:#6b7280;font-size:.78rem">La première fois, l’appli télécharge le modèle d’IA (≈ 3 Mo).</small></span></div>');
+    let res=""; try{ res=kind==="cut"?await PG_horseCutout(src):await PG_horseAvatar(src); }
+    catch(e){ console.warn("V204",e); if(dlg!==d) return; d.firstChild.innerHTML='<h4>Impossible de traiter la photo</h4><div class="err">'+((e&&e.message&&/cheval/.test(e.message))?e.message:"Le détourage n’a pas fonctionné (connexion ou appareil). Réessaie plus tard ou avec une autre photo.")+'</div><button type="button" class="cancel">Fermer</button>'; d.querySelector(".cancel").onclick=close; return; }
+    if(dlg!==d) return;
+    d.firstChild.innerHTML='<h4>'+(kind==="cut"?"Cheval détouré":"Avatar")+'</h4><div class="prev"><img src="'+src+'" alt="Avant"><img src="'+res+'" alt="Après"></div><div class="row"><button type="button" class="cancel">Annuler</button><button type="button" class="ok">Utiliser cette image</button></div>';
+    d.querySelector(".cancel").onclick=close;
+    d.querySelector(".ok").onclick=()=>{ const p=prof(); if(!p.photoOrig) p.photoOrig=src; p.photoData=res; p.photoKind=kind; save(); close(); };
+  }
+  /* clic sur la photo de la fiche (si une photo existe) = menu au lieu du sélecteur de fichier */
+  document.addEventListener("click",e=>{ const lab=e.target.closest&&e.target.closest(".horse-profile .photo-edit"); if(!lab) return;
+    const p=((state.horseProfiles||{})[activeInfoHorse])||{}; if(!p.photoData) return; const input=lab.querySelector('input[type="file"]'); if(!input||e.target===input) return;
+    e.preventDefault(); e.stopPropagation(); menu(input); },true);
+  /* nouvelle photo choisie = repart de zéro (plus d'original) */
+  document.addEventListener("change",e=>{ if(e.target&&e.target.id==="horse-photo-input"){ const p=prof(); delete p.photoOrig; delete p.photoKind; } },true);
+  /* marquage des photos détourées (fond transparent) pour l'effet relief */
+  function mark(){ const H=state.horseProfiles||{}; const cut=new Set(Object.values(H).filter(p=>p&&p.photoKind&&p.photoData).map(p=>p.photoData));
+    document.querySelectorAll(".horse-photo, img.mc-photo").forEach(i=>{ const on=cut.has(i.getAttribute("src")); if(i.classList.contains("pg-cut")!==on) i.classList.toggle("pg-cut",on); }); }
+  let t=null; new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(mark,60); }).observe(document.body,{childList:true,subtree:true}); setTimeout(mark,500);
+})();
+</script>
+
 </body>
 </html>
