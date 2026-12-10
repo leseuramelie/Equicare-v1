@@ -68,6 +68,7 @@ Saisies possibles (utilise UNIQUEMENT les id présents dans les données ; dates
 - {"action":"care_done","horse_id":"…","category":"vaccines|dewormings","item_id":"…","date":"…"}  → vaccin ou vermifuge fait
 - {"action":"note","horse_id":"…","text":"…"}  → note à ajouter sur la fiche du cheval
 - {"action":"horse_status","horse_id":"…","status":"parti|present","date":"…"}  → cheval parti (vendu, sorti : archivé dans « Chevaux partis ») ou de nouveau présent (revenu : réintégré)
+- {"action":"blanket_thresholds","horse_id":"… ou \"*\" (tous les chevaux présents)","light":null,"mid":null,"heavy":null,"uv":null}  → seuils : couverture légère ≤ light °C, moyenne ≤ mid °C, épaisse ≤ heavy °C, masque à partir de l'indice UV uv (seulement les valeurs dites, les autres à null)
 Chaque saisie a aussi un champ "summary" : phrase courte en français décrivant ce qui sera enregistré (dates au format JJ/MM/AA, noms tels que l'utilisateur les connaît).
 Si la phrase est ambiguë (deux aliments ou chevaux possibles, quantité incompréhensible), ne prépare rien et pose une question courte.
 Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour :
