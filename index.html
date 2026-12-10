@@ -14811,7 +14811,17 @@ body.pg-vopen #pg-mic{display:none}
     ctx.saisies_supplementaires=['{"action":"horse_status","horse_id":"…","status":"parti|present","date":"AAAA-MM-JJ"} → déclarer un cheval parti (il est archivé dans « Chevaux partis ») ou de nouveau présent / revenu (réintégré). Utilise-la quand l’utilisateur dit qu’un cheval est parti, vendu, sorti de l’écurie, ou qu’il est revenu / rentré. Champ "summary" obligatoire comme pour les autres saisies.',
       '{"action":"blanket_thresholds","horse_id":"… ou \"*\" pour tous les chevaux présents","light":null,"mid":null,"heavy":null,"uv":null} → régler les seuils du cheval : couverture légère si température ≤ light °C, moyenne si ≤ mid °C, épaisse si ≤ heavy °C ; masque à partir de l’indice UV uv. Ne remplis que les valeurs dites (les autres à null). Valeurs actuelles dans chevaux[].seuils_masque_couverture. Champ "summary" obligatoire.',
       '{"action":"shopping_add","food_id":"… ou null","name":"article","qty":"8 rounds","lead_days":7} → ajouter un article à la liste de courses. food_id = id de l’aliment concerné s’il y en a un (sinon null, et name obligatoire). lead_days = nombre de jours AVANT l’épuisement du stock où il faut commander (ex. « une semaine avant la fin du stock » → 7) ; null si l’achat n’est pas lié au stock. Champ "summary" obligatoire.',
-      'RÈGLE : une saisie n’est enregistrée qu’après validation ✔ par l’utilisateur. Ne dis jamais « c’est fait » ou « c’est ajouté » : dis « je vous propose d’ajouter… validez avec ✔ ». Si aucune saisie ne correspond à la demande, dis honnêtement que tu ne peux pas le faire.'];
+      '{"action":"shopping_done","item_id":"…","done":true} → cocher (done true) ou décocher (false) un article de la liste de courses ; {"action":"shopping_delete","item_id":"…"} → le retirer. Articles dans liste_de_courses.',
+      '{"action":"visit_done","horse_id":"…","provider_key":"…","date":"AAAA-MM-JJ","provider":"nom ou null","details":"texte ou null","price":null} → visite d’un intervenant (maréchal, dentiste, ostéo, vétérinaire…) effectuée. provider_key = clé dans intervenants[].cle du cheval.',
+      '{"action":"appointment","horse_id":"…","provider_key":"…","date":"AAAA-MM-JJ"} → rendez-vous réservé avec un intervenant (date future). date "" = annuler le rendez-vous.',
+      '{"action":"activity","horse_id":"…","date":"AAAA-MM-JJ","type":"Balade|Travail à pied|Longe|Plat|Obstacle|autre texte","duration":45,"note":"…"} → séance de travail / sortie faite (durée en minutes).',
+      '{"action":"pharmacy_add","name":"…","qty":"…","purchase_date":"AAAA-MM-JJ","expiry_date":"AAAA-MM-JJ ou null","price":null,"horse_id":"… ou \"shared\"","notes":""} → produit ajouté à la pharmacie.',
+      '{"action":"horse_info","horse_id":"…","field":"callName|breed|sex|birthDate|heightAtWithers|sireNumber|chipNumber|father|mother|weightTarget|necTarget|targetUfcPerDay|weeklyWorkHours","value":"…"} → modifier une information de la fiche du cheval (sex = Jument|Hongre|Étalon ; dates AAAA-MM-JJ ; nombres sans unité). Une saisie par champ.',
+      '{"action":"ration_set","horse_id":"…","food_id":"…","matin":null,"midi":null,"soir":null} → modifier la ration : quantités par repas dans l’unité de chevaux[].ration (kg, ou mL pour une huile) ; null = repas inchangé ; 0 partout = aliment retiré de la ration.',
+      '{"action":"unsupported","summary":"ce que l’utilisateur voulait enregistrer"} → À UTILISER quand l’utilisateur demande d’enregistrer ou de modifier quelque chose qu’aucune saisie ci-dessus (ni open_bag, purchase, weight, care_done, note) ne permet. Dans "reply", dis clairement que tu ne sais pas encore le faire et qu’il faut le saisir dans l’application.',
+      'RÈGLE ABSOLUE : rien n’est enregistré tant que l’utilisateur n’a pas validé la saisie avec ✔. Ne dis JAMAIS « c’est fait », « c’est ajouté », « c’est noté », « j’ai enregistré » : dis « je vous propose … , validez avec ✔ ». Si tu ne prépares aucune saisie, ne prétends pas avoir modifié quoi que ce soit.'];
+    ctx.liste_de_courses=(state.shoppingList||[]).map(x=>({id:x.id,article:x.name,quantite:x.qty||"",fait:!!x.done}));
+    ctx.intervenants=Object.fromEntries((state.horses||[]).map(h=>[h.id,Object.entries((state.healthVisits||{})[h.id]||{}).filter(([k,v])=>v&&v.label).map(([k,v])=>({cle:k,specialite:v.label,rdv_reserve:v.appointmentDate||""}))]));
     /* V192 : accès en lecture à TOUTES les données de l'écurie (sans photos ni fichiers), dans la limite de taille du service */
     try{ ctx.donnees_completes=fullData(78000-JSON.stringify(ctx).length); }catch(e){}
     return ctx;
@@ -14837,6 +14847,7 @@ body.pg-vopen #pg-mic{display:none}
   function refresh(){ ["renderFoods","renderAlertsAndWeather","renderAllCare","renderHorseProfile","renderWeight"].forEach(n=>{ try{ if(typeof window[n]==="function") window[n](); else if(n==="renderFoods"&&typeof renderFoods==="function") renderFoods(); }catch(e){} });
     try{ if(typeof renderFoods==="function") renderFoods(); }catch(e){} try{ if(typeof renderAlertsAndWeather==="function") renderAlertsAndWeather(); }catch(e){} try{ if(typeof renderAllCare==="function") renderAllCare(); }catch(e){}
     try{ if(typeof renderWeight==="function") renderWeight(); }catch(e){} try{ if(window.wxApi&&wxApi.run) wxApi.run(); }catch(e){} }
+  const HI={callName:"s",breed:"s",sex:"s",birthDate:"d",heightAtWithers:"n",sireNumber:"s",chipNumber:"s",father:"s",mother:"s",weightTarget:"n",necTarget:"n",targetUfcPerDay:"n",weeklyWorkHours:"n"};
   function check(a){
     if(!a||typeof a!=="object") return "Saisie illisible.";
     const d=a.date||today(); if(a.action!=="note"&&!okDate(d)) return "Date invalide.";
@@ -14858,6 +14869,16 @@ body.pg-vopen #pg-mic{display:none}
         return ""; }
       case "shopping_add": { if(a.food_id&&!F(a.food_id)) return "Aliment introuvable."; if(!a.food_id&&!String(a.name||"").trim()) return "Article manquant.";
         if(a.lead_days!=null&&a.lead_days!==""&&!(Number(a.lead_days)>=0&&Number(a.lead_days)<=365)) return "Délai invalide."; return ""; }
+      case "shopping_done": case "shopping_delete": return (state.shoppingList||[]).some(x=>x.id===a.item_id)?"":"Article introuvable dans la liste de courses.";
+      case "visit_done": case "appointment": { if(!H(a.horse_id)) return "Cheval introuvable."; if(!(((state.healthVisits||{})[a.horse_id]||{})[a.provider_key]||{}).label) return "Intervenant introuvable pour ce cheval.";
+        if(a.action==="appointment"&&a.date!==""&&!okDate(a.date)) return "Date invalide."; if(a.price!=null&&a.price!==""&&!(Number(a.price)>=0)) return "Prix invalide."; return ""; }
+      case "activity": return H(a.horse_id)?(Number(a.duration)>0&&Number(a.duration)<=1440?"":"Durée invalide."):"Cheval introuvable.";
+      case "pharmacy_add": if(!String(a.name||"").trim()) return "Nom du produit manquant."; if(a.expiry_date&&!/^\d{4}-\d{2}-\d{2}$/.test(a.expiry_date)) return "Date de péremption invalide."; if(a.horse_id&&a.horse_id!=="shared"&&!H(a.horse_id)) return "Cheval introuvable."; return "";
+      case "horse_info": { if(!H(a.horse_id)) return "Cheval introuvable."; const T=HI[a.field]; if(!T) return "Information non modifiable par l’assistant.";
+        const v=String(a.value==null?"":a.value).trim(); if(!v) return ""; if(T==="n"&&isNaN(Number(v.replace(",",".")))) return "Valeur invalide."; if(T==="d"&&!okDate(v)) return "Date invalide."; if(a.field==="sex"&&!/^(Jument|Hongre|Étalon)$/.test(v)) return "Sexe : Jument, Hongre ou Étalon."; return ""; }
+      case "ration_set": { if(!H(a.horse_id)) return "Cheval introuvable."; if(!F(a.food_id)) return "Aliment introuvable."; const ks=["matin","midi","soir"].filter(k=>a[k]!=null&&a[k]!=="");
+        if(!ks.length) return "Aucune quantité indiquée."; for(const k of ks){ const v=Number(String(a[k]).replace(",",".")); if(!(v>=0&&v<=5000)) return "Quantité invalide."; } return ""; }
+      case "unsupported": return "Je ne sais pas encore faire cette saisie. Faites-la dans l’application (demande notée pour une prochaine version).";
       case "horse_status": { if(!H(a.horse_id)) return "Cheval introuvable."; const p=(state.horseProfiles||{})[a.horse_id]||{}; const out=!!(p.archived||p.departed);
         if(a.status==="parti") return out?"Ce cheval est déjà déclaré parti.":""; if(a.status==="present") return out?"":"Ce cheval est déjà présent."; return "Statut inconnu."; }
     } return "Action non prise en charge.";
@@ -14899,6 +14920,22 @@ body.pg-vopen #pg-mic{display:none}
       let sn=""; try{ sn=(window.pgSuppliers?pgSuppliers():[]).find(x=>x.id===sup)?.name||""; }catch(e){}
       state.shoppingList=state.shoppingList||[]; state.shoppingList.push({id:"shop-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),name:String(a.name||"").trim()||(f&&f.name)||"Article",qty:String(a.qty||"").trim(),supplierId:sup,store:sn||"Sans fournisseur",done:false,orderBy:when,leadDays:(a.lead_days!=null&&a.lead_days!=="")?Number(a.lead_days):null,foodId:f?f.id:""});
       try{ if(typeof renderShoppingList==="function") renderShoppingList(); }catch(e){} }
+    else if(a.action==="shopping_done"){ const x=state.shoppingList.find(y=>y.id===a.item_id); x.done=a.done!==false; try{ renderShoppingList(); }catch(e){} }
+    else if(a.action==="shopping_delete"){ state.shoppingList=state.shoppingList.filter(y=>y.id!==a.item_id); try{ renderShoppingList(); }catch(e){} }
+    else if(a.action==="visit_done"){ const pr=state.healthVisits[a.horse_id][a.provider_key]; pr.visits=pr.visits||[];
+      pr.visits.push({id:"hv-"+a.horse_id+"-"+Date.now(),date:d,provider:String(a.provider||"").trim(),details:String(a.details||"").trim(),splitFrom:0,price:Number(a.price)>0?Number(a.price):0});
+      pr.visits.sort((x,y)=>String(x.date).localeCompare(String(y.date))); if(pr.appointmentDate&&pr.appointmentDate<=d) pr.appointmentDate=""; }
+    else if(a.action==="appointment"){ state.healthVisits[a.horse_id][a.provider_key].appointmentDate=a.date||""; }
+    else if(a.action==="activity"){ state.activityRecords=state.activityRecords||{}; (state.activityRecords[a.horse_id]=state.activityRecords[a.horse_id]||[]).push({id:"activity-"+Date.now(),date:d,type:String(a.type||"Balade"),duration:Number(a.duration),note:String(a.note||"").trim(),completed:true}); }
+    else if(a.action==="pharmacy_add"){ state.pharmacy=state.pharmacy||[]; state.pharmacy.unshift({id:"ph-"+Date.now(),name:String(a.name).trim(),qty:String(a.qty||"").trim(),expiryDate:a.expiry_date||"",notes:String(a.notes||"").trim(),price:Number(a.price)>0?Number(a.price):0,horseId:a.horse_id||"shared",purchaseDate:a.purchase_date&&okDate(a.purchase_date)?a.purchase_date:today()}); try{ if(typeof renderPharmacy==="function") renderPharmacy(); }catch(e){} }
+    else if(a.action==="horse_info"){ state.horseProfiles=state.horseProfiles||{}; const p=state.horseProfiles[a.horse_id]=state.horseProfiles[a.horse_id]||{}; const v=String(a.value==null?"":a.value).trim();
+      p[a.field]=HI[a.field]==="n"?(v===""?null:Number(v.replace(",","."))):v; try{ if(typeof renderMyHorses==="function") renderMyHorses(); }catch(e){} }
+    else if(a.action==="ration_set"){ state.horseProfiles=state.horseProfiles||{}; const p=state.horseProfiles[a.horse_id]=state.horseProfiles[a.horse_id]||{}; const f=F(a.food_id); let oil=false; try{ oil=isOilFood(f); }catch(e){} const k=oil?1000:1;
+      p.ration=Array.isArray(p.ration)?p.ration:[]; let l=p.ration.find(x=>x&&x.foodId===f.id); if(!l){ l={foodId:f.id,qty:0,qtyAm:0,qtyNoon:0,qtyPm:0}; p.ration.push(l); }
+      if(l.qtyAm===undefined&&l.qtyNoon===undefined&&l.qtyPm===undefined){ l.qtyAm=Number(l.qty)||0; l.qtyNoon=0; l.qtyPm=0; }
+      const num=x=>Number(String(x).replace(",","."))/k; if(a.matin!=null&&a.matin!=="") l.qtyAm=num(a.matin); if(a.midi!=null&&a.midi!=="") l.qtyNoon=num(a.midi); if(a.soir!=null&&a.soir!=="") l.qtyPm=num(a.soir);
+      l.qty=Math.round(((+l.qtyAm||0)+(+l.qtyNoon||0)+(+l.qtyPm||0))*1000)/1000; if(!(l.qty>0)) p.ration=p.ration.filter(x=>x!==l);
+      try{ if(typeof renderHorseRationEditor==="function") renderHorseRationEditor(); if(typeof renderHorseRationSummary==="function") renderHorseRationSummary(); }catch(e){} }
     else if(a.action==="horse_status"){ state.horseProfiles=state.horseProfiles||{}; const p=state.horseProfiles[a.horse_id]=state.horseProfiles[a.horse_id]||{};
       if(a.status==="parti"){ p.departed=true; p.archived=true; p.departureDate=d; } else { p.departed=false; p.archived=false; p.departureDate=""; }
       try{ if(typeof renderMyHorses==="function") renderMyHorses(); }catch(e){} }
@@ -14971,6 +15008,11 @@ body.pg-vopen #pg-mic{display:none}
       return fail(E(data.error||"Je n’ai pas pu répondre pour le moment.")); }
     const r=data.result||{}; wait.textContent=r.reply||"C’est noté."; say(r.reply);
     try{ const cf=st(); const H=Array.isArray(cf.pgVoiceHist)?cf.pgVoiceHist:[]; const cut=x=>String(x||"").slice(0,400); H.push({d:today(),moi:cut(text),assistant:cut(r.reply||""),saisies:(r.actions||[]).map(a=>cut(a&&a.summary)).filter(Boolean)}); cf.pgVoiceHist=H.slice(-40); saveState(); }catch(e){}
+    { const acts=Array.isArray(r.actions)?r.actions:[]; const valid=acts.filter(a=>!check(a));
+      acts.filter(a=>a&&a.action==="unsupported").forEach(a=>{ try{ const cf=st(); cf.pgVoiceTodo=(cf.pgVoiceTodo||[]).concat([{d:today(),demande:String(text).slice(0,300),resume:String(a.summary||"").slice(0,200)}]).slice(-50); saveState(); }catch(e){} });
+      const claim=/c[’']est (fait|not[ée]|ajout[ée]|enregistr[ée]|modifi[ée]|programm[ée]|r[ée]gl[ée]|mis à jour)|j[’']ai (bien )?(ajout|enregistr|not|modifi|mis à jour|programm|supprim|cr[ée]{1,2}|r[ée]gl|chang|coch)|(bien|a [ée]t[ée]|ont [ée]t[ée]|est) (ajout|enregistr|modifi|mis à jour|programm|pris en compte|supprim)/i;
+      if(!valid.length&&claim.test(String(r.reply||""))){ const w=bubble("err","⚠️ Attention : rien n’a été enregistré. Je ne sais pas encore faire cette saisie : faites-la dans l’application."); say("Attention : rien n’a été enregistré."); }
+      else if(valid.length&&claim.test(String(r.reply||""))) wait.textContent=String(r.reply||"")+" (à valider avec ✔ ci-dessous)"; }
     (Array.isArray(r.actions)?r.actions:[]).slice(0,6).forEach(a=>{
       const why=check(a); const card=document.createElement("div"); card.className="pg-vact";
       if(why){ card.classList.add("cancel"); card.innerHTML='<div class="t">'+E(a&&a.summary||"Saisie")+'<small>Impossible : '+E(why)+'</small></div>'; body.appendChild(card); return; }

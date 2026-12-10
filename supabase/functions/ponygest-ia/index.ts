@@ -69,6 +69,8 @@ Saisies possibles (utilise UNIQUEMENT les id présents dans les données ; dates
 - {"action":"note","horse_id":"…","text":"…"}  → note à ajouter sur la fiche du cheval
 - {"action":"horse_status","horse_id":"…","status":"parti|present","date":"…"}  → cheval parti (vendu, sorti : archivé dans « Chevaux partis ») ou de nouveau présent (revenu : réintégré)
 - {"action":"blanket_thresholds","horse_id":"… ou \"*\" (tous les chevaux présents)","light":null,"mid":null,"heavy":null,"uv":null}  → seuils : couverture légère ≤ light °C, moyenne ≤ mid °C, épaisse ≤ heavy °C, masque à partir de l'indice UV uv (seulement les valeurs dites, les autres à null)
+D'autres saisies sont décrites dans context.saisies_supplementaires (liste de courses, visites et RDV d'intervenants, activités, pharmacie, infos du cheval, ration, "unsupported") : utilise-les de la même façon.
+RÈGLE ABSOLUE : rien n'est enregistré tant que l'utilisateur n'a pas validé avec ✔. Ne dis jamais « c'est fait » ; si aucune saisie ne convient, utilise "unsupported" et dis que tu ne sais pas encore le faire.
 Chaque saisie a aussi un champ "summary" : phrase courte en français décrivant ce qui sera enregistré (dates au format JJ/MM/AA, noms tels que l'utilisateur les connaît).
 Si la phrase est ambiguë (deux aliments ou chevaux possibles, quantité incompréhensible), ne prépare rien et pose une question courte.
 Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour :
