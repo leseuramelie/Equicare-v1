@@ -15888,5 +15888,31 @@ body:not(#q1):not(#q2):not(#q3):not(#q4) .pg-admwrap>details.pg-admsub>summary{l
   });
 })();
 </script>
+<script>
+/* V207 : au rechargement / à la mise à jour, l'appli revient là où on était (onglet, fiche cheval ouverte, sous-onglet Informations, défilement). Mémorisé dans localStorage (6 h). */
+(function(){
+  const K="pg_lastView", MAXAGE=6*3600e3; let lastHorse=null, restoring=true;
+  const of=window.openHorseSheet; if(typeof of==="function"){ window.openHorseSheet=function(id){ lastHorse=id; return of.apply(this,arguments); }; }
+  function cur(){ const pn=[...document.querySelectorAll(".tab-panel")].find(p=>!p.classList.contains("hidden")); const tab=pn?{tab:pn.id}:null; const sh=document.querySelector("#horse-sheet .horse-profile");
+    const sub=(document.querySelector(".info-subbtn.active")||{}).dataset;
+    return {t:Date.now(),tab:tab&&tab.tab||null,horse:(sh&&sh.offsetParent&&lastHorse)||null,sub:sub&&sub.infoSub||null,y:Math.round(scrollY)}; }
+  function save(){ if(restoring) return; try{ localStorage.setItem(K,JSON.stringify(cur())); }catch(e){} }
+  function restore(){ let v=null; try{ v=JSON.parse(localStorage.getItem(K)||"null"); }catch(e){}
+    if(!v||Date.now()-v.t>MAXAGE||!v.tab){ restoring=false; return; }
+    const pn=[...document.querySelectorAll(".tab-panel")].find(p=>!p.classList.contains("hidden"));
+    if(!pn||pn.id!==v.tab){ if(v.tab==="tab-info"&&document.getElementById("pg-gear")) document.getElementById("pg-gear").click();
+      else { const nav=document.querySelector('.bottom-nav .nav-btn[data-tab="'+v.tab+'"]'); if(nav) nav.click(); else if(typeof window.switchTab==="function"&&document.getElementById(v.tab)) window.switchTab(v.tab,true); } }
+    setTimeout(()=>{
+      if(v.tab==="tab-horses"&&v.horse&&(state.horses||[]).some(h=>h.id===v.horse)&&typeof window.openHorseSheet==="function") window.openHorseSheet(v.horse);
+      if(v.sub){ const sb=document.querySelector('.info-subbtn[data-info-sub="'+v.sub+'"]'); if(sb&&!sb.classList.contains("active")) sb.click(); }
+      setTimeout(()=>{ if(v.y) window.scrollTo(0,v.y); restoring=false; },450);
+    },150);
+  }
+  document.addEventListener("click",()=>setTimeout(save,300),true);
+  addEventListener("scroll",()=>{ clearTimeout(save.t); save.t=setTimeout(save,400); },{passive:true});
+  addEventListener("pagehide",save); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") save(); });
+  if(document.readyState==="complete") setTimeout(restore,700); else addEventListener("load",()=>setTimeout(restore,700));
+})();
+</script>
 </body>
 </html>
