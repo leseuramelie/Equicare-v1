@@ -6438,7 +6438,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         if(strong){
           const b=document.createElement("button"); b.type="button"; b.className="pg-alert-ico"; b.setAttribute("aria-label","Éléments à mettre à jour"); strong.insertAdjacentElement("afterend",b);
           b.addEventListener("click",e=>{ e.stopPropagation(); let bub=header.querySelector(".pg-bubble"); if(bub){ bub.remove(); return; } const al=window.pgHorseAlerts(h);
-            bub=document.createElement("div"); bub.className="pg-bubble"; bub.innerHTML='<div style="font-weight:700;margin-bottom:4px">À mettre à jour</div><div class="muted" style="font-size:.78rem;margin-bottom:4px"><span class="bdg bdg-alert">⚠️ alerte</span> <span class="bdg bdg-missing">ℹ️ information manquante</span></div>'+(al.map((a,i)=>'<button type="button" class="pg-bub-'+a.kind+'" data-i="'+i+'">'+(a.kind==="alert"?"⚠️ ":"ℹ️ ")+escapeHtml(a.text)+'</button>').join("")||'<div class="muted">Rien à signaler 👍</div>');
+            bub=document.createElement("div"); bub.className="pg-bubble"; bub.innerHTML='<div style="font-weight:700;margin-bottom:4px">À mettre à jour</div><div class="muted" style="font-size:.78rem;margin-bottom:4px"><span class="bdg bdg-alert">⚠️ alerte</span> <span class="bdg bdg-missing">ℹ️ information manquante</span></div>'+(al.map((a,i)=>'<button type="button" class="pg-bub-'+a.kind+'" data-sec="'+(a.sec||"")+'" data-i="'+i+'">'+(a.kind==="alert"?"⚠️ ":"ℹ️ ")+escapeHtml(a.text)+'</button>').join("")||'<div class="muted">Rien à signaler 👍</div>');
             header.appendChild(bub); bub.querySelectorAll("button").forEach(x=>x.addEventListener("click",()=>{ const a=al[Number(x.dataset.i)]; bub.remove(); pgGoSection(h.id,a.sec,a.sub||null,a.focus||null); })); });
         }
         // UFC (ex Profil nutritionnel)
@@ -7076,7 +7076,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const strong=header.querySelector("strong");
         if(strong){ const b=document.createElement("button"); b.type="button"; b.className="pg-alert-ico"; b.setAttribute("aria-label","Éléments à mettre à jour"); strong.insertAdjacentElement("afterend",b);
           b.addEventListener("click",e=>{ e.stopPropagation(); let bub=header.querySelector(".pg-bubble"); if(bub){ bub.remove(); return; } const al=window.pgHorseAlerts(h);
-            bub=document.createElement("div"); bub.className="pg-bubble"; bub.innerHTML='<div style="font-weight:700;margin-bottom:4px">À mettre à jour</div><div class="muted" style="font-size:.82rem;margin-bottom:4px"><span class="bdg bdg-alert">⚠️ alerte</span> <span class="bdg bdg-missing">ℹ️ information manquante</span></div>'+(al.map((a,i)=>'<button type="button" class="pg-bub-'+a.kind+'" data-i="'+i+'">'+(a.kind==="alert"?"⚠️ ":"ℹ️ ")+escapeHtml(a.text)+'</button>').join("")||'<div class="muted">Rien à signaler 👍</div>');
+            bub=document.createElement("div"); bub.className="pg-bubble"; bub.innerHTML='<div style="font-weight:700;margin-bottom:4px">À mettre à jour</div><div class="muted" style="font-size:.82rem;margin-bottom:4px"><span class="bdg bdg-alert">⚠️ alerte</span> <span class="bdg bdg-missing">ℹ️ information manquante</span></div>'+(al.map((a,i)=>'<button type="button" class="pg-bub-'+a.kind+'" data-sec="'+(a.sec||"")+'" data-i="'+i+'">'+(a.kind==="alert"?"⚠️ ":"ℹ️ ")+escapeHtml(a.text)+'</button>').join("")||'<div class="muted">Rien à signaler 👍</div>');
             header.appendChild(bub); bub.querySelectorAll("button").forEach(x=>x.addEventListener("click",()=>{ const a=al[Number(x.dataset.i)]; bub.remove(); pgGoSection(h.id,a.sec,a.sub||null,a.focus||null); })); }); }
         // Informations générales : trois sous-parties
         const isSire=r=>/SIRE|transpondeur|Père|Mère|puce/i.test(r.textContent);
@@ -15714,30 +15714,41 @@ svg.pg-ti{display:inline-block;vertical-align:middle;flex:none}
     {re:new RegExp("^(.+?) du propriétaire"+NR,"i"), l:"Propriétaire", c:m=>FLD[m[1]]||m[1]},
     {re:new RegExp("^(Race|Sexe|Date de naissance|Hauteur au garrot|Robe|Nom)"+NR,"i"), l:"Identité", c:m=>FLD[m[1]]||m[1]},
     {re:/^(N° SIRE|N° transpondeur|Livret SIRE)(?:\s+non\s+(?:renseigné(?:\(e\))?|importé))\s*$/i, l:"SIRE", c:m=>m[1]==="Livret SIRE"?"Livret":(FLD[m[1]]||m[1])}];
+  const SECT={general:"Informations générales",alim:"🌾 Alimentation",carnet:"🩺 Carnet de santé",mc:"🧥 Masque et couverture",act:"🐎 Activité",activity:"🐎 Activité",notes:"Notes"};
+  const SECORD=["general","alim","carnet","mc","act","activity","notes"];
+  const esc=v=>String(v).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+  const LATE=/en retard|dépass|expir/i;
+  function secTitle(k){ if(SECT[k]) return SECT[k]; const sm=document.querySelector('details[data-sec="'+k+'"]>summary'); return sm?(sm.childNodes[0]&&sm.childNodes[0].textContent||sm.textContent).trim():(k||"Autres"); }
   function bubble(b){
     if(b.dataset.pg206) return; if(!b.dataset.pgv167) return; b.dataset.pg206="1"; b.classList.add("pg-b6");
-    const btns=[...b.querySelectorAll(":scope > button")]; const grp=new Map();
-    btns.forEach(x=>{ const ic=x.querySelector(".pg-bi"); const txt=[...x.childNodes].filter(n=>n!==ic).map(n=>n.textContent).join("").trim();
-      const kind=x.classList.contains("pg-bub-alert")?"a":"m";
+    const btns=[...b.querySelectorAll(":scope > button")]; if(!btns.length){ fit(b); return; }
+    const anchor=document.createComment(""); btns[btns.length-1].after(anchor);
+    const secs=new Map();
+    btns.forEach((x,idx)=>{ const ic=x.querySelector(".pg-bi"); const txt=[...x.childNodes].filter(n=>n!==ic).map(n=>n.textContent).join("").trim();
+      const kind=x.classList.contains("pg-bub-alert")?"a":"m", late=kind==="a"&&LATE.test(txt), sec=x.dataset.sec||"";
       [...x.childNodes].forEach(n=>{ if(n!==ic) n.remove(); }); x.title=txt;
       const sp=document.createElement("span"); sp.className="pg-bt"; x.appendChild(sp);
+      if(kind==="a") x.classList.add(late?"pg-late":"pg-soon");
+      if(!secs.has(sec)) secs.set(sec,{items:[],groups:new Map(),first:idx});
+      const S=secs.get(sec), rank=kind==="m"?2:(late?0:1);
       for(let gi=0;gi<GROUPS.length;gi++){ const G=GROUPS[gi], m=txt.match(G.re); if(!m) continue;
         sp.textContent=G.c(m); if(ic) ic.remove();
-        const k=gi+kind; if(!grp.has(k)){ const g=document.createElement("div"); g.className="pg-bgrp pg-bg-"+kind;
-          g.innerHTML='<span class="pg-bgl">'+(kind==="a"?BELL(16,RED):INFO(16,GRN))+G.l+' :</span>'; x.before(g); grp.set(k,g); }
-        grp.get(k).appendChild(x); return; }
-      const t2=abr(txt), late=/en retard|dépass|expir/i.test(txt);
-      if(kind==="a"){ x.classList.add(late?"pg-late":"pg-soon"); if(ic) ic.innerHTML=BELL(16,late?RED:ORG); }
+        const k=gi+kind; let g=S.groups.get(k);
+        if(!g){ g={el:document.createElement("div"),rank:rank,order:idx,kind:kind}; g.el.className="pg-bgrp pg-bg-"+kind; g.el.innerHTML='<span class="pg-bgl">'+(kind==="a"?BELL(16,ORG):INFO(16,GRN))+G.l+' :</span>'; S.groups.set(k,g); S.items.push(g); }
+        g.rank=Math.min(g.rank,rank); g.el.appendChild(x); return; }
+      if(kind==="a"&&ic) ic.innerHTML=BELL(16,late?RED:ORG);
+      const t2=abr(txt);
       const km=t2.match(/^(.+?)\s+(?:en retard de|dans)\s+\d/i)||t2.match(/^(.+?)\s+à renseigner/i)||t2.match(/^Aucune\s+(\S+)/i)||t2.match(/^Dernière\s+(pesée)/i)||t2.match(/^(\S+)/);
       const kw=km?km[1]:t2, at=t2.indexOf(kw);
-      const esc=v=>v.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
       sp.innerHTML=at<0?esc(t2):esc(t2.slice(0,at))+'<span class="pg-kw">'+esc(kw)+'</span>'+esc(t2.slice(at+kw.length));
+      S.items.push({el:x,rank:rank,order:idx,kind:kind});
     });
-    b.querySelectorAll(".pg-bg-a").forEach(g=>{ const late=[...g.querySelectorAll("button")].some(x=>/en retard|dépass|expir/i.test(x.title||"")); g.classList.add(late?"pg-late":"pg-soon"); const s=g.querySelector(".pg-bgl svg"); if(s&&late) s.setAttribute("stroke",RED); else if(s) s.setAttribute("stroke",ORG);
-      g.querySelectorAll("button").forEach(x=>x.classList.add(/en retard|dépass|expir/i.test(x.title||"")?"pg-late":"pg-soon")); });
-    const items=[...b.children].filter(n=>n.matches("button,.pg-bgrp"));
-    const isA=n=>n.matches(".pg-bub-alert,.pg-bg-a"); const last=items[items.length-1];
-    if(last){ const anchor=document.createComment(""); last.after(anchor); items.filter(isA).concat(items.filter(n=>!isA(n))).forEach(n=>anchor.before(n)); anchor.remove(); }
+    S_late: for(const S of secs.values()) S.groups.forEach(g=>{ if(g.kind==="a"&&g.rank===0){ const s=g.el.querySelector(".pg-bgl svg"); if(s) s.setAttribute("stroke",RED); } });
+    const list=[...secs.entries()].map(([k,S])=>({k,S,best:Math.min(...S.items.map(i=>i.rank)),pos:SECORD.indexOf(k)<0?99:SECORD.indexOf(k)}));
+    list.sort((x,y)=>x.best-y.best||x.pos-y.pos||x.S.first-y.S.first);
+    list.forEach(({k,S})=>{ const h=document.createElement("div"); h.className="pg-bsec"; h.textContent=secTitle(k); anchor.before(h);
+      S.items.sort((x,y)=>x.rank-y.rank||x.order-y.order).forEach(i=>anchor.before(i.el)); });
+    anchor.remove();
     fit(b);
   }
   function fit(b){ const hd=b.parentElement, ico=hd&&(hd.querySelector(".pg-phdots:not(:empty)")||hd.querySelector(".pg-alert-ico"));
@@ -15764,6 +15775,8 @@ body .pg-bubble.pg-b6 .pg-soon .pg-kw,body .pg-bubble.pg-b6 .pg-bgrp>button.pg-s
 body .pg-bubble.pg-b6 .pg-late .pg-kw,body .pg-bubble.pg-b6 .pg-bgrp>button.pg-late{background:#fde0de!important}
 body .pg-bubble.pg-b6 .pg-bub-missing .pg-kw,body .pg-bubble.pg-b6 .pg-bg-m>button{background:#e3f0e7!important}
 body .pg-bubble.pg-b6 .pg-bleg .pg-tbell{stroke:#d97706}
+body .pg-bubble.pg-b6 .pg-bsec{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#6b6456;margin:8px 0 0;padding:3px 0 2px;border-bottom:1px solid #e2ddd3}
+body .pg-bubble.pg-b6 .pg-bsec+*{border-top:0}
 </style>
 <style id="pg-v206-dots">
 /* V206 : en-tête de la fiche cheval = rond rouge plein (alertes) + rond vert pâle (infos manquantes) en haut à gauche de la photo ; cloche/i de l'en-tête masqués */
