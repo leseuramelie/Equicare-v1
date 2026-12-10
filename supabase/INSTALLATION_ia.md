@@ -40,3 +40,9 @@ Chaque analyse compte pour 1 dans le quota mensuel du compte. Une analyse qui é
 
 - Analyse d'une photo (NEC) : environ 0,03 $.
 - Objectif de poids avec recherche web : environ 0,05 à 0,08 $. Ce montant comprend 0,01 $ par recherche, avec au plus 4 recherches.
+
+## Mise à jour V183 : assistant vocal
+
+La fonction `ponygest-ia` gère maintenant aussi l'assistant vocal (tâche `assistant`).
+Si la fonction était déjà installée, redéployez-la avec le nouveau fichier `supabase/functions/ponygest-ia/index.ts` (même procédure qu'à l'installation).
+L'assistant est réservé aux abonnements **Propriétaire IA+** et **Pro Écurie** (et au compte administrateur) ; chaque phrase compte pour 1 appel IA dans le quota du mois.

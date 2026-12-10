@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V182 — Gestion Chevaux</title>
+  <title>PONY GEST V183 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1617,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V182</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V183</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -14662,6 +14662,249 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
   window.addEventListener("touchend",e=>{ if(!T) return; const t=e.target;
     if(!tapOk(t)){ kill=Date.now(); if(e.cancelable&&!T.moved) e.preventDefault(); } T.end=Date.now(); },{capture:true,passive:false});
   window.addEventListener("click",e=>{ if(kill&&Date.now()-kill<700){ kill=0; e.preventDefault(); e.stopImmediatePropagation(); } },true);
+})();
+</script>
+<style id="pg-v183b">
+/* V183 : choix de l'objectif piloté (kg ou NEC), l'autre est calculé et non modifiable ; flèche de conversion */
+.pg-goal input.pg-gmode,.pg-goal2 input.pg-gmode{width:20px!important;min-width:20px!important;max-width:20px!important;height:20px!important;flex:0 0 20px!important;padding:0!important}
+.pg-gmode{appearance:none;-webkit-appearance:none;width:20px;height:20px;flex:0 0 20px;margin:0;border:2px solid #b9ad94;border-radius:50%;background:#fff;cursor:pointer;display:inline-grid;place-content:center}
+.pg-gmode:checked{border-color:#1f7a45}
+.pg-gmode:checked::before{content:"";width:10px;height:10px;border-radius:50%;background:#1f7a45}
+.pg-goal input.pg-gro,.pg-goal2 input.pg-gro{background:#efebe3!important;color:#6b6252!important;border-color:#e2ddd3!important;box-shadow:none!important;font-style:italic;pointer-events:none}
+.pg-goal.pg-goff label,.pg-goal2.pg-goff label{color:#7a705f}
+.pg-garrow{display:flex;align-items:center;gap:6px;margin:-6px 0 2px;height:22px;font-size:.72rem;font-weight:700;color:#1f7a45}
+.pg-garrow svg{width:18px;height:22px;flex:0 0 18px}
+.pg-garrow.up svg{transform:rotate(180deg)}
+</style>
+<script>
+/* V183 : objectif piloté en kg OU en NEC (profile.goalMode), l'autre champ est calculé (lecture seule) ; flèche ↓/↑ entre les deux lignes */
+(function(){
+  const ARW='<svg viewBox="0 0 18 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v17"/><path d="M3.5 13.5 9 19l5.5-5.5"/></svg>';
+  function hid(){ try{ return activeWeightHorse; }catch(e){ return null; } }
+  function prof(h){ return (state.horseProfiles[h]=state.horseProfiles[h]||{}); }
+  function canConv(h){ try{ return window.pgNecToKg&&pgNecToKg(h,3)!=null; }catch(e){ return false; } }
+  function pass(){
+    const row=document.querySelector("#weight-content .pg-goal"), r2=row&&row.parentNode.querySelector(".pg-goal2"); if(!row||!r2) return;
+    const h=row.dataset.h, kgIn=row.querySelector("#pg-goal-in"), nIn=r2.querySelector("#pg-goal-nec"); if(!kgIn||!nIn) return;
+    const conv=canConv(h);
+    let rk=row.querySelector(".pg-gmode"), rn=r2.querySelector(".pg-gmode");
+    if(!rk){ rk=document.createElement("input"); rk.type="radio"; rk.name="pg-gmode"; rk.className="pg-gmode"; rk.value="kg"; rk.setAttribute("aria-label","Piloter l’objectif en kg"); row.prepend(rk); }
+    if(!rn){ rn=document.createElement("input"); rn.type="radio"; rn.name="pg-gmode"; rn.className="pg-gmode"; rn.value="nec"; rn.setAttribute("aria-label","Piloter l’objectif en NEC"); r2.prepend(rn); }
+    [rk,rn].forEach(r=>{ if(!r.dataset.b){ r.dataset.b=1; r.addEventListener("change",()=>{ if(!r.checked) return; prof(hid()).goalMode=r.value; try{ saveState(); }catch(e){} pass(); }); } });
+    let ar=r2.previousElementSibling&&r2.previousElementSibling.classList.contains("pg-garrow")?r2.previousElementSibling:null;
+    if(!ar){ ar=document.createElement("div"); ar.className="pg-garrow"; ar.innerHTML=ARW+'<span>calculé</span>'; r2.insertAdjacentElement("beforebegin",ar); }
+    const mode=prof(h).goalMode==="nec"?"nec":"kg";
+    rk.checked=mode==="kg"; rn.checked=mode==="nec";
+    [rk,rn].forEach(r=>r.style.display=conv?"":"none"); ar.style.display=conv?"":"none";
+    const lock=(inp,on)=>{ inp.readOnly=on; inp.classList.toggle("pg-gro",on); inp.tabIndex=on?-1:0; if(on) inp.title="Calculé depuis l’autre objectif"; else inp.removeAttribute("title"); };
+    lock(kgIn,conv&&mode==="nec"); lock(nIn,conv&&mode==="kg");
+    row.classList.toggle("pg-goff",conv&&mode==="nec"); r2.classList.toggle("pg-goff",conv&&mode==="kg");
+    ar.classList.toggle("up",mode==="nec");
+    // aligner les champs : même largeur de libellé, flèche centrée sous/sur les champs
+    const l1=row.querySelector("label"), l2=r2.querySelector("label");
+    if(l1&&l2&&l1.offsetWidth){ l1.style.minWidth=l2.style.minWidth=""; const w=Math.max(l1.offsetWidth,l2.offsetWidth); l1.style.minWidth=l2.style.minWidth=w+"px";
+      const x=kgIn.getBoundingClientRect().left-row.getBoundingClientRect().left; ar.style.paddingLeft=Math.max(0,x+kgIn.offsetWidth/2-9)+"px"; }
+  }
+  window.PG_goalModePass=pass;
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,80); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<style id="pg-v183">
+#pg-mic{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:24;width:54px;height:54px;border-radius:50%;border:0;background:#1f7a45;color:#fff;box-shadow:0 4px 14px rgba(31,122,69,.35),0 1px 3px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pg-mic svg{width:26px;height:26px}
+#pg-mic.lock{background:#9ca3af;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+#pg-mic.lock::after{content:"🔒";position:absolute;right:-2px;top:-4px;font-size:15px}
+#pg-mic.rec{background:#dc2626;animation:pgMicP 1.2s infinite}
+@keyframes pgMicP{0%{box-shadow:0 0 0 0 rgba(220,38,38,.45)}70%{box-shadow:0 0 0 14px rgba(220,38,38,0)}100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}}
+body.pg-vopen #pg-mic{display:none}
+.pg-vov{position:fixed;inset:0;z-index:1200;background:rgba(17,24,39,.35);display:flex;align-items:flex-end;justify-content:center}
+.pg-vp{background:#f7f4ee;width:100%;max-width:520px;max-height:80vh;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden;font-family:var(--pg-font,inherit);padding-bottom:env(safe-area-inset-bottom)}
+.pg-vp-h{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;font-weight:800;color:#3b2f1a;background:#fff;border-bottom:1px solid #efe8da}
+.pg-vp-h .pb{font-size:.7rem;font-weight:800;color:#1f7a45;background:#eef6f0;border:1px solid #bfe0cb;border-radius:999px;padding:2px 8px}
+.pg-vp-h button{margin-left:auto;border:0;background:none;font-size:22px;line-height:1;color:#6b7280;cursor:pointer}
+.pg-vp-h .snd{margin-left:auto;font-size:18px}
+.pg-vp-h .snd + button{margin-left:4px}
+.pg-vp-b{padding:12px 14px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.pg-vb{max-width:88%;padding:9px 12px;border-radius:14px;font-size:.95rem;line-height:1.35;white-space:pre-wrap}
+.pg-vb.me{align-self:flex-end;background:#1f7a45;color:#fff;border-bottom-right-radius:4px}
+.pg-vb.me.live{opacity:.7;font-style:italic}
+.pg-vb.ai{align-self:flex-start;background:#fff;color:#1f2937;border:1px solid #e7dfcf;border-bottom-left-radius:4px}
+.pg-vb.err{align-self:stretch;max-width:none;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412}
+.pg-vhint{color:#6b7280;font-size:.85rem;line-height:1.4}
+.pg-vhint b{color:#3b2f1a}
+.pg-vact{align-self:stretch;background:#fff;border-radius:12px;border-left:6px solid #d97706;box-shadow:0 1px 2px rgba(0,0,0,.08);padding:10px 12px;display:flex;align-items:center;gap:10px}
+.pg-vact .t{flex:1;font-size:.93rem;color:#1f2937}
+.pg-vact .t small{display:block;color:#6b7280;font-size:.75rem;margin-top:2px}
+.pg-vact button{width:38px;height:38px;border-radius:50%;border:0;font-size:18px;cursor:pointer;flex:0 0 auto}
+.pg-vact .ok{background:#1f7a45;color:#fff}.pg-vact .no{background:#f3f4f6;color:#374151}
+.pg-vact.done{border-left-color:#1f7a45}.pg-vact.done button,.pg-vact.cancel button{display:none}
+.pg-vact.cancel{border-left-color:#9ca3af;opacity:.65}.pg-vact.cancel .t{text-decoration:line-through}
+.pg-vp-f{display:flex;gap:8px;align-items:center;padding:10px 12px 12px;background:#fff;border-top:1px solid #efe8da}
+.pg-vp-f input{flex:1;min-width:0;border:1px solid #d8c9a8;border-radius:999px;padding:10px 14px;font-size:16px;font-family:inherit;background:#fbf7ef}
+.pg-vp-f button{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+.pg-vp-f .m{background:#1f7a45;color:#fff}.pg-vp-f .m.rec{background:#dc2626;animation:pgMicP 1.2s infinite}
+.pg-vp-f .s{background:#eef6f0;color:#1f7a45;font-size:18px;font-weight:800}
+.pg-vp-f svg{width:22px;height:22px}
+</style>
+<script>
+/* Ponygest V183 : assistant vocal (premium Pro Écurie / admin) — bouton micro flottant, questions + saisies confirmées */
+(function(){
+  const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3.5"/><path d="M8.5 21.5h7"/></svg>';
+  const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const iso=d=>{ const z=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate()); };
+  const today=()=>iso(new Date());
+  const fr=d=>{ try{ return formatDateFR(d); }catch(e){ return d; } };
+  const okDate=d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<=iso(new Date(Date.now()+366*864e5));
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  function acc(){ try{ return window.PG_account?PG_account():null; }catch(e){ return null; } }
+  function premium(){ const a=acc(); return !!(a&&(a.is_admin||a.plan_code==="stable_pro"||a.plan_code==="owner_ai_plus")); }
+  window.PG_voicePremium=premium;
+  const st=()=>{ state.config=state.config||{}; return state.config; };
+
+  /* ---------- Contexte envoyé à l'IA (données de l'écurie, compact) ---------- */
+  function age(b){ if(!b) return null; const d=new Date(b); if(isNaN(d)) return null; const n=new Date(); let y=n.getFullYear()-d.getFullYear(); if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate())) y--; return y; }
+  function lastW(hid){ const r=((state.weightRecords||{})[hid]||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]; if(!r) return null;
+    let kg=r.kg; try{ if(!kg&&window.getEstimatedWeightRecord) kg=getEstimatedWeightRecord(r); }catch(e){} return {date:r.date,kg:kg||null,nec:r.bodyConditionScore??null}; }
+  function context(){
+    const P=state.horseProfiles||{};
+    const horses=(state.horses||[]).map(h=>{ const p=P[h.id]||{}; let ch=null; try{ ch=window.pgChronicOf?pgChronicOf(h.id):null; }catch(e){}
+      return {id:h.id,nom:(window.hn?hn(h):h.name),nom_officiel:h.name||"",race:p.breed||"",sexe:p.sex||"",naissance:p.birthDate||"",age_ans:age(p.birthDate),taille_cm:p.heightAtWithers||null,
+        parti:!!p.archived,derniere_pesee:lastW(h.id),objectif_kg:p.weightTarget||null,objectif_nec:p.necTarget||null,
+        affections:ch?[...(ch.conditions||[]),ch.other||""].filter(Boolean):[],notes:String(p.notes||"").slice(0,300)}; });
+    const foods=(state.foods||[]).map(f=>{ let m=null; try{ m=computeFoodMetrics(f); }catch(e){}
+      const hay=f.unit==="round"||f.id==="foin"; let oil=false; try{ oil=isOilFood(f); }catch(e){}
+      return {id:f.id,nom:f.name,contenant:hay?"round":(oil?"bidon":"sac"),unite:f.unit||"",poids_sac_kg:f.bagKg||null,
+        jours_de_stock:m?m.estimatedDaysLeft:null,contenants_fermes_restants:m?m.closedBagsRemaining:null,derniere_ouverture:m?m.lastOpenDate:null,dernier_achat:m?m.lastPurchaseDate:null}; });
+    const soins=[]; ["vaccines","dewormings"].forEach(cat=>Object.entries(state[cat]||{}).forEach(([hid,arr])=>(arr||[]).forEach(e=>{ if(!e) return;
+      let next=e.pgNext||""; if(!next&&e.lastDate&&e.intervalDays){ try{ next=addDaysISO(e.lastDate,e.intervalDays); }catch(x){} }
+      soins.push({horse_id:hid,categorie:cat,id:e.id,nom:e.label||e.name||"",dernier:e.lastDate||"",prochain:next}); })));
+    return {chevaux:horses,aliments:foods,soins};
+  }
+  window.PG_voiceContext=context;
+
+  /* ---------- Exécution des saisies ---------- */
+  const H=id=>(state.horses||[]).find(h=>h.id===id), F=id=>(state.foods||[]).find(f=>f.id===id);
+  function refresh(){ ["renderFoods","renderAlertsAndWeather","renderAllCare","renderHorseProfile","renderWeight"].forEach(n=>{ try{ if(typeof window[n]==="function") window[n](); else if(n==="renderFoods"&&typeof renderFoods==="function") renderFoods(); }catch(e){} });
+    try{ if(typeof renderFoods==="function") renderFoods(); }catch(e){} try{ if(typeof renderAlertsAndWeather==="function") renderAlertsAndWeather(); }catch(e){} try{ if(typeof renderAllCare==="function") renderAllCare(); }catch(e){}
+    try{ if(typeof renderWeight==="function") renderWeight(); }catch(e){} try{ if(window.wxApi&&wxApi.run) wxApi.run(); }catch(e){} }
+  function check(a){
+    if(!a||typeof a!=="object") return "Saisie illisible.";
+    const d=a.date||today(); if(a.action!=="note"&&!okDate(d)) return "Date invalide.";
+    switch(a.action){
+      case "open_bag": return F(a.food_id)?(Number(a.count||1)>0&&Number(a.count||1)<=50?"":"Quantité invalide."):"Aliment introuvable.";
+      case "purchase": return F(a.food_id)?(Number(a.bags||0)>0&&Number(a.bags)<=500?"":"Quantité invalide."):"Aliment introuvable.";
+      case "weight": { if(!H(a.horse_id)) return "Cheval introuvable."; const kg=Number(a.kg), g=Number(a.girth);
+        if(!(kg>=50&&kg<=1500)&&!(g>=60&&g<=260)) return "Poids ou périmètre thoracique manquant.";
+        if(a.nec!=null&&a.nec!==""&&!(Number(a.nec)>=0&&Number(a.nec)<=5)) return "NEC invalide."; return ""; }
+      case "care_done": { if(!H(a.horse_id)) return "Cheval introuvable."; if(a.category!=="vaccines"&&a.category!=="dewormings") return "Soin inconnu.";
+        return ((state[a.category]||{})[a.horse_id]||[]).some(e=>e&&e.id===a.item_id)?"":"Soin introuvable."; }
+      case "note": return H(a.horse_id)?(String(a.text||"").trim()?"":"Note vide."):"Cheval introuvable.";
+    } return "Action non prise en charge.";
+  }
+  function run(a){
+    const d=a.date||today();
+    if(a.action==="open_bag"){ const f=F(a.food_id), n=Math.max(1,Math.floor(Number(a.count)||1)); const hay=f.unit==="round"||f.id==="foin"; let oil=false; try{ oil=isOilFood(f); }catch(e){}
+      f.openedBags=f.openedBags||[];
+      if(hay){ let rk=0; try{ rk=pgRoundKg(f,d); }catch(e){} f.openedBags.push({date:d,rounds:n,kgPerBag:n*rk}); }
+      else for(let i=0;i<n;i++) f.openedBags.push({date:d,kgPerBag:f.bagKg||(oil?5:20)});
+      f.openedBags.sort((x,y)=>x.date.localeCompare(y.date)); }
+    else if(a.action==="purchase"){ const f=F(a.food_id); f.purchases=f.purchases||[]; let last=null; try{ last=latestFoodPurchase(f); }catch(e){}
+      const kgp=Number(a.kg_per_bag)>0?Number(a.kg_per_bag):(last&&last.kgPerBag)||f.bagKg||20;
+      const p={id:"buy-"+Date.now(),date:d,bags:Number(a.bags),kgPerBag:kgp,totalPrice:Number(a.price)>0?Number(a.price):0,allocation:{}};
+      if(last&&last.supplierId) p.supplierId=last.supplierId;
+      f.purchases.push(p); f.purchases.sort((x,y)=>x.date.localeCompare(y.date)); f.bagKg=kgp; }
+    else if(a.action==="weight"){ const p=(state.horseProfiles||{})[a.horse_id]||{}; const ht=Number(p.heightAtWithers)||null; const g=Number(a.girth)||null;
+      let kg=Number(a.kg)||null, est=null; if(g&&ht){ try{ est=estimateHorseWeight(g,ht); }catch(e){} }
+      const r={id:"w-"+Date.now(),date:d,girth:g,heightAtWithers:ht,kg:kg||est||null,estimatedKg:est||null,bodyConditionScore:(a.nec==null||a.nec==="")?null:Math.round(Number(a.nec)*4)/4,note:"Saisie vocale"};
+      if(!r.kg) throw new Error("Hauteur au garrot manquante : impossible de calculer le poids depuis le périmètre.");
+      state.weightRecords=state.weightRecords||{}; (state.weightRecords[a.horse_id]=state.weightRecords[a.horse_id]||[]).push(r);
+      state.weightRecords[a.horse_id].sort((x,y)=>String(x.date).localeCompare(String(y.date))); }
+    else if(a.action==="care_done"){ const e=state[a.category][a.horse_id].find(x=>x&&x.id===a.item_id);
+      const all=[...(Array.isArray(e.history)?e.history:[]),e.lastDate,d].filter(Boolean); const u=[...new Set(all)].sort();
+      e.lastDate=u[u.length-1]; e.history=u.slice(0,-1); if(e.pgNext&&e.pgNext<=e.lastDate) delete e.pgNext; }
+    else if(a.action==="note"){ state.horseProfiles=state.horseProfiles||{}; const p=state.horseProfiles[a.horse_id]=state.horseProfiles[a.horse_id]||{};
+      const line=fr(today())+" : "+String(a.text).trim(); p.notes=p.notes?String(p.notes).replace(/\s+$/,"")+"\n"+line:line; }
+    try{ saveState(); }catch(e){}
+    refresh();
+  }
+  window.PG_voiceRun=run; window.PG_voiceCheck=check;
+
+  /* ---------- Interface ---------- */
+  let ov=null, body=null, inp=null, mbtn=null, rec=null, recOn=false, live=null, busy=false;
+  function say(t){ try{ if(st().pgVoiceMute||!window.speechSynthesis||!t) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="fr-FR"; speechSynthesis.speak(u); }catch(e){} }
+  function bubble(cls,html){ const b=document.createElement("div"); b.className="pg-vb "+cls; b.innerHTML=html; body.appendChild(b); body.scrollTop=body.scrollHeight; return b; }
+  function close(){ stop(); try{ speechSynthesis.cancel(); }catch(e){} if(ov) ov.remove(); ov=null; document.body.classList.remove("pg-vopen"); }
+  function open(auto){
+    if(ov) return; document.body.classList.add("pg-vopen");
+    ov=document.createElement("div"); ov.className="pg-vov";
+    ov.innerHTML='<div class="pg-vp" role="dialog" aria-label="Assistant vocal"><div class="pg-vp-h">🎙️ Assistant <span class="pb">Premium</span><button type="button" class="snd" aria-label="Lecture à voix haute"></button><button type="button" class="x" aria-label="Fermer">×</button></div>'
+      +'<div class="pg-vp-b"><div class="pg-vhint">Parlez naturellement. Par exemple :<br>« <b>J’ai ouvert un sac d’Arthog aujourd’hui</b> »<br>« <b>Quel âge a Sacramento ?</b> »<br>« <b>Vermifuge fait hier pour Tornade</b> »<br>Rien n’est enregistré sans votre validation ✔.</div></div>'
+      +'<div class="pg-vp-f"><input type="text" enterkeyhint="send" placeholder="Ou écrivez votre demande…" aria-label="Demande"><button type="button" class="s" aria-label="Envoyer">➤</button><button type="button" class="m" aria-label="Parler">'+MIC+'</button></div></div>';
+    document.body.appendChild(ov);
+    body=ov.querySelector(".pg-vp-b"); inp=ov.querySelector("input"); mbtn=ov.querySelector(".m");
+    const snd=ov.querySelector(".snd"); const sv=()=>{ snd.textContent=st().pgVoiceMute?"🔇":"🔊"; }; sv();
+    snd.addEventListener("click",()=>{ st().pgVoiceMute=!st().pgVoiceMute; try{ saveState(); }catch(e){} if(st().pgVoiceMute) try{ speechSynthesis.cancel(); }catch(e){} sv(); });
+    ov.querySelector(".x").addEventListener("click",close);
+    ov.addEventListener("click",e=>{ if(e.target===ov) close(); });
+    ov.querySelector(".s").addEventListener("click",()=>send(inp.value));
+    inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); send(inp.value); } });
+    mbtn.addEventListener("click",()=>recOn?stop():start());
+    if(!SR){ mbtn.style.display="none"; bubble("err","La dictée vocale n’est pas disponible sur ce navigateur. Utilisez Chrome (Android) ou Safari (iPhone), ou écrivez votre demande."); }
+    else if(auto) start();
+  }
+  function start(){
+    if(!SR||recOn||busy) return; try{ speechSynthesis.cancel(); }catch(e){}
+    rec=new SR(); rec.lang="fr-FR"; rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1;
+    let finalT="";
+    rec.onresult=e=>{ let t=""; finalT=""; for(let i=0;i<e.results.length;i++){ const r=e.results[i]; if(r.isFinal) finalT+=r[0].transcript; else t+=r[0].transcript; }
+      const show=(finalT+" "+t).trim(); if(!live) live=bubble("me live",""); live.textContent=show; body.scrollTop=body.scrollHeight; };
+    rec.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed") bubble("err","Autorisez l’accès au micro pour PONY GEST dans les réglages du navigateur."); else if(e.error==="no-speech") bubble("err","Je n’ai rien entendu. Touchez le micro et parlez."); else if(e.error!=="aborted") bubble("err","Dictée interrompue ("+E(e.error)+")."); };
+    rec.onend=()=>{ recOn=false; mbtn&&mbtn.classList.remove("rec"); document.getElementById("pg-mic")?.classList.remove("rec");
+      const t=(live?live.textContent:"").trim(); if(live){ live.remove(); live=null; } if(t) send(t); };
+    try{ rec.start(); recOn=true; mbtn.classList.add("rec"); }catch(e){ recOn=false; }
+  }
+  function stop(){ if(rec&&recOn){ try{ rec.stop(); }catch(e){} } }
+  async function send(text){
+    text=String(text||"").trim(); if(!text||busy) return; inp.value=""; busy=true;
+    bubble("me",E(text)); const wait=bubble("ai","…");
+    let c=null,u=null; try{ c=supabaseClient; u=cloudUser; }catch(e){}
+    const fail=m=>{ wait.className="pg-vb err"; wait.innerHTML=m; busy=false; };
+    if(!c||!u||!c.functions) return fail("Connectez-vous (Mon compte › Synchronisation) pour utiliser l’assistant.");
+    let res; try{ res=await c.functions.invoke("ponygest-ia",{body:{task:"assistant",text,today:today(),context:context()}}); }catch(e){ res={error:e}; }
+    let data=res&&res.data; const er=res&&res.error;
+    if(er&&!data){ try{ if(er.context&&er.context.json) data=await er.context.json(); }catch(x){} }
+    if(!data||!data.ok){ const why=data&&data.reason;
+      if(why==="premium") return fail("L’assistant vocal est réservé aux abonnements <b>Propriétaire IA+</b> et <b>Pro Écurie</b>. Voir Mon compte › Abonnement.");
+      if(why==="plan") return fail("Votre plan n’inclut pas l’IA. Voir Mon compte › Abonnement.");
+      if(why==="quota") return fail("Quota IA atteint pour ce mois ("+((data.quota||{}).limit||0)+"). Il sera renouvelé le 1er du mois.");
+      if(why==="config") return fail("Le service IA est installé mais sa clé API n’est pas encore renseignée dans Supabase.");
+      if(!data) return fail("Le service IA n’est pas encore installé sur votre espace Supabase (fonction « ponygest-ia »).");
+      return fail(E(data.error||"Je n’ai pas pu répondre pour le moment.")); }
+    const r=data.result||{}; wait.textContent=r.reply||"C’est noté."; say(r.reply);
+    (Array.isArray(r.actions)?r.actions:[]).slice(0,6).forEach(a=>{
+      const why=check(a); const card=document.createElement("div"); card.className="pg-vact";
+      if(why){ card.classList.add("cancel"); card.innerHTML='<div class="t">'+E(a&&a.summary||"Saisie")+'<small>Impossible : '+E(why)+'</small></div>'; body.appendChild(card); return; }
+      card.innerHTML='<div class="t">'+E(a.summary||a.action)+'<small>À valider avant enregistrement</small></div><button type="button" class="no" aria-label="Annuler">✕</button><button type="button" class="ok" aria-label="Enregistrer">✔</button>';
+      card.querySelector(".ok").addEventListener("click",()=>{ try{ run(a); card.classList.add("done"); card.querySelector("small").textContent="✔ Enregistré"; }catch(e){ card.classList.add("cancel"); card.querySelector("small").textContent="Erreur : "+(e.message||e); } });
+      card.querySelector(".no").addEventListener("click",()=>{ card.classList.add("cancel"); card.querySelector("small").textContent="Annulé"; });
+      body.appendChild(card); });
+    body.scrollTop=body.scrollHeight; busy=false;
+  }
+  function lockMsg(){ const t="L’assistant vocal est une fonction premium, incluse dans les abonnements Propriétaire IA+ et Pro Écurie (Mon compte › Abonnement).";
+    try{ if(typeof showToast==="function") return showToast(t); }catch(e){} alert(t); }
+
+  /* ---------- Bouton flottant ---------- */
+  function btn(){ let b=document.getElementById("pg-mic");
+    if(!b){ b=document.createElement("button"); b.type="button"; b.id="pg-mic"; b.setAttribute("aria-label","Assistant vocal"); b.innerHTML=MIC; document.body.appendChild(b);
+      b.addEventListener("click",()=>{ if(!premium()) return lockMsg(); open(true); }); }
+    b.classList.toggle("lock",!premium()); }
+  function pass(){ try{ btn(); }catch(e){} }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",pass); else pass();
+  setInterval(pass,4000);
+  window.PG_voiceOpen=open;
 })();
 </script>
 </body>

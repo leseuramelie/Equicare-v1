@@ -53,6 +53,22 @@ Termine ta réponse par UN SEUL objet JSON valide (aucun texte après), de la fo
 {"objectif_kg": 480, "fourchette_kg": [460, 500], "explication": "3 phrases simples maximum",
  "sources": [{"titre": "…", "url": "https://…"}]}`;
 
+const ASSIST_SYSTEM = `Tu es l'assistant vocal de PONY GEST, une application de gestion d'écurie (chevaux, aliments, stock, santé).
+L'utilisateur parle en français ; sa phrase a été transcrite automatiquement (il peut y avoir des fautes : « Arthog » peut être écrit « arthogue », etc.).
+Tu reçois les données de son écurie en JSON (chevaux, aliments, soins) et la date du jour.
+Soit tu RÉPONDS à une question à partir de ces données uniquement (si l'info n'y est pas, dis-le simplement), soit tu PRÉPARES une ou plusieurs saisies.
+Saisies possibles (utilise UNIQUEMENT les id présents dans les données ; dates au format AAAA-MM-JJ, « aujourd'hui » = date du jour, « hier » = la veille) :
+- {"action":"open_bag","food_id":"…","date":"…","count":1}  → sac(s)/round(s)/bidon(s) ouvert(s)
+- {"action":"purchase","food_id":"…","date":"…","bags":2,"kg_per_bag":null,"price":null}  → achat (kg_per_bag et price seulement s'ils sont dits)
+- {"action":"weight","horse_id":"…","date":"…","kg":null,"girth":null,"nec":null}  → pesée : poids en kg OU périmètre thoracique en cm (girth), NEC 0 à 5 si dite
+- {"action":"care_done","horse_id":"…","category":"vaccines|dewormings","item_id":"…","date":"…"}  → vaccin ou vermifuge fait
+- {"action":"note","horse_id":"…","text":"…"}  → note à ajouter sur la fiche du cheval
+Chaque saisie a aussi un champ "summary" : phrase courte en français décrivant ce qui sera enregistré (dates au format JJ/MM/AA, noms tels que l'utilisateur les connaît).
+Si la phrase est ambiguë (deux aliments ou chevaux possibles, quantité incompréhensible), ne prépare rien et pose une question courte.
+Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour :
+{"reply": "réponse courte et naturelle, 1 à 3 phrases, adaptée à une lecture à voix haute", "actions": [ … ]}
+"actions" est une liste vide pour une simple question. Tu n'es pas vétérinaire : pas de diagnostic ni de prescription.`;
+
 const TRUSTED_DOMAINS = ["ifce.fr", "inrae.fr", "vetagro-sup.fr", "vet-alfort.fr", "oniris-nantes.fr", "envt.fr",
   "avef.fr", "aaep.org", "msdvetmanual.com", "merckvetmanual.com", "vetmed.ucdavis.edu", "thehorse.com"];
 
@@ -86,7 +102,15 @@ Deno.serve(async (req) => {
   let body: any;
   try { body = await req.json(); } catch { return json({ ok: false, error: "Requête illisible." }, 400); }
   const task = body?.task;
-  if (task !== "nec_photo" && task !== "weight_target") return json({ ok: false, error: "Tâche inconnue." }, 400);
+  if (task !== "nec_photo" && task !== "weight_target" && task !== "assistant") return json({ ok: false, error: "Tâche inconnue." }, 400);
+  if (task === "assistant") {
+    // Fonction premium : abonnements Propriétaire IA+ (owner_ai_plus), Pro Écurie (stable_pro) ou administrateur
+    const acc = await sbUser.rpc("get_my_account");
+    if (acc.error) return json({ ok: false, error: "Compte indisponible : " + acc.error.message }, 500);
+    if (!(acc.data?.is_admin || acc.data?.plan_code === "stable_pro" || acc.data?.plan_code === "owner_ai_plus")) return json({ ok: false, reason: "premium" }, 403);
+    if (typeof body.text !== "string" || !body.text.trim() || body.text.length > 800) return json({ ok: false, error: "Phrase manquante ou trop longue." }, 400);
+    if (JSON.stringify(body.context || {}).length > 80000) return json({ ok: false, error: "Données trop volumineuses." }, 413);
+  }
   const raw: string[] = task === "nec_photo" ? (Array.isArray(body.images) ? body.images : (body.image ? [body.image] : [])) : [];
   const imgs = raw.slice(0, 5).map(parseDataUrl).filter(Boolean) as { media_type: string; data: string }[];
   if (task === "nec_photo" && !imgs.length) return json({ ok: false, error: "Photo manquante ou format non pris en charge." }, 400);
@@ -116,7 +140,12 @@ Deno.serve(async (req) => {
   const ctx2 = [h.heightAtWithers ? "Taille au garrot : " + h.heightAtWithers + " cm" : "",
     h.lastKg ? "Dernier poids : " + h.lastKg + " kg" : "", h.lastNec != null ? "Dernière NEC : " + h.lastNec : ""].filter(Boolean).join(" ; ");
   const full = [ctx, ctx2].filter(Boolean).join(" ; ");
-  const reqBody: any = task === "nec_photo" ? {
+  const reqBody: any = task === "assistant" ? {
+    model: MODEL, max_tokens: 900, system: ASSIST_SYSTEM,
+    messages: [{ role: "user", content: "Date du jour : " + String(body.today || "").slice(0, 10)
+      + "\nDonnées de l'écurie (JSON) : " + JSON.stringify(body.context || {})
+      + "\nPhrase de l'utilisateur : « " + body.text.trim() + " »" }],
+  } : task === "nec_photo" ? {
     model: MODEL, max_tokens: 1200, system: NEC_SYSTEM,
     messages: [{ role: "user", content: [
       ...imgs.map((im) => ({ type: "image", source: { type: "base64", media_type: im.media_type, data: im.data } })),
@@ -138,7 +167,8 @@ Deno.serve(async (req) => {
     if (!r.ok) { await refund(); return json({ ok: false, error: "Service IA indisponible (" + r.status + ")." }, 502); }
     const out = await r.json();
     const text = (out.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n");
-    const result = extractJson(text.slice(text.lastIndexOf("{\"") >= 0 ? Math.max(0, text.search(/\{\s*"(nec|objectif_kg)"/)) : 0));
+    const result = extractJson(text.slice(text.lastIndexOf("{\"") >= 0 ? Math.max(0, text.search(/\{\s*"(nec|objectif_kg|reply)"/)) : 0));
+    if (result && task === "assistant" && !Array.isArray(result.actions)) result.actions = [];
     if (!result) { await refund(); return json({ ok: false, error: "Réponse de l'IA illisible." }, 502); }
     if (task === "weight_target") {
       const cites: any[] = [];
