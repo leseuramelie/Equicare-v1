@@ -14128,6 +14128,8 @@ window.PG_stOpen=window.PG_stOpen||{}; if(PG_stOpen.s0===undefined){ PG_stOpen.s
 .pg-plan-grid>span:nth-child(odd){color:var(--muted,#6b7280)}
 .pg-plan-grid>span:nth-child(even){font-weight:700;text-align:right}
 .pg-plan-grid>span{white-space:nowrap}
+.pg-upgrade{display:block;width:100%;margin-top:12px;border-radius:10px;font-weight:700}
+.pg-upgrade-msg{font-size:.8rem;text-align:center;margin-top:6px}
 #profile-modal .v7-pbody{font-size:.9rem}
 #profile-modal .pg-plan-grid{font-size:.84rem}
 .pg-plan-bar{height:6px;border-radius:4px;background:#e9e4da;overflow:hidden;margin:2px 0 6px}
@@ -14188,8 +14190,10 @@ window.PG_stOpen=window.PG_stOpen||{}; if(PG_stOpen.s0===undefined){ PG_stOpen.s
     if(!ACC.is_admin&&["owner_pro","owner_ai_plus","stable_pro"].indexOf(ACC.plan_code)<0){
       h+='<label style="display:block;margin-top:6px">Code testeur</label><div class="pg-plan-row"><input type="text" class="pg-beta-code" placeholder="PONY-XXXX-XXXX" autocomplete="off"><button type="button" class="btn btn-primary btn-sm pg-beta-go">Activer</button></div><div class="pg-plan-msg"></div>';
     }
+    h+='<button type="button" class="btn btn-primary pg-upgrade">⬆️ Passer à un abonnement supérieur</button><div class="pg-upgrade-msg muted" style="display:none">Les abonnements supérieurs seront bientôt disponibles.</div>';
     return h;
   }
+  document.addEventListener("click",function(e){ var bt=e.target.closest&&e.target.closest(".pg-upgrade"); if(!bt) return; var m=bt.nextElementSibling; if(m) m.style.display=""; });
   function paintPlan(){ document.querySelectorAll(".pg-plan-slot").forEach(function(sl){ sl.innerHTML=planHtml(); }); }
   function paintAdmin(){
     document.querySelectorAll('#profile-modal details[data-sec="pgadmin"], #info-account details[data-sec="pgadmin"]').forEach(function(dd){ dd.style.display=(ACC&&ACC.is_admin)?"":"none"; });
