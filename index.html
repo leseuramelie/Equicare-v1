@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V190 — Gestion Chevaux</title>
+  <title>PONY GEST V191 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1617,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V190</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V191</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -15153,6 +15153,30 @@ main:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   function pass(){ charts(); const row=build(); if(row&&cat().length!==lastCat){ lastCat=cat().length; row._fillB(); row._fillP(); } }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   setTimeout(pass,1600); setInterval(()=>{ if(cat().length!==lastCat) pass(); },5000);
+})();
+</script>
+<style id="pg-v191">
+/* V191 : encart Paramètres de Poids / UFC sur toute la largeur (plus de grille 2 colonnes ni de fond blanc) ; icône i de l'objectif dans le cadre */
+main:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5) details.pg-nested[open]>.pg-sec-body .item-card.pg-single:has(>details.v8-params),main:not(#v1):not(#v2) .item-card.pg-single:has(>details.v8-params){display:block!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important;grid-template-columns:none!important}
+main:not(#v1):not(#v2) .item-card.pg-single>details.v8-params{width:auto!important;max-width:none!important}
+#weight-content .pg-goal{gap:6px}
+#weight-content .pg-goal input{width:78px!important;flex:0 0 78px}
+#weight-content .pg-ginfo{width:30px;height:30px;flex:0 0 30px;margin-right:0}
+</style>
+<script>
+/* V191 : bord droit de Paramètres aligné sur celui de « Suivi Poids / NEC » (n'écrit que si la valeur change) */
+(function(){
+  function pass(){
+    const det=document.querySelector(".item-card.pg-single>details.v8-params"); if(!det) return;
+    const ref=det.parentElement.parentElement.querySelector(":scope>details.v8-suivi"); if(!ref||!ref.offsetWidth||!det.offsetWidth) return;
+    const cur=parseFloat(det.style.marginRight)||0;
+    const diff=Math.round(ref.getBoundingClientRect().right-det.getBoundingClientRect().right);
+    if(Math.abs(diff)>=1){ det.style.setProperty("margin-right",(cur-diff)+"px","important"); }
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  document.addEventListener("toggle",()=>setTimeout(pass,60),true);
+  window.addEventListener("resize",()=>setTimeout(pass,120));
+  setTimeout(pass,800);
 })();
 </script>
 </body>
