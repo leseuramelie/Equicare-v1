@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V184 — Gestion Chevaux</title>
+  <title>PONY GEST V185 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1617,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V184</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V185</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -14946,6 +14946,33 @@ body.pg-vopen #pg-mic{display:none}
   document.addEventListener("click",e=>{ const b=document.querySelector("#weight-content .pg-gbub"); if(b&&!e.target.closest(".pg-gbub,.pg-ginfo")){ b.remove(); const i=document.querySelector(".pg-ginfo"); if(i) i.setAttribute("aria-expanded","false"); } });
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,70); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<style id="pg-v185">
+/* V185 : fiche aliment — l'encart photo vide = appareil photo + document (ajouter une photo OU un document) ; option « Prendre l'aliment en photo » retirée du menu ✨ */
+.pg-aimenu button[data-o="3"],.pg-aimenu [data-o="3"].btn{display:none!important}
+.doc-thumb.pg-docicon.pg-v185{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;color:#5f6f64}
+.doc-thumb.pg-docicon.pg-v185 svg{width:62%;max-width:96px;height:auto}
+.doc-thumb.pg-docicon.pg-v185 .cap{font-size:.78rem;font-weight:700;line-height:1.2;text-align:center;color:#5f6f64;padding:0 6px}
+.doc-thumb.pg-docicon.pg-v185 .cap small{display:block;font-weight:500;font-size:.7rem;color:#8a948d;margin-top:2px}
+</style>
+<script>
+/* V185 */
+(function(){
+  const SVG='<svg viewBox="0 0 96 80" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+   +'<g transform="rotate(8 70 34)"><path d="M54 8h22l12 12v38a4 4 0 0 1-4 4H54a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z" fill="#fff" stroke="#7a6a4f" stroke-width="3"/><path d="M76 8v12h12" stroke="#7a6a4f" stroke-width="3"/><path d="M58 30h20M58 38h20M58 46h14" stroke="#b9ad94" stroke-width="3"/></g>'
+   +'<path d="M10 34a6 6 0 0 1 6-6h8l5-7h18l5 7h4a6 6 0 0 1 6 6v30a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z" fill="#fff" stroke="#1f7a45" stroke-width="3.2"/>'
+   +'<circle cx="38" cy="48" r="11" fill="#eef6f0" stroke="#1f7a45" stroke-width="3.2"/><circle cx="38" cy="48" r="4.5" fill="#1f7a45"/><circle cx="53" cy="36" r="2" fill="#1f7a45"/>'
+   +'<circle cx="74" cy="68" r="10" fill="#1f7a45"/><path d="M74 63v10M69 68h10" stroke="#fff" stroke-width="3"/></svg>';
+  function pass(){
+    document.querySelectorAll('[id^="food-card-"] .doc-thumb.pg-docicon:not(.pg-v185), .docs-thumbs .doc-thumb.pg-docicon:not(.pg-v185)').forEach(b=>{
+      b.classList.add("pg-v185"); b.setAttribute("aria-label","Ajouter une photo ou un document"); b.title="Ajouter une photo de l’aliment ou un document (étiquette, fiche technique PDF)";
+      b.innerHTML=SVG+'<span class="cap">Photo ou document<small>Touchez pour ajouter</small></span>'; });
+    document.querySelectorAll('.pg-aimenu [data-o="3"]').forEach(x=>x.style.setProperty("display","none","important"));
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,40); }).observe(document.body,{childList:true,subtree:true});
   pass();
 })();
 </script>
