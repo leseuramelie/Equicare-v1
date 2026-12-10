@@ -8451,10 +8451,9 @@ const PROFILE_SECTIONS=[];
 window.registerProfileSection=function(sec){ PROFILE_SECTIONS.push(sec); };   // point d'extension : type d'utilisateur, fonctions avancées…
 const fld=(label,key,type,ph,extra)=>'<label>'+label+'<input type="'+(type||"text")+'" data-pk="'+key+'" placeholder="'+esc(ph||"")+'" '+(extra||"")+'></label>';
 registerProfileSection({id:"identity",title:"Mon profil",open:true,
-  html:()=>'<div class="v7-avrow"><div class="v7-avatar" id="v7-avatar">👤</div><div style="display:flex;flex-direction:column;gap:6px"><label class="btn btn-outline btn-sm" style="cursor:pointer">Choisir une photo<input type="file" accept="image/*" id="v7-avatar-file" hidden></label><button type="button" class="btn btn-outline btn-sm" id="v7-avatar-del">Retirer</button></div></div>'+
+  html:()=>'<div class="v7-avrow pg-avrow6"><div class="pg-avwrap"><div class="v7-avatar" id="v7-avatar" title="Modifier la photo">👤</div><span class="pg-avpen" aria-hidden="true">✎</span></div><div class="pg-avacts" style="display:none"><label class="btn btn-outline btn-sm">Choisir une photo<input type="file" accept="image/*" id="v7-avatar-file" hidden></label><button type="button" class="btn btn-outline btn-sm" id="v7-avatar-del">Retirer</button></div><div class="pg-avfields">'+
+    fld("Prénom","firstName","text","","autocomplete=\"given-name\"")+fld("Nom","lastName","text","","autocomplete=\"family-name\"")+fld("Pseudo / nom affiché","nickname","text","")+'</div></div>'+
     fld("Nom de la structure","structureName","text","Ex. Écurie des Pins, Domaine…","autocomplete=\"organization\"")+
-    '<div class="v7-prow">'+fld("Prénom","firstName","text","","autocomplete=\"given-name\"")+fld("Nom","lastName","text","","autocomplete=\"family-name\"")+'</div>'+
-    fld("Pseudo / nom affiché","nickname","text","")+
     fld("Adresse e-mail","email","email","nom@exemple.fr","autocomplete=\"email\"")+fld("Téléphone","phone","tel","06 00 00 00 00","autocomplete=\"tel\"")+fld("Adresse postale","address","text","Numéro et rue","autocomplete=\"street-address\"")+fld("Commune","city","text","")});
 registerProfileSection({id:"prefs",title:"Préférences",
   html:()=>'<label>Langue<select data-pk="lang"><option value="fr">Français</option><option value="en">English</option></select></label>'+
@@ -15816,6 +15815,15 @@ body .pg-bubble.pg-b6 .pg-bgrp{padding:2px 0!important}
 #profile-modal details.v7-psec>summary{min-height:52px;box-sizing:border-box;display:flex;align-items:center;font-size:17px!important;font-weight:800;color:#3b2f1a;padding:10px 12px!important}
 #profile-modal details.v7-psec[open]>summary{background:#f7f1e5;box-shadow:inset 0 0 0 2px #c9b48f;border-radius:0 14px 14px 0}
 #profile-modal details.v7-psec .v7-pbody{padding:10px 12px 12px}
+#profile-modal .pg-avrow6{align-items:flex-start;gap:12px;margin-bottom:6px}
+#profile-modal .pg-avwrap{position:relative;flex:none;cursor:pointer;margin-top:18px}
+#profile-modal .pg-avwrap .v7-avatar{width:96px;height:96px}
+#profile-modal .pg-avpen{position:absolute;right:0;bottom:2px;width:28px;height:28px;border-radius:50%;background:#1f3a2f;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+#profile-modal .pg-avfields{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#profile-modal .pg-avfields label{margin:0}
+.pg-avmenu{position:absolute;left:0;top:100%;margin-top:6px;z-index:20;background:#fff;border:1px solid #e2ddd3;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.15);padding:4px;min-width:190px}
+.pg-avmenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;font:inherit;font-size:.92rem;color:#1f2421;border-radius:8px;cursor:pointer}
+.pg-avmenu button:active{background:#f4f1ea}
 #profile-modal .pg-svrow{margin-top:8px}
 #profile-modal .pg-planpill{margin-left:auto;margin-right:8px;font-size:.8rem;font-weight:600;color:#1f5f3a;background:#e3f0e7;border-radius:8px;padding:2px 8px;white-space:nowrap}
 </style>
@@ -15828,6 +15836,16 @@ body .pg-bubble.pg-b6 .pg-bgrp{padding:2px 0!important}
     const ps=m.querySelector('details.v7-psec[data-sec="pgplan"]>summary'); if(ps){ const a=window.PG_account&&PG_account(); const lbl=a?(a.plan_label||a.plan_code||""):"";
       let pp=ps.querySelector('.pg-planpill'); if(!lbl){ if(pp) pp.remove(); } else { if(!pp){ pp=document.createElement('span'); pp.className='pg-planpill'; const x=ps.querySelector('.pg-x'); ps.insertBefore(pp,x||null); } if(pp.textContent!==lbl) pp.textContent=lbl; } }
     const fr=document.getElementById('v7-p-cancel'); if(fr){ const row=fr.parentElement; const solo=row&&[...row.children].every(c=>c===fr||getComputedStyle(c).display==='none'); if(row&&solo&&row.style.display!=='none') row.style.display='none'; } }
+  document.addEventListener('click',e=>{ const w=e.target.closest&&e.target.closest('#profile-modal .pg-avwrap');
+    const open=document.querySelector('.pg-avmenu');
+    if(open&&!e.target.closest('.pg-avmenu')){ open.remove(); if(!w) return; }
+    if(!w||open) return; e.preventDefault();
+    const hasImg=!!w.querySelector('.v7-avatar img')||/url\(/.test(getComputedStyle(w.querySelector('.v7-avatar')).backgroundImage);
+    const mn=document.createElement('div'); mn.className='pg-avmenu';
+    mn.innerHTML='<button type="button" data-a="pick">📷 Choisir une photo</button>'+(hasImg?'<button type="button" data-a="del">🗑️ Retirer la photo</button>':'');
+    mn.addEventListener('click',ev=>{ const a=ev.target.closest('button'); if(!a) return; ev.stopPropagation(); mn.remove();
+      if(a.dataset.a==='pick'){ const f=document.getElementById('v7-avatar-file'); if(f) f.click(); } else { const d=document.getElementById('v7-avatar-del'); if(d) d.click(); } });
+    w.appendChild(mn); },true);
   let t=null; new MutationObserver(()=>{ if(t) return; t=setTimeout(()=>{ t=null; pass(); },80); }).observe(document.body,{childList:true,subtree:true});
   pass();
 })();
