@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V180 — Gestion Chevaux</title>
+  <title>PONY GEST V181 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1617,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V180</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V181</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -14360,7 +14360,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
   function hid(){ try{ return activeWeightHorse; }catch(e){ return null; } }
   function prof(h){ return (state.horseProfiles[h]=state.horseProfiles[h]||{}); }
   function fKg(v){ return Math.round(v).toLocaleString("fr-FR")+" kg"; } function fN(v){ return String(v).replace(".",","); }
-  function chart(recs,target){
+  function chart(recs,target,necT){
     var pts=recs.map(function(r){ return {d:r.date,kg:getEstimatedWeightRecord(r),nec:(r.bodyConditionScore===undefined||r.bodyConditionScore===null||r.bodyConditionScore==="")?null:Number(r.bodyConditionScore)}; })
       .filter(function(p){ return p.kg!==null&&Number.isFinite(p.kg); }).sort(function(a,b){ return a.d.localeCompare(b.d); });
     if(!pts.length) return null;
@@ -14376,6 +14376,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
       g+='<rect x="'+(x(i)-bw/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(B-y).toFixed(1)+'" fill="#b9d3c4" stroke="#faf7f0" stroke-width="1"><title>'+tip+'</title></rect>';
       if(lbl) g+='<text x="'+x(i).toFixed(1)+'" y="'+(B-y>18?y+12:y-4).toFixed(1)+'" text-anchor="middle" font-size="'+(bw<22?8.5:10)+'" font-weight="700" fill="#1f4d36">'+Math.round(p.kg)+'</text>'; });
     if(target){ y=yW(target); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="6 4"><title>Objectif : '+fKg(target)+'</title></line><text x="'+(W-R-3)+'" y="'+(y-4).toFixed(1)+'" text-anchor="end" font-size="9.5" font-weight="700" fill="#2563eb" paint-order="stroke" stroke="#fff" stroke-width="3">Objectif '+Math.round(target)+' kg</text>'; }
+    if(necT){ y=yN(necT); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#d97706" stroke-width="1.6" stroke-dasharray="2 4" stroke-linecap="round"><title>Objectif NEC : '+fN(necT)+'</title></line><text x="'+(W-R-2)+'" y="'+(y+12).toFixed(1)+'" text-anchor="end" font-size="9.5" font-weight="700" fill="#b45309" paint-order="stroke" stroke="#fff" stroke-width="3">Objectif NEC '+fN(necT)+'</text>'; }
     var np=pts.map(function(p,i){ return {i:i,p:p}; }).filter(function(o){ return o.p.nec!==null; });
     if(np.length){ g+='<path d="'+np.map(function(o,j){ return (j?"L":"M")+x(o.i).toFixed(1)+","+yN(o.p.nec).toFixed(1); }).join(" ")+'" fill="none" stroke="#d97706" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
       np.forEach(function(o){ var cx=x(o.i), cy=yN(o.p.nec); g+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="4" fill="#fff" stroke="#d97706" stroke-width="2"><title>'+formatDateFR(o.p.d)+' : NEC '+fN(o.p.nec)+'</title></circle>'+(lbl?'<text x="'+cx.toFixed(1)+'" y="'+(cy-8).toFixed(1)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="#8a4208" paint-order="stroke" stroke="#fff" stroke-width="3">'+fN(o.p.nec)+'</text>':''); }); }
@@ -14383,13 +14384,13 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
     pts.forEach(function(p,i){ if(i%step&&i!==n-1) return; g+='<text x="'+x(i).toFixed(1)+'" y="'+(B+15)+'" text-anchor="middle" font-size="9.5" fill="#5d6860">'+formatDateFR(p.d).slice(0,yr?8:5)+'</text>'; });
     if(!np.length) g+='<text x="'+(W/2)+'" y="'+(B+32)+'" text-anchor="middle" font-size="9.5" fill="#8a8f88">Aucune NEC renseignée</text>';
     return '<svg class="v8-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Évolution du poids, de la NEC et objectif de poids">'+g+'</svg>'
-      +'<div class="v8-legend"><span><i style="background:#b9d3c4;height:10px;width:10px;border-radius:2px"></i>Poids estimé (kg)</span><span><i style="background:#d97706"></i>NEC</span>'+(target?'<span><i style="background:#2563eb"></i>Objectif</span>':'')+'</div>';
+      +'<div class="v8-legend"><span><i style="background:#b9d3c4;height:10px;width:10px;border-radius:2px"></i>Poids estimé (kg)</span><span><i style="background:#d97706"></i>NEC</span>'+(target?'<span><i style="background:#2563eb"></i>Objectif poids</span>':'')+(necT?'<span><i style="background:repeating-linear-gradient(90deg,#d97706 0 3px,transparent 3px 6px)"></i>Objectif NEC</span>':'')+'</div>';
   }
   function draw(){
     var host=document.getElementById("weight-content"), wrap=host&&host.querySelector(".v8-chartwrap"), h=hid(); if(!wrap||!h) return;
-    var t=Number(prof(h).weightTarget)||0, key=h+"|"+t+"|"+(state.weightRecords[h]||[]).length;
+    var t=Number(prof(h).weightTarget)||0, nt=Number(prof(h).necTarget)||0, key=h+"|"+t+"|"+nt+"|"+(state.weightRecords[h]||[]).length;
     if(wrap.dataset.pgtgt===key) return;
-    var html=chart([...(state.weightRecords[h]||[])],t||null); if(html) wrap.innerHTML=html; /* V177 : toujours ce graphique (poids en haut des barres) */
+    var html=chart([...(state.weightRecords[h]||[])],t||null,nt||null); if(html) wrap.innerHTML=html; /* V177 : toujours ce graphique (poids en haut des barres) */
     wrap.dataset.pgtgt=key;
   }
   function pass(){
@@ -14400,10 +14401,11 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
       row.innerHTML='<label for="pg-goal-in">🎯 Objectif de poids</label><input id="pg-goal-in" type="number" min="50" max="1500" step="5" placeholder="Ex. 480"><span class="u">kg</span><button type="button" class="pg-gai" title="Proposer un objectif de poids avec l’IA (race, taille)" aria-label="Proposer un objectif avec l’IA">✨</button>';
       wrap.insertAdjacentElement("beforebegin",row);
       var inp=row.querySelector("input"); inp.value=prof(h).weightTarget||"";
-      inp.addEventListener("change",function(){ var v=Number(inp.value); if(v>0) prof(h).weightTarget=v; else delete prof(h).weightTarget; saveState(); draw(); });
+      inp.addEventListener("change",function(){ var v=Number(inp.value); if(v>0) prof(h).weightTarget=v; else delete prof(h).weightTarget; try{ window.PG_goalSync&&PG_goalSync("kg"); }catch(x){} saveState(); draw(); });
     }
     draw();
   }
+  window.PG_goalDraw=function(){ draw(); };
   function show(html,err){ var row=document.querySelector("#weight-content .pg-goal"); if(!row) return; var p=document.getElementById("pg-goal-ai"); if(!p){ p=document.createElement("div"); p.id="pg-goal-ai"; row.insertAdjacentElement("afterend",p); } p.className=err?"err":""; p.innerHTML='<div class="h">✨ Objectif de poids (IA)<button type="button" class="x" aria-label="Fermer">✕</button></div>'+html; }
   async function ai(){
     var c=null,u=null; try{ c=supabaseClient; u=cloudUser; }catch(e){}
@@ -14435,7 +14437,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
   document.addEventListener("click",function(e){ var t=e.target; if(!t.closest) return;
     if(t.closest(".pg-gai")){ e.preventDefault(); ai(); return; }
     if(t.closest("#pg-goal-ai .x")){ document.getElementById("pg-goal-ai").remove(); return; }
-    var ap=t.closest(".pg-goal-apply"); if(ap){ var h=hid(); prof(h).weightTarget=Number(ap.dataset.kg); saveState(); var inp=document.getElementById("pg-goal-in"); if(inp) inp.value=ap.dataset.kg; document.getElementById("pg-goal-ai").remove(); draw(); if(window.equicareToast) equicareToast("🎯 Objectif de poids : "+ap.dataset.kg+" kg."); }
+    var ap=t.closest(".pg-goal-apply"); if(ap){ var h=hid(); prof(h).weightTarget=Number(ap.dataset.kg); saveState(); var inp=document.getElementById("pg-goal-in"); if(inp) inp.value=ap.dataset.kg; document.getElementById("pg-goal-ai").remove(); draw(); try{ window.PG_goalSync&&PG_goalSync("kg"); }catch(x){} if(window.equicareToast) equicareToast("🎯 Objectif de poids : "+ap.dataset.kg+" kg."); }
   },true);
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(function(){ clearTimeout(pass.t); pass.t=setTimeout(pass,60); }).observe(document.body,{childList:true,subtree:true});
@@ -14605,5 +14607,45 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
 /* V180 : plus de titre « Poids et état corporel » au-dessus de l'objectif de poids */
 .iv-h:has(+ #sub-weight){display:none!important}
 </style>
+<style id="pg-v181">
+.pg-goal2{display:flex;align-items:center;gap:8px;margin:-2px 0 4px}
+.pg-goal2 label{font-weight:700;font-size:.9rem;white-space:nowrap}
+.pg-goal2 input{width:90px!important;flex:0 0 90px;min-width:0}
+.pg-goal2 .u{color:var(--muted,#6b7280);font-size:.85rem}
+.pg-goalnote{font-size:.74rem;color:var(--muted,#6b7280);margin:0 0 8px;line-height:1.3}
+</style>
+<script>
+/* V181 : objectif de NEC + conversion NEC ⇄ kg (IFCE : 1 point de NEC ≈ 10 % du poids vif), calculée à partir de la dernière pesée ayant un poids et une NEC */
+(function(){
+  function hid(){ try{ return activeWeightHorse; }catch(e){ return null; } }
+  function prof(h){ return (state.horseProfiles[h]=state.horseProfiles[h]||{}); }
+  function fN(v){ return String(v).replace(".",","); }
+  function ref(h){ var rs=[...((state.weightRecords||{})[h]||[])].filter(function(r){ return r.bodyConditionScore!==""&&r.bodyConditionScore!=null&&getEstimatedWeightRecord(r); }).sort(function(a,b){ return b.date.localeCompare(a.date); }); var r=rs[0]; return r?{date:r.date,kg:getEstimatedWeightRecord(r),nec:Number(r.bodyConditionScore)}:null; }
+  window.pgNecToKg=function(h,nec){ var r=ref(h); if(!r) return null; return Math.round(r.kg*(1+0.10*(nec-r.nec))/5)*5; };
+  window.pgKgToNec=function(h,kg){ var r=ref(h); if(!r) return null; var n=r.nec+(kg/r.kg-1)/0.10; return Math.max(0,Math.min(5,Math.round(n*4)/4)); };
+  function note(){ var h=hid(), el=document.querySelector("#weight-content .pg-goalnote"); if(!el) return; var r=ref(h);
+    el.innerHTML=r?'Conversion IFCE : 1 point de NEC ≈ 10 % du poids. Base : pesée du '+formatDateFR(r.date)+' ('+Math.round(r.kg)+' kg, NEC '+fN(r.nec)+'). Estimation valable pour un écart d’environ ±1 point.':'Conversion NEC ⇄ kg disponible dès qu’une pesée a un poids et une NEC.'; }
+  window.PG_goalSync=function(from){
+    var h=hid(); if(!h) return; var p=prof(h), kgIn=document.getElementById("pg-goal-in"), nIn=document.getElementById("pg-goal-nec");
+    if(from==="kg"){ var kg=Number(p.weightTarget)||0; if(kg){ var n=pgKgToNec(h,kg); if(n!=null){ p.necTarget=n; if(nIn) nIn.value=n; } } }
+    else { var nn=Number(p.necTarget); if(p.necTarget!=null&&p.necTarget!==""){ var k=pgNecToKg(h,nn); if(k){ p.weightTarget=k; if(kgIn) kgIn.value=k; } } }
+    saveState(); note(); try{ PG_goalDraw(); }catch(e){}
+  };
+  function pass(){
+    var row=document.querySelector("#weight-content .pg-goal"); if(!row) return; var h=row.dataset.h;
+    var r2=row.parentNode.querySelector(".pg-goal2");
+    if(r2&&r2.dataset.h!==h){ r2.remove(); r2=null; var nt=row.parentNode.querySelector(".pg-goalnote"); if(nt) nt.remove(); }
+    if(!r2){ r2=document.createElement("div"); r2.className="pg-goal2"; r2.dataset.h=h;
+      r2.innerHTML='<label for="pg-goal-nec">🎯 Objectif de NEC</label><input id="pg-goal-nec" type="number" min="0" max="5" step="0.25" placeholder="Ex. 3"><span class="u">/ 5</span>';
+      row.insertAdjacentElement("afterend",r2); var nd=document.createElement("div"); nd.className="pg-goalnote"; r2.insertAdjacentElement("afterend",nd);
+      var inp=r2.querySelector("input"), p=prof(h); inp.value=(p.necTarget!=null&&p.necTarget!=="")?p.necTarget:"";
+      inp.addEventListener("change",function(){ var v=inp.value===""?null:Math.max(0,Math.min(5,Math.round(Number(inp.value)*4)/4)); var pp=prof(h); if(v==null){ delete pp.necTarget; saveState(); try{ PG_goalDraw(); }catch(e){} return; } pp.necTarget=v; inp.value=v; PG_goalSync("nec"); });
+      note(); }
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(function(){ clearTimeout(pass.t); pass.t=setTimeout(pass,60); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
 </body>
 </html>
