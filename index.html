@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V181 — Gestion Chevaux</title>
+  <title>PONY GEST V182 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1617,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V181</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V182</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -11528,8 +11528,7 @@ select,option,input,textarea,button{font-family:inherit}
   const ok=t=>t&&t.tagName==="SELECT"&&!t.multiple&&!(t.size>1)&&!t.closest("[data-native-select]");
   function grab(e){ const t=e.target; if(!ok(t)) return; e.preventDefault(); e.stopPropagation(); t.focus({preventScroll:true}); open(t); }
   document.addEventListener("mousedown",grab,true);
-  document.addEventListener("touchstart",e=>{ const t=e.target; if(!ok(t)) return; e.preventDefault(); },{capture:true,passive:false});
-  document.addEventListener("touchend",grab,{capture:true,passive:false});
+  document.addEventListener("touchend",e=>{ if(ok(e.target)&&window.PG_tapOk&&!window.PG_tapOk(e.target)) return; grab(e); },{capture:true,passive:false});
   document.addEventListener("keydown",e=>{ const t=e.target; if(!ok(t)) return; if(e.key===" "||e.key==="Enter"||(e.altKey&&/Arrow/.test(e.key))){ e.preventDefault(); open(t); } },true);
   document.addEventListener("keydown",e=>{ if(e.key==="Escape") document.querySelectorAll(".pg-pk-ov").forEach(x=>x.remove()); });
 })();
@@ -14645,6 +14644,24 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(function(){ clearTimeout(pass.t); pass.t=setTimeout(pass,60); }).observe(document.body,{childList:true,subtree:true});
   pass();
+})();
+</script>
+<script>
+/* Ponygest V182 : priorité au scroll — un tap pendant/juste après un défilement n'ouvre rien ; champs sélectionnables = appui un peu plus franc */
+(function(){
+  const MOVE=10, MOMENTUM=350, HOLD=120;
+  let T=null, lastScroll=0, kill=0;
+  const SEL='select,summary,details>summary *,label,input[type=checkbox],input[type=radio],input[type=date],input[type=time],input[type=month],.food-nav-btn,.pg-pk-l button';
+  const isSel=t=>!!(t&&t.closest&&t.closest(SEL));
+  window.addEventListener("scroll",()=>{ lastScroll=Date.now(); if(T) T.moved=true; },{capture:true,passive:true});
+  window.addEventListener("touchstart",e=>{ const p=e.touches[0]; if(e.touches.length>1){ T=null; return; }
+    T={x:p.clientX,y:p.clientY,t:Date.now(),moved:false,mom:(Date.now()-lastScroll)<MOMENTUM}; },{capture:true,passive:true});
+  window.addEventListener("touchmove",e=>{ if(!T) return; const p=e.touches[0]; if(Math.abs(p.clientX-T.x)>MOVE||Math.abs(p.clientY-T.y)>MOVE) T.moved=true; },{capture:true,passive:true});
+  function tapOk(target){ if(!T) return true; if(T.moved||T.mom) return false; if(isSel(target)&&(Date.now()-T.t)<HOLD) return false; return true; }
+  window.PG_tapOk=tapOk;
+  window.addEventListener("touchend",e=>{ if(!T) return; const t=e.target;
+    if(!tapOk(t)){ kill=Date.now(); if(e.cancelable&&!T.moved) e.preventDefault(); } T.end=Date.now(); },{capture:true,passive:false});
+  window.addEventListener("click",e=>{ if(kill&&Date.now()-kill<700){ kill=0; e.preventDefault(); e.stopImmediatePropagation(); } },true);
 })();
 </script>
 </body>
