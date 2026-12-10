@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V169 — Gestion Chevaux</title>
+  <title>PONY GEST V170 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1617,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V169</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V170</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -13984,6 +13984,35 @@ main:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8) #my
   /* fin du masquage de démarrage : après le chargement et les premières retouches */
   function reveal(){ try{ pass(); if(window.wxRun) wxRun(); }catch(e){} requestAnimationFrame(function(){ requestAnimationFrame(function(){ setTimeout(function(){ document.documentElement.classList.remove("pg-boot"); },150); }); }); }
   if(document.readyState==="complete") reveal(); else window.addEventListener("load",reveal);
+})();
+</script>
+<style id="pg-v170-account">
+#structure-geo-banner{display:none!important}
+#info-account .modal-box{position:static!important;max-height:none!important;width:auto!important;max-width:none!important;margin:0!important;box-shadow:none!important;transform:none!important;background:transparent!important;padding:4px 0 0!important;overflow:visible!important}
+#info-account #v7-p-cancel{display:none!important}
+#info-account .modal-box>h3{display:none}
+</style>
+<script>
+/* V170 : Informations › « 👤 Mon compte » en premier (contenu du compte intégré), bandeau de localisation de la structure retiré */
+(function(){
+  var nav=document.querySelector("#tab-info .info-subnav"); if(!nav) return;
+  var btn=document.createElement("button"); btn.className="info-subbtn"; btn.dataset.infoSub="info-account"; btn.textContent="👤 Mon compte";
+  nav.insertBefore(btn,nav.firstChild);
+  var panel=document.createElement("div"); panel.id="info-account"; panel.className="info-panel hidden";
+  var first=document.querySelector("#tab-info .info-panel"); first.parentNode.insertBefore(panel,first);
+  function box(){ return document.querySelector("#profile-modal .modal-box, #info-account .modal-box"); }
+  function home(){ var b=document.querySelector("#info-account .modal-box"), m=document.getElementById("profile-modal"); if(b&&m) m.appendChild(b); }
+  function mount(){
+    if(!window.pgOpenProfile) return; home(); window.pgOpenProfile();
+    var m=document.getElementById("profile-modal"), b=box(); if(!m||!b) return;
+    m.classList.remove("open"); panel.appendChild(b);
+  }
+  btn.addEventListener("click",function(){ if(typeof switchInfoSub==="function") switchInfoSub("info-account"); mount(); });
+  /* le bouton 👤 du bandeau et les autres accès rouvrent la fenêtre normale */
+  document.addEventListener("click",function(e){ if(e.target.closest&&e.target.closest("#btn-profile")) home(); },true);
+  var op=window.pgOpenProfile; if(op) window.pgOpenProfile=function(){ home(); return op.apply(this,arguments); };
+  /* après « Enregistrer » dans l'onglet, le contenu reste affiché */
+  document.addEventListener("click",function(e){ if(e.target.closest&&e.target.closest("#info-account #v7-p-save")) setTimeout(function(){ var m=document.getElementById("profile-modal"); if(m) m.classList.remove("open"); },0); },true);
 })();
 </script>
 </body>
