@@ -15582,5 +15582,15 @@ summary .pg-blk,summary .pg-mskimg{width:46px!important;height:46px!important;ma
   let t=null; new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(pass,100); }).observe(document.body,{childList:true,subtree:true}); setTimeout(pass,300);
 })();
 </script>
+<style id="pg-v205-cards">
+/* Ponygest V205 : cartes Mes chevaux = nom aligné sur le haut de la photo, âge / race collés au nom */
+main:not(#k1):not(#k2) .mc-card{align-items:flex-start!important}
+main:not(#k1):not(#k2) .mc-card>div:not(.mc-photo){align-self:flex-start!important;padding-top:0!important;margin-top:0!important}
+main:not(#k1):not(#k2) .mc-card .wx2-namerow{align-items:flex-start!important;margin:0!important;padding:0!important;min-height:0!important}
+main:not(#k1):not(#k2) .mc-card .mc-name{line-height:1.1!important;margin:-2px 0 0!important;padding:0!important}
+main:not(#k1):not(#k2) .mc-card .pg-badges{margin-top:-4px!important;margin-bottom:-14px!important}
+main:not(#k1):not(#k2) .mc-card .pg-mct{margin-top:3px!important;border-spacing:0!important;line-height:1.25!important}
+main:not(#k1):not(#k2) .mc-card .pg-mct td{padding-top:0!important;padding-bottom:1px!important;vertical-align:top!important}
+</style>
 </body>
 </html>
