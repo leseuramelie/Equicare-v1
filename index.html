@@ -15922,7 +15922,7 @@ body:not(#q1):not(#q2):not(#q3):not(#q4) .pg-admwrap>details.pg-admsub>summary{l
 <script>
 (function(){
   function pass(){ document.querySelectorAll('.info-subbtn').forEach(b=>{ if(b.children.length) return; const t=b.textContent.replace(/^[^\p{L}]+/u,'').trim(); if(b.textContent!==t) b.textContent=t; });
-    const h=[...document.querySelectorAll('#tab-info h2.card-title')].find(x=>x.textContent.trim()==="Informations"); if(h){ const hd=h.closest('.card-header'); if(hd&&!hd.classList.contains('pg-infohd-hide')) hd.classList.add('pg-infohd-hide'); } }
+    [...document.querySelectorAll('#tab-info .card-title')].filter(x=>{ const t=x.textContent.trim(); return t==="Informations"||/Fiche descriptive de la structure/.test(t); }).forEach(h=>{ const hd=h.closest('.card-header'); if(hd&&!hd.classList.contains('pg-infohd-hide')) hd.classList.add('pg-infohd-hide'); }); }
   let t=null; new MutationObserver(()=>{ if(t) return; t=setTimeout(()=>{ t=null; pass(); },60); }).observe(document.body,{childList:true,subtree:true});
   pass();
 })();
