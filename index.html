@@ -15877,5 +15877,16 @@ body:not(#q1):not(#q2):not(#q3):not(#q4) .pg-admwrap>details.pg-admsub>summary{l
   pass();
 })();
 </script>
+<style id="pg-v207-logo">header .brand-logo.pg-logo{cursor:pointer}</style>
+<script>
+/* V207 : clic sur le logo = retour à l'onglet Mes chevaux (liste) */
+(function(){
+  document.addEventListener('click',e=>{ const l=e.target.closest&&e.target.closest('header .brand-logo'); if(!l) return; e.preventDefault();
+    document.querySelectorAll('.modal-backdrop.open').forEach(m=>m.classList.remove('open'));
+    const nav=document.querySelector('.bottom-nav .nav-btn[data-tab="tab-horses"]'); if(nav) nav.click();
+    setTimeout(()=>{ const back=[...document.querySelectorAll('#tab-horses button, #horse-sheet button')].find(b=>b.offsetParent&&/^\s*←?\s*Mes chevaux\s*$/.test(b.textContent)); if(back) back.click(); window.scrollTo({top:0,behavior:'smooth'}); },60);
+  });
+})();
+</script>
 </body>
 </html>
