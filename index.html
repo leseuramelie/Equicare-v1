@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V191 — Gestion Chevaux</title>
+  <title>PONY GEST V192 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1617,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V191</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V192</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -14769,12 +14769,24 @@ body.pg-vopen #pg-mic{display:none}
   function age(b){ if(!b) return null; const d=new Date(b); if(isNaN(d)) return null; const n=new Date(); let y=n.getFullYear()-d.getFullYear(); if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate())) y--; return y; }
   function lastW(hid){ const r=((state.weightRecords||{})[hid]||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]; if(!r) return null;
     let kg=r.kg; try{ if(!kg&&window.getEstimatedWeightRecord) kg=getEstimatedWeightRecord(r); }catch(e){} return {date:r.date,kg:kg||null,nec:r.bodyConditionScore??null}; }
+  /* V192 : ration quotidienne du cheval (lecture seule) pour les questions vocales */
+  function rationOf(hid,p){
+    const n=v=>Math.round((Number(v)||0)*1000)/1000;
+    const lines=(Array.isArray(p.ration)?p.ration:[]).filter(l=>l&&Number(l.qty)>0).map(l=>{ const f=(state.foods||[]).find(x=>x.id===l.foodId); if(!f) return null;
+      let oil=false; try{ oil=isOilFood(f); }catch(e){}
+      const sl=(l.qtyAm===undefined&&l.qtyNoon===undefined&&l.qtyPm===undefined)?{am:l.qty,noon:0,pm:0}:{am:l.qtyAm,noon:l.qtyNoon,pm:l.qtyPm};
+      const k=oil?1000:1;
+      return {aliment_id:f.id,aliment:f.name,unite:oil?"mL":"kg",matin:n(sl.am*k),midi:n(sl.noon*k),soir:n(sl.pm*k),total_jour:n(l.qty*k)}; }).filter(Boolean);
+    let ufc=null; try{ if(lines.length&&typeof calculateHorseRation==="function"){ const r=calculateHorseRation(hid); ufc=Math.round(r.total*100)/100; } }catch(e){}
+    return {aliments:lines,ufc_apportes_par_jour:ufc};
+  }
   function context(){
     const P=state.horseProfiles||{};
     const horses=(state.horses||[]).map(h=>{ const p=P[h.id]||{}; let ch=null; try{ ch=window.pgChronicOf?pgChronicOf(h.id):null; }catch(e){}
       return {id:h.id,nom:(window.hn?hn(h):h.name),nom_officiel:h.name||"",race:p.breed||"",sexe:p.sex||"",naissance:p.birthDate||"",age_ans:age(p.birthDate),taille_cm:p.heightAtWithers||null,
         parti:!!p.archived,derniere_pesee:lastW(h.id),objectif_kg:p.weightTarget||null,objectif_nec:p.necTarget||null,
-        affections:ch?[...(ch.conditions||[]),ch.other||""].filter(Boolean):[],notes:String(p.notes||"").slice(0,300)}; });
+        affections:ch?[...(ch.conditions||[]),ch.other||""].filter(Boolean):[],notes:String(p.notes||"").slice(0,300),
+        ration:rationOf(h.id,p),ufc_cible_par_jour:Number(p.targetUfcPerDay)||null}; });
     const foods=(state.foods||[]).map(f=>{ let m=null; try{ m=computeFoodMetrics(f); }catch(e){}
       const hay=f.unit==="round"||f.id==="foin"; let oil=false; try{ oil=isOilFood(f); }catch(e){}
       return {id:f.id,nom:f.name,contenant:hay?"round":(oil?"bidon":"sac"),unite:f.unit||"",poids_sac_kg:f.bagKg||null,
@@ -14782,7 +14794,24 @@ body.pg-vopen #pg-mic{display:none}
     const soins=[]; ["vaccines","dewormings"].forEach(cat=>Object.entries(state[cat]||{}).forEach(([hid,arr])=>(arr||[]).forEach(e=>{ if(!e) return;
       let next=e.pgNext||""; if(!next&&e.lastDate&&e.intervalDays){ try{ next=addDaysISO(e.lastDate,e.intervalDays); }catch(x){} }
       soins.push({horse_id:hid,categorie:cat,id:e.id,nom:e.label||e.name||"",dernier:e.lastDate||"",prochain:next}); })));
-    return {chevaux:horses,aliments:foods,soins};
+    const ctx={chevaux:horses,aliments:foods,soins};
+    /* V192 : accès en lecture à TOUTES les données de l'écurie (sans photos ni fichiers), dans la limite de taille du service */
+    try{ ctx.donnees_completes=fullData(78000-JSON.stringify(ctx).length); }catch(e){}
+    return ctx;
+  }
+  function fullData(budget){
+    const SKIP=/^(_migrationFlags|healthVisitsLegacy|contactsMode)$/, FILEK=/photo|image|thumb|avatar|dataurl|base64|blob|^(file|files|pdf|scan|attachment|attachments)$/i;
+    const clean=(v,maxArr,depth)=>{
+      if(v==null||typeof v==="number"||typeof v==="boolean") return v;
+      if(typeof v==="string") return /^data:/.test(v)?"[fichier]":(v.length>1500?v.slice(0,1500)+"…":v);
+      if(depth>8) return undefined;
+      if(Array.isArray(v)){ const a=v.length>maxArr?v.slice(-maxArr):v; return a.map(x=>clean(x,maxArr,depth+1)).filter(x=>x!==undefined); }
+      if(typeof v==="object"){ const o={}; for(const [k,x] of Object.entries(v)){ if(depth===0&&SKIP.test(k)) continue;
+          if(FILEK.test(k)&&(typeof x==="string"||(x&&typeof x==="object"))){ if(typeof x==="string"&&!/^data:/.test(x)&&x.length<300) o[k]=x; continue; }
+          const c=clean(x,maxArr,depth+1); if(c!==undefined) o[k]=c; } return o; }
+      return undefined; };
+    for(const m of [1000,100,40,15,5]){ const d=clean(state,m,0); const n=JSON.stringify(d).length; if(n<=budget) return d; }
+    return undefined;
   }
   window.PG_voiceContext=context;
 
