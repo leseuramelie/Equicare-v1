@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V185 — Gestion Chevaux</title>
+  <title>PONY GEST V186 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1617,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V185</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V186</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -14080,8 +14080,10 @@ window.PG_BREEDS=[
       t.querySelectorAll(".chronic-chip").forEach(function(c){ if(/syndrome m[ée]tabolique/i.test(c.textContent)){ var tn=[].slice.call(c.childNodes).filter(function(n){ return n.nodeType===3&&/\S/.test(n.nodeValue); }); if(tn.length){ tn[0].nodeValue=" SME"; for(var i=1;i<tn.length;i++) tn[i].nodeValue=""; } c.title="Syndrome métabolique équin (SME)"; } });
       var l=t.querySelector(".pg-mct-l"); if(!l) return; var rows=l.querySelectorAll(":scope > div"); var br=rows[1]; if(!br) return;
       if(!br.dataset.full) br.dataset.full=br.textContent;
-      br.textContent=br.dataset.full;
-      if(br.scrollWidth>br.clientWidth+1){ var a=window.pgBreedAbbr(br.dataset.full); if(a){ br.textContent=a; br.title=br.dataset.full; } }
+      /* V186 : ne réécrire le texte que s'il doit changer (avant : réécriture à chaque passe = boucle infinie de mutations qui bloquait les autres passes, ex. fiches aliments) */
+      var full=br.dataset.full, ab=window.pgBreedAbbr(full);
+      if(br.textContent===full){ br.dataset.fw=br.scrollWidth; if(ab&&br.scrollWidth>br.clientWidth+1){ br.textContent=ab; br.title=full; } }
+      else if(!ab||Number(br.dataset.fw||1e9)<=br.clientWidth+1){ br.textContent=full; }
     });
   }
   window.PG_v172=pass;
