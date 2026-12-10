@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V175 — Gestion Chevaux</title>
+  <title>PONY GEST V176 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1617,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V175</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V176</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -14493,18 +14493,19 @@ details.pg-quiz[open]>summary::after{content:"▴"}
     st.style.display=PH.length?"":"none";
     var cam=hd.querySelector(".wx-cam"); if(cam){ cam.classList.toggle("has-photo",!!PH.length); if(PH.length) cam.style.setProperty("background-image","url("+PH[0]+")","important"); else cam.style.removeProperty("background-image");
       var c=cam.querySelector(".pg-wcnt"); if(PH.length>1){ if(!c){ c=document.createElement("span"); c.className="pg-wcnt"; cam.appendChild(c); } c.textContent=PH.length; } else if(c) c.remove();
-      cam.title=PH.length?"Ajouter d’autres photos ("+PH.length+" déjà)":"Ajouter des photos de la pesée"; }
+      cam.title=PH.length>=5?"5 photos maximum : retirez-en une pour en ajouter":(PH.length?"Ajouter d’autres photos ("+PH.length+"/5)":"Ajouter des photos de la pesée (5 maximum)"); cam.style.opacity=PH.length>=5?".55":""; }
     var inp=document.getElementById("weight-photo-input"); if(inp&&!inp.multiple) inp.multiple=true;
   }
   document.addEventListener("change",async function(e){
     var t=e.target; if(!t||t.id!=="weight-photo-input") return; e.stopImmediatePropagation();
     var fs=[].slice.call(t.files||[]); t.value="";
-    for(var i=0;i<fs.length&&PH.length<8;i++){ try{ PH.push(await resizeImageFile(fs[i],900,.72)); }catch(er){} }
-    if(fs.length&&PH.length>=8&&window.equicareToast) equicareToast("8 photos maximum par pesée.");
+    var skipped=0; for(var i=0;i<fs.length;i++){ if(PH.length>=5){ skipped++; continue; } try{ PH.push(await resizeImageFile(fs[i],900,.72)); }catch(er){} }
+    if(skipped&&window.equicareToast) equicareToast("5 photos maximum par pesée : "+skipped+" photo(s) non ajoutée(s).");
     strip();
   },true);
   document.addEventListener("click",function(e){
     var t=e.target; if(!t.closest) return;
+    if(PH.length>=5&&t.closest("#weight-add-section .pg-wfh .wx-cam")){ e.preventDefault(); e.stopPropagation(); if(window.equicareToast) equicareToast("5 photos maximum par pesée : retirez-en une pour en ajouter une autre."); return; }
     var d=t.closest(".pg-wphs .d"); if(d){ e.preventDefault(); if(confirm("Retirer cette photo de la pesée ?")){ PH.splice(+d.dataset.i,1); strip(); } return; }
     var im=t.closest(".pg-wphs img"); if(im){ gallery(PH,+im.dataset.i); return; }
     if(t.closest("#v8-new-btn")){ setTimeout(function(){ var title=document.getElementById("v8-form-title"); if(title&&!/^Modifier/.test(title.textContent)){ EDIT=null; PH=[]; strip(); quizReset(); tip(true); } },60); }
