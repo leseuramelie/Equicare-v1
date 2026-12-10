@@ -8119,7 +8119,7 @@ const SUPABASE_TABLE = "equicare_user_data";
   function settings(){
     const host=document.querySelector("#info-alert-settings .sub-section"); if(!host||host.dataset.wx3w) return; host.dataset.wx3w="1";
     GR.forEach(([t,f])=>{ const g=document.createElement("div"); g.className="cfg-group"; g.innerHTML="<h4>"+t+"</h4>"+f.map(([k,l,d])=>'<div class="form-row"><label class="muted">'+l+' : <input type="number" data-k="'+k+'" value="'+C(k,d)+'" style="width:80px"></label></div>').join("");
-      g.querySelectorAll("input").forEach(inp=>inp.addEventListener("change",()=>{ state.config[inp.dataset.k]=parseFloat(inp.value); saveState(); render(); })); host.insertBefore(g,host.querySelector(".cfg-group")); });
+      g.querySelectorAll("input").forEach(inp=>inp.addEventListener("change",()=>{ state.config[inp.dataset.k]=parseFloat(inp.value); saveState(); render(); })); host.insertBefore(g,host.querySelector(":scope>.cfg-group")||null); });
   }
   let last=0; setInterval(()=>{ settings(); tidy(); if(window.__weatherAt!==last){ last=window.__weatherAt; render(); } },1200);
   document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest(".nav-btn")) setTimeout(render,200); });
@@ -14893,7 +14893,7 @@ body.pg-vopen #pg-mic{display:none}
   let ov=null, body=null, inp=null, mbtn=null, rec=null, recOn=false, live=null, busy=false;
   function say(t){ try{ if(st().pgVoiceMute||!window.speechSynthesis||!t) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="fr-FR"; speechSynthesis.speak(u); }catch(e){} }
   function bubble(cls,html){ const b=document.createElement("div"); b.className="pg-vb "+cls; b.innerHTML=html; body.appendChild(b); body.scrollTop=body.scrollHeight; return b; }
-  function close(){ stop(); try{ speechSynthesis.cancel(); }catch(e){} if(ov) ov.remove(); ov=null; document.body.classList.remove("pg-vopen"); }
+  function close(){ if(sess){ sess.done=true; clearInterval(sess.timer); sess=null; try{ rec&&rec.abort(); }catch(e){} recOn=false; if(live){ live.remove(); live=null; } } else stop(); try{ speechSynthesis.cancel(); }catch(e){} if(ov) ov.remove(); ov=null; document.body.classList.remove("pg-vopen"); }
   function open(auto){
     if(ov) return; document.body.classList.add("pg-vopen");
     ov=document.createElement("div"); ov.className="pg-vov";
@@ -14912,18 +14912,28 @@ body.pg-vopen #pg-mic{display:none}
     if(!SR){ mbtn.style.display="none"; bubble("err","La dictée vocale n’est pas disponible sur ce navigateur. Utilisez Chrome (Android) ou Safari (iPhone), ou écrivez votre demande."); }
     else if(auto) start();
   }
+  /* V204 : dictée plus patiente — la reconnaissance est relancée après chaque coupure du navigateur ;
+     l'envoi n'a lieu qu'après SIL secondes de silence (state.config.pgVoiceSilence, 3 s par défaut) ou un nouvel appui sur le micro. */
+  let sess=null;
   function start(){
     if(!SR||recOn||busy) return; try{ speechSynthesis.cancel(); }catch(e){}
-    rec=new SR(); rec.lang="fr-FR"; rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1;
-    let finalT="";
-    rec.onresult=e=>{ let t=""; finalT=""; for(let i=0;i<e.results.length;i++){ const r=e.results[i]; if(r.isFinal) finalT+=r[0].transcript; else t+=r[0].transcript; }
-      const show=(finalT+" "+t).trim(); if(!live) live=bubble("me live",""); live.textContent=show; body.scrollTop=body.scrollHeight; };
-    rec.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed") bubble("err","Autorisez l’accès au micro pour PONY GEST dans les réglages du navigateur."); else if(e.error==="no-speech") bubble("err","Je n’ai rien entendu. Touchez le micro et parlez."); else if(e.error!=="aborted") bubble("err","Dictée interrompue ("+E(e.error)+")."); };
-    rec.onend=()=>{ recOn=false; mbtn&&mbtn.classList.remove("rec"); document.getElementById("pg-mic")?.classList.remove("rec");
-      const t=(live?live.textContent:"").trim(); if(live){ live.remove(); live=null; } if(t) send(t); };
-    try{ rec.start(); recOn=true; mbtn.classList.add("rec"); }catch(e){ recOn=false; }
+    const SIL=Math.max(1.5,Math.min(10,Number(st().pgVoiceSilence)||3))*1000;
+    const S=sess={acc:"",cur:"",last:Date.now(),said:false,done:false,timer:null};
+    const show=()=>{ const t=(S.acc+" "+S.cur).trim(); if(!t) return; if(!live) live=bubble("me live",""); live.textContent=t; body.scrollTop=body.scrollHeight; };
+    const finish=()=>{ if(S.done) return; S.done=true; clearInterval(S.timer); try{ rec&&rec.abort(); }catch(e){}
+      recOn=false; mbtn&&mbtn.classList.remove("rec"); document.getElementById("pg-mic")?.classList.remove("rec");
+      const t=(S.acc+" "+S.cur).trim(); if(live){ live.remove(); live=null; } if(sess===S) sess=null; if(t) send(t); else bubble("err","Je n’ai rien entendu. Touchez le micro et parlez."); };
+    S.finish=finish;
+    const one=()=>{ if(S.done) return; const r=rec=new SR(); r.lang="fr-FR"; r.interimResults=true; r.continuous=true; r.maxAlternatives=1;
+      r.onresult=e=>{ let fin="", t=""; for(let i=0;i<e.results.length;i++){ const x=e.results[i]; if(x.isFinal) fin+=x[0].transcript; else t+=x[0].transcript; }
+        S.cur=(fin+" "+t).trim(); if(S.cur){ S.last=Date.now(); S.said=true; } show(); };
+      r.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed"){ S.done=true; clearInterval(S.timer); recOn=false; mbtn&&mbtn.classList.remove("rec"); bubble("err","Autorisez l’accès au micro pour PONY GEST dans les réglages du navigateur."); } };
+      r.onend=()=>{ if(S.cur){ S.acc=(S.acc+" "+S.cur).trim(); S.cur=""; } if(S.done) return; setTimeout(()=>{ if(!S.done) try{ one(); }catch(e){ finish(); } },120); };
+      try{ r.start(); }catch(e){ finish(); } };
+    S.timer=setInterval(()=>{ const q=Date.now()-S.last; if(S.said&&q>SIL) finish(); else if(!S.said&&q>10000) finish(); },250);
+    recOn=true; mbtn.classList.add("rec"); one();
   }
-  function stop(){ if(rec&&recOn){ try{ rec.stop(); }catch(e){} } }
+  function stop(){ if(sess&&sess.finish) sess.finish(); else if(rec&&recOn){ try{ rec.stop(); }catch(e){} } }
   async function send(text){
     text=String(text||"").trim(); if(!text||busy) return; inp.value=""; busy=true;
     bubble("me",E(text)); const wait=bubble("ai","…");
@@ -15476,7 +15486,7 @@ summary .pg-blk,summary .pg-mskimg{width:46px!important;height:46px!important;ma
     const s=document.createElement("summary"); s.textContent=title; const b=document.createElement("div"); b.className="pg-sec-body"; d.append(s,b);
     d.addEventListener("toggle",()=>{ if(d.open) d.parentElement.querySelectorAll(":scope>details.pg-cfgsec").forEach(o=>{ if(o!==d) o.open=false; }); }); return d; }
   function pass(){
-    const host=document.querySelector("#info-alert-settings>.sub-section"); if(!host) return;
+    const host=document.querySelector("#info-alert-settings>.sub-section"); if(!host||!host.dataset.wx3w) return;
     const groups=[...host.querySelectorAll(":scope>.cfg-group")]; if(!groups.length) return;
     let m=host.querySelector(':scope>details[data-sec="cfg-meteo"]'), f=host.querySelector(':scope>details[data-sec="cfg-suivi"]');
     if(!m){ m=mk("cfg-meteo","🌦️ Météo"); f=mk("cfg-suivi","🔔 Suivi de l’écurie"); groups[0].before(m); m.after(f); }
@@ -15486,6 +15496,87 @@ summary .pg-blk,summary .pg-mskimg{width:46px!important;height:46px!important;ma
       const dest=METEO.test(t)?m.lastChild:f.lastChild; dest.appendChild(g); });
   }
   let tm=null; new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(pass,150); }).observe(document.body,{childList:true,subtree:true}); setTimeout(pass,400);
+})();
+</script>
+<style id="pg-v204-sos">
+/* Ponygest V204 : roue crantée à côté du statut + bouton croix rouge « Urgence santé » */
+#btn-settings{display:none!important}
+.pg-gear{background:none!important;border:0!important;box-shadow:none!important;padding:0 2px;margin-left:4px;font-size:1.15rem;line-height:1;color:#3b2f1a;cursor:pointer;vertical-align:middle}
+#pg-sosbtn{display:grid;place-items:center}
+#pg-sosbtn svg{width:24px;height:24px;display:block}
+.pg-sos{position:fixed;inset:0;z-index:10150;background:#f4f1ea;overflow:auto;padding:0 0 calc(24px + env(safe-area-inset-bottom))}
+.pg-sos-h{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;background:#b91c1c;color:#fff;padding:12px 12px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.pg-sos-h b{flex:1;font-size:1.1rem}
+.pg-sos-h button{background:rgba(255,255,255,.18);border:0;color:#fff;width:40px;height:40px;border-radius:50%;font-size:22px;cursor:pointer}
+.pg-sos-b{padding:10px 8px;max-width:640px;margin:0 auto}
+.pg-sos-sec{background:#fff;border-radius:14px;border-left:6px solid #b91c1c;box-shadow:0 1px 2px rgba(0,0,0,.08);margin:0 0 10px;overflow:hidden}
+.pg-sos-sec>h3{margin:0;padding:14px 14px 8px;font-size:1rem;color:#3b2f1a}
+.pg-sos-it{padding:10px 14px;border-top:1px solid #efe8da}
+.pg-sos-it .n{font-weight:800;color:#1f2937}.pg-sos-it .v{color:#6b7280;font-size:.82rem;margin-top:2px}
+.pg-sos-it .d{float:right;font-size:.8rem;color:#6b7280;font-weight:700}
+.pg-sos-tel{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;background:#b91c1c;color:#fff!important;text-decoration:none;font-weight:800;font-size:1.05rem;border-radius:12px;padding:11px 12px}
+.pg-sos-tel.sec{background:#fff;color:#b91c1c!important;border:2px solid #b91c1c;font-size:.95rem}
+.pg-sos-note{font-size:.8rem;color:#6b7280;padding:4px 14px 12px;line-height:1.35}
+.pg-sos-note a{color:#6b7280}
+.pg-sos-geo{display:flex;align-items:center;gap:8px;padding:0 14px 10px;font-size:.82rem;color:#3b2f1a}
+.pg-sos-geo button{border:1px solid #d8c9a8;background:#fbf7ef;border-radius:999px;padding:6px 10px;font:inherit;font-size:.8rem;cursor:pointer}
+.pg-sos-empty{padding:4px 14px 14px;color:#6b7280;font-size:.88rem}
+</style>
+<script>
+/* Ponygest V204 : (1) roue crantée sans fond à côté du badge de statut (Admin…) ou de la version = ouvre les Paramètres ;
+   (2) à la place de l'ancien bouton ⚙ : grosse croix rouge = page « Urgence santé » (vétérinaires du cheval + cliniques équines 24h/24 triées par distance).
+   Liste des cliniques : fichier urgences-veterinaires.json du site (mis à jour sans nouvelle version de l'appli), sinon liste intégrée. */
+(function(){
+  const FALLBACK={"verifie_le": "2026-12-10", "note": "Cliniques équines universitaires avec urgences 24h/24, numéros relevés sur leurs sites officiels. Appeler AVANT de se déplacer.", "cliniques": [{"nom": "Clinéquine – VetAgro Sup", "ville": "Marcy-l'Étoile (69)", "lat": 45.7826, "lon": 4.7044, "tel": "06 32 63 06 12", "horaires": "24h/24, 7j/7", "info": "Votre vétérinaire peut aussi appeler pour adresser le cheval. Semaine 8h30-18h : 04 78 87 26 77.", "source": "https://www.vetagro-sup.fr/clinique-veterinaire/clinique-des-equides/urgences-et-soins-intensifs/"}, {"nom": "Hôpital Alfort Normandie (CIRALE) – EnvA", "ville": "Goustranville (14)", "lat": 49.2337, "lon": -0.0972, "tel": "06 07 51 31 24", "horaires": "24h/24, 7j/7", "info": "Appeler impérativement avant de venir.", "source": "https://www.vet-alfort.fr/services-cliniques/clinique-des-equides/hopital-alfort-normandie"}, {"nom": "CHUV Équin – Oniris", "ville": "Nantes (44)", "lat": 47.2896, "lon": -1.5187, "tel": "06 74 93 76 97", "horaires": "24h/24 sauf en août", "info": "Appeler avant de venir, de jour comme de nuit. Secrétariat : 02 40 68 78 52.", "source": "https://chuv.oniris-nantes.fr/equides/urgences"}, {"nom": "CHUV – ENVT (urgences toutes espèces)", "ville": "Toulouse (31)", "lat": 43.6008, "lon": 1.3816, "tel": "05 61 19 38 62", "horaires": "24h/24, 7j/7", "info": "Numéro des urgences vétérinaires de l'école (clinique équine sur place).", "source": "https://envt.fr/services-cliniques-chuv/"}]};
+  const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const tel=t=>String(t||"").replace(/[^\d+]/g,"");
+  const CROSS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 2.5h7v6h6v7h-6v6h-7v-6h-6v-7h6z" fill="#dc2626" stroke="#991b1b" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+  function gear(){
+    const after=document.getElementById("pg-planbdg")||document.getElementById("app-version"); if(!after) return;
+    let g=document.getElementById("pg-gear");
+    if(!g){ g=document.createElement("button"); g.type="button"; g.id="pg-gear"; g.className="pg-gear"; g.textContent="⚙"; g.title="Paramètres"; g.setAttribute("aria-label","Paramètres");
+      g.addEventListener("click",e=>{ e.stopPropagation(); const b=document.getElementById("btn-settings"); if(b) b.click(); }); }
+    if(after.nextElementSibling!==g) after.insertAdjacentElement("afterend",g);
+  }
+  function sosBtn(){
+    if(document.getElementById("pg-sosbtn")) return; const old=document.getElementById("btn-settings"); if(!old) return;
+    const b=document.createElement("button"); b.type="button"; b.id="pg-sosbtn"; b.className="icon-btn"; b.title="Urgence santé"; b.setAttribute("aria-label","Urgence santé : vétérinaires de garde"); b.innerHTML=CROSS;
+    b.addEventListener("click",open); old.insertAdjacentElement("beforebegin",b);
+  }
+  function vets(){ const out=[], seen=new Set(); const P=state.practitionerContacts||{};
+    Object.values(P).forEach(arr=>(Array.isArray(arr)?arr:[]).forEach(c=>{ if(!c||!/v[ée]t/i.test(String(c.type||""))) return;
+      const k=tel(c.phone)||((c.name||"")+(c.firstName||"")); if(!k||seen.has(k)) return; seen.add(k); out.push(c); }));
+    return out; }
+  function here(){ const g=state.structure&&state.structure.geo; if(g&&Number.isFinite(+g.lat)&&Number.isFinite(+g.lon)) return {lat:+g.lat,lon:+g.lon,src:"structure"}; return null; }
+  const km=(a,b)=>{ const R=6371, r=x=>x*Math.PI/180; const dLa=r(b.lat-a.lat), dLo=r(b.lon-a.lon); const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
+  let data=FALLBACK, pos=null, ov=null;
+  async function load(){ try{ const r=await fetch("urgences-veterinaires.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j&&Array.isArray(j.cliniques)&&j.cliniques.length) data=j; } }catch(e){} }
+  function render(){ if(!ov) return; const b=ov.querySelector(".pg-sos-b"); const p=pos||here();
+    const V=vets();
+    let h='<div class="pg-sos-sec"><h3>🩺 Mon vétérinaire</h3>';
+    if(V.length) V.forEach(c=>{ const nm=[c.firstName,c.name].filter(Boolean).join(" ")||"Vétérinaire"; const sec=c.secretariat&&c.secretariat.phone;
+      h+='<div class="pg-sos-it"><div class="n">'+E(nm)+'</div>'+(c.company?'<div class="v">'+E(c.company)+'</div>':'')
+        +(c.phone?'<a class="pg-sos-tel" href="tel:'+E(tel(c.phone))+'">📞 '+E(c.phone)+'</a>':'<div class="v">Pas de numéro enregistré.</div>')
+        +(sec?'<a class="pg-sos-tel sec" href="tel:'+E(tel(sec))+'">📞 Secrétariat '+E(sec)+'</a>':'')+'</div>'; });
+    else h+='<div class="pg-sos-empty">Aucun vétérinaire enregistré dans les intervenants de tes chevaux.</div>';
+    h+='<div class="pg-sos-note">La nuit et le week-end, le répondeur de ton vétérinaire indique en général le confrère de garde.</div></div>';
+    const C=(data.cliniques||[]).map(c=>Object.assign({},c,{km:p&&Number.isFinite(+c.lat)?km(p,{lat:+c.lat,lon:+c.lon}):null})).sort((a,b)=>(a.km==null?1e9:a.km)-(b.km==null?1e9:b.km));
+    h+='<div class="pg-sos-sec"><h3>🏥 Cliniques équines d’urgence 24h/24</h3><div class="pg-sos-geo">'+(p?'📍 Triées par distance '+(p.src==="gps"?"de ta position":"de ta structure"):'📍 Position inconnue')+'<button type="button" class="gps">Utiliser ma position</button></div>';
+    C.forEach(c=>{ h+='<div class="pg-sos-it">'+(c.km!=null?'<span class="d">'+Math.round(c.km)+' km</span>':'')+'<div class="n">'+E(c.nom)+'</div><div class="v">'+E(c.ville)+' · '+E(c.horaires)+'</div>'+(c.info?'<div class="v">'+E(c.info)+'</div>':'')
+      +'<a class="pg-sos-tel" href="tel:'+E(tel(c.tel))+'">📞 '+E(c.tel)+'</a>'+(c.source?'<div class="v" style="margin-top:4px"><a href="'+E(c.source)+'" target="_blank" rel="noopener" style="color:#6b7280">Source officielle</a></div>':'')+'</div>'; });
+    const dv=String(data.verifie_le||""); const dd=/^\d{4}-\d\d-\d\d$/.test(dv)?dv.slice(8,10)+"/"+dv.slice(5,7)+"/"+dv.slice(2,4):dv;
+    h+='<div class="pg-sos-note">Numéros vérifiés sur les sites officiels le '+E(dd)+'. Il n’existe pas de registre public en temps réel des vétérinaires équins de garde : appelle toujours avant de te déplacer.</div></div>';
+    b.innerHTML=h;
+    b.querySelector(".gps").onclick=()=>{ if(!navigator.geolocation) return; navigator.geolocation.getCurrentPosition(g=>{ pos={lat:g.coords.latitude,lon:g.coords.longitude,src:"gps"}; render(); },()=>{},{enableHighAccuracy:false,timeout:10000,maximumAge:600000}); };
+  }
+  function close(){ if(ov) ov.remove(); ov=null; }
+  function open(){ close(); ov=document.createElement("div"); ov.className="pg-sos"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-label","Urgence santé");
+    ov.innerHTML='<div class="pg-sos-h">'+CROSS.replace('<svg ','<svg style="width:28px;height:28px;background:#fff;border-radius:8px;padding:3px" ')+'<b>Urgence santé</b><button type="button" aria-label="Fermer">×</button></div><div class="pg-sos-b"></div>';
+    ov.querySelector(".pg-sos-h button").onclick=close; document.body.appendChild(ov); render(); load().then(render); }
+  window.PG_openSOS=open;
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&ov) close(); });
+  function pass(){ gear(); sosBtn(); }
+  let t=null; new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(pass,100); }).observe(document.body,{childList:true,subtree:true}); setTimeout(pass,300);
 })();
 </script>
 </body>

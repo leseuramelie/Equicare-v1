@@ -1,0 +1,10 @@
+{
+  "verifie_le": "2026-12-10",
+  "note": "Cliniques équines universitaires avec urgences 24h/24, numéros relevés sur leurs sites officiels. Appeler AVANT de se déplacer.",
+  "cliniques": [
+    {"nom": "Clinéquine – VetAgro Sup", "ville": "Marcy-l'Étoile (69)", "lat": 45.7826, "lon": 4.7044, "tel": "06 32 63 06 12", "horaires": "24h/24, 7j/7", "info": "Votre vétérinaire peut aussi appeler pour adresser le cheval. Semaine 8h30-18h : 04 78 87 26 77.", "source": "https://www.vetagro-sup.fr/clinique-veterinaire/clinique-des-equides/urgences-et-soins-intensifs/"},
+    {"nom": "Hôpital Alfort Normandie (CIRALE) – EnvA", "ville": "Goustranville (14)", "lat": 49.2337, "lon": -0.0972, "tel": "06 07 51 31 24", "horaires": "24h/24, 7j/7", "info": "Appeler impérativement avant de venir.", "source": "https://www.vet-alfort.fr/services-cliniques/clinique-des-equides/hopital-alfort-normandie"},
+    {"nom": "CHUV Équin – Oniris", "ville": "Nantes (44)", "lat": 47.2896, "lon": -1.5187, "tel": "06 74 93 76 97", "horaires": "24h/24 sauf en août", "info": "Appeler avant de venir, de jour comme de nuit. Secrétariat : 02 40 68 78 52.", "source": "https://chuv.oniris-nantes.fr/equides/urgences"},
+    {"nom": "CHUV – ENVT (urgences toutes espèces)", "ville": "Toulouse (31)", "lat": 43.6008, "lon": 1.3816, "tel": "05 61 19 38 62", "horaires": "24h/24, 7j/7", "info": "Numéro des urgences vétérinaires de l'école (clinique équine sur place).", "source": "https://envt.fr/services-cliniques-chuv/"}
+  ]
+}
