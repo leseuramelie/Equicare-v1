@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V172 — Gestion Chevaux</title>
+  <title>PONY GEST V173 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1617,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V172</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V173</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -14114,6 +14114,135 @@ window.PG_stOpen=window.PG_stOpen||{}; if(PG_stOpen.s0===undefined){ PG_stOpen.s
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(function(){ clearTimeout(pass.t); pass.t=setTimeout(pass,60); }).observe(document.body,{childList:true,subtree:true});
   pass();
+})();
+</script>
+<style id="pg-v173-plan">
+.pg-planbdg{display:inline-block;font-size:.5em;font-weight:800;border-radius:8px;padding:1px 6px;vertical-align:middle;margin-left:4px;background:#e0e7ff;color:#3730a3}
+.pg-planbdg.adm{background:#1f7a45;color:#fff}
+.pg-plan-grid{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:.86rem;margin:4px 0 8px}
+.pg-plan-grid>span:nth-child(odd){color:var(--muted,#6b7280)}
+.pg-plan-grid>span:nth-child(even){font-weight:700;text-align:right}
+.pg-plan-bar{height:6px;border-radius:4px;background:#e9e4da;overflow:hidden;margin:2px 0 6px}
+.pg-plan-bar>i{display:block;height:100%;background:#1f7a45}
+.pg-plan-row{display:flex;gap:6px;align-items:center;margin-top:6px}
+.pg-plan-row input{flex:1;min-width:0}
+.pg-beta-code{text-transform:uppercase}
+#v7-pfuture{display:none!important}
+.pg-plan-msg{font-size:.8rem;margin-top:4px}
+.pg-plan-msg.err{color:#b91c1c}.pg-plan-msg.ok{color:#1f7a45}
+.pg-adm h5{margin:10px 0 4px;font-size:.85rem}
+.pg-adm-codes{max-height:220px;overflow:auto;border:1px solid #e2ddd3;border-radius:8px;background:#fff}
+.pg-adm-codes div{display:flex;justify-content:space-between;gap:6px;padding:5px 8px;border-bottom:1px solid #f1ede5;font-size:.8rem;align-items:center}
+.pg-adm-codes div.used{color:#9ca3af}
+.pg-adm-codes code{font-weight:700;letter-spacing:.5px}
+.pg-adm-acc{border:1px solid #e2ddd3;border-radius:8px;background:#fff;padding:6px 8px;margin-bottom:6px;font-size:.8rem}
+.pg-adm-acc .r{display:flex;gap:6px;align-items:center;margin-top:4px}
+.pg-adm-acc select{flex:1;min-width:0}
+</style>
+<script>
+/* V173 : comptes et plans (étape 1) — lit le plan sur Supabase (get_my_account), section « Abonnement » dans Mon compte,
+   code testeur, badge Testeur/Admin, limite du nombre de chevaux, outils administrateur. Sans le script SQL, rien ne change. */
+(function(){
+  var ACC=null, LOADING=false, LASTUID=null;
+  var E=function(t){ return (typeof escapeHtml==="function")?escapeHtml(String(t==null?"":t)):String(t==null?"":t); };
+  function cli(){ try{ return (typeof supabaseClient!=="undefined"&&supabaseClient)||null; }catch(e){ return null; } }
+  function user(){ try{ return (typeof cloudUser!=="undefined"&&cloudUser)||null; }catch(e){ return null; } }
+  function d(x){ if(!x) return "—"; var t=new Date(x); return isNaN(t)?"—":t.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit",year:"2-digit"}); }
+  function mb(n){ n=Number(n)||0; return n>=1024?(Math.round(n/102.4)/10+" Go"):(n+" Mo"); }
+  function activeHorses(){ try{ return state.horses.filter(function(h){ var pr=(state.horseProfiles||{})[h.id]||{}; return !pr.archived; }).length; }catch(e){ return 0; } }
+  window.PG_account=function(){ return ACC; };
+  async function load(force){
+    var c=cli(), u=user(); if(!c||!u){ if(ACC){ ACC=null; paint(); } LASTUID=null; return; }
+    if(LOADING||(!force&&LASTUID===u.id&&ACC)) return; LOADING=true;
+    try{ var r=await c.rpc("get_my_account"); if(r.error) throw r.error; ACC=r.data; LASTUID=u.id; }
+    catch(e){ ACC=null; LASTUID=u.id; console.info("[V173] plan non disponible (script SQL pas encore installé ?)", e&&e.message); }
+    finally{ LOADING=false; paint(); }
+  }
+  window.pgReloadAccount=function(){ return load(true); };
+  function badge(){
+    var v=document.getElementById("app-version"); if(!v) return; var b=document.getElementById("pg-planbdg");
+    var txt=ACC?(ACC.is_admin?"Admin":(ACC.is_beta_tester?"Testeur":"")):"";
+    if(!txt){ if(b) b.remove(); return; }
+    if(!b){ b=document.createElement("span"); b.id="pg-planbdg"; v.insertAdjacentElement("afterend",b); }
+    b.className="pg-planbdg"+(ACC.is_admin?" adm":""); b.textContent=txt;
+    b.title=ACC.is_beta_tester?("Compte testeur jusqu'au "+d(ACC.beta_expires_at)):"Compte administrateur";
+  }
+  function planHtml(){
+    if(!user()) return '<div class="muted">Connectez-vous (section Synchronisation) pour voir votre abonnement.</div>';
+    if(!ACC) return '<div class="muted">'+(LOADING?"Chargement…":"Abonnement indisponible pour le moment.")+'</div>';
+    var aiL=+ACC.ai_calls_limit||0, aiU=+ACC.ai_calls_used||0, pct=aiL?Math.min(100,Math.round(aiU/aiL*100)):0, n=activeHorses();
+    var h='<div class="pg-plan-grid"><span>Plan</span><span>'+E(ACC.plan_label||ACC.plan_code)+'</span>';
+    if(ACC.is_beta_tester) h+='<span>Fin de la période de test</span><span>'+d(ACC.beta_expires_at)+'</span>';
+    h+='<span>Chevaux</span><span>'+n+' / '+(ACC.max_horses>=999?"illimité":ACC.max_horses)+'</span>';
+    h+='<span>Analyses IA ce mois-ci</span><span>'+(aiL?(aiL-aiU)+" restante(s) sur "+aiL:"non incluses")+'</span>';
+    h+='</div>'+(aiL?'<div class="pg-plan-bar"><i style="width:'+pct+'%"></i></div>':'');
+    h+='<div class="pg-plan-grid"><span>Stockage des fichiers</span><span>'+mb(ACC.storage_limit_mb)+'</span></div>';
+    if(!ACC.is_admin&&["owner_pro","owner_ai_plus","stable_pro"].indexOf(ACC.plan_code)<0){
+      h+='<label style="display:block;margin-top:6px">Code testeur</label><div class="pg-plan-row"><input type="text" class="pg-beta-code" placeholder="PONY-XXXX-XXXX" autocomplete="off"><button type="button" class="btn btn-primary btn-sm pg-beta-go">Activer</button></div><div class="pg-plan-msg"></div>';
+    }
+    return h;
+  }
+  function paintPlan(){ document.querySelectorAll(".pg-plan-slot").forEach(function(sl){ sl.innerHTML=planHtml(); }); }
+  function paintAdmin(){
+    document.querySelectorAll('#profile-modal details[data-sec="pgadmin"], #info-account details[data-sec="pgadmin"]').forEach(function(dd){ dd.style.display=(ACC&&ACC.is_admin)?"":"none"; });
+  }
+  function paint(){ badge(); paintPlan(); paintAdmin(); }
+  /* Sections du compte */
+  if(window.registerProfileSection){
+    registerProfileSection({id:"pgplan",title:"Abonnement",html:function(){ return '<div class="pg-plan-slot"></div>'; },mount:function(){ paintPlan(); load(false); }});
+    registerProfileSection({id:"pgadmin",title:"Administration",html:function(){ return '<div class="pg-adm">'+
+      '<h5>Codes testeurs</h5><div class="pg-plan-row"><input type="number" class="pg-adm-n" value="30" min="1" max="200" style="max-width:70px"><span class="muted">codes de</span><input type="number" class="pg-adm-days" value="90" min="1" max="365" style="max-width:70px"><span class="muted">jours</span></div>'+
+      '<div class="pg-plan-row"><button type="button" class="btn btn-primary btn-sm pg-adm-gen">Générer</button><button type="button" class="btn btn-outline btn-sm pg-adm-copy">Copier les codes libres</button></div>'+
+      '<div class="pg-plan-row"><input type="email" class="pg-adm-mail" placeholder="E-mail pré-approuvé"><button type="button" class="btn btn-outline btn-sm pg-adm-addmail">Ajouter</button></div>'+
+      '<div class="pg-plan-msg pg-adm-msg"></div><div class="pg-adm-codes"></div>'+
+      '<h5>Comptes</h5><div class="pg-adm-accs"><div class="muted">—</div></div></div>'; },
+      mount:function(b){ paintAdmin(); if(ACC&&ACC.is_admin) adminLoad(b); }});
+  }
+  async function adminLoad(root){
+    var c=cli(); if(!c||!root) return;
+    try{
+      var r1=await c.rpc("admin_list_beta_codes"); if(r1.error) throw r1.error;
+      var box=root.querySelector(".pg-adm-codes"); var free=(r1.data||[]).filter(function(x){ return !x.used_at; }).length;
+      box.innerHTML=(r1.data||[]).map(function(x){ return '<div class="'+(x.used_at?"used":"")+'"><code>'+E(x.code)+'</code><span>'+(x.used_at?("utilisé par "+E(x.used_by_email||"?")+" le "+d(x.used_at)):(x.email?("réservé "+E(x.email)):(x.duration_days+" j")))+'</span>'+(x.used_at?'':'<button type="button" class="btn btn-outline btn-sm pg-adm-del" data-code="'+E(x.code)+'" title="Supprimer ce code">✕</button>')+'</div>'; }).join("")||'<div class="muted">Aucun code pour le moment.</div>';
+      root.querySelector(".pg-adm-copy").textContent="Copier les codes libres ("+free+")";
+      var r2=await c.rpc("admin_list_accounts"); if(r2.error) throw r2.error;
+      var pl=await c.from("plans").select("code,label").order("sort_order");
+      var opts=(pl.data||[]).map(function(p){ return [p.code,p.label]; });
+      root.querySelector(".pg-adm-accs").innerHTML=(r2.data||[]).map(function(a){ return '<div class="pg-adm-acc" data-id="'+E(a.id)+'"><b>'+E(a.display_name||a.email)+'</b> <span class="muted">'+E(a.email)+'</span><div class="muted">'+E(a.plan_code)+(a.is_beta_tester?" jusqu'au "+d(a.beta_expires_at):"")+' · '+a.max_horses+' cheval(aux) · IA '+a.ai_calls_used+'/'+a.ai_calls_limit+(a.is_admin?' · admin':'')+'</div><div class="r"><select class="pg-adm-plan">'+opts.map(function(o){ return '<option value="'+E(o[0])+'"'+(o[0]===a.plan_code?" selected":"")+'>'+E(o[1])+'</option>'; }).join("")+'</select><button type="button" class="btn btn-outline btn-sm pg-adm-set">Appliquer</button></div></div>'; }).join("");
+    }catch(e){ var m=root.querySelector(".pg-adm-msg"); if(m){ m.className="pg-plan-msg pg-adm-msg err"; m.textContent="Erreur : "+(e.message||e); } }
+  }
+  function msg(root,sel,t,ok){ var m=root.querySelector(sel); if(m){ m.className=m.className.replace(/\s(ok|err)\b/g,"")+" "+(ok?"ok":"err"); m.textContent=t; } }
+  document.addEventListener("click",async function(e){
+    var t=e.target; if(!t.closest) return; var c=cli();
+    var go=t.closest(".pg-beta-go"); if(go&&c){ var sl=go.closest(".pg-plan-slot"), inp=sl.querySelector(".pg-beta-code"), code=(inp.value||"").trim(); if(!code) return;
+      go.disabled=true; var r=await c.rpc("claim_beta_access",{p_code:code}); go.disabled=false;
+      if(r.error) return msg(sl,".pg-plan-msg",r.error.message||"Code refusé.",false);
+      ACC=r.data; paint(); if(window.equicareToast) equicareToast("✓ Compte testeur activé jusqu'au "+d(ACC.beta_expires_at)+"."); return; }
+    var root=t.closest(".pg-adm"); if(!root||!c) return;
+    if(t.closest(".pg-adm-gen")){ var n=+root.querySelector(".pg-adm-n").value||30, dd=+root.querySelector(".pg-adm-days").value||90;
+      if(!confirm("Générer "+n+" codes testeurs valables "+dd+" jours ?")) return;
+      var r=await c.rpc("admin_create_beta_codes",{p_count:n,p_days:dd}); if(r.error) return msg(root,".pg-adm-msg",r.error.message,false);
+      msg(root,".pg-adm-msg",n+" codes créés.",true); adminLoad(root); return; }
+    if(t.closest(".pg-adm-copy")){ var codes=[].slice.call(root.querySelectorAll(".pg-adm-codes div:not(.used) code")).map(function(x){ return x.textContent; });
+      try{ await navigator.clipboard.writeText(codes.join("\n")); msg(root,".pg-adm-msg",codes.length+" code(s) copié(s).",true); }catch(er){ prompt("Codes à copier :",codes.join(" ")); } return; }
+    if(t.closest(".pg-adm-addmail")){ var em=(root.querySelector(".pg-adm-mail").value||"").trim(); if(!/^\S+@\S+\.\S+$/.test(em)) return msg(root,".pg-adm-msg","Adresse e-mail invalide.",false);
+      var r=await c.rpc("admin_add_beta_email",{p_email:em,p_days:+root.querySelector(".pg-adm-days").value||90}); if(r.error) return msg(root,".pg-adm-msg",r.error.message,false);
+      msg(root,".pg-adm-msg","Accès testeur réservé à "+em+" (activé dès son inscription).",true); adminLoad(root); return; }
+    var del=t.closest(".pg-adm-del"); if(del){ if(!confirm("Supprimer le code "+del.dataset.code+" ?")) return; var r=await c.rpc("admin_delete_beta_code",{p_code:del.dataset.code}); if(r.error) return msg(root,".pg-adm-msg",r.error.message,false); adminLoad(root); return; }
+    var set=t.closest(".pg-adm-set"); if(set){ var card=set.closest(".pg-adm-acc"), plan=card.querySelector(".pg-adm-plan").value;
+      if(!confirm("Passer ce compte au plan « "+card.querySelector(".pg-adm-plan").selectedOptions[0].textContent+" » ?")) return;
+      var r=await c.rpc("admin_set_plan",{p_user:card.dataset.id,p_plan:plan}); if(r.error) return msg(root,".pg-adm-msg",r.error.message,false);
+      msg(root,".pg-adm-msg","Plan mis à jour.",true); adminLoad(root); if(user()&&card.dataset.id===user().id) load(true); return; }
+  },true);
+  /* Limite du nombre de chevaux selon le plan */
+  function limitReached(){ if(!ACC) return false; var n=activeHorses(); if(n<(+ACC.max_horses||1)) return false;
+    alert("Votre plan « "+(ACC.plan_label||ACC.plan_code)+" » permet "+ACC.max_horses+" cheval(aux) actif(s). Vous en avez déjà "+n+".\nPour en ajouter, passez à un plan supérieur ou archivez un cheval parti."); return true; }
+  ["openAddHorseForm","createHorse"].forEach(function(fn){ var o=window[fn]; if(typeof o!=="function") return; window[fn]=function(){ if(limitReached()) return; return o.apply(this,arguments); }; });
+  /* Chargement : à la connexion, puis toutes les 10 min ; changement de compte détecté */
+  setInterval(function(){ var u=user(); if((u&&u.id)!==LASTUID) load(true); },2000);
+  setInterval(function(){ load(true); },600000);
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) load(true); });
+  load(false);
 })();
 </script>
 </body>
