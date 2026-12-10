@@ -15914,5 +15914,18 @@ body:not(#q1):not(#q2):not(#q3):not(#q4) .pg-admwrap>details.pg-admsub>summary{l
   if(document.readyState==="complete") setTimeout(restore,700); else addEventListener("load",()=>setTimeout(restore,700));
 })();
 </script>
+<style id="pg-v207-infosub">/* V207 : bandeau Mon compte / Structure / Seuils = onglets soulignés (proposition B), sans icônes ; titre « Informations » + i masqués */
+.info-subnav{background:transparent!important;border:0!important;border-bottom:1px solid #e2ddd3!important;border-radius:0!important;padding:0!important;gap:0!important}
+.info-subnav .info-subbtn{font-size:16px!important;font-weight:600!important;background:transparent!important;color:#6b6456!important;border:0!important;border-radius:0!important;padding:12px 4px!important;box-shadow:none!important;border-bottom:3px solid transparent!important;margin-bottom:-1px}
+.info-subnav .info-subbtn.active{color:#1f2421!important;font-weight:800!important;border-bottom-color:#1f7a45!important}
+#tab-info .pg-infohd-hide{display:none!important}</style>
+<script>
+(function(){
+  function pass(){ document.querySelectorAll('.info-subbtn').forEach(b=>{ if(b.children.length) return; const t=b.textContent.replace(/^[^\p{L}]+/u,'').trim(); if(b.textContent!==t) b.textContent=t; });
+    const h=[...document.querySelectorAll('#tab-info h2.card-title')].find(x=>x.textContent.trim()==="Informations"); if(h){ const hd=h.closest('.card-header'); if(hd&&!hd.classList.contains('pg-infohd-hide')) hd.classList.add('pg-infohd-hide'); } }
+  let t=null; new MutationObserver(()=>{ if(t) return; t=setTimeout(()=>{ t=null; pass(); },60); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
 </body>
 </html>
