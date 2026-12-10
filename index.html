@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V186 — Gestion Chevaux</title>
+  <title>PONY GEST V187 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1617,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V186</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V187</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -14978,5 +14978,9 @@ body.pg-vopen #pg-mic{display:none}
   pass();
 })();
 </script>
+<style id="pg-v187">
+/* V187 : fiche aliment — la photo commence juste après le bandeau gauche (6px) du titre de l'aliment ; bord droit inchangé */
+main:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9) [id^="food-card-"] .docs-zone>.docs-thumbs>.doc-thumb:not(.pg-hide){left:6px!important;right:0!important;width:auto!important;max-width:none!important}
+</style>
 </body>
 </html>
