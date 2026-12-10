@@ -18,6 +18,7 @@ const MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5-5";
 // Fournisseur d'IA : "claude" (par défaut) ou "gemini" (offre gratuite Google AI Studio, pour les tests)
 const PROVIDER = (Deno.env.get("AI_PROVIDER") || (Deno.env.get("GEMINI_API_KEY") && !Deno.env.get("ANTHROPIC_API_KEY") ? "gemini" : "claude")).toLowerCase();
 const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-flash-latest";
+const GEMINI_FALLBACKS = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
 const MAX_IMAGE_BYTES = 4_500_000;
 
 const NEC_SYSTEM = `Tu es un assistant de suivi équin pour des propriétaires de chevaux en France.
@@ -87,6 +88,7 @@ function extractJson(text: string) {
   try { return JSON.parse(text.slice(a, b + 1)); } catch { return null; }
 }
 
+let lastGeminiStatus = 0;
 // Appel Gemini : convertit la requête au format Claude (system, messages, images, recherche web) vers generateContent
 async function callGemini(key: string, rb: any): Promise<{ text: string; cites: { titre: string; url: string }[] } | null> {
   const parts: any[] = [];
@@ -102,12 +104,23 @@ async function callGemini(key: string, rb: any): Promise<{ text: string; cites: 
     contents: [{ role: "user", parts }],
     generationConfig: { maxOutputTokens: Math.max(2048, rb.max_tokens * 2) },
   };
-  const send = (b: any) => fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(GEMINI_MODEL) + ":generateContent", {
+  const sendTo = (model: string, b: any) => fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
     method: "POST", headers: { "x-goog-api-key": key, "content-type": "application/json" }, body: JSON.stringify(b),
   });
+  // Modèle saturé (503) ou quota atteint (429) : on réessaie avec les modèles de secours gratuits
+  const models = [GEMINI_MODEL, ...GEMINI_FALLBACKS.filter((m) => m !== GEMINI_MODEL)];
+  const send = async (b: any) => {
+    let r: Response | null = null;
+    for (const m of models) {
+      r = await sendTo(m, b);
+      if (r.ok || (r.status !== 503 && r.status !== 429 && r.status !== 404)) return r;
+      console.error("Gemini", m, r.status, "→ modèle suivant");
+    }
+    return r!;
+  };
   let r = await send(rb.tools ? { ...base, tools: [{ google_search: {} }] } : base);
   if (!r.ok && rb.tools) r = await send(base); // recherche web refusée par l'offre gratuite : on réessaie sans
-  if (!r.ok) { console.error("Gemini", r.status, (await r.text()).slice(0, 300)); return null; }
+  if (!r.ok) { lastGeminiStatus = r.status; console.error("Gemini", r.status, (await r.text()).slice(0, 300)); return null; }
   const out = await r.json();
   const cand = out.candidates?.[0] || {};
   const text = (cand.content?.parts || []).filter((p: any) => typeof p.text === "string" && !p.thought).map((p: any) => p.text).join("\n");
@@ -194,7 +207,7 @@ Deno.serve(async (req) => {
     let text = "", cites: { titre: string; url: string }[] = [];
     if (PROVIDER === "gemini") {
       const g = await callGemini(apiKey, reqBody);
-      if (!g) { await refund(); return json({ ok: false, error: "Service IA indisponible." }, 502); }
+      if (!g) { await refund(); return json({ ok: false, error: lastGeminiStatus === 503 || lastGeminiStatus === 429 ? "L'IA gratuite est saturée pour le moment. Réessayez dans quelques minutes." : "Service IA indisponible (Gemini " + lastGeminiStatus + ")." }, 502); }
       text = g.text; cites = g.cites;
     } else {
       const r = await fetch("https://api.anthropic.com/v1/messages", {
