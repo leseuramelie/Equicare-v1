@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V171 — Gestion Chevaux</title>
+  <title>PONY GEST V172 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1617,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V171</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V172</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -14047,6 +14047,72 @@ main:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8) #my
   }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(function(){ clearTimeout(pass.t); pass.t=setTimeout(pass,40); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<style id="pg-v172-mct">
+main:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8):not(#y9) #my-horses-list .pg-mct{border:0!important;border-radius:0!important;background:transparent!important;grid-template-columns:minmax(0,max-content) minmax(0,1fr)!important;column-gap:8px}
+main:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8):not(#y9) #my-horses-list .pg-mct>div{padding:2px 0!important}
+main:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8):not(#y9) #my-horses-list .pg-mct-l{border:0!important;max-width:62vw}
+main:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8):not(#y9) #my-horses-list .pg-mct-r{justify-content:flex-end}
+main:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8):not(#y9) #my-horses-list .pg-mct-r .chronic-chips{justify-content:flex-end}
+</style>
+<script>
+/* V172 : base des abréviations usuelles des races (codes SIRE/IFCE et usages courants) — utilisées quand le nom complet ne tient pas */
+window.PG_BREEDS=[
+  ["Trotteur Français","TF"],["Selle Français","SF"],["Pur-Sang","PS"],["Pur-Sang Anglais","PS"],["Anglo-Arabe","AA"],
+  ["Pur-Sang Arabe","PSAr"],["Arabe","Ar"],["Demi-Sang Arabe","DSA"],["Autre Que Pur-Sang","AQPS"],["Poney Français de Selle","PFS"],
+  ["Origine Non Constatée","ONC"],["Cheval de Dressage Français","CDF"],["Cob Normand","CN"],["Connemara Part-Bred","CPB"],
+  ["Irish Cob Part Bred","ICPB"],["Pure Race Espagnole","PRE"],["Pur-Sang Lusitanien","PSL"],["Lusitanien","PSL"],["Quarter Horse","QH"],
+  ["Paint Horse","PH"],["Appaloosa","APPA"],["Franches-Montagnes","FM"],["New Forest","NF"],["Shetland","SHET"],
+  ["Cheval Auvergne","CA"],["Miniature Français","MF"],["Trait Poitevin Mulassier","TPM"],["Trait Poitevin","TP"],["Trait Breton","TB"],
+  ["Trait Comtois","TC"],["Trait du Nord","TN"],["Hanovrien","HANN"],["Holsteiner","HOLST"],["Oldenbourg","OLD"],["Trakehner","TRAK"],
+  ["Westphalien","WESTF"],["Zangersheide","Z"],["Selle Belge","SBS"],["Cheval de Sport Belge","SBS"],["Selle Hollandais","KWPN"],
+  ["Warmblood Néerlandais","KWPN"],["Selle Suisse","CH"],["Fjord","FJ"],["Haflinger","HAF"],["Mérens","MER"],["Camargue","CAM"]
+];
+(function(){
+  var norm=function(t){ return String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z]+/g," ").trim(); };
+  window.pgBreedAbbr=function(name){ var n=norm(name); var hit=(window.PG_BREEDS||[]).find(function(b){ return norm(b[0])===n; }); return hit?hit[1]:""; };
+  /* saisie de la race : propositions issues de la base */
+  function dl(){ if(document.getElementById("pg-breeds-dl")) return; var d=document.createElement("datalist"); d.id="pg-breeds-dl"; d.innerHTML=PG_BREEDS.map(function(b){ return '<option value="'+escapeHtml(b[0])+'">'; }).join(""); document.body.appendChild(d); }
+  function pass(){
+    var bi=document.getElementById("profile-breed"); if(bi&&!bi.getAttribute("list")){ dl(); bi.setAttribute("list","pg-breeds-dl"); }
+    document.querySelectorAll("#my-horses-list .pg-mct").forEach(function(t){
+      t.querySelectorAll(".chronic-chip").forEach(function(c){ if(/syndrome m[ée]tabolique/i.test(c.textContent)){ var tn=[].slice.call(c.childNodes).filter(function(n){ return n.nodeType===3&&/\S/.test(n.nodeValue); }); if(tn.length){ tn[0].nodeValue=" SME"; for(var i=1;i<tn.length;i++) tn[i].nodeValue=""; } c.title="Syndrome métabolique équin (SME)"; } });
+      var l=t.querySelector(".pg-mct-l"); if(!l) return; var rows=l.querySelectorAll(":scope > div"); var br=rows[1]; if(!br) return;
+      if(!br.dataset.full) br.dataset.full=br.textContent;
+      br.textContent=br.dataset.full;
+      if(br.scrollWidth>br.clientWidth+1){ var a=window.pgBreedAbbr(br.dataset.full); if(a){ br.textContent=a; br.title=br.dataset.full; } }
+    });
+  }
+  window.PG_v172=pass;
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(function(){ clearTimeout(pass.t); pass.t=setTimeout(pass,80); }).observe(document.body,{childList:true,subtree:true});
+  window.addEventListener("resize",function(){ clearTimeout(pass.t); pass.t=setTimeout(pass,120); });
+  pass();
+})();
+</script>
+<script>
+/* V172 : « Identité et localisation » repliée à l'ouverture */
+window.PG_stOpen=window.PG_stOpen||{}; if(PG_stOpen.s0===undefined){ PG_stOpen.s0=false; var _pgId=document.querySelector("#structure-content details.pg-stsec"); if(_pgId) _pgId.open=false; }
+/* V172 : Hébergement, litière et eau = un commentaire par sous-section (Hébergement / Litière / Eau) ; ancien champ Commentaires de la section retiré */
+(function(){
+  function pass(){
+    var hb=document.querySelector("#structure-content details.pg-stsec[data-v171]"); if(!hb) return;
+    var st=state.structure=state.structure||{}, sc=st.sectionComments=st.sectionComments||{};
+    if(!st.pgV172cm){ if(String(sc.hebergement||"").trim()&&!sc.v172heb) sc.v172heb=sc.hebergement; st.pgV172cm=true; try{ saveState(); }catch(x){} }
+    var old=hb.querySelector(":scope > .pg-sec-body > .pg-stcomment"); if(old) old.remove();
+    hb.querySelectorAll("details.pg-stsub").forEach(function(d){
+      var b=d.querySelector(":scope > .pg-sec-body"); if(!b||b.querySelector(".pg-subcm")) return;
+      var k="v172"+d.dataset.pgst;
+      var l=document.createElement("label"); l.className="info-field pg-stcomment pg-subcm"; l.innerHTML='Commentaire<textarea rows="2" placeholder="Précisions, remarques…"></textarea>';
+      var ta=l.querySelector("textarea"); ta.value=sc[k]||"";
+      ta.addEventListener("input",function(){ var s2=state.structure=state.structure||{}; s2.sectionComments=s2.sectionComments||{}; s2.sectionComments[k]=ta.value; clearTimeout(ta.t); ta.t=setTimeout(function(){ try{ saveState(); }catch(x){} },600); });
+      b.appendChild(l);
+    });
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(function(){ clearTimeout(pass.t); pass.t=setTimeout(pass,60); }).observe(document.body,{childList:true,subtree:true});
   pass();
 })();
 </script>
