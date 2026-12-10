@@ -8119,7 +8119,8 @@ const SUPABASE_TABLE = "equicare_user_data";
   function settings(){
     const host=document.querySelector("#info-alert-settings .sub-section"); if(!host||host.dataset.wx3w) return; host.dataset.wx3w="1";
     GR.forEach(([t,f])=>{ const g=document.createElement("div"); g.className="cfg-group"; g.innerHTML="<h4>"+t+"</h4>"+f.map(([k,l,d])=>'<div class="form-row"><label class="muted">'+l+' : <input type="number" data-k="'+k+'" value="'+C(k,d)+'" style="width:80px"></label></div>').join("");
-      g.querySelectorAll("input").forEach(inp=>inp.addEventListener("change",()=>{ state.config[inp.dataset.k]=parseFloat(inp.value); saveState(); render(); })); host.insertBefore(g,host.querySelector(":scope>.cfg-group")||null); });
+      g.querySelectorAll("input").forEach(inp=>inp.addEventListener("change",()=>{ state.config[inp.dataset.k]=parseFloat(inp.value); saveState(); render(); })); host.insertBefore(g,host.querySelector(":scope>.cfg-group")||null); if(t.indexOf("Plages")>=0) g.dataset.pgplages="1"; });
+    const pl=host.querySelector(":scope>.cfg-group[data-pgplages]"), f1=host.querySelector(":scope>.cfg-group"); if(pl&&f1&&pl!==f1) host.insertBefore(pl,f1);
   }
   let last=0; setInterval(()=>{ settings(); tidy(); if(window.__weatherAt!==last){ last=window.__weatherAt; render(); } },1200);
   document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest(".nav-btn")) setTimeout(render,200); });
