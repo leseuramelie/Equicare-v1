@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V178 — Gestion Chevaux</title>
+  <title>PONY GEST V179 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1617,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V178</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V179</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -14578,5 +14578,28 @@ details.pg-quiz[open]>summary::after{content:"▴"}
 <style id="pg-v177">
 main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13):not(#u14):not(#u15) #weight-add-section .pg-wfh{margin-top:10px!important;padding-top:4px}
 </style>
+<style id="pg-v179-wparams">
+/* V179 : paramètres du profil poids (format, activité, heures, état physiologique, gestation, dernière NEC) sur 2 colonnes */
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13):not(#u14):not(#u15):not(#u16) .item-card:has(#profile-format){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px;row-gap:6px}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13):not(#u14):not(#u15):not(#u16) .item-card:has(#profile-format)>.form-row{display:contents!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13):not(#u14):not(#u15):not(#u16) .item-card:has(#profile-format) label.info-field{margin:0!important;min-width:0;font-size:.74rem;width:auto!important;max-width:none!important}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13):not(#u14):not(#u15):not(#u16) .item-card:has(#profile-format) label.info-field>span.pg-badt,main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13):not(#u14):not(#u15):not(#u16) .item-card:has(#profile-format) .pg-lbl1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:inline-block;vertical-align:bottom}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13):not(#u14):not(#u15):not(#u16) .item-card:has(#profile-format) select,main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13):not(#u14):not(#u15):not(#u16) .item-card:has(#profile-format) input{font-size:.86rem!important;min-width:0;width:100%!important;padding-left:8px!important;padding-right:6px!important}
+</style>
+<script>
+/* V179 : libellés courts pour tenir sur une ligne dans la grille 2 colonnes */
+(function(){
+  var L={"profile-activity":"Niveau d’activité","profile-weekly-hours":"Heures / semaine","profile-physiology":"État physiologique","profile-physio-month":"Gest. / lact. (mois)","wx2-last-nec":"Dernière NEC"};
+  function pass(){
+    Object.keys(L).forEach(function(id){ var el=document.getElementById(id), lab=el&&el.closest("label"); if(!lab||lab.dataset.v179) return;
+      var b=lab.querySelector(":scope > span.pg-badt"); if(b){ b.textContent=L[id]; }
+      else { var tn=[].slice.call(lab.childNodes).find(function(n){ return n.nodeType===3&&n.nodeValue.trim(); }); if(tn){ var sp=document.createElement("span"); sp.className="pg-lbl1"; sp.textContent=L[id]; tn.replaceWith(sp); } }
+      lab.dataset.v179="1"; lab.title=lab.title||L[id]; });
+  }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  new MutationObserver(function(){ clearTimeout(pass.t); pass.t=setTimeout(pass,60); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
 </body>
 </html>
