@@ -15546,6 +15546,12 @@ summary .pg-blk,summary .pg-mskimg{width:46px!important;height:46px!important;ma
 .pg-sos-note a{color:#6b7280}
 .pg-sos-geo{display:flex;align-items:center;gap:8px;padding:0 14px 10px;font-size:.82rem;color:#3b2f1a}
 .pg-sos-geo button{border:1px solid #d8c9a8;background:#fbf7ef;border-radius:999px;padding:6px 10px;font:inherit;font-size:.8rem;cursor:pointer}
+.pg-sos-more{border-top:1px solid #efe8da}
+.pg-sos-more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:13px 14px;font-weight:800;color:#b91c1c;font-size:.95rem}
+.pg-sos-more>summary::-webkit-details-marker{display:none}
+.pg-sos-more>summary span{color:#6b7280;font-weight:600}
+.pg-sos-more>summary::after{content:"▾";margin-left:auto;transition:transform .2s}
+.pg-sos-more[open]>summary::after{transform:rotate(180deg)}
 .pg-sos-empty{padding:4px 14px 14px;color:#6b7280;font-size:.88rem}
 </style>
 <script>
@@ -15575,7 +15581,7 @@ summary .pg-blk,summary .pg-mskimg{width:46px!important;height:46px!important;ma
     return out; }
   function here(){ const g=state.structure&&state.structure.geo; if(g&&Number.isFinite(+g.lat)&&Number.isFinite(+g.lon)) return {lat:+g.lat,lon:+g.lon,src:"structure"}; return null; }
   const km=(a,b)=>{ const R=6371, r=x=>x*Math.PI/180; const dLa=r(b.lat-a.lat), dLo=r(b.lon-a.lon); const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
-  let data=FALLBACK, pos=null, ov=null;
+  let data=FALLBACK, pos=null, ov=null, moreOpen=false;
   async function load(){ try{ const r=await fetch("urgences-veterinaires.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j&&Array.isArray(j.cliniques)&&j.cliniques.length) data=j; } }catch(e){} }
   function render(){ if(!ov) return; const b=ov.querySelector(".pg-sos-b"); const p=pos||here();
     const V=vets();
@@ -15588,11 +15594,15 @@ summary .pg-blk,summary .pg-mskimg{width:46px!important;height:46px!important;ma
     h+='<div class="pg-sos-note">La nuit et le week-end, le répondeur de ton vétérinaire indique en général le confrère de garde.</div></div>';
     const C=(data.cliniques||[]).map(c=>Object.assign({},c,{km:p&&Number.isFinite(+c.lat)?km(p,{lat:+c.lat,lon:+c.lon}):null})).sort((a,b)=>(a.km==null?1e9:a.km)-(b.km==null?1e9:b.km));
     h+='<div class="pg-sos-sec"><h3>🏥 Cliniques équines d’urgence 24h/24</h3><div class="pg-sos-geo">'+(p?'📍 Triées par distance '+(p.src==="gps"?"de ta position":"de ta structure"):'📍 Position inconnue')+'<button type="button" class="gps">Utiliser ma position</button></div>';
-    C.forEach(c=>{ h+='<div class="pg-sos-it">'+(c.km!=null?'<span class="d">'+Math.round(c.km)+' km</span>':'')+'<div class="n">'+E(c.nom)+'</div><div class="v">'+E(c.ville)+' · '+E(c.horaires)+'</div>'+(c.info?'<div class="v">'+E(c.info)+'</div>':'')
-      +'<a class="pg-sos-tel" href="tel:'+E(tel(c.tel))+'">📞 '+E(c.tel)+'</a>'+(c.source?'<div class="v" style="margin-top:4px"><a href="'+E(c.source)+'" target="_blank" rel="noopener" style="color:#6b7280">Source officielle</a></div>':'')+'</div>'; });
+    /* V205 : seule la clinique la plus proche est affichée, les autres sont repliées dans « Autres contacts » */
+    const one=c=>'<div class="pg-sos-it">'+(c.km!=null?'<span class="d">'+Math.round(c.km)+' km</span>':'')+'<div class="n">'+E(c.nom)+'</div><div class="v">'+E(c.ville)+' · '+E(c.horaires)+'</div>'+(c.info?'<div class="v">'+E(c.info)+'</div>':'')
+      +'<a class="pg-sos-tel" href="tel:'+E(tel(c.tel))+'">📞 '+E(c.tel)+'</a>'+(c.source?'<div class="v" style="margin-top:4px"><a href="'+E(c.source)+'" target="_blank" rel="noopener" style="color:#6b7280">Source officielle</a></div>':'')+'</div>';
+    if(C.length) h+=one(C[0]);
+    if(C.length>1) h+='<details class="pg-sos-more"'+(moreOpen?' open':'')+'><summary>Autres contacts <span>('+(C.length-1)+')</span></summary>'+C.slice(1).map(one).join("")+'</details>';
     const dv=String(data.verifie_le||""); const dd=/^\d{4}-\d\d-\d\d$/.test(dv)?dv.slice(8,10)+"/"+dv.slice(5,7)+"/"+dv.slice(2,4):dv;
     h+='<div class="pg-sos-note">Numéros vérifiés sur les sites officiels le '+E(dd)+'. Il n’existe pas de registre public en temps réel des vétérinaires équins de garde : appelle toujours avant de te déplacer.</div></div>';
     b.innerHTML=h;
+    const mo=b.querySelector(".pg-sos-more"); if(mo) mo.addEventListener("toggle",()=>{ moreOpen=mo.open; });
     b.querySelector(".gps").onclick=()=>{ if(!navigator.geolocation) return; navigator.geolocation.getCurrentPosition(g=>{ pos={lat:g.coords.latitude,lon:g.coords.longitude,src:"gps"}; render(); },()=>{},{enableHighAccuracy:false,timeout:10000,maximumAge:600000}); };
   }
   function close(){ if(ov) ov.remove(); ov=null; }
