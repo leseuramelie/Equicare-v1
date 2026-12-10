@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#1e3a2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PONY GEST V193 — Gestion Chevaux</title>
+  <title>PONY GEST V194 — Gestion Chevaux</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1617,7 +1617,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <div class="brand">
       <div class="brand-logo">🐴</div>
       <div>
-        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V193</span></div>
+        <div class="brand-title">PONY GEST <span class="brand-ver" id="app-version">V194</span></div>
         <div class="brand-sub" id="header-sub"></div>
       </div>
     </div>
@@ -8017,7 +8017,7 @@ const SUPABASE_TABLE = "equicare_user_data";
   }catch(e){console.warn("Activité",e);}
   function placeActivity(){
     const carnet=qa("details.pg-sec").find(d=>{const s=d.querySelector(":scope>summary"); return s&&/carnet de sant/i.test(s.textContent);});
-    if(carnet&&carnet.nextElementSibling!==actSec) carnet.after(actSec);
+    if(carnet&&window.PG_placeAct) PG_placeAct(carnet,actSec); else if(carnet&&carnet.nextElementSibling!==actSec) carnet.after(actSec);
   }
   // 27 · seuils d'alerte : sous-sections cliquables par thème
   function cfgGroups(){
@@ -13735,7 +13735,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
   function go(){ if(on) return; const sheet=document.getElementById("horse-sheet"), act=window.PG_actSec; if(!sheet||sheet.classList.contains("hidden")) return;
     on=true; try{
       if(act){ const carnet=[...document.querySelectorAll("#horse-profile-content details.pg-sec")].find(d=>{ const s=d.querySelector(":scope>summary"); return s&&/carnet de sant/i.test(s.textContent); });
-        if(carnet&&carnet.nextElementSibling!==act) carnet.after(act); }
+        if(carnet&&window.PG_placeAct) PG_placeAct(carnet,act); else if(carnet&&carnet.nextElementSibling!==act) carnet.after(act); }
       const sm=document.querySelector("#horse-profile-content details.pg-sec > summary");
       if(window.PG_fit43&&sm&&!sm.style.height&&!document.querySelector("#horse-profile-content details[open]")) PG_fit43();
     } finally{ on=false; } }
@@ -15213,6 +15213,72 @@ main:not(#v1):not(#v2) .item-card.pg-single>details.v8-params{width:auto!importa
   document.addEventListener("toggle",()=>setTimeout(pass,60),true);
   window.addEventListener("resize",()=>setTimeout(pass,120));
   setTimeout(pass,800);
+})();
+</script>
+<style id="pg-v194-mc">
+/* Ponygest V194 : section « Masque et couverture » de la fiche cheval */
+.pg-mc-row{display:flex;align-items:center;gap:8px;padding:8px 2px;font-size:.92rem;color:#1f2937}
+.pg-mc-row+.pg-mc-row{border-top:1px solid #efe8da}
+.pg-mc-row .l{flex:1;min-width:0}
+.pg-mc-row input{width:72px;flex:0 0 auto;text-align:center;font-size:16px;padding:8px 6px;border:1px solid #d8c9a8;border-radius:10px;background:#fbf7ef;font-family:inherit}
+.pg-mc-row .u{flex:0 0 auto;min-width:22px;align-self:center;color:#6b7280;font-size:.85rem}
+.pg-mc-st{margin-top:8px;padding:9px 11px;border-radius:10px;background:#f7f4ee;font-size:.88rem;color:#3b2f1a;line-height:1.35}
+.pg-mc-st b{color:#1f7a45}.pg-mc-st.on b{color:#d97706}
+.pg-mc-warn{margin-top:6px;color:#8b1a2b;font-size:.82rem}
+</style>
+<script>
+/* Ponygest V194 : fiche cheval = section « 🧥 Masque et couverture » avant Activité ; seuils par cheval (horseProfiles[hid].pgMC = {uv, light, mid, heavy}) */
+(function(){
+  const DEF={uv:3,light:12,mid:6,heavy:0};
+  const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const fm=v=>(Math.round(v*10)/10).toString().replace(".",",");
+  function prof(hid){ state.horseProfiles=state.horseProfiles||{}; return state.horseProfiles[hid]=state.horseProfiles[hid]||{}; }
+  function cfg(hid){ const m=((state.horseProfiles||{})[hid]||{}).pgMC||{}; const o={}; for(const k in DEF){ const v=m[k]; o[k]=(v===undefined||v===null||v===""||isNaN(Number(v)))?DEF[k]:Number(v); } return o; }
+  function wx(){ try{ return (typeof weatherData!=="undefined"&&weatherData&&weatherData.hourly)?weatherData.hourly:null; }catch(e){ return null; } }
+  /* prochaines 24 h à partir de l'heure en cours */
+  function next24(h){ const now=new Date(), z=n=>String(n).padStart(2,"0");
+    const key=now.getFullYear()+"-"+z(now.getMonth()+1)+"-"+z(now.getDate())+"T"+z(now.getHours());
+    let i0=(h.time||[]).findIndex(t=>t.slice(0,13)>=key); if(i0<0) return []; const ix=[]; for(let i=i0;i<Math.min(i0+24,h.time.length);i++) ix.push(i); return ix; }
+  function blanket(c,t){ return t<=c.heavy?"Grosse couverture":t<=c.mid?"Couverture moyenne":t<=c.light?"Couverture légère":""; }
+  function status(hid,box,kind){
+    const c=cfg(hid), h=wx(); if(!h){ box.className="pg-mc-st"; box.textContent="Météo pas encore chargée : le conseil s’affichera ici."; return; }
+    const ix=next24(h); if(!ix.length){ box.className="pg-mc-st"; box.textContent="Pas de prévision disponible."; return; }
+    if(kind==="uv"){ const U=h.uv_index?ix.map(i=>+h.uv_index[i]||0):[0]; const mx=Math.max(...U); const on=mx>=c.uv;
+      box.className="pg-mc-st"+(on?" on":""); box.innerHTML="Prochaines 24 h : UV max <b>"+fm(mx)+"</b> → "+(on?"<b>😎 Masque conseillé</b>":"<b>pas besoin de masque</b>"); }
+    else { const T=ix.map(i=>+h.temperature_2m[i]); const mn=Math.min(...T); const b=blanket(c,mn);
+      box.className="pg-mc-st"+(b?" on":""); box.innerHTML="Prochaines 24 h : min <b>"+fm(mn)+" °C</b> → "+(b?"<b>🧥 "+b+"</b>":"<b>pas besoin de couverture</b>"); }
+  }
+  function row(hid,k,label,unit,onCh){ const r=document.createElement("div"); r.className="pg-mc-row";
+    r.innerHTML='<span class="l">'+label+'</span><input type="number" step="'+(k==="uv"?"1":"0.5")+'" '+(k==="uv"?'min="0" max="15" inputmode="numeric"':'')+' value="'+E(cfg(hid)[k])+'" aria-label="'+E(label)+'"><span class="u">'+unit+'</span>';
+    const inp=r.querySelector("input");
+    inp.addEventListener("change",()=>{ const v=String(inp.value).replace(",",".").trim(); const p=prof(hid); p.pgMC=p.pgMC||{};
+      if(v===""||isNaN(Number(v))){ delete p.pgMC[k]; inp.value=DEF[k]; } else p.pgMC[k]=Number(v);
+      try{ saveState(); }catch(e){} onCh(); });
+    return r; }
+  function build(hid){
+    if(typeof window.pgSec!=="function") return null;
+    const mBox=document.createElement("div"); mBox.className="pg-mc-body";
+    const mSt=document.createElement("div");
+    mBox.append(row(hid,"uv","Masque à partir d’un indice UV de","",()=>status(hid,mSt,"uv")), mSt); status(hid,mSt,"uv");
+    const cBox=document.createElement("div"); cBox.className="pg-mc-body";
+    const cSt=document.createElement("div"), warn=document.createElement("div"); warn.className="pg-mc-warn";
+    const chk=()=>{ status(hid,cSt,"t"); const c=cfg(hid); warn.textContent=(c.light>c.mid&&c.mid>c.heavy)?"":"Attention : les seuils doivent aller du plus chaud (légère) au plus froid (grosse)."; };
+    cBox.append(row(hid,"light","Couverture légère sous","°C",chk), row(hid,"mid","Couverture moyenne sous","°C",chk), row(hid,"heavy","Grosse couverture sous","°C",chk), warn, cSt); chk();
+    const sec=pgSec("mc","🧥 Masque et couverture",[
+      pgSec("mc-mask","😎 Masque",[mBox],"pg-nested",{grp:"mc"}),
+      pgSec("mc-blanket","🧥 Couverture",[cBox],"pg-nested",{grp:"mc"})]);
+    sec.dataset.h=hid; sec._pgSt=()=>{ status(hid,mSt,"uv"); status(hid,cSt,"t"); };
+    return sec; }
+  window.PG_placeAct=function(carnet,act){
+    const hid=(typeof activeInfoHorse!=="undefined"&&activeInfoHorse)||""; const host=carnet.parentElement;
+    let mc=host&&host.querySelector(':scope>details[data-sec="mc"]');
+    if(mc&&mc.dataset.h!==hid){ mc.remove(); mc=null; }
+    if(!mc&&hid){ mc=build(hid); }
+    if(mc){ if(carnet.nextElementSibling!==mc) carnet.after(mc); if(mc.nextElementSibling!==act) mc.after(act); }
+    else if(carnet.nextElementSibling!==act) carnet.after(act);
+  };
+  /* rafraîchit le conseil quand la météo arrive */
+  let last=null; setInterval(()=>{ const h=wx(); if(h===last) return; last=h; document.querySelectorAll('details[data-sec="mc"]').forEach(d=>{ try{ d._pgSt&&d._pgSt(); }catch(e){} }); },3000);
 })();
 </script>
 </body>
