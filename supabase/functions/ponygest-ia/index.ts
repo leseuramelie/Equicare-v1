@@ -15,6 +15,9 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
 const MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5-5";
+// Fournisseur d'IA : "claude" (par défaut) ou "gemini" (offre gratuite Google AI Studio, pour les tests)
+const PROVIDER = (Deno.env.get("AI_PROVIDER") || (Deno.env.get("GEMINI_API_KEY") && !Deno.env.get("ANTHROPIC_API_KEY") ? "gemini" : "claude")).toLowerCase();
+const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-flash-latest";
 const MAX_IMAGE_BYTES = 4_500_000;
 
 const NEC_SYSTEM = `Tu es un assistant de suivi équin pour des propriétaires de chevaux en France.
@@ -84,12 +87,41 @@ function extractJson(text: string) {
   try { return JSON.parse(text.slice(a, b + 1)); } catch { return null; }
 }
 
+// Appel Gemini : convertit la requête au format Claude (system, messages, images, recherche web) vers generateContent
+async function callGemini(key: string, rb: any): Promise<{ text: string; cites: { titre: string; url: string }[] } | null> {
+  const parts: any[] = [];
+  for (const m of rb.messages || []) {
+    const cs = typeof m.content === "string" ? [{ type: "text", text: m.content }] : m.content;
+    for (const c of cs) {
+      if (c.type === "text") parts.push({ text: c.text });
+      else if (c.type === "image") parts.push({ inline_data: { mime_type: c.source.media_type, data: c.source.data } });
+    }
+  }
+  const base = {
+    systemInstruction: { parts: [{ text: rb.system }] },
+    contents: [{ role: "user", parts }],
+    generationConfig: { maxOutputTokens: Math.max(2048, rb.max_tokens * 2) },
+  };
+  const send = (b: any) => fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(GEMINI_MODEL) + ":generateContent", {
+    method: "POST", headers: { "x-goog-api-key": key, "content-type": "application/json" }, body: JSON.stringify(b),
+  });
+  let r = await send(rb.tools ? { ...base, tools: [{ google_search: {} }] } : base);
+  if (!r.ok && rb.tools) r = await send(base); // recherche web refusée par l'offre gratuite : on réessaie sans
+  if (!r.ok) { console.error("Gemini", r.status, (await r.text()).slice(0, 300)); return null; }
+  const out = await r.json();
+  const cand = out.candidates?.[0] || {};
+  const text = (cand.content?.parts || []).filter((p: any) => typeof p.text === "string" && !p.thought).map((p: any) => p.text).join("\n");
+  const cites: { titre: string; url: string }[] = [];
+  for (const ch of cand.groundingMetadata?.groundingChunks || []) if (ch.web?.uri && !cites.some((x) => x.url === ch.web.uri)) cites.push({ titre: ch.web.title || ch.web.uri, url: ch.web.uri });
+  return { text, cites };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ ok: false, error: "Méthode non autorisée." }, 405);
 
-  const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
-  if (!apiKey) return json({ ok: false, reason: "config", error: "Clé ANTHROPIC_API_KEY absente des secrets Supabase." }, 500);
+  const apiKey = PROVIDER === "gemini" ? Deno.env.get("GEMINI_API_KEY") : Deno.env.get("ANTHROPIC_API_KEY");
+  if (!apiKey) return json({ ok: false, reason: "config", error: PROVIDER === "gemini" ? "Clé GEMINI_API_KEY absente des secrets Supabase." : "Clé ANTHROPIC_API_KEY absente des secrets Supabase." }, 500);
 
   // 1. Utilisateur connecté (jeton envoyé automatiquement par l'application)
   const auth = req.headers.get("Authorization") || "";
@@ -159,20 +191,26 @@ Deno.serve(async (req) => {
     messages: [{ role: "user", content: "Propose un objectif de poids pour ce cheval. " + (full || "Peu d'informations disponibles.") }],
   };
   try {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify(reqBody),
-    });
-    if (!r.ok) { await refund(); return json({ ok: false, error: "Service IA indisponible (" + r.status + ")." }, 502); }
-    const out = await r.json();
-    const text = (out.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n");
+    let text = "", cites: { titre: string; url: string }[] = [];
+    if (PROVIDER === "gemini") {
+      const g = await callGemini(apiKey, reqBody);
+      if (!g) { await refund(); return json({ ok: false, error: "Service IA indisponible." }, 502); }
+      text = g.text; cites = g.cites;
+    } else {
+      const r = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+        body: JSON.stringify(reqBody),
+      });
+      if (!r.ok) { await refund(); return json({ ok: false, error: "Service IA indisponible (" + r.status + ")." }, 502); }
+      const out = await r.json();
+      text = (out.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n");
+      for (const c of out.content || []) for (const ci of (c.citations || [])) if (ci.url && !cites.some((x) => x.url === ci.url)) cites.push({ titre: ci.title, url: ci.url });
+    }
     const result = extractJson(text.slice(text.lastIndexOf("{\"") >= 0 ? Math.max(0, text.search(/\{\s*"(nec|objectif_kg|reply)"/)) : 0));
     if (result && task === "assistant" && !Array.isArray(result.actions)) result.actions = [];
     if (!result) { await refund(); return json({ ok: false, error: "Réponse de l'IA illisible." }, 502); }
     if (task === "weight_target") {
-      const cites: any[] = [];
-      for (const c of out.content || []) for (const ci of (c.citations || [])) if (ci.url && !cites.some((x) => x.url === ci.url)) cites.push({ titre: ci.title, url: ci.url });
       const all = [...(Array.isArray(result.sources) ? result.sources : []), ...cites.map((c) => ({ titre: c.titre, url: c.url }))];
       result.sources = all.filter((x, i) => x && x.url && all.findIndex((y) => y.url === x.url) === i).slice(0, 6);
     }
