@@ -15625,5 +15625,26 @@ main:not(#k1):not(#k2) .mc-card .pg-badges{margin-top:-4px!important;margin-bott
 main:not(#k1):not(#k2) .mc-card .pg-mct{margin-top:3px!important;border-spacing:0!important;line-height:1.25!important}
 main:not(#k1):not(#k2) .mc-card .pg-mct td{padding-top:0!important;padding-bottom:1px!important;vertical-align:top!important}
 </style>
+<style id="pg-v205-ver">header .brand-title{display:flex;flex-wrap:wrap;align-items:center;row-gap:2px}
+header .brand-title>*{order:2}
+header .brand-title>#app-version{order:0;margin-left:0}
+header .brand-title::after{content:"";order:1;flex-basis:100%;height:0}
+body:not(.pg-isadm) header .brand-title>#app-version,body:not(.pg-isadm) header .brand-title::after{display:none}</style>
+<script>
+/* V205 : numéro de version (V204…) visible uniquement par l'administrateur, sur une ligne au-dessus du profil (Admin + roue). */
+(function(){
+  let base=null;
+  function pass(){
+    const a=window.PG_account&&PG_account(), adm=!!(a&&a.is_admin);
+    if(document.body.classList.contains("pg-isadm")!==adm) document.body.classList.toggle("pg-isadm",adm);
+    if(base===null) base=document.title;
+    const v=(document.getElementById("app-version")||{}).textContent||"";
+    const t=adm?base:base.replace(/\s*\bV\d+\b/,"");
+    if(document.title!==t) document.title=t;
+  }
+  pass(); setInterval(pass,1500);
+  document.addEventListener("visibilitychange",pass);
+})();
+</script>
 </body>
 </html>
