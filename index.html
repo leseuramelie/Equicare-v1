@@ -14271,7 +14271,7 @@ window.PG_stOpen=window.PG_stOpen||{}; if(PG_stOpen.s0===undefined){ PG_stOpen.s
     if(!ACC.is_admin&&["owner_pro","owner_ai_plus","stable_pro"].indexOf(ACC.plan_code)<0){
       h+='<label style="display:block;margin-top:6px">Code testeur</label><div class="pg-plan-row"><input type="text" class="pg-beta-code" placeholder="PONY-XXXX-XXXX" autocomplete="off"><button type="button" class="btn btn-primary btn-sm pg-beta-go">Activer</button></div><div class="pg-plan-msg"></div>';
     }
-    h+='<button type="button" class="btn btn-primary pg-upgrade">⬆️ Passer à un abonnement supérieur</button><div class="pg-upgrade-msg muted" style="display:none">Les abonnements supérieurs seront bientôt disponibles.</div>';
+    h+='<button type="button" class="btn btn-primary pg-upgrade" style="display:inline-flex;align-items:center;justify-content:center;gap:8px"><svg class="pg-upsp" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="#fff"><path d="M10 2.5l1.6 4.6 4.6 1.6-4.6 1.6L10 14.9 8.4 10.3 3.8 8.7l4.6-1.6z"/><path d="M18 12.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/><path d="M6 15.5l.7 1.8 1.8.7-1.8.7L6 20.5l-.7-1.8-1.8-.7 1.8-.7z"/></svg> Passer à un abonnement supérieur</button><div class="pg-upgrade-msg muted" style="display:none">Les abonnements supérieurs seront bientôt disponibles.</div>';
     return h;
   }
   document.addEventListener("click",function(e){ var bt=e.target.closest&&e.target.closest(".pg-upgrade"); if(!bt) return; var m=bt.nextElementSibling; if(m) m.style.display=""; });
@@ -17381,6 +17381,8 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
     if(ok) save(); else { document.querySelectorAll("details.v7-psec").forEach(revert); dirty.clear(); }
     const m=document.getElementById("profile-modal"); if(m) setTimeout(()=>m.classList.remove("open"),20); },true);
   document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("#btn-profile")) dirty.clear(); },true);
+  /* V220 : une seule section ouverte à la fois dans Mon compte */
+  document.addEventListener("toggle",e=>{ const d=e.target; if(!d||!d.classList||!d.classList.contains("v7-psec")||!d.open) return; const host=d.parentElement; if(!host) return; host.querySelectorAll(":scope > details.v7-psec[open]").forEach(x=>{ if(x!==d) x.open=false; }); },true);
 })();
 </script>
 </body>
