@@ -12038,7 +12038,7 @@ table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!im
       '<div class="pg-prec"><label><input type="checkbox" class="pg-rck"'+(on?" checked":"")+'> Récurrent</label>'+
         (on?'<span class="pg-rrule">Tous les <input type="number" min="1" max="999" class="pg-rn" value="'+r.n+'"><select class="pg-ru" aria-label="Unité de récurrence">'+UNITS.map(u=>'<option value="'+u[0]+'"'+(u[0]===r.u?" selected":"")+'>'+u[1]+'</option>').join("")+'</select></span>':'')+'</div>'+
       '<div class="pg-plast">Dernier '+L.one+' : <b>'+fr(e.lastDate)+'</b></div>'+
-      '<div class="pg-pnext"><span class="pg-plbl">Prochain<br>'+L.one+'</span><span class="pg-pin"><input type="date" class="pg-nx'+(isEst?" pg-isest":"")+'" value="'+(next||"")+'"'+(isEst?' title="Date estimée d’après la récurrence et le dernier '+L.one+'"':'')+'></span>'+(next?'<span class="pg-pgc">'+gl+'</span>':'<span></span>')+'</div>'+
+      '<div class="pg-pnext pg-pnx2"><span class="pg-pin"><input type="date" class="pg-nx'+(isEst?" pg-isest":"")+'" value="'+(next||"")+'" aria-label="Prochain '+L.one+'" title="Prochain '+L.one+(isEst?" (date estimée d’après la récurrence et le dernier "+L.one+")":"")+'"></span>'+(next?'<span class="pg-pgc">'+gl+'</span>':'<span></span>')+'<label class="pg-pdone"><input type="checkbox" class="pg-dck"> Fait</label><span class="pg-pdle" hidden>le <span class="pg-pin"><input type="date" class="pg-dd" aria-label="Date à laquelle le '+L.one+' a été fait"></span></span></div>'+
       ''+
       '<div class="pg-phist'+(PGHO[e.id]?" pg-on":"")+'"><button type="button" class="pg-phh">Historique des '+L.one+'s ('+ds.length+')</button><div class="pg-phbody">'+
         '<div class="pg-phadd"><button type="button" class="btn btn-secondary btn-sm pg-phnew">+ Ajouter '+(c==="vaccines"?"un vaccin":"un vermifuge")+'</button></div>'+
@@ -12050,13 +12050,14 @@ table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!im
     const setR=()=>{ const n=Math.max(1,parseInt(rn.value,10)||1); e.pgRec={n,u:ru.value}; commit(card,ref); };
     if(rn) rn.addEventListener("change",setR); if(ru) ru.addEventListener("change",setR);
     /* V102 : confirmation avant de garder une date « Prochain » ; date passée/aujourd'hui = vaccin fait → historisé puis vétérinaire/lot demandés */
-    box.querySelector(".pg-nx").addEventListener("change",ev=>{ const v=ev.target.value; const back=()=>{ ev.target.value=next||""; };
-      if(v===e.pgNext) return;
-      if(!v){ delete e.pgNext; commit(card,ref); return; }
-      { /* V104 : toute date saisie = « fait le » → historique */
-        if(!confirm("Confirmez-vous que ce "+L.one+" a bien été fait le "+fr(v)+" ?\n\nCette date sera enregistrée dans l’historique des "+L.one+"s.")){ back(); return; }
-        e.history=Array.isArray(e.history)?e.history:[]; if(e.lastDate) e.history.push(e.lastDate); e.history.push(v); delete e.pgNext; e.lastDate=""; PGHO[e.id]=1; window.PG_careEditAfter={id:e.id,d:v}; commit(card,ref); setTimeout(()=>{ const ea=window.PG_careEditAfter; window.PG_careEditAfter=null; if(!ea) return; const row=document.querySelector('#care-card-'+CSS.escape(ea.id)+' .pg-phrow[data-d="'+ea.d+'"]'); const b=row&&row.querySelector(".pg-phed"); if(b){ b.click(); const fm=row.nextElementSibling; if(fm&&fm.scrollIntoView) fm.scrollIntoView({block:"center"}); } },400); return; }
-    });
+    /* V219 : « Prochain » = date prévue (sans confirmation) ; la case « Fait » + date = vaccin fait → confirmation → historique */
+    const doneAt=v=>{ e.history=Array.isArray(e.history)?e.history:[]; if(e.lastDate) e.history.push(e.lastDate); e.history.push(v); delete e.pgNext; e.lastDate=""; PGHO[e.id]=1; window.PG_careEditAfter={id:e.id,d:v}; commit(card,ref); setTimeout(()=>{ const ea=window.PG_careEditAfter; window.PG_careEditAfter=null; if(!ea) return; const row=document.querySelector('#care-card-'+CSS.escape(ea.id)+' .pg-phrow[data-d="'+ea.d+'"]'); const b=row&&row.querySelector(".pg-phed"); if(b){ b.click(); const fm=row.nextElementSibling; if(fm&&fm.scrollIntoView) fm.scrollIntoView({block:"center"}); } },400); return;  };
+    box.querySelector(".pg-nx").addEventListener("change",ev=>{ const v=ev.target.value; if(v===e.pgNext) return; if(!v){ delete e.pgNext; commit(card,ref); return; } e.pgNext=v; commit(card,ref); });
+    { const ck=box.querySelector(".pg-dck"), le=box.querySelector(".pg-pdle"), dd=box.querySelector(".pg-dd");
+      ck.addEventListener("change",()=>{ le.hidden=!ck.checked; if(ck.checked) setTimeout(()=>{ try{ dd.showPicker&&dd.showPicker(); }catch(_){ dd.focus(); } },60); else dd.value=""; });
+      dd.addEventListener("change",()=>{ const v=dd.value; if(!v) return;
+        if(!confirm("Confirmez-vous que ce "+L.one+" a bien été fait le "+fr(v)+" ?\n\nIl sera ajouté à l’historique des "+L.one+"s.")){ dd.value=""; return; }
+        doneAt(v); }); }
     box.querySelector(".pg-phnew").addEventListener("click",ev=>{ const add=ev.target.closest(".pg-phadd"); if(add.querySelector("input")) return;
       const f=form(iso(new Date()),null,"Enregistrer"); add.after(f); add.style.display="none"; f.querySelector(".pg-fv").focus();
       f.querySelector(".pg-fx").addEventListener("click",()=>{ f.remove(); add.style.display=""; });
@@ -17282,5 +17283,21 @@ details.pg-wtip.pg-wtipb > .b{padding:10px 12px!important;font-size:.86rem}
   document.addEventListener("input",ev=>{ if(ev.target&&ev.target.id==="weight-height") pass(); });
 })();
 </script>
+<style id="pg-v219-vacc">
+/* V219 : vaccins / vermifuges = date « Prochain » compacte + case « Fait » (le [date]) ; encarts des vaccins alignés sur le titre */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-plan .pg-pnext.pg-pnx2{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px 8px}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-plan .pg-pnx2 .pg-pin{flex:0 0 auto;position:relative}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-plan .pg-pnx2 .pg-pin input[type=date]{width:104px!important;min-width:0!important;max-width:104px!important;flex:0 0 104px!important;padding:5px 4px!important;font-size:.82rem!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-plan .pg-pnx2 .pg-pgc{flex:0 0 auto}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-plan .pg-pdone{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:5px;font-weight:700;font-size:.85rem;margin-left:auto;cursor:pointer;white-space:nowrap}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-plan .pg-pdone input{width:18px;height:18px;margin:0;accent-color:#1f7a45}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-plan .pg-pdle{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:600}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-plan .pg-pdle[hidden]{display:none!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24) main details:is([data-sec="carnet-vaccines"],[data-sec="carnet-deworm"])[open] > .pg-sec-body{padding-left:0!important;padding-right:0!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24) main details:is([data-sec="carnet-vaccines"],[data-sec="carnet-deworm"])[open] > .pg-sec-body .health-subpanel{width:auto!important;max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24) main details:is([data-sec="carnet-vaccines"],[data-sec="carnet-deworm"])[open] .item-card[id^="care-card-"]{margin-left:0!important;margin-right:0!important;width:auto!important;max-width:none!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24) main details.pg-nested[open] > summary > .pg-ttl{white-space:normal!important;min-width:0!important;flex:1 1 0!important;line-height:1.15!important;overflow-wrap:anywhere}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24) main details.pg-nested[open] > summary{min-width:0;max-width:100%;box-sizing:border-box}
+</style>
 </body>
 </html>
