@@ -17478,16 +17478,25 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14) .pg-wfh > strong{flex:1 1 auto;min-width:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14) .pg-wfh > .pg-wbtn, body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14) .pg-wfh > .pg-wsave{width:34px!important;height:34px!important;min-width:34px!important;flex:0 0 34px!important;padding:0!important;font-size:16px!important}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14) .pg-wfh > .pg-wsave{border-radius:50%;border:1px solid #1f7a45;background:#1f7a45;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 0 rgba(20,60,40,.35),0 4px 8px rgba(0,0,0,.14)}
-body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14) .pg-wfh > .pg-wsave svg{width:18px;height:18px}
-body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14) .item-card:has(> .pg-wfh) #v8-save-btn{display:none!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14) .pg-wfh > .pg-wsave svg{width:16px;height:16px}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14) .item-card:has(> .pg-wfh) .pg-svrow{display:none!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14) .pg-wfh > .pg-wclose{background:#fff!important;color:#1e3a2f!important;border:1px solid #d8d2c4!important}
 </style>
 <script>
-/* V222 : Nouvelle pesée = disquette en haut, à côté du « ? » (clique le bouton d'enregistrement d'origine) */
+/* V222 : Nouvelle pesée = croix ✕ en haut à côté du « ? » ; si quelque chose a été saisi → « Enregistrer ? » Oui (enregistre) / Non (abandonne) */
 (function(){
-  function pass(){ document.querySelectorAll(".pg-wfh").forEach(h=>{ if(h.querySelector(":scope > .pg-wsave")) return; const card=h.closest(".item-card"); const sv=card&&card.querySelector("#v8-save-btn"); if(!sv) return;
-      const b=document.createElement("button"); b.type="button"; b.className="pg-wsave"; b.title="Enregistrer la pesée"; b.setAttribute("aria-label","Enregistrer la pesée");
-      const ic=sv.querySelector("svg"); b.innerHTML=ic?ic.outerHTML:"💾"; b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); const s2=(h.closest(".item-card")||document).querySelector("#v8-save-btn"); if(s2) s2.click(); });
+  let dirty=false;
+  const XS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  function ask(){ return new Promise(res=>{ const ov=document.createElement("div"); ov.className="pg-asv-ov"; ov.innerHTML='<div class="pg-asv" role="dialog"><b>Données non enregistrées</b>Veux-tu enregistrer la pesée que tu as saisie ?<div class="bt"><button type="button" data-a="0">Non</button><button type="button" class="ok" data-a="1">Oui, enregistrer</button></div></div>'; ov.addEventListener("click",e=>{ const b=e.target.closest("[data-a]"); if(!b) return; ov.remove(); res(b.dataset.a==="1"); }); document.body.appendChild(ov); }); }
+  function pass(){ document.querySelectorAll(".pg-wfh").forEach(h=>{ if(h.querySelector(":scope > .pg-wsave")) return; const card=h.closest(".item-card"); if(!card||!card.querySelector("#v8-save-btn")) return;
+      const b=document.createElement("button"); b.type="button"; b.className="pg-wsave pg-wclose"; b.title="Fermer"; b.setAttribute("aria-label","Fermer"); b.innerHTML=XS;
+      b.addEventListener("click",async e=>{ e.preventDefault(); e.stopPropagation(); const c=h.closest(".item-card"); const sv=c.querySelector("#v8-save-btn"), x=c.querySelector(".pg-svrow .pg-xbtn");
+        if(dirty){ const ok=await ask(); if(ok){ sv&&sv.click(); return; } }
+        dirty=false; const nb=document.getElementById("v8-new-btn"); if(nb&&nb.getAttribute("aria-expanded")==="true") nb.click(); else if(x) x.click(); });
       h.appendChild(b); }); }
+  ["input","change"].forEach(ev=>document.addEventListener(ev,e=>{ const t=e.target; if(t&&t.closest&&t.closest(".item-card")&&t.closest(".item-card").querySelector(":scope > .pg-wfh")&&!t.closest(".pg-asv-ov")) dirty=true; },true));
+  document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("#v8-new-btn")) dirty=false; },true);
+  document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("#v8-save-btn")) setTimeout(()=>{ const c=document.getElementById("v8-save-btn"); if(!c||!c.offsetParent&&!c.closest(".item-card").offsetParent) dirty=false; },300); },true);
   let t=0; new MutationObserver(()=>{ if(!t) t=requestAnimationFrame(()=>{ t=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true}); pass();
 })();
 </script>
