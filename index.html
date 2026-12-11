@@ -8475,7 +8475,7 @@ function buildProfileModal(){
   $("v7-p-cancel").addEventListener("click",()=>m.classList.remove("open"));
   $("v7-p-save").addEventListener("click",saveProfile);
 }
-function paintAvatar(){ const a=$("v7-avatar"); if(!a) return; const p=P(); a.innerHTML=p.avatar?'<img alt="" src="'+p.avatar+'">':"👤"; }
+function paintAvatar(){ const a=$("v7-avatar"); if(!a) return; const p=P(); const src=p.avatar||(p.avatarId&&window.PG_avatarUrl?window.PG_avatarUrl(p.avatarId):null); a.innerHTML=src?'<img alt="" src="'+src+'">':"👤"; }
 function openProfile(){
   buildProfileModal(); const p=P(), host=$("v7-psecs");
   host.innerHTML=PROFILE_SECTIONS.map(s=>'<details class="v7-psec" data-sec="'+s.id+'"'+(s.open?" open":"")+'><summary>'+esc(s.title)+'</summary><div class="v7-pbody">'+s.html(p)+'</div></details>').join("");
@@ -16488,6 +16488,79 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
       }); }); }
   let t=0; new MutationObserver(()=>{ if(!t) t=requestAnimationFrame(()=>{ t=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true});
   document.addEventListener("toggle",()=>setTimeout(pass,0),true); pass();
+})();
+</script>
+<style id="pg-v213-avatars">
+/* V213 : bibliothèque commune de 30 avatars (images dans avatars/, une seule fois) ; seul l'identifiant est enregistré */
+.pg-avpk{position:fixed;inset:0;z-index:10220;background:rgba(20,30,25,.45);display:flex;align-items:flex-end;justify-content:center}
+.pg-avpk-box{background:#f4f1ea;width:100%;max-width:520px;max-height:86vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+.pg-avpk-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;font-weight:700;font-size:17px;color:#2b2416}
+.pg-avpk-x{width:36px;height:36px;border-radius:50%;border:1.5px solid #1f7a45;background:#fff;color:#1f7a45;font-size:18px;line-height:1;display:grid;place-items:center;padding:0}
+.pg-avpk-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:6px 14px 18px;overflow:auto}
+.pg-avpk-it{position:relative;aspect-ratio:1;border-radius:50%;border:2px solid #e2ddd3;background:#fff;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 2px 5px rgba(70,45,10,.14)}
+.pg-avpk-it img{width:100%;height:100%;object-fit:cover;display:block}
+.pg-avpk-it.on{border:3px solid #1f7a45;box-shadow:0 0 0 3px #cfe8d8}
+.pg-avpk-it.on::after{content:"✓";position:absolute;right:2px;bottom:2px;width:18px;height:18px;border-radius:50%;background:#1f7a45;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.pg-avpk-ft{padding:0 16px 14px;font-size:12.5px;color:#6b6358}
+#btn-profile.pg-hasav{padding:0!important;overflow:hidden}
+#btn-profile.pg-hasav > svg{display:none!important}
+#btn-profile .pg-hdav{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.pg-vhello .pg-vhav{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;border:2px solid #cfe8d8}
+</style>
+<script>
+/* V213 : choix d'avatar dans Mon profil, enregistré dans Supabase (profiles.avatar_id) et dans les données locales (profile.avatarId) */
+(function(){
+  var LIB=[]; for(var i=1;i<=30;i++){ var id="avatar_"+String(i).padStart(2,"0"); LIB.push({id:id,path:"avatars/"+id+".webp"}); }
+  var libLoaded=false, accSeen=null;
+  function cli(){ try{ return (typeof supabaseClient!=="undefined"&&supabaseClient)||null; }catch(e){ return null; } }
+  function user(){ try{ return (typeof cloudUser!=="undefined"&&cloudUser)||null; }catch(e){ return null; } }
+  function prof(){ return (state.profile=state.profile||{}); }
+  function url(id){ var a=LIB.find(function(x){ return x.id===id; }); return a?a.path:null; }
+  window.PG_avatarUrl=url;
+  /* image à afficher : photo personnelle en priorité, sinon avatar choisi */
+  window.PG_userImg=function(){ var p=prof(); return p.avatar||(p.avatarId?url(p.avatarId):null); };
+  async function loadLib(){ if(libLoaded) return; var c=cli(); if(!c) return; libLoaded=true;
+    try{ var r=await c.from("avatars").select("id,image_path,sort_order,active").order("sort_order"); if(r.error) throw r.error;
+      var L=(r.data||[]).filter(function(a){ return a.active!==false&&a.image_path; }).map(function(a){ return {id:a.id,path:a.image_path}; }); if(L.length){ LIB=L; paint(); } }
+    catch(e){ console.info("[V213] bibliothèque d'avatars Supabase indisponible (script SQL pas encore installé ?)", e&&e.message); } }
+  async function push(id){ var c=cli(), u=user(); if(!c||!u) return;
+    try{ var r=await c.from("profiles").update({avatar_id:id||null}).eq("id",u.id); if(r.error) throw r.error; var A=window.PG_account&&window.PG_account(); if(A) A.avatar_id=id||null; accSeen=(id||null); }
+    catch(e){ console.info("[V213] avatar non enregistré sur Supabase", e&&e.message); } }
+  function choose(id){ var p=prof(); p.avatarId=id; delete p.avatar; try{ saveState(); }catch(e){} paint(); push(id); }
+  window.PG_setAvatar=choose;
+  function openPicker(){ loadLib(); var cur=prof().avatarId; var ov=document.createElement("div"); ov.className="pg-avpk";
+    ov.innerHTML='<div class="pg-avpk-box" role="dialog" aria-label="Choisir un avatar"><div class="pg-avpk-hd"><span>Choisir mon avatar</span><button type="button" class="pg-avpk-x" aria-label="Fermer">✕</button></div><div class="pg-avpk-grid">'+
+      LIB.map(function(a){ return '<button type="button" class="pg-avpk-it'+(a.id===cur?" on":"")+'" data-id="'+a.id+'" aria-label="'+a.id+'"><img alt="" loading="lazy" src="'+a.path+'"></button>'; }).join("")+
+      '</div><div class="pg-avpk-ft">Tu pourras changer d\'avatar quand tu veux depuis Mon profil.</div></div>';
+    ov.addEventListener("click",function(e){ var it=e.target.closest(".pg-avpk-it"); if(it){ choose(it.dataset.id); ov.remove(); if(window.equicareToast) equicareToast("✓ Avatar enregistré."); return; }
+      if(e.target===ov||e.target.closest(".pg-avpk-x")) ov.remove(); });
+    document.body.appendChild(ov); }
+  window.PG_openAvatarPicker=openPicker;
+  function paint(){
+    var src=window.PG_userImg();
+    /* Mon profil */
+    var a=document.getElementById("v7-avatar"); if(a){ var im=a.querySelector("img"); if(src){ if(!im||im.getAttribute("src")!==src) a.innerHTML='<img alt="" src="'+src+'">'; } else if(im||a.textContent!=="👤") a.textContent="👤"; }
+    /* bouton compte du bandeau */
+    var b=document.getElementById("btn-profile"); if(b){ var h=b.querySelector(".pg-hdav");
+      if(src){ if(!h){ h=document.createElement("img"); h.className="pg-hdav"; h.alt=""; b.appendChild(h); } if(h.getAttribute("src")!==src) h.setAttribute("src",src); if(!b.classList.contains("pg-hasav")) b.classList.add("pg-hasav"); }
+      else { if(h) h.remove(); if(b.classList.contains("pg-hasav")) b.classList.remove("pg-hasav"); } }
+    /* Pony Assist : « Bonjour … » */
+    document.querySelectorAll(".pg-vhello").forEach(function(v){ var i2=v.querySelector(".pg-vhav");
+      if(src){ if(!i2){ i2=document.createElement("img"); i2.className="pg-vhav"; i2.alt=""; v.prepend(i2); } if(i2.getAttribute("src")!==src) i2.setAttribute("src",src); } else if(i2) i2.remove(); });
+  }
+  window.PG_paintAvatar=paint;
+  /* Supabase → appareil : au chargement du compte, l'avatar enregistré en ligne est repris ; un choix fait hors ligne est envoyé */
+  function syncAcc(){ var A=window.PG_account&&window.PG_account(); if(!A||!("avatar_id" in A)) return; var sv=A.avatar_id||null; if(sv===accSeen) return; accSeen=sv; loadLib();
+    var p=prof(); if(sv&&p.avatarId!==sv&&!p.avatar){ p.avatarId=sv; try{ saveState(); }catch(e){} paint(); }
+    else if(!sv&&p.avatarId) push(p.avatarId); }
+  /* menu de la photo de profil : « Choisir un avatar » ; une photo personnelle remplace l'avatar */
+  document.addEventListener("click",function(e){ var bt=e.target.closest&&e.target.closest(".pg-avmenu [data-a=av]"); if(!bt) return; e.preventDefault(); e.stopPropagation(); var m=bt.closest(".pg-avmenu"); if(m) m.remove(); openPicker(); },true);
+  document.addEventListener("change",function(e){ if(e.target&&e.target.id==="v7-avatar-file"&&e.target.files&&e.target.files.length){ var p=prof(); if(p.avatarId){ delete p.avatarId; push(null); } } },true);
+  document.addEventListener("click",function(e){ if(e.target.closest&&e.target.closest("#v7-avatar-del")){ var p=prof(); if(p.avatarId){ delete p.avatarId; try{ saveState(); }catch(_){} push(null); } setTimeout(paint,0); } },true);
+  function menu(){ var m=document.querySelector(".pg-avmenu"); if(!m||m.querySelector("[data-a=av]")) return; var b=document.createElement("button"); b.type="button"; b.dataset.a="av"; b.textContent="🐴 Choisir un avatar"; m.prepend(b);
+    var d=m.querySelector("[data-a=del]"); if(d&&prof().avatarId&&!prof().avatar&&d.textContent!=="🗑️ Retirer l'avatar") d.textContent="🗑️ Retirer l'avatar"; }
+  var t=0; new MutationObserver(function(){ if(!t) t=requestAnimationFrame(function(){ t=0; menu(); paint(); syncAcc(); }); }).observe(document.body,{childList:true,subtree:true});
+  setInterval(syncAcc,3000); paint();
 })();
 </script>
 </body>
