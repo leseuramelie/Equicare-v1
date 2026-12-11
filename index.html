@@ -17454,5 +17454,20 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   },true);
 })();
 </script>
+<style id="pg-v221-btn3d">
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16) button.pg-3dbtn{background-image:linear-gradient(180deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,.06) 48%,rgba(0,0,0,.08) 100%)!important;box-shadow:0 3px 0 rgba(20,60,40,.38),0 6px 12px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 3px rgba(0,0,0,.10)!important;border-bottom-color:rgba(0,0,0,.18)!important;transform:translateY(0);transition:transform .08s ease,box-shadow .08s ease;text-shadow:0 1px 0 rgba(0,0,0,.12)}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16) button.pg-3dbtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(20,60,40,.38),0 2px 5px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 2px rgba(0,0,0,.10)!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16) button.pg-3dbtn.pg-3dlight{text-shadow:none}
+</style>
+<script>
+/* V221 : boutons de saisie (Nouvel…, Nouvelle…, Ajouter…, ＋…) en relief 3D */
+(function(){
+  const RE=/^\s*(?:[+＋➕]\s*)?(?:Nouvel|Nouvelle|Nouveau|Ajouter|Saisir)\b|^\s*[+＋➕]\s*\S/;
+  function light(b){ const c=getComputedStyle(b).backgroundColor.match(/\d+(\.\d+)?/g); if(!c) return false; const a=c[3]!==undefined?+c[3]:1; if(a<.3) return true; return (0.299*c[0]+0.587*c[1]+0.114*c[2])>170; }
+  function pass(){ document.querySelectorAll("button:not(.pg-3dbtn):not(.pg-3dno)").forEach(b=>{ if(b.closest("summary,.pg-dlg,.pg-pk-ov")) { b.classList.add("pg-3dno"); return; }
+      const t=b.textContent||""; if(!RE.test(t)||t.length>60){ return; } b.classList.add("pg-3dbtn"); if(light(b)) b.classList.add("pg-3dlight"); }); }
+  let t=0; new MutationObserver(()=>{ if(!t) t=requestAnimationFrame(()=>{ t=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true}); pass();
+})();
+</script>
 </body>
 </html>
