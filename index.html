@@ -6299,7 +6299,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         });
         return out;
       };
-      const counts=(alerts,key,top)=>{ const l=alerts.filter(a=>top?a.sec===key:(a.sub===key||(key==="carnet-vd"&&(a.sub==="carnet-vaccines"||a.sub==="carnet-deworm")))); return {a:l.filter(x=>x.kind==="alert").length,m:l.filter(x=>x.kind==="missing").length}; };
+      const counts=(alerts,key,top)=>{ const l=alerts.filter(a=>top?a.sec===key:(a.sub===key||(key==="carnet-vd"&&(a.sub==="carnet-vaccines"||a.sub==="carnet-deworm"))||(key==="gen-identity"&&a.sub==="gen-sire"))); return {a:l.filter(x=>x.kind==="alert").length,m:l.filter(x=>x.kind==="missing").length}; };
       const badgeHtml=c=>(c.a?'<span class="bdg bdg-alert" title="'+c.a+' alerte(s)">⚠️ '+c.a+'</span>':"")+(c.m?'<span class="bdg bdg-missing" title="'+c.m+' information(s) manquante(s)">ℹ️ '+c.m+'</span>':"");
       window.pgBadgeHtml=badgeHtml; window.pgCounts=counts;
       function refreshBadges(){
@@ -7082,9 +7082,8 @@ const SUPABASE_TABLE = "equicare_user_data";
         // Informations générales : trois sous-parties
         const isSire=r=>/SIRE|transpondeur|Père|Mère|puce/i.test(r.textContent);
         const secGeneral=pgSec("general","Identité",[
-          pgSec("gen-identity","Identité du cheval",general.filter(r=>!isSire(r)),"pg-nested",{grp:"general"}),
-          pgSec("gen-owner","Propriétaire",[ownerNode(o,h)],"pg-nested",{grp:"general"}),
-          pgSec("gen-sire","Livret SIRE",[...general.filter(isSire),sireNode(h,d,sireNote,sireStatus)],"pg-nested",{grp:"general"})]);
+          pgSec("gen-identity",(window.hn?hn(h):h.name)||"Identité du cheval",[...general.filter(r=>!isSire(r)),pgSec("gen-sire","Livret SIRE",[...general.filter(isSire),sireNode(h,d,sireNote,sireStatus)],"pg-nested",{grp:"gen-identity"})],"pg-nested",{grp:"general"}),
+          pgSec("gen-owner","Propriétaire",[ownerNode(o,h)],"pg-nested",{grp:"general"})]);
         // Ration (sans texte d'aide ni libellé)
         const rTitle=ration.querySelector(".item-name"); if(rTitle) rTitle.remove(); const rHelp=[...ration.children].find(c=>c.classList.contains("muted")); if(rHelp) rHelp.remove();
         ration.style.cssText="margin:0;border:0;padding:0;background:transparent;box-shadow:none";
@@ -7520,7 +7519,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const al=pgHorseAlerts(h).filter(a=>a.kind==="alert");
       qa("details.pg-sec[data-sec]",root).forEach(det=>{
         const sum=q(":scope > summary",det); if(!sum) return; const key=det.dataset.sec, top=det.dataset.grp==="top";
-        const list=al.filter(a=>top?a.sec===key:(a.sub===key||(key==="carnet-vd"&&(a.sub==="carnet-vaccines"||a.sub==="carnet-deworm")))); let pb=q(".pg-badges",sum);
+        const list=al.filter(a=>top?a.sec===key:(a.sub===key||(key==="carnet-vd"&&(a.sub==="carnet-vaccines"||a.sub==="carnet-deworm"))||(key==="gen-identity"&&a.sub==="gen-sire"))); let pb=q(".pg-badges",sum);
         if(!pb){ if(!list.length) return; pb=document.createElement("span"); pb.className="pg-badges"; sum.appendChild(pb); }
         setLvBadge(pb,list);
       });
@@ -14468,7 +14467,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
     var info={ name:(window.hn?hn(horse):horse.name)||"", breed:pr.breed||"", sex:pr.sex||"", heightAtWithers:Number(pr.heightAtWithers)||null,
       age:(function(){ try{ return window.pgAgeOf?pgAgeOf(horse,pr):""; }catch(e){ return ""; } })(),
       lastKg:last?Math.round(getEstimatedWeightRecord(last)||0)||null:null, lastNec:last&&last.bodyConditionScore!==""&&last.bodyConditionScore!=null?Number(last.bodyConditionScore):null };
-    if(!info.breed&&!info.heightAtWithers) return show('Renseignez au moins la race ou la taille au garrot du cheval (Identité › Identité du cheval).',true);
+    if(!info.breed&&!info.heightAtWithers) return show('Renseignez au moins la race ou la taille au garrot du cheval (rubrique Identité).',true);
     if(!c||!u||!c.functions) return show('Connectez-vous (Mon compte › Synchronisation) pour utiliser l’IA.',true);
     show('Recherche sur les sites de référence (IFCE, INRAE, vétérinaires)…');
     var res; try{ res=await c.functions.invoke("ponygest-ia",{body:{task:"weight_target",horse:info}}); }catch(e){ res={error:e}; }
@@ -16659,5 +16658,26 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   window.PG_calJump=function(ev){ let n=0; const t0=Date.now(); (function loop(){ let done=false; try{ done=step(ev); }catch(e){ done=true; } if(done||Date.now()-t0>4000) return; setTimeout(loop, n++<2?450:250); })(); };
 })();
 </script>
+<script>
+/* V215 : encart « Identité du cheval » = nom du cheval + sa photo en icône (Livret SIRE regroupé dedans) */
+(function(){
+  function pass(){ const det=document.querySelector('#horse-profile-content details[data-sec="gen-identity"]'); if(!det) return; const sm=det.querySelector(":scope > summary"); if(!sm) return;
+    const hid=(typeof activeInfoHorse!=="undefined"&&activeInfoHorse)||null; const h=hid&&(state.horses||[]).find(x=>x.id===hid); if(!h) return;
+    const p=(state.horseProfiles||{})[hid]||{}, src=p.photoData||"", nm=(window.hn?hn(h):h.name)||"Identité du cheval";
+    const t=sm.querySelector(":scope > .pg-ttl"); if(t&&t.textContent!==nm) t.textContent=nm;
+    const sire=det.querySelector('details[data-sec="gen-sire"]'), bd=sire&&sire.parentElement; if(bd&&bd.lastElementChild!==sire) bd.appendChild(sire);
+    let im=sm.querySelector(":scope > img.pg-hico"), ti=sm.querySelector(":scope > .pg-tico");
+    if(src){ if(!im){ im=document.createElement("img"); im.className="pg-hico"; im.alt=""; sm.prepend(im); } if(im.getAttribute("src")!==src) im.setAttribute("src",src); if(ti&&!ti.classList.contains("pg-hid")) ti.classList.add("pg-hid"); }
+    else { if(im) im.remove(); if(ti&&ti.classList.contains("pg-hid")) ti.classList.remove("pg-hid"); } }
+  let k=0; new MutationObserver(()=>{ if(!k) k=requestAnimationFrame(()=>{ k=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true}); pass();
+})();
+</script>
+<style id="pg-v215-hico">
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13) #horse-profile-content details[data-sec="gen-identity"] > summary > .pg-tico.pg-hid{display:none!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13) #horse-profile-content details[data-sec="gen-identity"] > summary > img.pg-hico{position:static!important;transform:none!important;object-fit:cover!important;border-radius:50%!important;border:2px solid #fff!important;box-shadow:0 1px 4px rgba(0,0,0,.25)!important;background:#fbf7ef!important;flex:none!important;padding:0!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13) #horse-profile-content details[data-sec="gen-identity"]:not([open]) > summary > img.pg-hico{order:1!important;width:68px!important;height:68px!important;margin:auto 0 0!important;align-self:center!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13) #horse-profile-content details[data-sec="gen-identity"][open] > summary > img.pg-hico{width:34px!important;height:34px!important;margin:0 8px 0 0!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13) #horse-profile-content details[data-sec="gen-identity"][open] > summary > .pg-ttl{white-space:normal!important;min-width:0!important;flex:0 1 auto!important;overflow-wrap:anywhere;line-height:1.12}
+</style>
 </body>
 </html>
