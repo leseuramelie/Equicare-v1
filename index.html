@@ -8907,7 +8907,7 @@ const ym=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
 const cm=off=>{ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()+off); return ym(d); };
 const monthLabel=k=>{ const p=String(k).split("-"); return (MO[+p[1]-1]||"?")+" "+String(p[0]).slice(-2); };   /* V126 : année sur 2 chiffres */
 const _Y=Number(cm(0).slice(0,4));
-const BS={L:{mode:"period",month:cm(0),from:_Y+"-01",to:cm(0),hid:"all",cat:"all",sub:"all"},R:{mode:"period",month:cm(-1),from:(_Y-1)+"-01",to:(_Y-1)+"-12",hid:"all",cat:"all",sub:"all"},sel:null,price:{cat:"all",prod:"",n:10}, openPrice:false, openRecl:false, max:0};
+const BS={L:{mode:"month",month:cm(0),from:_Y+"-01",to:cm(0),hid:"all",cat:"all",sub:"all"},R:{mode:"month",month:cm(-1),from:(_Y-1)+"-01",to:(_Y-1)+"-12",hid:"all",cat:"all",sub:"all"},sel:null,price:{cat:"all",prod:"",n:10}, openPrice:false, openRecl:false, max:0};
 const OTHER_SHARE=0.05;
 
 /* ----- Données ----- */
