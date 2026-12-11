@@ -17473,5 +17473,23 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 <style id="pg-v221-foodbg">
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16) #foods-quick-nav > .item-card.food-compact[id^="food-card-"]{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
 </style>
+<style id="pg-v222-wsave">
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14) .pg-wfh{gap:5px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14) .pg-wfh > strong{flex:1 1 auto;min-width:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14) .pg-wfh > .pg-wbtn, body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14) .pg-wfh > .pg-wsave{width:34px!important;height:34px!important;min-width:34px!important;flex:0 0 34px!important;padding:0!important;font-size:16px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14) .pg-wfh > .pg-wsave{border-radius:50%;border:1px solid #1f7a45;background:#1f7a45;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 0 rgba(20,60,40,.35),0 4px 8px rgba(0,0,0,.14)}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14) .pg-wfh > .pg-wsave svg{width:18px;height:18px}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14) .item-card:has(> .pg-wfh) #v8-save-btn{display:none!important}
+</style>
+<script>
+/* V222 : Nouvelle pesée = disquette en haut, à côté du « ? » (clique le bouton d'enregistrement d'origine) */
+(function(){
+  function pass(){ document.querySelectorAll(".pg-wfh").forEach(h=>{ if(h.querySelector(":scope > .pg-wsave")) return; const card=h.closest(".item-card"); const sv=card&&card.querySelector("#v8-save-btn"); if(!sv) return;
+      const b=document.createElement("button"); b.type="button"; b.className="pg-wsave"; b.title="Enregistrer la pesée"; b.setAttribute("aria-label","Enregistrer la pesée");
+      const ic=sv.querySelector("svg"); b.innerHTML=ic?ic.outerHTML:"💾"; b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); const s2=(h.closest(".item-card")||document).querySelector("#v8-save-btn"); if(s2) s2.click(); });
+      h.appendChild(b); }); }
+  let t=0; new MutationObserver(()=>{ if(!t) t=requestAnimationFrame(()=>{ t=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true}); pass();
+})();
+</script>
 </body>
 </html>
