@@ -8455,7 +8455,7 @@ registerProfileSection({id:"identity",title:"Mon profil",open:false,
   html:()=>'<div class="v7-avrow pg-avrow6"><div class="pg-avwrap"><div class="v7-avatar" id="v7-avatar" title="Modifier la photo">👤</div><span class="pg-avpen" aria-hidden="true">✎</span></div><div class="pg-avacts" style="display:none"><label class="btn btn-outline btn-sm">Choisir une photo<input type="file" accept="image/*" id="v7-avatar-file" hidden></label><button type="button" class="btn btn-outline btn-sm" id="v7-avatar-del">Retirer</button></div><div class="pg-avfields"><div class="v7-prow">'+
     fld("Prénom","firstName","text","","autocomplete=\"given-name\"")+fld("Nom","lastName","text","","autocomplete=\"family-name\"")+'</div>'+fld("Pseudo / nom affiché","nickname","text","")+'</div></div>'+
     fld("Nom de la structure","structureName","text","Ex. Écurie des Pins, Domaine…","autocomplete=\"organization\"")+
-    fld("Adresse e-mail","email","email","nom@exemple.fr","autocomplete=\"email\"")+fld("Téléphone","phone","tel","06 00 00 00 00","autocomplete=\"tel\"")+fld("Adresse postale","address","text","Numéro et rue","autocomplete=\"street-address\"")+fld("Commune","city","text","")});
+    fld("Adresse e-mail","email","email","nom@exemple.fr","autocomplete=\"email\"")+fld("Téléphone","phone","tel","06 00 00 00 00","autocomplete=\"tel\"")+fld("Adresse postale","address","text","Numéro et rue","autocomplete=\"street-address\"")+'<div class="pg-cpcity">'+fld("Code postal","postalCode","text","31000","autocomplete=\"postal-code\" inputmode=\"numeric\" maxlength=\"5\"")+fld("Commune","city","text","","autocomplete=\"address-level2\"")+'</div>'});
 registerProfileSection({id:"prefs",title:"Préférences",
   html:()=>'<label>Langue<select data-pk="lang"><option value="fr">Français</option><option value="en">English</option></select></label>'+
     '<label>Unités<select data-pk="units"><option value="metric">Système métrique (kg, L, °C)</option></select></label>'+
@@ -17342,5 +17342,46 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20) main #budget-content.pg-gtile{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20) main #budget-content.pg-gtile > details.pg-nested:not([open]) > summary{font-size:12.5px!important;padding-left:4px!important;padding-right:4px!important}
 </style>
+<style id="pg-v220-chips3d">
+/* V220 : pastilles d'affections chroniques (et bobos en cours) en relief : sans bordure, dégradé, ombres */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13) main :is(#horse-profile-content,#my-horses-list) .chronic-chip{border:0!important;background:linear-gradient(180deg,#fffdf8 0%,#f6eedd 100%)!important;color:#5b4a2a!important;box-shadow:0 3px 6px -2px rgba(90,60,15,.35),0 1px 2px rgba(90,60,15,.18),inset 0 1px 0 #fff,inset 0 -2px 0 rgba(150,110,40,.12)!important;padding:3px 10px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13) main :is(#horse-profile-content,#my-horses-list) .chronic-chip::before{width:8px!important;height:8px!important;background:radial-gradient(circle at 35% 30%,#ffd08a 0%,#e07b10 45%,#9a4a05 100%)!important;box-shadow:0 1px 2px rgba(120,60,0,.45)}
+.pg-bobochip{border:0!important;background:linear-gradient(180deg,#ffe9c9 0%,#fbcf8f 100%)!important;color:#8a3f04!important;box-shadow:0 3px 6px -2px rgba(150,80,5,.45),0 1px 2px rgba(150,80,5,.2),inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 0 rgba(180,90,0,.15)!important;padding:3px 10px!important}
+</style>
+<style id="pg-v220-acc">
+/* V220 : Mon profil = code postal + commune côte à côte ; Préférences = libellé et liste sur une ligne */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13) #profile-modal .pg-cpcity,body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13) #info-account .pg-cpcity{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:end}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13) :is(#profile-modal,#info-account) [data-sec="prefs"] .v7-pbody > label:not(.v7-chk){display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between;gap:10px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13) :is(#profile-modal,#info-account) [data-sec="prefs"] .v7-pbody > label:not(.v7-chk) > select{flex:0 1 60%!important;width:auto!important;min-width:0!important;max-width:60%!important}
+</style>
+<style id="pg-v220-accsave">
+/* V220 : Mon compte sans disquette ; à la fermeture d'une section modifiée → « Enregistrer les modifications ? » */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) #v7-p-save{display:none!important}
+.pg-asv-ov{position:fixed;inset:0;z-index:2147483100;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.pg-asv{background:#fff;border-radius:16px;max-width:360px;width:100%;padding:18px;box-shadow:0 14px 30px rgba(0,0,0,.3);font-size:.95rem;line-height:1.4}
+.pg-asv b{display:block;margin-bottom:6px;color:#1f4d36}
+.pg-asv .bt{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.pg-asv .bt button{border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer;border:1px solid #d8d2c4;background:#fff;color:#1f4d36}
+.pg-asv .bt button.ok{background:#1f7a45;border-color:#1f7a45;color:#fff}
+</style>
+<script>
+(function(){
+  const dirty=new Set();
+  const P=()=>(state.profile=state.profile||{});
+  function ask(title){ return new Promise(res=>{ const ov=document.createElement("div"); ov.className="pg-asv-ov"; ov.innerHTML='<div class="pg-asv" role="dialog"><b>Modifications non enregistrées</b>Veux-tu enregistrer les modifications de « '+title+' » ?<div class="bt"><button type="button" data-a="0">Non</button><button type="button" class="ok" data-a="1">Oui, enregistrer</button></div></div>'; ov.addEventListener("click",e=>{ const b=e.target.closest("[data-a]"); if(!b) return; ov.remove(); res(b.dataset.a==="1"); }); document.body.appendChild(ov); }); }
+  function save(){ const m=document.getElementById("profile-modal"), wasOpen=m&&m.classList.contains("open"); const b=document.getElementById("v7-p-save"); if(b) b.click(); setTimeout(()=>{ if(wasOpen&&m) m.classList.add("open"); },10); dirty.clear(); }
+  function revert(sec){ const p=P(); sec.querySelectorAll("[data-pk]").forEach(el=>{ const v=p[el.dataset.pk]; if(el.type==="checkbox") el.checked=v===undefined?(el.dataset.pk==="notifAlerts"):!!v; else el.value=(v===undefined||v===null)?"":v; }); }
+  const secOf=t=>t&&t.closest&&t.closest("details.v7-psec");
+  ["input","change"].forEach(ev=>document.addEventListener(ev,e=>{ const s=secOf(e.target); if(s&&e.target.matches("[data-pk], input, select, textarea")&&!e.target.closest(".pg-asv-ov")) dirty.add(s.dataset.sec); },true));
+  document.addEventListener("toggle",async e=>{ const d=e.target; if(!d||!d.classList||!d.classList.contains("v7-psec")||d.open||!dirty.has(d.dataset.sec)) return;
+    const t=(d.querySelector(":scope > summary")||{}).textContent||"Mon compte"; const ok=await ask(t.trim()); if(ok) save(); else { revert(d); dirty.delete(d.dataset.sec); } },true);
+  /* fermeture de la fenêtre (✕, Fermer, clic à côté) avec des modifications en attente */
+  document.addEventListener("click",async e=>{ const x=e.target.closest&&e.target.closest("#profile-modal .pg-accx, #v7-p-cancel"); const bg=e.target&&e.target.id==="profile-modal";
+    if((!x&&!bg)||!dirty.size) return; e.preventDefault(); e.stopImmediatePropagation(); const ok=await ask("Mon compte");
+    if(ok) save(); else { document.querySelectorAll("details.v7-psec").forEach(revert); dirty.clear(); }
+    const m=document.getElementById("profile-modal"); if(m) setTimeout(()=>m.classList.remove("open"),20); },true);
+  document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("#btn-profile")) dirty.clear(); },true);
+})();
+</script>
 </body>
 </html>
