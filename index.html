@@ -13550,7 +13550,10 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
   function filt(list){ return list.filter(e=>(UI.filter==="all"||(UI.filter==="rdv"?e.s==="rdv":(e.s==="todo"||e.s==="late"||e.s==="proj")))&&(!UI.horse||e.h===UI.horse||(UI.cat==="stock"&&e.c==="stock"))&&(!UI.cat||e.c===UI.cat)); }
   /* V214 : boutons de filtre par rubrique du carnet de santé + Stock, tout en haut du calendrier */
   function cats(all){ const m=new Map(); all.forEach(e=>{ if(e.c&&e.c!=="stock"&&!m.has(e.c)) m.set(e.c,[e.cl,e.ci]); }); const L=[...m.entries()].sort((a,b)=>(a[0]==="vd"?-1:b[0]==="vd"?1:a[0]==="weight"?1:b[0]==="weight"?-1:a[1][0].localeCompare(b[1][0]))); L.push(["stock",["Stock","📦"]]);
-    return '<div class="pc-cats" role="toolbar" aria-label="Filtrer par rubrique"><button type="button" class="pc-cat'+(!UI.cat?" on":"")+'" data-cat="">Tout</button>'+L.map(([k,[l,i]])=>'<button type="button" class="pc-cat'+(UI.cat===k?" on":"")+'" data-cat="'+esc(k)+'"><span>'+i+'</span>'+esc((x=>x.charAt(0).toUpperCase()+x.slice(1))(String(l).trim().replace(/^(mon|ma|mes)\s+/i,"").replace(/^dentiste\s+[ée]quin$/i,"Dentiste").replace(/^mar[ée]chal[\s-]+ferrant$/i,"Maréchal")))+'</button>').join("")+'</div>'; }
+    const nm=l=>esc((x=>x.charAt(0).toUpperCase()+x.slice(1))(String(l).trim().replace(/^(mon|ma|mes)\s+/i,"").replace(/^dentiste\s+[ée]quin$/i,"Dentiste").replace(/^mar[ée]chal[\s-]+ferrant$/i,"Maréchal")));
+    const cur=L.find(x=>x[0]===UI.cat), lab=cur?'<span class="pc-ci">'+cur[1][1]+'</span>'+nm(cur[1][0]):"Tout", op=UI.dd==="c";
+    const o=(k,l)=>'<button type="button" class="pc-opt pc-catopt'+((UI.cat||"")===k?" on":"")+'" data-cat="'+esc(k)+'">'+l+'</button>';
+    return '<div class="pc-bar pc-ddbar pc-catbar"><button type="button" class="pc-dd'+(op?" open":"")+'" data-dd="c" aria-expanded="'+op+'" aria-label="Filtrer par rubrique"><span>'+lab+'</span><b>▾</b></button></div>'+(op?'<div class="pc-ddl pc-catl">'+o("","Tout")+L.map(([k,[l,ic]])=>o(k,'<span class="pc-ci">'+ic+'</span>'+nm(l))).join("")+'</div>':""); }
   const ORD={late:0,rdv:1,todo:2,proj:3,done:4};
   const sortE=(a,b)=>a.d.localeCompare(b.d)||ORD[a.s]-ORD[b.s]||a.t.localeCompare(b.t);
   let IDX=[];
@@ -13604,7 +13607,7 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
   document.addEventListener("click",e=>{ const box=e.target.closest&&e.target.closest("#pg-cal"); if(!box) return; const b=e.target.closest("button"); if(!b) return;
     if(b.dataset.ym){ UI.open=UI.open===b.dataset.ym?null:b.dataset.ym; UI.sel=null; render(true); const t=document.querySelector('#pg-cal .pc-msh[data-ym="'+b.dataset.ym+'"]'); if(t&&UI.open) t.scrollIntoView({block:"start",behavior:"smooth"}); return; }
     if(b.classList.contains("pc-all")){ UI.sel=null; return render(true); }
-    if(b.dataset.cat!==undefined&&b.classList.contains("pc-cat")){ UI.cat=b.dataset.cat||""; UI.sel=null; return render(true); }
+    if(b.dataset.cat!==undefined&&(b.classList.contains("pc-cat")||b.classList.contains("pc-catopt"))){ UI.cat=b.dataset.cat||""; UI.sel=null; UI.dd=null; return render(true); }
     if(b.dataset.dd){ UI.dd=UI.dd===b.dataset.dd?null:b.dataset.dd; return render(true); }
     if(b.dataset.f){ UI.filter=b.dataset.f; UI.dd=null; return render(true); }
     if(b.dataset.h!==undefined&&b.classList.contains("pc-chip")){ UI.horse=b.dataset.h; UI.dd=null; return render(true); }
@@ -13768,6 +13771,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
 #pg-cal .pc-ddl .pc-opt{display:flex;align-items:center;width:100%;text-align:left;font-size:.9rem;padding:10px 12px;border-radius:9px;background:none}
 #pg-cal .pc-ddl .pc-opt.on{background:#eef6f0;box-shadow:none;color:#1f7a45;font-weight:800}
 #pg-cal .pc-ddl .pc-opt.on::after{content:"✓";margin-left:auto}
+#pg-cal .pc-catbar{padding:2px 2px 0}#pg-cal .pc-catl{margin:6px 2px 4px}#pg-cal .pc-ci{display:inline-block;width:1.5em;margin-right:4px;text-align:center}
 </style>
 <script>
 /* Ponygest V157 : fiche cheval = section Activité placée et hauteur des titres calculée avant le 1er affichage (plus de titres qui grandissent puis rétrécissent) */
