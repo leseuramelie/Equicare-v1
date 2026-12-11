@@ -14823,7 +14823,7 @@ body.pg-vopen #pg-mic{display:none}
       '{"action":"shopping_add","food_id":"… ou null","name":"article","qty":"8 rounds","lead_days":7} → ajouter un article à la liste de courses. food_id = id de l’aliment concerné s’il y en a un (sinon null, et name obligatoire). lead_days = nombre de jours AVANT l’épuisement du stock où il faut commander (ex. « une semaine avant la fin du stock » → 7) ; null si l’achat n’est pas lié au stock. Champ "summary" obligatoire.',
       '{"action":"shopping_done","item_id":"…","done":true} → cocher (done true) ou décocher (false) un article de la liste de courses ; {"action":"shopping_delete","item_id":"…"} → le retirer. Articles dans liste_de_courses.',
       '{"action":"visit_done","horse_id":"…","provider_key":"…","date":"AAAA-MM-JJ","provider":"nom ou null","details":"texte ou null","price":null} → visite d’un intervenant (maréchal, dentiste, ostéo, vétérinaire…) effectuée. provider_key = clé dans intervenants[].cle du cheval.',
-      '{"action":"appointment","horse_id":"…","provider_key":"…","date":"AAAA-MM-JJ"} → rendez-vous réservé avec un intervenant (date future). date "" = annuler le rendez-vous.',
+      '{"action":"appointment","horse_id":"…","provider_key":"…","date":"AAAA-MM-JJ","autres_chevaux":["id",…]} → rendez-vous réservé avec un intervenant (date future) ; date "" = annuler. UNE SEULE saisie même pour plusieurs chevaux : horse_id = 1er cheval cité, autres_chevaux = ids des autres chevaux cités (liste vide sinon). Après validation, l’application demande elle-même avec quel intervenant et s’il faut appliquer le rendez-vous à d’autres chevaux : dis-le dans ta réponse (« je vous demanderai ensuite si d’autres chevaux sont concernés »).',
       '{"action":"activity","horse_id":"…","date":"AAAA-MM-JJ","type":"Balade|Travail à pied|Longe|Plat|Obstacle|autre texte","duration":45,"note":"…"} → séance de travail / sortie faite (durée en minutes).',
       '{"action":"pharmacy_add","name":"…","qty":"…","purchase_date":"AAAA-MM-JJ","expiry_date":"AAAA-MM-JJ ou null","price":null,"horse_id":"… ou \"shared\"","notes":""} → produit ajouté à la pharmacie.',
       '{"action":"horse_info","horse_id":"…","field":"callName|breed|sex|birthDate|heightAtWithers|sireNumber|chipNumber|father|mother|weightTarget|necTarget|targetUfcPerDay|weeklyWorkHours","value":"…"} → modifier une information de la fiche du cheval (sex = Jument|Hongre|Étalon ; dates AAAA-MM-JJ ; nombres sans unité). Une saisie par champ.',
@@ -14935,7 +14935,8 @@ body.pg-vopen #pg-mic{display:none}
     else if(a.action==="visit_done"){ const pr=state.healthVisits[a.horse_id][a.provider_key]; pr.visits=pr.visits||[];
       pr.visits.push({id:"hv-"+a.horse_id+"-"+Date.now(),date:d,provider:String(a.provider||"").trim(),details:String(a.details||"").trim(),splitFrom:0,price:Number(a.price)>0?Number(a.price):0});
       pr.visits.sort((x,y)=>String(x.date).localeCompare(String(y.date))); if(pr.appointmentDate&&pr.appointmentDate<=d) pr.appointmentDate=""; }
-    else if(a.action==="appointment"){ state.healthVisits[a.horse_id][a.provider_key].appointmentDate=a.date||""; }
+    else if(a.action==="appointment"){ const oth=(Array.isArray(a.autres_chevaux)?a.autres_chevaux:[]).filter(id=>id!==a.horse_id&&H(id)); window.PG_rdvPre=oth;
+      if(a.date&&typeof window.updatePractitionerAppointment==="function") window.updatePractitionerAppointment(a.horse_id,a.provider_key,a.date); else state.healthVisits[a.horse_id][a.provider_key].appointmentDate=a.date||""; }
     else if(a.action==="activity"){ state.activityRecords=state.activityRecords||{}; (state.activityRecords[a.horse_id]=state.activityRecords[a.horse_id]||[]).push({id:"activity-"+Date.now(),date:d,type:String(a.type||"Balade"),duration:Number(a.duration),note:String(a.note||"").trim(),completed:true}); }
     else if(a.action==="pharmacy_add"){ state.pharmacy=state.pharmacy||[]; state.pharmacy.unshift({id:"ph-"+Date.now(),name:String(a.name).trim(),qty:String(a.qty||"").trim(),expiryDate:a.expiry_date||"",notes:String(a.notes||"").trim(),price:Number(a.price)>0?Number(a.price):0,horseId:a.horse_id||"shared",purchaseDate:a.purchase_date&&okDate(a.purchase_date)?a.purchase_date:today()}); try{ if(typeof renderPharmacy==="function") renderPharmacy(); }catch(e){} }
     else if(a.action==="horse_info"){ state.horseProfiles=state.horseProfiles||{}; const p=state.horseProfiles[a.horse_id]=state.horseProfiles[a.horse_id]||{}; const v=String(a.value==null?"":a.value).trim();
@@ -16049,7 +16050,9 @@ summary .pg-actimg{width:46px!important;height:46px!important;margin:-8px 2px -8
       +others.map(h=>{ const [k,p]=provOf(h.id,key,src.label); const cur=p&&p.appointmentDate; return '<label><input type="checkbox" value="'+E(h.id)+'">'+E(nm(h))+(cur?'<small>RDV actuel : '+fr(cur)+'</small>':'')+'</label>'; }).join("")+'</div>'
       +'<div class="bt"><button type="button" class="no">Non</button><button type="button" class="ok">Oui</button></div></div>';
     document.body.appendChild(d);
+    const pre=Array.isArray(window.PG_rdvPre)?window.PG_rdvPre:[]; window.PG_rdvPre=null;
     const close=()=>d.remove(), ok=d.querySelector(".ok"), no=d.querySelector(".no");
+    if(pre.length){ d.querySelectorAll(".pg-ral input").forEach(c=>{ if(pre.includes(c.value)) c.checked=true; }); d.classList.add("step2"); ok.textContent="Appliquer"; no.textContent="Annuler"; }
     d.addEventListener("click",e=>{ if(e.target===d) close(); }); no.onclick=close;
     const all=d.querySelector(".pg-ralall"); if(all) all.onclick=()=>{ const cb=[...d.querySelectorAll(".pg-ral input")], on=cb.some(c=>!c.checked); cb.forEach(c=>c.checked=on); all.textContent=on?"Tout décocher":"Tout cocher"; };
     ok.onclick=()=>{
@@ -16080,7 +16083,7 @@ summary .pg-actimg{width:46px!important;height:46px!important;margin:-8px 2px -8
   window.updatePractitionerAppointment=function(horseId,pracKey,dateVal){
     const before=((window.pgProv&&pgProv(horseId,pracKey))||{}).appointmentDate||"";
     const r=orig.apply(this,arguments);
-    if(dateVal&&dateVal!==before&&horseId!=="shared") setTimeout(()=>who(horseId,pracKey,dateVal,()=>ask(horseId,pracKey,dateVal)),250);
+    if(dateVal&&(dateVal!==before||(window.PG_rdvPre&&PG_rdvPre.length))&&horseId!=="shared") setTimeout(()=>who(horseId,pracKey,dateVal,()=>ask(horseId,pracKey,dateVal)),250);
     return r; };
   try{ updatePractitionerAppointment=window.updatePractitionerAppointment; }catch(e){}
 })();
