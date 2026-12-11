@@ -13469,7 +13469,7 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
 #pg-cal .pc-card.warn{border-left-color:#d97706}
 #pg-cal .pc-h{display:flex;align-items:center;gap:8px;padding:14px 12px 8px;font-size:17px;font-weight:800;color:#3b2f1a}
 #pg-cal .pc-h .pc-n{margin-left:auto;font-size:.78rem;font-weight:700;color:#7a6a4a}
-#pg-cal .pc-leg{display:flex;flex-wrap:wrap;gap:12px;padding:0 12px 10px;font-size:.74rem;color:#6b5d44}
+#pg-cal .pc-leg{display:flex;flex-wrap:wrap;gap:12px;padding:0 12px 10px;justify-content:center;margin-top:2px;font-size:.74rem;color:#6b5d44}
 #pg-cal .pc-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 #pg-cal .pc-day{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:8px 12px;border-top:1px solid #f0ebe0}
 #pg-cal .pc-dt{text-align:center;line-height:1.05;color:#3b2f1a}
@@ -13604,7 +13604,7 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
   function week(all){ const T=today(), E=add(T,6);
     const late=all.filter(e=>e.s==="late"&&e.d<T).sort(sortE);
     const wk=all.filter(e=>e.s!=="done"&&e.d>=T&&e.d<=E).sort(sortE);
-    let h='<div class="pc-card'+(late.length?" warn":"")+'"><div class="pc-h">🗓️ Les 7 prochains jours<span class="pc-n">'+(wk.length+late.length)+' échéance'+(wk.length+late.length>1?"s":"")+'</span></div>'+legend();
+    let h=legend()+'<div class="pc-card'+(late.length?" warn":"")+'"><div class="pc-h">🗓️ Les 7 prochains jours<span class="pc-n">'+(wk.length+late.length)+' échéance'+(wk.length+late.length>1?"s":"")+'</span></div>'; /* V221 : légende sortie de l'encart, entre les filtres et les 7 jours */
     if(late.length) h+='<div class="pc-day"><div class="pc-dt late"><small>retard</small><b>!</b></div><div class="pc-evs">'+late.map(e=>evHtml(e,true)).join("")+'</div></div>';
     if(!wk.length&&!late.length) h+='<div class="pc-empty">Rien de prévu cette semaine.</div>';
     const by={}; wk.forEach(e=>(by[e.d]=by[e.d]||[]).push(e)); Object.keys(by).sort().forEach(d=>{ h+=dayBlock(d,by[d],d===T?"today":""); });
