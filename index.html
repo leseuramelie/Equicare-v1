@@ -16380,9 +16380,9 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
     ds.forEach(d=>{ const col=getComputedStyle(d).borderLeftColor.replace(/\s/g,""); const k=/217,119,6/.test(col)?"o":/(220,38,38|239,68,68|185,28,28)/.test(col)?"r":/(156,163,175|107,114,128)/.test(col)?"g":""; if((d.dataset.pgtc||"")!==k){ if(k) d.dataset.pgtc=k; else delete d.dataset.pgtc; } });
     if(ds.some(d=>d.open)) return;
     const hp=c.querySelector(":scope>.horse-profile"), nav=document.querySelector(".bottom-nav"); if(!hp) return;
-    const navTop=nav?nav.getBoundingClientRect().top:window.innerHeight, top=hp.getBoundingClientRect().bottom;
+    const navTop=nav?nav.getBoundingClientRect().top:window.innerHeight, top=hp.getBoundingClientRect().bottom+window.scrollY; /* V222 : calcul page en haut */
     const rows=Math.ceil(ds.filter(d=>d.offsetParent).length/2)||3;
-    const h=Math.max(120,Math.min(168,Math.floor((navTop-top-16*rows-20)/rows)))+"px";
+    const h=Math.max(84,Math.min(168,Math.floor((navTop-top-16*rows-20)/rows)))+"px";
     if(c.style.getPropertyValue("--pgtileh")!==h) c.style.setProperty("--pgtileh",h); }
   let t=0; new MutationObserver(()=>{ if(!t) t=requestAnimationFrame(()=>{ t=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true});
   window.addEventListener("resize",pass); pass();
@@ -17498,6 +17498,16 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("#v8-new-btn")) dirty=false; },true);
   document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("#v8-save-btn")) setTimeout(()=>{ const c=document.getElementById("v8-save-btn"); if(!c||!c.offsetParent&&!c.closest(".item-card").offsetParent) dirty=false; },300); },true);
   let t=0; new MutationObserver(()=>{ if(!t) t=requestAnimationFrame(()=>{ t=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true}); pass();
+})();
+</script>
+<script>
+/* V222 : retour à la fiche cheval (ouverture, ou toutes les sections refermées) → page remise en haut, photo visible, encarts dans l'écran */
+(function(){
+  const top=()=>{ const sp=document.getElementById("pg-scrollpad"); if(sp) sp.style.height="0px"; window.scrollTo({top:0,behavior:"instant"}); try{ window.PG_fit43&&window.PG_fit43(); }catch(e){} };
+  const home=()=>{ const c=document.getElementById("horse-profile-content"); return c&&c.offsetParent&&!c.querySelector(":scope > details.pg-sec[open]"); };
+  document.addEventListener("toggle",e=>{ const d=e.target; if(!d||d.tagName!=="DETAILS"||d.open||!d.matches("#horse-profile-content > details.pg-sec")) return; setTimeout(()=>{ if(home()) top(); },60); setTimeout(()=>{ if(home()&&scrollY>0) top(); },450); },true);
+  const w=()=>{ if(typeof window.openHorseSheet!=="function"||window.openHorseSheet.pgV222) return; const o=window.openHorseSheet; const f=function(){ const r=o.apply(this,arguments); setTimeout(()=>{ if(home()) top(); },80); return r; }; f.pgV222=true; window.openHorseSheet=f; };
+  w(); window.addEventListener("load",w);
 })();
 </script>
 </body>
