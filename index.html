@@ -14965,7 +14965,7 @@ body.pg-vopen #pg-mic{display:none}
   function open(auto){
     if(ov) return; document.body.classList.add("pg-vopen");
     ov=document.createElement("div"); ov.className="pg-vov";
-    ov.innerHTML='<div class="pg-vp" role="dialog" aria-label="Assistant vocal"><div class="pg-vp-h">🎙️ Assistant <span class="pb">Premium</span><button type="button" class="snd" aria-label="Lecture à voix haute"></button><button type="button" class="x" aria-label="Fermer">×</button></div>'
+    ov.innerHTML='<div class="pg-vp" role="dialog" aria-label="Assistant vocal"><div class="pg-vp-h">🎙️ Pony assist <span class="pb">Premium</span><button type="button" class="snd" aria-label="Lecture à voix haute"></button><button type="button" class="x" aria-label="Fermer">×</button></div>'
       +'<div class="pg-vp-b"><div class="pg-vhint pg-vhello">'+(()=>{ const pr=state.profile||{}; const n=String(pr.nickname||pr.firstName||"").trim(); return "Bonjour"+(n?" "+E(n):"")+" ! Que puis-je faire pour toi ?"; })()+'</div></div>'
       +'<div class="pg-vp-f"><input type="text" enterkeyhint="send" placeholder="Ou écrivez votre demande…" aria-label="Demande"><button type="button" class="s" aria-label="Envoyer">➤</button><button type="button" class="m" aria-label="Parler">'+MIC+'</button></div></div>';
     document.body.appendChild(ov);
