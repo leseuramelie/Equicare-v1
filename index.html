@@ -8461,7 +8461,6 @@ registerProfileSection({id:"prefs",title:"Préférences",
   html:()=>'<label>Langue<select data-pk="lang"><option value="fr">Français</option><option value="en">English</option></select></label>'+
     '<label>Unités<select data-pk="units"><option value="metric">Système métrique (kg, L, °C)</option></select></label>'+
     '<label>Format de date<select data-pk="dateFormat"><option value="dmy">JJ/MM/AAAA</option><option value="ymd">AAAA-MM-JJ</option></select></label>'+
-    '<label>Format horaire<select data-pk="timeFormat"><option value="24h">Européen (14:30)</option><option value="12h">Américain (2:30 PM)</option></select></label>'+
     '<label class="v7-chk"><input type="checkbox" data-pk="notifAlerts"> Recevoir les alertes (stock, soins, météo)</label>'+
     '<label class="v7-chk"><input type="checkbox" data-pk="compactView"> Affichage compact</label>'});
 
@@ -16589,11 +16588,6 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 .pg-rdvtmrow[hidden]{display:none!important}
 .pg-rdvtmrow .pg-rdvtm{width:70px;padding:3px 2px;font:inherit;font-weight:500;color:#2b2416;border:1px solid #e2ddd3;border-radius:10px;background:#fff;text-align:center}
 .pg-rdvtmrow .pg-rdvtm::-webkit-calendar-picker-indicator{display:none}
-.pg-rdvtmrow .pg-tmw{position:relative;display:inline-flex}
-.pg-rdvtmrow .pg-rdvtm{color:transparent!important;caret-color:transparent}
-.pg-rdvtmrow .pg-rdvtm::-webkit-datetime-edit{opacity:0}
-.pg-rdvtmrow .pg-tmtx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-weight:500;color:#2b2416;white-space:nowrap}
-.pg-rdvtmrow .pg-rdvtm.pg-empty+.pg-tmtx{color:#9ca3af}
 </style>
 <script>
 (function(){
@@ -16605,14 +16599,13 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
     document.querySelectorAll(".iv-l3.pg-rdvline").forEach(l=>{ const k=key(l); if(!k) return; const p=(window.pgProv&&pgProv(k.hid,k.key))||null; if(!p) return;
       if(!p.appointmentDate&&p.appointmentTime){ p.appointmentTime=""; }
       const rs=l.querySelectorAll(".pg-rdvtmrow"); for(let i=1;i<rs.length;i++) rs[i].remove(); let row=rs[0]; const cont=k.inp.closest(".pg-rdvleft")||l; let a=k.inp; while(a.parentElement&&a.parentElement!==cont) a=a.parentElement; while(a.nextElementSibling&&a.nextElementSibling.classList.contains("pg-d2t")) a=a.nextElementSibling;
-      if(!row){ row=document.createElement("span"); row.className="pg-rdvtmrow"; row.innerHTML='<span>à</span><span class="pg-tmw"><input type="time" class="pg-rdvtm" step="300" aria-label="Heure du rendez-vous"><span class="pg-tmtx" aria-hidden="true"></span></span>'; }
+      if(!row){ row=document.createElement("span"); row.className="pg-rdvtmrow"; row.innerHTML='<span>à</span><input type="time" class="pg-rdvtm" step="300" aria-label="Heure du rendez-vous">'; }
       if(a.nextElementSibling!==row) a.after(row);
       row._pgk=k; const hs=l.classList.contains("pg-hasrdv"); if(row.hidden===hs) row.hidden=!hs; if(l.classList.contains("pg-hastm")!==hs) l.classList.toggle("pg-hastm",hs); const t=row.querySelector(".pg-rdvtm");
       const v=ok(p.appointmentTime)?p.appointmentTime:""; if(document.activeElement!==t&&t.value!==v) t.value=v;
-      const e=!t.value; if(t.classList.contains("pg-empty")!==e) t.classList.toggle("pg-empty",e);
-      const tx=row.querySelector(".pg-tmtx"), txt=t.value?window.PG_fmtTime(t.value):"--:--"; if(tx&&tx.textContent!==txt) tx.textContent=txt; }); }
-  /* V214 : format horaire choisi dans Mon compte › Préférences (24h européen par défaut, 12h américain) */
-  window.PG_fmtTime=function(hm){ if(!ok(hm)) return hm||""; const f=((state.profile||{}).timeFormat)||"24h"; if(f!=="12h") return hm; let [h,m]=hm.split(":").map(Number); const ap=h>=12?"PM":"AM"; h=h%12||12; return h+":"+String(m).padStart(2,"0")+" "+ap; };
+      const e=!t.value; if(t.classList.contains("pg-empty")!==e) t.classList.toggle("pg-empty",e);}); }
+  /* V214 : heure affichée au format du téléphone */
+  window.PG_fmtTime=function(hm){ if(!ok(hm)) return hm||""; try{ const [h,m]=hm.split(":").map(Number); const d=new Date(2000,0,1,h,m); return d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"}); }catch(e){ return hm; } };
   document.addEventListener("change",e=>{ const t=e.target; if(!t.classList||!t.classList.contains("pg-rdvtm")) return; const l=t.closest(".iv-l3"), k=l&&key(l); if(!k) return; const p=pgProv(k.hid,k.key); if(!p) return;
     const v=ok(t.value)?t.value:""; p.appointmentTime=v; grp(k.hid,k.key,p).forEach(q=>{ q.appointmentTime=v; });
     try{ saveState(); }catch(_){} try{ window.PG_rdvGcal&&PG_rdvGcal(); }catch(_){} try{ if(typeof renderAlertsAndWeather==="function") renderAlertsAndWeather(); }catch(_){}
@@ -16621,5 +16614,12 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   let r=0; new MutationObserver(()=>{ if(!r) r=requestAnimationFrame(()=>{ r=0; pass(); }); }).observe(document.body,{childList:true,subtree:true}); pass();
 })();
 </script>
+<style id="pg-v214-gap">
+/* V214 : sous-section quasiment collée au bandeau de sa rubrique */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody{padding-top:3px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody:has(> details.pg-nested[open]){padding:3px 4px 6px 4px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) #horse-profile-content > details.pg-sec[open] > .pg-sec-body:not(.pg-tbody){padding-top:2px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) #horse-profile-content > details.pg-sec[open] > .pg-sec-body:not(.pg-tbody) > details.pg-nested:first-of-type{margin-top:0!important}
+</style>
 </body>
 </html>
