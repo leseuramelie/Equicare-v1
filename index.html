@@ -17657,6 +17657,13 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15) .pg-planbdg.adm,body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15) #pg-planbdg.adm{background:#8eaa8c!important;color:#fff!important;border:0!important;text-shadow:0 1px 1px rgba(31,77,54,.35)}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15) .pg-headacts button{background:transparent!important;border:0!important;box-shadow:none!important;color:#1f7a45!important}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15) .pg-headacts button.pg-saved{background:transparent!important;color:#1f4d36!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15) #pg-gear.pg-gearimgb{width:22px!important;height:30px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15) #pg-gear.pg-gearimgb > img{width:var(--pgbdgh,14px)!important;height:var(--pgbdgh,14px)!important}
 </style>
+<script>
+/* V224 : roue crantée à la hauteur du badge de statut */
+(function(){ function pass(){ var b=document.getElementById("pg-planbdg"), g=document.getElementById("pg-gear"); if(!g) return; var h=b&&b.offsetHeight?Math.round(b.getBoundingClientRect().height)+"px":"14px"; if(g.style.getPropertyValue("--pgbdgh")!==h) g.style.setProperty("--pgbdgh",h); }
+  var t=0; new MutationObserver(function(){ if(!t) t=requestAnimationFrame(function(){ t=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true}); window.addEventListener("resize",pass); pass(); })();
+</script>
 </body>
 </html>
