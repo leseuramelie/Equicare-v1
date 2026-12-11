@@ -14964,7 +14964,7 @@ body.pg-vopen #pg-mic{display:none}
     if(ov) return; document.body.classList.add("pg-vopen");
     ov=document.createElement("div"); ov.className="pg-vov";
     ov.innerHTML='<div class="pg-vp" role="dialog" aria-label="Assistant vocal"><div class="pg-vp-h">🎙️ Assistant <span class="pb">Premium</span><button type="button" class="snd" aria-label="Lecture à voix haute"></button><button type="button" class="x" aria-label="Fermer">×</button></div>'
-      +'<div class="pg-vp-b"><div class="pg-vhint">Parlez naturellement. Par exemple :<br>« <b>J’ai ouvert un sac d’Arthog aujourd’hui</b> »<br>« <b>Quel âge a Sacramento ?</b> »<br>« <b>Vermifuge fait hier pour Tornade</b> »<br>Rien n’est enregistré sans votre validation ✔.<br><span style="font-size:.8rem">🧠 Je me souviens de nos derniers échanges. <a href="#" class="pg-vforget" style="color:#8b1a2b">Effacer ma mémoire</a></span></div></div>'
+      +'<div class="pg-vp-b"><div class="pg-vhint pg-vhello">'+(()=>{ const pr=state.profile||{}; const n=String(pr.nickname||pr.firstName||"").trim(); return "Bonjour"+(n?" "+E(n):"")+" ! Que puis-je faire pour toi ?"; })()+'</div></div>'
       +'<div class="pg-vp-f"><input type="text" enterkeyhint="send" placeholder="Ou écrivez votre demande…" aria-label="Demande"><button type="button" class="s" aria-label="Envoyer">➤</button><button type="button" class="m" aria-label="Parler">'+MIC+'</button></div></div>';
     document.body.appendChild(ov);
     body=ov.querySelector(".pg-vp-b"); inp=ov.querySelector("input"); mbtn=ov.querySelector(".m");
@@ -16128,6 +16128,7 @@ body:not(#q1):not(#q2) .mc-grid > .mc-card{margin:0 8px 4px!important;width:calc
 })();
 </script>
 <style id="pg-v208-voice">
+.pg-vhint.pg-vhello{font-size:1.05rem;font-weight:600;color:#1f4d36}
 /* V208 : bouton de l'assistant vocal = image cartoon de la personne (cheval au casque) */
 body #pg-mic.pg-vimg{width:68px;height:68px;background:transparent!important;box-shadow:none!important;padding:0;filter:drop-shadow(0 3px 6px rgba(0,0,0,.28))}
 body #pg-mic.pg-vimg>svg{display:none}
