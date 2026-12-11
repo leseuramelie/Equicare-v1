@@ -16838,6 +16838,8 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
         const sp=document.createElement("span"); sp.className="pg-ttl"; sp.textContent=m?txt.slice(m[0].length).trim():txt.trim(); s.insertBefore(sp,t); t.remove(); });
       if(!s.querySelector(":scope > :is(img,.pg-tico,.pg-ivico)")){ const tt=(s.textContent||""); const f=EMO.find(([r])=>r.test(tt)); if(f){ const ic=document.createElement("span"); ic.className="pg-tico"; ic.textContent=f[1]; s.prepend(ic); } }
       ["height","min-height","max-height"].forEach(k=>{ if(s.style.getPropertyValue(k)) s.style.removeProperty(k); });
+      ["margin-left","margin-right","margin-bottom","margin-top","width","max-width"].forEach(k=>{ if(n.style.getPropertyValue(k)) n.style.removeProperty(k); });
+      const tt=s.querySelector(":scope > .pg-ttl"); if(tt&&/^\s*\d+\s*[.)]\s+/.test(tt.textContent)){ const r=tt.textContent.replace(/^\s*\d+\s*[.)]\s+/,""); if(tt.textContent!==r) tt.textContent=r; }
       if(!s.querySelector(":scope > .pg-ttl")){ /* titre dans un élément enfant (strong/span) */ const el=[...s.children].find(x=>!x.matches("img,.pg-tico,.pg-ivico,.pg-badges,.bdg,button,.pg-x,.pg-push,.pg-sdot,svg")&&x.textContent.trim()); if(el&&!el.classList.contains("pg-ttl")) el.classList.add("pg-ttl"); }
     }); }
   function pass(){ const root=document.querySelector("main")||document.body; const seen=new Set();
@@ -16897,6 +16899,10 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14) #horse-profile-content details[data-sec="gen-sire"] > summary > .pg-badges{display:none!important}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14) .pg-tbody:not(:has(> details.pg-nested[open])){padding-top:16px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14) .wx2-ifce.bad{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:fit-content!important;max-width:100%!important;margin-left:auto!important;margin-right:auto!important;text-align:center!important;white-space:nowrap!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14) .wx2-ifce.bad > .bdg.pg-notif{order:2!important;margin:0!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15) .pg-tbody.pg-gtile > details.pg-nested:not([open]) > summary:not(:has(> :is(img,.pg-tico,.pg-ivico))){justify-content:center!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15) .pg-tbody.pg-gtile > details.pg-nested:not([open]) > summary:not(:has(> :is(img,.pg-tico,.pg-ivico))) > .pg-ttl{margin:0!important;font-size:15px}
 </style>
 </body>
 </html>
