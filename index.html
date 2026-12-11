@@ -16851,5 +16851,28 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   document.addEventListener("toggle",()=>setTimeout(pass,0),true); pass();
 })();
 </script>
+<style id="pg-v216-inner">
+/* V216 : contenu des sous-sections ouvertes plus près du bandeau gauche (petite marge) */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14) #horse-profile-content .pg-tbody > details.pg-nested[open] > .pg-sec-body{padding-left:4px!important;padding-right:6px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14) #horse-profile-content .pg-tbody > details.pg-nested[open] .iv-4l.pg-ivgrid{margin-left:0!important}
+.pg-rdvclr{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid #8b1a2b;background:#fff;color:#8b1a2b;font-size:12px;line-height:1;display:inline-grid;place-items:center;padding:0;cursor:pointer;margin:0}
+</style>
+<script>
+/* V216 : bouton ✕ pour effacer la date du RDV réservé (le champ redevient vide, heure effacée aussi) */
+(function(){
+  function pass(){ document.querySelectorAll('#horse-profile-content details[data-sec^="carnet-iv-"] .iv-l3 input[type=date]').forEach(inp=>{ const host=inp.closest(".pg-rdvleft")||inp.parentElement; let b=host.querySelector(":scope > .pg-rdvclr");
+      const has=!!inp.value; if(has&&!b){ b=document.createElement("button"); b.type="button"; b.className="pg-rdvclr"; b.textContent="✕"; b.title="Effacer la date du rendez-vous"; b.setAttribute("aria-label","Effacer la date du rendez-vous"); const ov=inp.nextElementSibling&&inp.nextElementSibling.classList.contains("pg-d2t")?inp.nextElementSibling:inp; const tm=host.querySelector(":scope > .pg-rdvtmrow"); (tm||ov).after(b); }
+      else if(!has&&b) b.remove(); }); }
+  document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest(".pg-rdvclr"); if(!b) return; ev.preventDefault(); ev.stopPropagation();
+    const det=b.closest('details[data-sec^="carnet-iv-"]'), host=b.parentElement, inp=host.querySelector("input[type=date]"); if(!det||!inp) return;
+    const key=det.dataset.sec.slice(10), hid=(typeof activeInfoHorse!=="undefined"&&activeInfoHorse)||null; const p=hid&&typeof pgProv==="function"?pgProv(hid,key):null;
+    if(!confirm("Effacer la date du rendez-vous ?")) return;
+    if(p){ p.appointmentDate=""; delete p.appointmentTime; delete p.appointmentWith; }
+    try{ saveState(); }catch(_){} try{ if(typeof renderHealthVisits==="function") renderHealthVisits(); }catch(_){}
+    if(inp.value){ inp.value=""; inp.dispatchEvent(new Event("input",{bubbles:true})); } }, true);
+  let t=0; new MutationObserver(()=>{ if(!t) t=requestAnimationFrame(()=>{ t=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener("change",()=>setTimeout(pass,50),true); pass();
+})();
+</script>
 </body>
 </html>
