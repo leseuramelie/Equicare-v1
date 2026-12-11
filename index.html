@@ -10353,6 +10353,12 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:
   /* Calcul de la prochaine échéance selon la règle */
   const _gpn=getPractitionerNextVisitInfo;
   getPractitionerNextVisitInfo=function(p){ const base=_gpn(p); const k=p&&keyOfProv(p), r=k&&rules()[k];
+    /* V214 : RDV déjà réservé → la prochaine date estimée part de la date réservée */
+    const ap=p&&p.appointmentDate&&/^\d{4}-\d{2}-\d{2}/.test(p.appointmentDate)?String(p.appointmentDate).slice(0,10):"";
+    if(ap&&p.intervalWeeks>0){ let nd="";
+      if(r){ const R2=Object.assign({},r,{start:ap}); if(r.freq==="week") R2.byDay=[pd(ap).getDay()]; if(r.freq==="month"&&r.monthMode==="nth"&&r.nth!==-1) R2.nth=nthOf(pd(ap)).n; if(R2.end&&R2.end.type==="count") R2.end={type:"count",count:2}; nd=nextAfter(R2,ap)||""; }
+      else nd=addDaysISO(ap,p.intervalWeeks*7);
+      if(nd) return {lastVisit:base.lastVisit,nextDate:nd,daysLeft:signedDaysFromToday(nd),intervalWeeks:p.intervalWeeks}; }
     if(!r||!(p.intervalWeeks>0)) return base;
     const R=eff(p,r); if(R.end&&R.end.type==="count"&&R.end.count<=1&&lastVisitOf(p)&&lastVisitOf(p)!==r.start) return {lastVisit:base.lastVisit,nextDate:"",daysLeft:Infinity,intervalWeeks:p.intervalWeeks};
     const last=base.lastVisit&&base.lastVisit.date; const nd=nextAfter(R,last||iso(new Date(pd(R.start).getTime()-864e5)));
@@ -13519,7 +13525,7 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
         if(ap) push({d:ap,s:ap>=T?"rdv":"done",ic,t:lab+((ap>=T&&/^\d{2}:\d{2}$/.test(p.appointmentTime||""))?" · "+(window.PG_fmtTime?PG_fmtTime(p.appointmentTime):p.appointmentTime):""),h:name,go});
         if(p.intervalWeeks>0){ let info={}; try{ info=getPractitionerNextVisitInfo(p)||{}; }catch(e){}
           let nx=info.nextDate; if(!nx) return; const step=p.intervalWeeks*7;
-          if(booked){ nx=add(ap,step); }
+          if(booked){ nx=(info.nextDate&&info.nextDate>ap)?info.nextDate:add(ap,step); }
           else if(nx<T){ push({d:nx,s:"late",ic,t:lab,h:name,go}); nx=add(nx,step); while(nx<T) nx=add(nx,step); }
           else { push({d:nx,s:"todo",ic,t:lab,h:name,go}); nx=add(nx,step); }
           for(let g=0;nx<=end&&g<60;g++){ push({d:nx,s:"proj",ic,t:lab,h:name,go}); nx=add(nx,step); } } });
