@@ -12023,10 +12023,10 @@ table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!im
     nw.innerHTML='<label>Nom<input type="text" data-v="name" placeholder="Nom"></label><label>Prénom<input type="text" data-v="firstName" placeholder="Prénom"></label><label>Téléphone<input type="tel" data-v="phone" placeholder="06-12-34-56-78"></label><label>E-mail<input type="email" data-v="email" placeholder="E-mail"></label>';
     lab.after(nw);
     sel.addEventListener("change",()=>{ const n=sel.value==="__new"; nw.hidden=!n; fv.value=n?"":sel.value; if(n){ const x=nw.querySelector("input"); if(x) x.focus(); } });
-    const ok=f.querySelector(".pg-fo"); if(ok) ok.addEventListener("click",ev=>{ if(sel.value!=="__new") return; const v=k=>(nw.querySelector('[data-v="'+k+'"]').value||"").trim();
+    const ok=f.querySelector(".pg-fo"); if(ok) ok.addEventListener("click",ev=>{ if(sel.value!=="__new"||nw.dataset.cid) return; const v=k=>(nw.querySelector('[data-v="'+k+'"]').value||"").trim();
       if(!v("name")&&!v("firstName")){ alert("Renseigne au moins le nom du nouveau vétérinaire."); ev.stopImmediatePropagation(); return; }
       const c={id:"contact-"+Date.now(),type:"Vétérinaire",name:v("name"),firstName:v("firstName"),phone:v("phone"),email:v("email"),comments:"",template:"",photoData:""};
-      state.practitionerContacts=state.practitionerContacts||{}; if(!Array.isArray(state.practitionerContacts[hid])) state.practitionerContacts[hid]=[]; state.practitionerContacts[hid].push(c);
+      state.practitionerContacts=state.practitionerContacts||{}; if(!Array.isArray(state.practitionerContacts[hid])) state.practitionerContacts[hid]=[]; state.practitionerContacts[hid].push(c); nw.dataset.cid=c.id;
       fv.value=fullN(c); });
   }
   function form(dateVal,m,okLabel){ const f=document.createElement("div"); f.className="pg-phform"; const dl="pgvets"+Math.random().toString(36).slice(2,7);
@@ -12045,7 +12045,7 @@ table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!im
       '<div class="pg-prec"><label><input type="checkbox" class="pg-rck"'+(on?" checked":"")+'> Récurrent</label>'+
         (on?'<span class="pg-rrule">Tous les <input type="number" min="1" max="999" class="pg-rn" value="'+r.n+'"><select class="pg-ru" aria-label="Unité de récurrence">'+UNITS.map(u=>'<option value="'+u[0]+'"'+(u[0]===r.u?" selected":"")+'>'+u[1]+'</option>').join("")+'</select></span>':'')+'</div>'+
       '<div class="pg-plast">Dernier '+L.one+' : <b>'+fr(e.lastDate)+'</b></div>'+
-      '<div class="pg-pnext pg-pnx2"><span class="pg-pin"><input type="date" class="pg-nx'+(isEst?" pg-isest":"")+'" value="'+(next||"")+'" aria-label="Prochain '+L.one+'" title="Prochain '+L.one+(isEst?" (date estimée d’après la récurrence et le dernier "+L.one+")":"")+'"></span>'+(next?'<span class="pg-pgc">'+gl+'</span>':'<span></span>')+'<label class="pg-pdone"><input type="checkbox" class="pg-dck"> Fait</label><span class="pg-pdle" hidden>le <span class="pg-pin"><input type="date" class="pg-dd" aria-label="Date à laquelle le '+L.one+' a été fait"></span></span></div>'+
+      '<div class="pg-pnext pg-pnx2"><span class="pg-pin"><input type="date" class="pg-nx'+(isEst?" pg-isest":"")+'" value="'+(next||"")+'" aria-label="Prochain '+L.one+'" title="Prochain '+L.one+(isEst?" (date estimée d’après la récurrence et le dernier "+L.one+")":"")+'"></span>'+(next?'<span class="pg-pgc">'+gl+'</span>':'<span></span>')+'<label class="pg-pdone"><input type="checkbox" class="pg-dck"> Fait</label></div>'+
       ''+
       '<div class="pg-phist'+(PGHO[e.id]?" pg-on":"")+'"><button type="button" class="pg-phh">Historique des '+L.one+'s ('+ds.length+')</button><div class="pg-phbody">'+
         '<div class="pg-phadd"><button type="button" class="btn btn-secondary btn-sm pg-phnew">+ Ajouter '+(c==="vaccines"?"un vaccin":"un vermifuge")+'</button></div>'+
@@ -12060,11 +12060,17 @@ table.v7-bilan td.c1 .pg-nmq .v7-q{flex:none;width:18px!important;height:18px!im
     /* V219 : « Prochain » = date prévue (sans confirmation) ; la case « Fait » + date = vaccin fait → confirmation → historique */
     const doneAt=v=>{ e.history=Array.isArray(e.history)?e.history:[]; if(e.lastDate) e.history.push(e.lastDate); e.history.push(v); delete e.pgNext; e.lastDate=""; PGHO[e.id]=1; window.PG_careEditAfter={id:e.id,d:v}; commit(card,ref); setTimeout(()=>{ const ea=window.PG_careEditAfter; window.PG_careEditAfter=null; if(!ea) return; const row=document.querySelector('#care-card-'+CSS.escape(ea.id)+' .pg-phrow[data-d="'+ea.d+'"]'); const b=row&&row.querySelector(".pg-phed"); if(b){ b.click(); const fm=row.nextElementSibling; if(fm&&fm.scrollIntoView) fm.scrollIntoView({block:"center"}); } },400); return;  };
     box.querySelector(".pg-nx").addEventListener("change",ev=>{ const v=ev.target.value; if(v===e.pgNext) return; if(!v){ delete e.pgNext; commit(card,ref); return; } e.pgNext=v; commit(card,ref); });
-    { const ck=box.querySelector(".pg-dck"), le=box.querySelector(".pg-pdle"), dd=box.querySelector(".pg-dd");
-      ck.addEventListener("change",()=>{ le.hidden=!ck.checked; if(ck.checked) setTimeout(()=>{ try{ dd.showPicker&&dd.showPicker(); }catch(_){ dd.focus(); } },60); else dd.value=""; });
-      dd.addEventListener("change",()=>{ const v=dd.value; if(!v) return;
-        if(!confirm("Confirmez-vous que ce "+L.one+" a bien été fait le "+fr(v)+" ?\n\nIl sera ajouté à l’historique des "+L.one+"s.")){ dd.value=""; return; }
-        doneAt(v); }); }
+    { /* V219 : « Fait » = fenêtre flottante (date, vétérinaire, n° de lot) → confirmation → historique ; bouton historique sur la même ligne */
+      const ck=box.querySelector(".pg-dck"), row=box.querySelector(".pg-pnx2"), hb=box.querySelector(".pg-phist > .pg-phh"); if(hb&&row){ const pb=document.createElement("button"); pb.type="button"; pb.className="pg-phh2"+(hd.classList.contains("pg-on")?" on":""); pb.textContent="🧾"; pb.title=hb.textContent; pb.setAttribute("aria-label",hb.textContent); pb.addEventListener("click",()=>{ hb.click(); pb.classList.toggle("on",hd.classList.contains("pg-on")); }); row.appendChild(pb); hd.classList.add("pg-phx2"); }
+      ck.addEventListener("change",()=>{ if(!ck.checked) return;
+        const ov=document.createElement("div"); ov.className="pg-donov"; ov.innerHTML='<div class="pg-donp pg-plan" role="dialog"><div class="pg-dont">'+(c==="vaccines"?"💉 Vaccin fait":"🪱 Vermifuge fait")+'<small>'+escapeHtml(e.label||"")+'</small></div></div>';
+        const f=form(iso(new Date()),null,"Enregistrer"); ov.firstChild.appendChild(f); document.body.appendChild(ov); const close=()=>{ ov.remove(); ck.checked=false; };
+        ov.addEventListener("click",ev=>{ if(ev.target===ov) close(); }); f.querySelector(".pg-fx").addEventListener("click",close);
+        f.querySelector(".pg-fo").addEventListener("click",()=>{ const v=f.querySelector(".pg-fd").value; if(!v){ f.querySelector(".pg-fd").focus(); return; }
+          if(!confirm("Confirmez-vous que ce "+L.one+" a bien été fait le "+fr(v)+" ?\n\nIl sera ajouté à l’historique des "+L.one+"s.")) return;
+          const vv=f.querySelector(".pg-fv"), vs=f.querySelector("select.pg-fvs"); const vet=((vv&&vv.value)||(vs&&vs.value&&!/^__/.test(vs.value)?vs.value:"")||"").trim(), lot=(f.querySelector(".pg-fl").value||"").trim();
+          ov.remove(); e.history=Array.isArray(e.history)?e.history:[]; if(e.lastDate) e.history.push(e.lastDate); e.lastDate=""; if(!e.history.includes(v)) e.history.push(v); delete e.pgNext; meta(e)[v]={vet,lot}; commit(card,ref); }); });
+    }
     box.querySelector(".pg-phnew").addEventListener("click",ev=>{ const add=ev.target.closest(".pg-phadd"); if(add.querySelector("input")) return;
       const f=form(iso(new Date()),null,"Enregistrer"); add.after(f); add.style.display="none"; f.querySelector(".pg-fv").focus();
       f.querySelector(".pg-fx").addEventListener("click",()=>{ f.remove(); add.style.display=""; });
@@ -17305,6 +17311,14 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24) main details:is([data-sec="carnet-vaccines"],[data-sec="carnet-deworm"])[open] .item-card[id^="care-card-"]{margin-left:0!important;margin-right:0!important;width:auto!important;max-width:none!important}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24) main details.pg-nested[open] > summary > .pg-ttl{white-space:normal!important;min-width:0!important;flex:1 1 0!important;line-height:1.15!important;overflow-wrap:anywhere}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24) main details.pg-nested[open] > summary{min-width:0;max-width:100%;box-sizing:border-box}
+.pg-donov{position:fixed;inset:0;z-index:10120;background:rgba(30,25,15,.4);display:flex;align-items:center;justify-content:center;padding:16px}
+.pg-donp{width:100%;max-width:420px;background:#f4f1ea;border-radius:16px;padding:14px;box-shadow:0 14px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px}
+.pg-dont{font-weight:800;font-size:1.05rem;color:#1f4d36}.pg-dont small{display:block;font-weight:600;font-size:.8rem;color:#6b5d45;margin-top:2px}
+.pg-donp .pg-phform{background:#fff!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-plan .pg-phist.pg-phx2 > .pg-phh{display:none!important}
+.pg-plan .pg-pnx2 > .pg-phh2{flex:0 0 auto;width:52px;height:38px;border-radius:12px;border:1px solid #e6dcc8;background:#fff;font-size:20px;display:grid;place-items:center;cursor:pointer;padding:0;margin-left:2px}
+.pg-plan .pg-pnx2 > .pg-phh2.on{border:2px solid #1f7a45;background:#eef6f0}
+body:not(#q1):not(#q2):not(#q3) .pg-plan .pg-phrow .pg-phm{position:static!important;inset:auto!important;z-index:auto!important;background:none!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important}
 </style>
 </body>
 </html>
