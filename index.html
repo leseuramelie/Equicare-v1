@@ -15374,7 +15374,7 @@ main:not(#v1):not(#v2) .item-card.pg-single>details.v8-params{width:auto!importa
 /* V191 : bord droit de Paramètres aligné sur celui de « Suivi Poids / NEC » (n'écrit que si la valeur change) */
 (function(){
   function pass(){
-    const det=document.querySelector(".item-card.pg-single>details.v8-params"); if(!det) return;
+    const det=document.querySelector(".item-card.pg-single>details.v8-params"); if(!det) return; if(det.parentElement.classList.contains("pg-gwrap")) return;
     const ref=det.parentElement.parentElement.querySelector(":scope>details.v8-suivi"); if(!ref||!ref.offsetWidth||!det.offsetWidth) return;
     const cur=parseFloat(det.style.marginRight)||0;
     const diff=Math.round(ref.getBoundingClientRect().right-det.getBoundingClientRect().right);
@@ -16516,7 +16516,7 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   const SECS={general:1,carnet:1,mc:1};
   const EMO={"gen-identity":"🐴","gen-owner":"👤","gen-sire":"📖","carnet-chronic":"🩺","carnet-vd":"💉","carnet-protocols":"📋","mc-mask":"😷","mc-blanket":"🧥"};
   const RX=/^\s*(\p{Extended_Pictographic}️?)\s*/u;
-  window.PG_isTile=function(el){ return !!(el&&el.matches&&el.matches(".pg-tbody > details.pg-nested")); };
+  window.PG_isTile=function(el){ return !!(el&&el.matches&&el.matches(".pg-tbody > details.pg-nested, .pg-tbody > .pg-gwrap > details.pg-nested")); };
   function pass(){ const c=document.getElementById("horse-profile-content"); if(!c) return;
     c.querySelectorAll(":scope > details.pg-sec").forEach(d=>{ const b=d.querySelector(":scope > .pg-sec-body"); if(!b) return; const on=!!SECS[d.dataset.sec];
       if(b.classList.contains("pg-tbody")!==on) b.classList.toggle("pg-tbody",on); if(!on) return;
@@ -16838,12 +16838,16 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 <script>
 (function(){
   /* détails exclus : historiques, fiches techniques internes, questionnaires, dépliants d'une seule ligne */
-  const SKIP=".pg-histd,.wx3-nut,.pg-stockhd,.pg-quiz,.pg-wtip,.iv-addc,.pg-oldh,.v8-params,.pg-ftab,.pg-hist,[data-sec^='carnet-iv-'],[data-sec='gen-sire']";
-  const EMO=[[/aliment/i,"🌾"],[/pharmacie/i,"🩹"],[/d[ée]tail.*d[ée]pense/i,"💶"],[/prix/i,"📈"],[/ration/i,"🥣"],[/poids|ufc/i,"⚖️"],[/vaccin/i,"💉"],[/vermifuge/i,"🪱"],[/h[ée]bergement/i,"🏠"],[/liti[èe]re/i,"🌾"],[/\beau\b/i,"💧"],[/identit[ée]|localisation/i,"📍"],[/m[ée]t[ée]o/i,"🌦️"],[/sant[ée]|suivi/i,"🔔"],[/profil/i,"👤"],[/abonnement/i,"⭐"],[/administration|admin/i,"🛠️"],[/coordonn/i,"📇"],[/activit/i,"🐎"],[/plage|horaire/i,"🕐"],[/bilan/i,"📊"],[/pr[ée]f[ée]rence/i,"⚙️"],[/synchro|sauvegarde/i,"🔄"]];
+  const SKIP=".pg-histd,.wx3-nut,.pg-stockhd,.pg-quiz,.pg-wtip,.iv-addc,.pg-oldh,.pg-ftab,.pg-hist,[data-sec^='carnet-iv-'],[data-sec='gen-sire']";
+  const EMO=[[/aliment/i,"🌾"],[/pharmacie/i,"🩹"],[/d[ée]tail.*d[ée]pense/i,"💶"],[/prix/i,"📈"],[/ration/i,"🥣"],[/poids|ufc/i,"⚖️"],[/vaccin/i,"💉"],[/vermifuge/i,"🪱"],[/h[ée]bergement/i,"🏠"],[/liti[èe]re/i,"🌾"],[/\beau\b/i,"💧"],[/identit[ée]|localisation/i,"📍"],[/m[ée]t[ée]o/i,"🌦️"],[/sant[ée]|suivi/i,"🔔"],[/profil/i,"👤"],[/abonnement/i,"⭐"],[/administration|admin/i,"🛠️"],[/coordonn/i,"📇"],[/activit/i,"🐎"],[/plage|horaire/i,"🕐"],[/bilan/i,"📊"],[/param[èe]tre/i,"⚙️"],[/pr[ée]f[ée]rence/i,"⚙️"],[/synchro|sauvegarde/i,"🔄"]];
   const RX=/^\s*(\p{Extended_Pictographic}️?)\s*/u;
   const ok=d=>d.tagName==="DETAILS"&&!d.matches(SKIP)&&!!d.querySelector(":scope > summary");
+  /* V218 : un enfant qui ne contient qu'un titre dépliable (ex. carte « Paramètres » du Poids) compte aussi comme encart */
+  const wrapOf=e=>e.tagName!=="DETAILS"&&e.children.length===1&&ok(e.firstElementChild)?e.firstElementChild:null;
+  function items(c){ const nw=!!c.closest("#tab-foods"); /* Stock : mise en page inchangée */ return [...c.children].map(e=>ok(e)?e:(nw?null:wrapOf(e))).filter(Boolean); }
   function tile(c){ if(!c.classList.contains("pg-tbody")) c.classList.add("pg-tbody"); if(!c.classList.contains("pg-gtile")) c.classList.add("pg-gtile");
-    [...c.children].filter(ok).forEach(n=>{ if(!n.classList.contains("pg-nested")) n.classList.add("pg-nested"); const s=n.querySelector(":scope > summary");
+    if(!c.closest("#tab-foods")) [...c.children].forEach(e=>{ const w=wrapOf(e); if(w&&!e.classList.contains("pg-gwrap")) e.classList.add("pg-gwrap"); });
+    items(c).forEach(n=>{ if(!n.classList.contains("pg-nested")) n.classList.add("pg-nested"); const s=n.querySelector(":scope > summary");
       [...s.childNodes].forEach(t=>{ if(t.nodeType!==3||!t.nodeValue.trim()) return; const txt=t.nodeValue; const m=txt.match(RX); if(m&&!s.querySelector(":scope > :is(img,.pg-tico,.pg-ivico)")){ const ic=document.createElement("span"); ic.className="pg-tico"; ic.textContent=m[1]; s.insertBefore(ic,t); }
         const sp=document.createElement("span"); sp.className="pg-ttl"; sp.textContent=m?txt.slice(m[0].length).trim():txt.trim(); s.insertBefore(sp,t); t.remove(); });
       if(!s.querySelector(":scope > :is(img,.pg-tico,.pg-ivico)")){ const tt=(s.textContent||""); const f=EMO.find(([r])=>r.test(tt)); if(f){ const ic=document.createElement("span"); ic.className="pg-tico"; ic.textContent=f[1]; s.prepend(ic); } }
@@ -16856,9 +16860,9 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
     root.querySelectorAll("details").forEach(d=>{ const c=d.parentElement; if(!c||seen.has(c)) return; seen.add(c);
       if(c.id==="horse-profile-content"||c.classList.contains("pg-fiche")||c.closest(".pg-vp,.pg-dlg,.pg-kdlg,#pg-cal")) return;
       if(c.classList.contains("pg-tbody")&&!c.classList.contains("pg-gtile")) return; /* déjà géré par V212 */
-      const L=[...c.children].filter(ok); if(L.length>=2&&!c.closest(".food-compact,.pg-tbody > details.pg-nested:not([open])")) tile(c); else if(c.classList.contains("pg-gtile")) untile(c); });
-    document.querySelectorAll(".pg-gtile > details.pg-nested").forEach(d=>{ if(d.matches(SKIP)) d.classList.remove("pg-nested"); }); }
-  function untile(c){ c.classList.remove("pg-tbody","pg-gtile"); [...c.children].forEach(d=>{ if(d.tagName==="DETAILS") d.classList.remove("pg-nested"); }); }
+      const L=items(c); if(L.length>=2&&!c.closest(".food-compact,.pg-tbody > details.pg-nested:not([open])")) tile(c); else if(c.classList.contains("pg-gtile")) untile(c); });
+    document.querySelectorAll(".pg-gtile > details.pg-nested, .pg-gtile > .pg-gwrap > details.pg-nested").forEach(d=>{ if(d.matches(SKIP)) d.classList.remove("pg-nested"); }); }
+  function untile(c){ c.classList.remove("pg-tbody","pg-gtile"); [...c.children].forEach(d=>{ if(d.tagName==="DETAILS") d.classList.remove("pg-nested"); else if(d.classList.contains("pg-gwrap")){ d.classList.remove("pg-gwrap"); const x=d.firstElementChild; if(x) x.classList.remove("pg-nested"); } }); }
   let t=0; new MutationObserver(()=>{ if(!t) t=requestAnimationFrame(()=>{ t=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true});
   document.addEventListener("toggle",()=>setTimeout(pass,0),true); pass();
 })();
@@ -16933,6 +16937,34 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) #tab-budget .card-header h2.card-title{font-size:0!important;line-height:0!important;margin:0!important;display:flex!important;justify-content:flex-end}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) #tab-budget .card-header h2.card-title > #budget-ai-btn{font-size:18px!important;line-height:1!important}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) #tab-budget .card-header h2.card-title + .muted{display:none!important}
+</style>
+<style id="pg-v218-gwrap">
+/* V218 : encarts aussi pour un titre seul dans sa carte (Paramètres du Poids…) */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody > .pg-gwrap > details.pg-nested{margin:0!important;width:auto!important;max-width:none!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody > .pg-gwrap > details.pg-nested:not([open]){grid-column:auto;--pgc:#1f7a45;border-top:1px solid var(--pgc)!important;border-right:1px solid var(--pgc)!important;border-bottom:1px solid var(--pgc)!important;border-radius:14px!important;background:linear-gradient(160deg,#fff 0%,#fbf8f2 55%,#f1ebdf 100%)!important;box-shadow:0 8px 14px -6px rgba(70,45,10,.26),0 2px 5px rgba(70,45,10,.12),inset 0 1px 0 #fff,inset 0 -3px 0 rgba(120,90,40,.08)!important;overflow:hidden}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody > .pg-gwrap > details.pg-nested:not([open])[data-pgtc="o"]{--pgc:#d97706}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody > .pg-gwrap > details.pg-nested:not([open])[data-pgtc="r"]{--pgc:#dc2626}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody > .pg-gwrap > details.pg-nested:not([open])[data-pgtc="g"]{--pgc:#9ca3af}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody > .pg-gwrap > details.pg-nested:not([open]) > summary{height:128px!important;min-height:0!important;max-height:none!important;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;align-items:center!important;text-align:center!important;font-size:14px!important;line-height:1.15!important;padding:20px 6px 9px!important;gap:4px!important;position:relative!important;white-space:normal!important;background:transparent!important;border:0!important;margin:0!important;border-radius:0!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody > .pg-gwrap > details.pg-nested:not([open]) > summary > :is(img,.pg-ivico,.pg-tico){order:1;width:68px!important;height:68px!important;min-width:0!important;margin:auto 0 0!important;display:flex!important;align-items:center;justify-content:center;font-size:46px!important;line-height:1!important;filter:drop-shadow(0 3px 3px rgba(60,40,10,.18));object-fit:contain;flex:0 0 auto!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody > .pg-gwrap > details.pg-nested:not([open]) > summary > .pg-ivico svg{width:58px!important;height:58px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody > .pg-gwrap > details.pg-nested:not([open]) > summary > :is(.pg-ttl,.pg-ivname){order:2;margin:auto 0 0!important;min-width:0!important;max-width:100%;font-weight:700;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:0 0 auto!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody > .pg-gwrap > details.pg-nested:not([open]) > summary > :is(img,.pg-ivico,.pg-tico) ~ :is(.pg-ttl,.pg-ivname){margin-top:4px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody > .pg-gwrap > details.pg-nested:not([open]) > summary > .pg-ivdot{position:absolute!important;top:7px!important;left:7px!important;margin:0!important;transform:scale(.9);transform-origin:top left}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody > .pg-gwrap > details.pg-nested:not([open]) > summary > :is(.pg-badges,.wx-count-circle){position:absolute!important;top:6px!important;right:6px!important;margin:0!important;transform:scale(.85);transform-origin:top right;display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:3px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody > .pg-gwrap > details.pg-nested:not([open]) > summary > .pg-badges > *{margin:0!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody > .pg-gwrap > details.pg-nested:not([open]) > summary > :is(.pg-x,.pg-ivcard,.pg-sire-preview,.v8-sire-ai,.info-i,.pg-arrow),body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody > .pg-gwrap > details.pg-nested:not([open]) > summary::after{display:none!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody > .pg-gwrap > details.pg-nested:not([open]) > summary::before{display:none!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody > .pg-gwrap > details.pg-nested[open]{grid-column:1/-1}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody > .pg-gwrap > details.pg-nested[open] > summary > .pg-tico{display:none!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody.pg-gtile > .pg-gwrap > details.pg-nested:not([open]) > summary > :is(.pg-badges,.bdg,.wx-count-circle,.pg-sdot){position:absolute!important;top:6px!important;right:6px!important;margin:0!important;transform:scale(.85);transform-origin:top right}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody.pg-gtile > .pg-gwrap > details.pg-nested:not([open]) > summary > :is(button:not(.pg-x),.pg-push,.pg-stkinfo,.info-i,.fld-ico){display:none!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody.pg-gtile > .pg-gwrap > details.pg-nested:not([open]) > summary > img.pg-actimg{order:1;width:68px!important;height:68px!important;margin:auto 0 0!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18) main .pg-tbody.pg-gtile > .pg-gwrap > details.pg-nested:not([open]) > summary{height:128px!important;max-height:none!important;min-height:0!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18) main .pg-tbody.pg-gtile > .pg-gwrap > details.pg-nested:not([open]){height:auto!important;max-height:none!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20) main .pg-tbody > .pg-gwrap{display:contents!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody:has(> .pg-gwrap > details.pg-nested[open]) > :not(.pg-gwrap:has(> details.pg-nested[open])){display:none!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody > .pg-gwrap > details.pg-nested[open]{grid-column:1/-1}
 </style>
 </body>
 </html>
