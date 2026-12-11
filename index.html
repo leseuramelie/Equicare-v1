@@ -10635,7 +10635,14 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:
     const k=hid+"|"+key; delete asked()[k];
     busy=true;
     const h=(state.horses||[]).find(x=>x.id===hid), name=h?hn(h):"";
-    const r=await dialog('<b>Rendez-vous passé</b><br><br>Le rendez-vous <b>'+escapeHtml(p.label||key)+'</b>'+(name?' de <b>'+escapeHtml(name)+'</b>':'')+' était prévu le <b>'+fr(d)+'</b>.<br><br>La visite a-t-elle bien été effectuée ? Si oui, elle sera enregistrée dans l’historique des visites.',[{t:"Non"},{t:"Oui, l’enregistrer",ok:true}]);
+    const r=await dialog('<b>Rendez-vous passé</b><br><br>Le rendez-vous <b>'+escapeHtml(p.label||key)+'</b>'+(name?' de <b>'+escapeHtml(name)+'</b>':'')+' était prévu le <b>'+fr(d)+'</b>.<br><br>La visite a-t-elle bien été effectuée ? Si oui, elle sera enregistrée dans l’historique des visites.',[{t:"Non"},{t:"Oui, je confirme",ok:true}]);
+    if(r===0){ /* V219 : « Non » → annuler le rendez-vous ou modifier sa date */
+      const r2=await dialog('<b>La visite n’a pas eu lieu</b><br><br>Que veux-tu faire du rendez-vous du <b>'+fr(d)+'</b> ?',[{t:"Non, annuler le rendez-vous"},{t:"Non, modifier le rendez-vous",ok:true}]);
+      if(r2===0){ const r3=await dialog('<b>Annuler le rendez-vous</b><br><br>Confirmes-tu l’annulation du rendez-vous <b>'+escapeHtml(p.label||key)+'</b> du <b>'+fr(d)+'</b> ?',[{t:"Retour"},{t:"Oui, l’annuler",ok:true}]);
+        if(r3===1){ p.appointmentDate=""; delete p.appointmentTime; delete p.appointmentWith; delete asked()[k]; try{ saveState(); }catch(e){} try{ renderHealthVisits(); }catch(e){} try{ renderAlertsAndWeather(); }catch(e){} } }
+      else if(r2===1){ const inp=det.querySelector(".iv-l3 input[type=date]")||document.querySelector('details[data-sec="carnet-iv-'+key+'"] .iv-l3 input[type=date]');
+        if(inp){ inp.scrollIntoView({block:"center",behavior:"smooth"}); try{ inp.focus({preventScroll:true}); inp.showPicker&&inp.showPicker(); }catch(e){ inp.focus(); } } }
+    }
     if(r===1){
       p.visits=p.visits||[]; if(!p.visits.some(v=>v&&v.date===d)) p.visits.push({id:"hv-"+Date.now().toString(36),date:d,provider:"",details:""});
       p.visits.sort((a,b)=>(b.date||"").localeCompare(a.date||"")); p.appointmentDate=""; delete asked()[k];
