@@ -6960,7 +6960,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const _opf=openProtocolForm; openProtocolForm=function(id){ _opf(id); try{ const sel=$("protocol-horse"); if(sel&&PG.sheet&&!id){ sel.value=PG.sheet; } if(sel&&PG.sheet&&sel.closest("label")) sel.closest("label").style.display="none"; else if(sel&&PG.sheet) sel.style.display="none"; }catch(e){} };
 
       /* ---------- Contacts d'un intervenant ---------- */
-      const contactsFor=(hid,p)=>((state.practitionerContacts&&state.practitionerContacts[hid])||[]).filter(c=>fw(c.type)===fw(p.label)).sort((a,b)=>byName(a.name,b.name));
+      const contactsFor=(hid,p)=>((state.practitionerContacts&&state.practitionerContacts[hid])||[]).filter(c=>fw(c.type)===fw(p.label)).sort((a,b)=>((b.pgRef?1:0)-(a.pgRef?1:0))||byName(a.name,b.name));
       const keyOf=c=>normT((c.name||"")+"|"+(c.phone||"")+"|"+(c.type||""));
       window.pgSetRecurring=function(hid,key,on){ const p=pgProv(hid,key); if(!p) return; if(on){ updatePractitionerInterval(hid,key,p.lastIntervalWeeks||10); } else { if(p.intervalWeeks>0) p.lastIntervalWeeks=p.intervalWeeks; updatePractitionerInterval(hid,key,0); } };
       window.pgFmtPhone=function(v){ let d=String(v||"").replace(/[^\d+]/g,""); if(d.startsWith("+33")) d="0"+d.slice(3); else if(d.startsWith("0033")) d="0"+d.slice(4); d=d.replace(/\D/g,""); return d.length===10?d.replace(/(\d{2})(?=\d)/g,"$1-"):String(v||""); };
@@ -12447,7 +12447,7 @@ details[data-sec^="carnet-iv-"]>summary>.pg-badges{margin-left:10px!important;or
     const lab=String(p.label||""), L=lab.toLowerCase();
     const grp=(state.horses||[]).filter(x=>!(((state.horseProfiles||{})[x.id]||{}).archived)).filter(x=>{ const m=(state.healthVisits||{})[x.id]||{}; const q=m[key]&&m[key].label?m[key]:Object.values(m).find(y=>y&&y.label&&String(y.label).toLowerCase()===L); return q&&q.appointmentDate===v; });
     const fw=t=>String(t||"").trim().split(/[\s-]/)[0].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-    const cn=(()=>{ for(const x of [h,...grp].filter(Boolean)){ const c=((state.practitionerContacts||{})[x.id]||[]).find(c=>c&&c.name&&fw(c.type)===fw(lab)); if(c) return String(c.name).trim(); } return ""; })();
+    const cn=p.appointmentWith||(()=>{ for(const x of [h,...grp].filter(Boolean)){ const cs=((state.practitionerContacts||{})[x.id]||[]).filter(c=>c&&c.name&&fw(c.type)===fw(lab)); const c=cs.find(c=>c.pgRef)||cs[0]; if(c) return [c.firstName,c.name].filter(Boolean).join(" ").trim(); } return ""; })();
     const multi=grp.length>1, names=grp.map(HN);
     const sig=v+"|"+names.join(",")+"|"+cn;
     if(g&&g.dataset.d===sig) return;
@@ -12457,7 +12457,7 @@ details[data-sec^="carnet-iv-"]>summary>.pg-badges{margin-left:10px!important;or
     const notes=multi?"Chevaux concernés :\n"+names.map(n=>"• "+n).join("\n")+"\n\n– PONY GEST":"Rendez-vous "+lab+(hn?" pour "+hn:"")+" – PONY GEST";
     g.innerHTML=pgGcalLink(title,v,notes); }); }
   document.addEventListener("input",e=>{ if(e.target.closest&&e.target.closest(".iv-l3.pg-rdvline")) setTimeout(pass,30); });
-  document.addEventListener("change",e=>{ if(e.target.closest&&e.target.closest(".iv-l3.pg-rdvline")) setTimeout(pass,30); });
+  document.addEventListener("change",e=>{ if(e.target.closest&&e.target.closest(".iv-l3.pg-rdvline")) setTimeout(pass,30); }); window.PG_rdvGcal=pass;
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,150); }).observe(document.body,{childList:true,subtree:true});
   pass();
@@ -16057,15 +16057,30 @@ summary .pg-actimg{width:46px!important;height:46px!important;margin:-8px 2px -8
       const ids=[...d.querySelectorAll(".pg-ral input:checked")].map(c=>c.value); close(); if(!ids.length) return;
       ids.forEach(id=>{ state.healthVisits=state.healthVisits||{}; const m=state.healthVisits[id]=state.healthVisits[id]||{}; let [k,p]=provOf(id,key,src.label);
         if(!p){ p=m[k]={label:src.label,icon:src.icon||"",intervalWeeks:src.intervalWeeks||0,appointmentDate:"",visits:[]}; }
-        p.appointmentDate=date; });
+        p.appointmentDate=date; p.appointmentWith=src.appointmentWith||""; });
       try{ saveState(); }catch(e){} try{ renderHealthVisits(); }catch(e){} try{ renderAlertsAndWeather(); }catch(e){}
       try{ if(window.equicareToast) equicareToast("✓ Rendez-vous appliqué à "+ids.length+" autre"+(ids.length>1?"s":"")+" cheva"+(ids.length>1?"ux":"l")+"."); }catch(e){}
     };
   }
+  /* V208 : « Avec quel intervenant ? » (favori ★ en tête et présélectionné) → p.appointmentWith */
+  const fwn=t=>String(t||"").trim().split(/[\s-]/)[0].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const full=c=>[c.firstName,c.name].filter(Boolean).join(" ").trim()||c.company||c.type||"Intervenant";
+  function who(hid,key,date,next){
+    const p=window.pgProv?pgProv(hid,key):null; if(!p){ next(); return; }
+    const cs=((state.practitionerContacts||{})[hid]||[]).filter(c=>c&&fwn(c.type)===fwn(p.label)).sort((a,b)=>((b.pgRef?1:0)-(a.pgRef?1:0))||full(a).localeCompare(full(b)));
+    if(cs.length<=1){ p.appointmentWith=cs.length?full(cs[0]):""; try{ saveState(); }catch(e){} next(); return; }
+    document.querySelector(".pg-rdvwho")?.remove();
+    const d=document.createElement("div"); d.className="pg-kdlg pg-rdvall pg-rdvwho step2";
+    d.innerHTML='<div><div>Rendez-vous <b>'+E(p.label)+'</b> le <b>'+fr(date)+'</b> : avec quel intervenant ?</div><div class="pg-ral">'
+      +cs.map((c,i)=>'<label><input type="radio" name="pgwho" value="'+i+'"'+(i===0?" checked":"")+'>'+E(full(c))+(c.pgRef?' <span style="color:#f4b400" title="Intervenant de référence">★</span>':'')+'</label>').join("")
+      +'</div><div class="bt"><button type="button" class="ok">Valider</button></div></div>';
+    document.body.appendChild(d);
+    d.querySelector(".ok").onclick=()=>{ const i=Number((d.querySelector("input[name=pgwho]:checked")||{}).value||0); d.remove(); p.appointmentWith=full(cs[i]); try{ saveState(); }catch(e){} try{ window.PG_rdvGcal&&PG_rdvGcal(); }catch(e){} next(); };
+  }
   window.updatePractitionerAppointment=function(horseId,pracKey,dateVal){
     const before=((window.pgProv&&pgProv(horseId,pracKey))||{}).appointmentDate||"";
     const r=orig.apply(this,arguments);
-    if(dateVal&&dateVal!==before&&horseId!=="shared") setTimeout(()=>ask(horseId,pracKey,dateVal),250);
+    if(dateVal&&dateVal!==before&&horseId!=="shared") setTimeout(()=>who(horseId,pracKey,dateVal,()=>ask(horseId,pracKey,dateVal)),250);
     return r; };
   try{ updatePractitionerAppointment=window.updatePractitionerAppointment; }catch(e){}
 })();
@@ -16075,5 +16090,37 @@ summary .pg-actimg{width:46px!important;height:46px!important;margin:-8px 2px -8
 /* V208 : cartes Mes chevaux au format de l'encart « Chevaux partis » (marges 8px, arrondi 14px, bord fin beige) ; bandeau gauche d'alerte inchangé */
 body:not(#q1):not(#q2) .mc-grid > .mc-card{margin:0 8px 4px!important;width:calc(100% - 16px)!important;max-width:calc(100% - 16px)!important;border-radius:14px!important;border-top:1px solid #d8c9a8!important;border-right:1px solid #d8c9a8!important;border-bottom:1px solid #d8c9a8!important;overflow:hidden;box-sizing:border-box}
 </style>
+<style id="pg-v208-star">
+.pg-star{border:0;background:none;padding:2px 4px;cursor:pointer;line-height:0;flex:0 0 auto;margin-left:auto}
+.pg-star svg{width:24px;height:24px;display:block}
+.pg-star.on svg path{fill:#f4b400;stroke:#d99a00}
+.pg-star:not(.on) svg path{fill:none;stroke:#a89f8c}
+.contact-card.pg-isref{box-shadow:inset 0 0 0 1.5px #f4b400}
+</style>
+<script>
+/* V208 : intervenant de référence (étoile favori) — un seul par spécialité et par cheval, affiché en tête de liste */
+(function(){
+  const SVG='<svg viewBox="0 0 24 24"><path stroke-width="1.6" stroke-linejoin="round" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
+  const fw=t=>String(t||"").trim().split(/[\s-]/)[0].toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  function find(id){ const all=state.practitionerContacts||{}; for(const h of Object.keys(all)){ const a=all[h]; if(Array.isArray(a)){ const c=a.find(x=>x&&x.id===id); if(c) return [h,c,a]; } } return null; }
+  function pass(){ if(typeof state==="undefined") return;
+    document.querySelectorAll(".contact-card.pg-cc[id^='contact-card-']").forEach(card=>{
+      const nr=card.querySelector(".iv-namerow"); if(!nr) return; const f=find(card.id.slice(13)); if(!f) return; const [h,c,arr]=f;
+      const sibs=[...card.parentElement.querySelectorAll(":scope > .contact-card")]; const multi=sibs.length>1;
+      let st=nr.querySelector(".pg-star");
+      if(!multi){ if(st) st.remove(); card.classList.remove("pg-isref"); return; }
+      if(!st){ st=document.createElement("button"); st.type="button"; st.className="pg-star"; st.innerHTML=SVG; nr.appendChild(st);
+        st.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); const g=find(card.id.slice(13)); if(!g) return; const [hh,cc,aa]=g; const on=!cc.pgRef;
+          aa.forEach(x=>{ if(x&&fw(x.type)===fw(cc.type)&&x.pgRef) delete x.pgRef; }); if(on) cc.pgRef=true;
+          try{ saveState(); }catch(x){} pass(); }); }
+      const on=!!c.pgRef; if(st.classList.contains("on")!==on){ st.classList.toggle("on",on); st.title=on?"Intervenant de référence":"Définir comme intervenant de référence"; st.setAttribute("aria-label",st.title); }
+      if(card.classList.contains("pg-isref")!==on) card.classList.toggle("pg-isref",on);
+      if(on&&sibs[0]!==card) card.parentElement.insertBefore(card,sibs[0]);
+    }); }
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  let t=0; new MutationObserver(()=>{ if(!t) t=requestAnimationFrame(()=>{ t=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true});
+  pass();
+})();
+</script>
 </body>
 </html>
