@@ -6023,12 +6023,15 @@ const SUPABASE_TABLE = "equicare_user_data";
         if(p){ p.classList.toggle("hidden"); return; }
         const h=activeInfoHorse; const have=new Set((state.horseProfiles[h].ration||[]).map(l=>l.foodId));
         p=document.createElement("div"); p.id="ration-add-panel"; p.className="consumers-box";
-        const opts=state.foods.filter(f=>!(Array.isArray(f.consumers)&&f.consumers.includes(h))).sort((a,b)=>a.name.localeCompare(b.name,"fr",{sensitivity:"base"})).map(f=>{ const others=state.horses.filter(x=>x.id!==h&&Array.isArray(f.consumers)&&f.consumers.includes(x.id)).map(x=>x.name); return '<option value="'+escapeAttr(f.id)+'">'+escapeHtml(f.name)+(others.length?" (déjà donné à "+escapeHtml(others.join(", "))+")":"")+'</option>'; }).join("");
+        const opts=state.foods.filter(f=>!(Array.isArray(f.consumers)&&f.consumers.includes(h))).sort((a,b)=>a.name.localeCompare(b.name,"fr",{sensitivity:"base"})).map(f=>{ const others=state.horses.filter(x=>x.id!==h&&!(x.archived)&&Array.isArray(f.consumers)&&f.consumers.includes(x.id)).map(x=>(typeof hn==="function"?hn(x):x.name)); /* V222 : nom d'usage ; plusieurs → « X chevaux » */ return '<option value="'+escapeAttr(f.id)+'">'+escapeHtml(f.name)+(others.length===1?" (déjà donné à "+escapeHtml(others[0])+")":others.length>1?" (déjà donné à "+others.length+" chevaux)":"")+'</option>'; }).join("");
         p.innerHTML='<label class="info-field">Aliment<select id="ration-add-select"><option value="">Choisir un aliment…</option>'+opts+'<option value="__new">➕ Nouvel aliment (absent de la liste)…</option></select></label>'
           +'<div id="ration-new-food" class="hidden"><label class="info-field">Nom du nouvel aliment<input id="ration-new-name" placeholder="Ex. Granulés de luzerne"></label><label class="info-field">Unité<select id="ration-new-unit"><option value="kg">kg (solide)</option><option value="L">Litres (L)</option></select></label><div class="muted">Les achats et le stock se renseignent ensuite dans l’onglet Aliments.</div></div>'
           +'<div class="form-row" style="margin-top:8px"><button type="button" class="btn btn-primary btn-sm" id="ration-add-ok">Ajouter à la ration</button><button type="button" class="btn btn-outline btn-sm" id="ration-add-cancel">Annuler</button></div>';
         const row=sec.querySelector(".form-row"); row.insertAdjacentElement("beforebegin",p);
-        p.querySelector("#ration-add-select").addEventListener("change",e=>p.querySelector("#ration-new-food").classList.toggle("hidden",e.target.value!=="__new"));
+        p.querySelector("#ration-add-select").addEventListener("change",e=>{ if(e.target.value==="__new"){ /* V222 : aliment inconnu → fiche de création d'un nouvel aliment (Stock) ; ajouté ensuite à la ration du cheval */
+            window.PG_rationPending={h,n:state.foods.length,ids:state.foods.map(x=>x.id)}; p.remove(); try{ switchTab("tab-foods"); }catch(x){}
+            setTimeout(()=>{ const sec=document.querySelector('#tab-foods details.pg-sec:not([open])'); const form=$("add-food-form"); if(form&&form.classList.contains("hidden")){ const b=$("btn-toggle-add-food"); b&&b.click(); } setTimeout(()=>{ const f2=$("add-food-form"); if(f2){ f2.scrollIntoView({block:"start",behavior:"smooth"}); const n=f2.querySelector("input:not([type=hidden])"); n&&n.focus({preventScroll:true}); } },250); },200); return; }
+          p.querySelector("#ration-new-food").classList.toggle("hidden",e.target.value!=="__new"); });
         p.querySelector("#ration-add-cancel").addEventListener("click",()=>p.classList.add("hidden"));
         p.querySelector("#ration-add-ok").addEventListener("click",()=>{
           const v=p.querySelector("#ration-add-select").value; if(!v){ alert("Choisis un aliment dans la liste."); return; }
@@ -17528,5 +17531,18 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   let k=0; new MutationObserver(()=>{ if(!k) k=requestAnimationFrame(()=>{ k=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true}); pass();
 })();
 </script>
+<script>
+/* V222 : aliment créé depuis « Nouvel aliment » de la ration → ajouté automatiquement à la ration du cheval d'origine */
+(function(){
+  setInterval(()=>{ const P=window.PG_rationPending; if(!P||typeof state==="undefined"||!state.foods) return; if(state.foods.length<=P.n) return;
+    const f=state.foods.find(x=>!P.ids.includes(x.id)); window.PG_rationPending=null; if(!f) return; const h=P.h; const d=state.horseProfiles&&state.horseProfiles[h]; if(!d) return;
+    f.consumers=[...new Set([...(Array.isArray(f.consumers)?f.consumers:[]),h])]; if(!Array.isArray(d.ration)) d.ration=[]; if(!d.ration.some(l=>l.foodId===f.id)) d.ration.push({foodId:f.id,qty:0});
+    try{ saveState(); }catch(e){} try{ renderFoods(); }catch(e){} try{ renderHorseRationEditor(); }catch(e){}
+    const hh=(state.horses||[]).find(x=>x.id===h); if(window.equicareToast) equicareToast("« "+f.name+" » a été ajouté à la ration de "+(hh?(typeof hn==="function"?hn(hh):hh.name):"ce cheval")+"."); },700);
+})();
+</script>
+<style id="pg-v222-ifcenum">
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14) .wx2-ifce .bdg.pg-notif .pg-nc{display:none!important}
+</style>
 </body>
 </html>
