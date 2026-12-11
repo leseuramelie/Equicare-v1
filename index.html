@@ -10877,7 +10877,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group>h4{font
         const all=sums.concat(h);
         if(panel.classList.contains("hidden")||!all.length){ return; }
         if(panel.id==="tab-info"){ setH(all,null); return; } /* V204 : pas de titres étirés dans Informations / Paramètres */
-        if(panel.id==="tab-horses"&&panel.querySelector("#horse-sheet:not(.hidden)")){ setH(all,null); return; } /* V209 : fiche cheval en tuiles, hauteur gérée par #pg-v209-tiles */
+        if(panel.id==="tab-horses"&&panel.querySelector("#horse-sheet:not(.hidden)")){ setH(all,null); return; } if(d.some(x=>x.parentElement&&x.parentElement.classList.contains("pg-gtile"))){ setH(all,null); return; } /* V216 : encarts */ /* V209 : fiche cheval en tuiles, hauteur gérée par #pg-v209-tiles */
         if(panel.id==="tab-horses"&&panel.querySelector("#horse-sheet:not(.hidden)")&&window.PG_actSec&&!panel.contains(window.PG_actSec)) return; /* V157 : fiche pas encore complète */
         const anyOpen=d.some(x=>x.open)||h.some(x=>{ const g=x.parentElement; return g&&[...g.children].some(c=>c!==x&&c.offsetParent&&c.offsetHeight>0); });
         if(anyOpen||all.length<2){ setH(all,null); return; }
@@ -13546,13 +13546,19 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
     (state.shoppingList||[]).forEach(x=>{ if(!x||x.done||!x.orderBy) return; const d=String(x.orderBy).slice(0,10); if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>end) return; push({d,s:d<T?"late":"todo",ic:"🛒",t:"Commander "+(x.name||"")+(x.qty?" ("+x.qty+")":""),h:"Stock",go:{shop:1},c:"stock",cl:"Stock",ci:"📦"}); });
     return out;
   }
-  function filt(list){ return list.filter(e=>(UI.filter==="all"||(UI.filter==="rdv"?e.s==="rdv":(e.s==="todo"||e.s==="late"||e.s==="proj")))&&(!UI.horse||e.h===UI.horse||(UI.cat==="stock"&&e.c==="stock"))&&(!UI.cat||e.c===UI.cat)); }
+  function filt(list){ const HS=UI.horses||[]; return list.filter(e=>(!HS.length||HS.includes(e.h)||e.c==="stock")&&(!UI.cat||e.c===UI.cat)); }
   /* V214 : boutons de filtre par rubrique du carnet de santé + Stock, tout en haut du calendrier */
   function cats(all){ const m=new Map(); all.forEach(e=>{ if(e.c&&e.c!=="stock"&&!m.has(e.c)) m.set(e.c,[e.cl,e.ci]); }); const L=[...m.entries()].sort((a,b)=>(a[0]==="vd"?-1:b[0]==="vd"?1:a[0]==="weight"?1:b[0]==="weight"?-1:a[1][0].localeCompare(b[1][0]))); L.push(["stock",["Stock","📦"]]);
     const nm=l=>esc((x=>x.charAt(0).toUpperCase()+x.slice(1))(String(l).trim().replace(/^(mon|ma|mes)\s+/i,"").replace(/^dentiste\s+[ée]quin$/i,"Dentiste").replace(/^mar[ée]chal[\s-]+ferrant$/i,"Maréchal")));
     const cur=L.find(x=>x[0]===UI.cat), lab=cur?'<span class="pc-ci">'+cur[1][1]+'</span>'+nm(cur[1][0]):"Tout", op=UI.dd==="c";
     const o=(k,l)=>'<button type="button" class="pc-opt pc-catopt'+((UI.cat||"")===k?" on":"")+'" data-cat="'+esc(k)+'">'+l+'</button>';
-    return '<div class="pc-bar pc-ddbar pc-catbar"><button type="button" class="pc-dd'+(op?" open":"")+'" data-dd="c" aria-expanded="'+op+'" aria-label="Filtrer par rubrique"><span>'+lab+'</span><b>▾</b></button></div>'+(op?'<div class="pc-ddl pc-catl">'+o("","Tout")+L.map(([k,[l,ic]])=>o(k,'<span class="pc-ci">'+ic+'</span>'+nm(l))).join("")+'</div>':""); }
+    const HN=[...new Set(horses().map(h=>(window.hn?hn(h):h.name)))], HS=(UI.horses||[]).filter(x=>HN.includes(x)), oh=UI.dd==="hz";
+    const hl=!HS.length?"Tous les chevaux":HS.length===1?HS[0]:HS.length+" chevaux";
+    const ho=(v,l,on)=>'<button type="button" class="pc-opt pc-hzopt'+(on?" on":"")+'" data-hz="'+esc(v)+'">'+esc(l)+'</button>';
+    return '<div class="pc-bar pc-ddbar pc-catbar"><button type="button" class="pc-dd'+(op?" open":"")+'" data-dd="c" aria-expanded="'+op+'" aria-label="Filtrer par rubrique"><span>'+lab+'</span><b>▾</b></button>'
+      +'<button type="button" class="pc-dd'+(oh?" open":"")+'" data-dd="hz" aria-expanded="'+oh+'" aria-label="Filtrer par cheval"><span>🐴 '+esc(hl)+'</span><b>▾</b></button></div>'
+      +(op?'<div class="pc-ddl pc-catl">'+o("","Tout")+L.map(([k,[l,ic]])=>o(k,'<span class="pc-ci">'+ic+'</span>'+nm(l))).join("")+'</div>':"")
+      +(oh?'<div class="pc-ddl pc-catl pc-hzl">'+ho("","Tous les chevaux",!HS.length)+HN.map(n=>ho(n,n,HS.includes(n))).join("")+'<button type="button" class="pc-opt pc-hzok" data-hzok="1">OK</button></div>':""); }
   const ORD={late:0,rdv:1,todo:2,proj:3,done:4};
   const sortE=(a,b)=>a.d.localeCompare(b.d)||ORD[a.s]-ORD[b.s]||a.t.localeCompare(b.t);
   let IDX=[];
@@ -13601,12 +13607,14 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
     let all; try{ all=events(); }catch(e){ console.error("v149",e); return; }
     const sig=JSON.stringify([all.length,UI,all.map(e=>e.d+e.s+e.t).join("|").length,today()]); let box=tab.querySelector("#pg-cal");
     if(box&&!force&&sig===SIG) return; SIG=sig; IDX=[];
-    const F=filt(all); const html=cats(all)+week(F)+'<div class="pc-card"><div class="pc-h">📅 Planning des 12 prochains mois</div>'+controls()+'<div class="pc-mss">'+months(F)+'</div></div>';
+    const F=filt(all); const html=cats(all)+week(F)+'<div class="pc-card"><div class="pc-h">📅 Planning des 12 prochains mois</div><div class="pc-mss">'+months(F)+'</div></div>';
     if(!box){ box=document.createElement("div"); box.id="pg-cal"; tab.appendChild(box); } box.innerHTML=html; }
   document.addEventListener("click",e=>{ const box=e.target.closest&&e.target.closest("#pg-cal"); if(!box) return; const b=e.target.closest("button"); if(!b) return;
     if(b.dataset.ym){ UI.open=UI.open===b.dataset.ym?null:b.dataset.ym; UI.sel=null; render(true); const t=document.querySelector('#pg-cal .pc-msh[data-ym="'+b.dataset.ym+'"]'); if(t&&UI.open) t.scrollIntoView({block:"start",behavior:"smooth"}); return; }
     if(b.classList.contains("pc-all")){ UI.sel=null; return render(true); }
     if(b.dataset.cat!==undefined&&(b.classList.contains("pc-cat")||b.classList.contains("pc-catopt"))){ UI.cat=b.dataset.cat||""; UI.sel=null; UI.dd=null; return render(true); }
+    if(b.dataset.hzok){ UI.dd=null; return render(true); }
+    if(b.dataset.hz!==undefined&&b.classList.contains("pc-hzopt")){ const v=b.dataset.hz; let HS=(UI.horses||[]).slice(); if(!v) HS=[]; else { const i=HS.indexOf(v); if(i>=0) HS.splice(i,1); else HS.push(v); } UI.horses=HS; UI.sel=null; return render(true); }
     if(b.dataset.dd){ UI.dd=UI.dd===b.dataset.dd?null:b.dataset.dd; return render(true); }
     if(b.dataset.f){ UI.filter=b.dataset.f; UI.dd=null; return render(true); }
     if(b.dataset.h!==undefined&&b.classList.contains("pc-chip")){ UI.horse=b.dataset.h; UI.dd=null; return render(true); }
@@ -13770,7 +13778,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
 #pg-cal .pc-ddl .pc-opt{display:flex;align-items:center;width:100%;text-align:left;font-size:.9rem;padding:10px 12px;border-radius:9px;background:none}
 #pg-cal .pc-ddl .pc-opt.on{background:#eef6f0;box-shadow:none;color:#1f7a45;font-weight:800}
 #pg-cal .pc-ddl .pc-opt.on::after{content:"✓";margin-left:auto}
-#pg-cal .pc-catbar{padding:2px 2px 0}#pg-cal .pc-catl{margin:6px 2px 4px}#pg-cal .pc-ci{display:inline-block;width:1.5em;margin-right:4px;text-align:center}
+#pg-cal .pc-catbar{padding:2px 2px 0}#pg-cal .pc-catbar > .pc-dd{flex:1 1 0;min-width:0}#pg-cal .pc-hzl .pc-hzok{justify-content:center;background:#1f7a45!important;color:#fff!important;font-weight:800;margin-top:4px}#pg-cal .pc-catl{margin:6px 2px 4px}#pg-cal .pc-ci{display:inline-block;width:1.5em;margin-right:4px;text-align:center}
 </style>
 <script>
 /* Ponygest V157 : fiche cheval = section Activité placée et hauteur des titres calculée avant le 1er affichage (plus de titres qui grandissent puis rétrécissent) */
@@ -16806,6 +16814,41 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   document.addEventListener("change",ev=>{ const t=ev.target; if(!t.closest||!t.closest(".pg-bobo")) return; if(t.classList.contains("bb-heal")){ const d=t.closest(".pg-bbform").querySelector(".bb-hdate"); d.style.display=t.checked?"":"none"; if(t.checked&&!d.value) d.value=T(); } });
   let k=0; new MutationObserver(()=>{ if(!k) k=requestAnimationFrame(()=>{ k=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true}); pass();
   window.PG_bobos=list;
+})();
+</script>
+<style id="pg-v216-alltiles">
+/* V216 : partout dans le site, un groupe d'au moins 2 titres dépliables = encarts 2 colonnes (même mise en forme que la fiche cheval) */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody.pg-gtile{padding:10px 8px!important;background:transparent}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody.pg-gtile > details.pg-nested:not([open]) > summary > :is(.pg-badges,.bdg,.wx-count-circle,.pg-sdot){position:absolute!important;top:6px!important;right:6px!important;margin:0!important;transform:scale(.85);transform-origin:top right}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody.pg-gtile > details.pg-nested:not([open]) > summary > :is(button:not(.pg-x),.pg-push,.pg-stkinfo,.info-i,.fld-ico){display:none!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) .pg-tbody.pg-gtile > details.pg-nested:not([open]) > summary > img.pg-actimg{order:1;width:68px!important;height:68px!important;margin:auto 0 0!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18) main .pg-tbody.pg-gtile > details.pg-nested:not([open]) > summary{height:128px!important;max-height:none!important;min-height:0!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18) main .pg-tbody.pg-gtile > details.pg-nested:not([open]){height:auto!important;max-height:none!important}
+</style>
+<script>
+(function(){
+  /* détails exclus : historiques, fiches techniques internes, questionnaires, dépliants d'une seule ligne */
+  const SKIP=".pg-histd,.wx3-nut,.pg-stockhd,.pg-quiz,.pg-wtip,.iv-addc,.pg-oldh,.v8-params,.pg-ftab,.pg-hist,[data-sec^='carnet-iv-'],[data-sec='gen-sire']";
+  const EMO=[[/aliment/i,"🌾"],[/pharmacie/i,"🩹"],[/d[ée]tail.*d[ée]pense/i,"💶"],[/prix/i,"📈"],[/ration/i,"🥣"],[/poids|ufc/i,"⚖️"],[/vaccin/i,"💉"],[/vermifuge/i,"🪱"],[/h[ée]bergement/i,"🏠"],[/liti[èe]re/i,"🌾"],[/\beau\b/i,"💧"],[/identit[ée]|localisation/i,"📍"],[/m[ée]t[ée]o/i,"🌦️"],[/sant[ée]|suivi/i,"🔔"],[/profil/i,"👤"],[/abonnement/i,"⭐"],[/administration|admin/i,"🛠️"],[/coordonn/i,"📇"],[/activit/i,"🐎"],[/plage|horaire/i,"🕐"],[/pr[ée]f[ée]rence/i,"⚙️"],[/synchro|sauvegarde/i,"🔄"]];
+  const RX=/^\s*(\p{Extended_Pictographic}️?)\s*/u;
+  const ok=d=>d.tagName==="DETAILS"&&!d.matches(SKIP)&&!!d.querySelector(":scope > summary");
+  function tile(c){ if(!c.classList.contains("pg-tbody")) c.classList.add("pg-tbody"); if(!c.classList.contains("pg-gtile")) c.classList.add("pg-gtile");
+    [...c.children].filter(ok).forEach(n=>{ if(!n.classList.contains("pg-nested")) n.classList.add("pg-nested"); const s=n.querySelector(":scope > summary");
+      [...s.childNodes].forEach(t=>{ if(t.nodeType!==3||!t.nodeValue.trim()) return; const txt=t.nodeValue; const m=txt.match(RX); if(m&&!s.querySelector(":scope > :is(img,.pg-tico,.pg-ivico)")){ const ic=document.createElement("span"); ic.className="pg-tico"; ic.textContent=m[1]; s.insertBefore(ic,t); }
+        const sp=document.createElement("span"); sp.className="pg-ttl"; sp.textContent=m?txt.slice(m[0].length).trim():txt.trim(); s.insertBefore(sp,t); t.remove(); });
+      if(!s.querySelector(":scope > :is(img,.pg-tico,.pg-ivico)")){ const tt=(s.textContent||""); const f=EMO.find(([r])=>r.test(tt)); if(f){ const ic=document.createElement("span"); ic.className="pg-tico"; ic.textContent=f[1]; s.prepend(ic); } }
+      ["height","min-height","max-height"].forEach(k=>{ if(s.style.getPropertyValue(k)) s.style.removeProperty(k); });
+      if(!s.querySelector(":scope > .pg-ttl")){ /* titre dans un élément enfant (strong/span) */ const el=[...s.children].find(x=>!x.matches("img,.pg-tico,.pg-ivico,.pg-badges,.bdg,button,.pg-x,.pg-push,.pg-sdot,svg")&&x.textContent.trim()); if(el&&!el.classList.contains("pg-ttl")) el.classList.add("pg-ttl"); }
+    }); }
+  function pass(){ const root=document.querySelector("main")||document.body; const seen=new Set();
+    root.querySelectorAll("details").forEach(d=>{ const c=d.parentElement; if(!c||seen.has(c)) return; seen.add(c);
+      if(c.id==="horse-profile-content"||c.classList.contains("pg-fiche")||c.closest(".pg-vp,.pg-dlg,.pg-kdlg,#pg-cal")) return;
+      if(c.classList.contains("pg-tbody")&&!c.classList.contains("pg-gtile")) return; /* déjà géré par V212 */
+      const L=[...c.children].filter(ok); if(L.length>=2&&!c.closest(".food-compact,.pg-tbody > details.pg-nested:not([open])")) tile(c); else if(c.classList.contains("pg-gtile")) untile(c); });
+    document.querySelectorAll(".pg-gtile > details.pg-nested").forEach(d=>{ if(d.matches(SKIP)) d.classList.remove("pg-nested"); }); }
+  function untile(c){ c.classList.remove("pg-tbody","pg-gtile"); [...c.children].forEach(d=>{ if(d.tagName==="DETAILS") d.classList.remove("pg-nested"); }); }
+  let t=0; new MutationObserver(()=>{ if(!t) t=requestAnimationFrame(()=>{ t=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener("toggle",()=>setTimeout(pass,0),true); pass();
 })();
 </script>
 </body>
