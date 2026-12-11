@@ -16220,6 +16220,9 @@ body:not(#q1):not(#q2) .mc-grid > .mc-card{margin:0 8px 4px!important;width:calc
 .pg-star.on svg path{fill:#f4b400;stroke:#d99a00}
 .pg-star:not(.on) svg path{fill:none;stroke:#a89f8c}
 .contact-card.pg-isref{box-shadow:inset 0 0 0 1.5px #f4b400}
+.contact-card .identity-layout:has(> .pg-star){display:flex!important;align-items:center}
+.contact-card .identity-layout > .pg-star{margin-left:auto;align-self:center;padding:4px}
+.contact-card .identity-layout > .pg-star svg{width:28px;height:28px}
 </style>
 <script>
 /* V208 : intervenant de référence (étoile favori) — un seul par spécialité et par cheval, affiché en tête de liste */
@@ -16231,9 +16234,11 @@ body:not(#q1):not(#q2) .mc-grid > .mc-card{margin:0 8px 4px!important;width:calc
     document.querySelectorAll(".contact-card.pg-cc[id^='contact-card-']").forEach(card=>{
       const nr=card.querySelector(".iv-namerow"); if(!nr) return; const f=find(card.id.slice(13)); if(!f) return; const [h,c,arr]=f;
       const sibs=[...card.parentElement.querySelectorAll(":scope > .contact-card")]; const multi=sibs.length>1;
-      let st=nr.querySelector(".pg-star");
-      if(!multi){ if(st) st.remove(); card.classList.remove("pg-isref"); return; }
-      if(!st){ st=document.createElement("button"); st.type="button"; st.className="pg-star"; st.innerHTML=SVG; nr.appendChild(st);
+      /* V221 : étoile toujours affichée, à droite de la ligne photo + nom ; un seul intervenant = favori d'office */
+      const lay=card.querySelector(".identity-layout")||nr; let st=card.querySelector(".pg-star");
+      if(!multi&&!c.pgRef){ c.pgRef=true; try{ saveState(); }catch(x){} }
+      if(st&&st.parentElement!==lay) { lay.appendChild(st); }
+      if(!st){ st=document.createElement("button"); st.type="button"; st.className="pg-star"; st.innerHTML=SVG; lay.appendChild(st);
         st.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); const g=find(card.id.slice(13)); if(!g) return; const [hh,cc,aa]=g; const on=!cc.pgRef;
           aa.forEach(x=>{ if(x&&fw(x.type)===fw(cc.type)&&x.pgRef) delete x.pgRef; }); if(on) cc.pgRef=true;
           try{ saveState(); }catch(x){} pass(); }); }
