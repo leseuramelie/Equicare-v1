@@ -5246,7 +5246,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         if(!header||!nutri||!ration||!notes||!actions) return;
         // En-tête permanent : photo, nom, propriétaire
         const ownerName=[o.lastName,o.firstName].filter(Boolean).join(" ");
-        const sub=header.querySelector(".muted:not(.pg-offname)"); if(sub) sub.textContent="Propriétaire : "+(ownerName||"non renseigné");
+        const sub=header.querySelector(".muted:not(.pg-offname)"); if(sub) sub.textContent=(ownerName||"Propriétaire non renseigné");
         // Profil nutritionnel : titre et icône « i » sur la même ligne
         const nTitle=nutri.querySelector(".item-name"); if(nTitle) nTitle.remove();
         const sum=document.createElement("span"); sum.style.cssText="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap";
@@ -6087,7 +6087,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         if(ph&&photoInput){ const wrap=document.createElement("label"); wrap.className="photo-edit"; wrap.title="Modifier la photo"; ph.replaceWith(wrap); wrap.append(ph,photoInput); }
         if(photoLabel) photoLabel.remove();
         const ownerName=[o.lastName,o.firstName].filter(Boolean).join(" ");
-        const sub=header.querySelector(".muted:not(.pg-offname)"); if(sub) sub.textContent="Propriétaire : "+(ownerName||"non renseigné");
+        const sub=header.querySelector(".muted:not(.pg-offname)"); if(sub) sub.textContent=(ownerName||"Propriétaire non renseigné");
         const strong=header.querySelector("strong"); const alerts=pgHorseAlerts(h);
         if(strong&&alerts.length){
           const b=document.createElement("button"); b.type="button"; b.className="pg-alert-ico"; b.setAttribute("aria-label",alerts.length+" élément(s) à mettre à jour"); b.innerHTML="⚠️ "+alerts.length;
@@ -6433,7 +6433,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         if(ph&&photoInput){ const wrap=document.createElement("label"); wrap.className="photo-edit"; wrap.title="Modifier la photo"; ph.replaceWith(wrap); wrap.append(ph,photoInput); }
         if(photoLabel) photoLabel.remove();
         const ownerName=[o.lastName,o.firstName].filter(Boolean).join(" ");
-        const sub=header.querySelector(".muted:not(.pg-offname)"); if(sub) sub.textContent="Propriétaire : "+(ownerName||"non renseigné");
+        const sub=header.querySelector(".muted:not(.pg-offname)"); if(sub) sub.textContent=(ownerName||"Propriétaire non renseigné");
         const strong=header.querySelector("strong"); const alerts=pgHorseAlerts(h);
         if(strong){
           const b=document.createElement("button"); b.type="button"; b.className="pg-alert-ico"; b.setAttribute("aria-label","Éléments à mettre à jour"); strong.insertAdjacentElement("afterend",b);
@@ -7072,7 +7072,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         // En-tête : photo cliquable, propriétaire, affections chroniques, alertes
         const ph=header.querySelector(".horse-photo"), photoLabel=[...header.querySelectorAll("label")].find(l=>l.querySelector("#horse-photo-input")), photoInput=photoLabel?photoLabel.querySelector("#horse-photo-input"):null;
         if(ph&&photoInput){ const wrap=document.createElement("label"); wrap.className="photo-edit"; wrap.title="Modifier la photo"; ph.replaceWith(wrap); wrap.append(ph,photoInput); } if(photoLabel) photoLabel.remove();
-        const sub=header.querySelector(".muted:not(.pg-offname)"); if(sub){ sub.style.fontSize=".72em"; sub.textContent="Propriétaire : "+([o.lastName,o.firstName].filter(Boolean).join(" ")||"non renseigné"); const ch=document.createElement("div"); ch.className="chronic-chips"; ch.innerHTML=chipsHtml(h.id); sub.insertAdjacentElement("afterend",ch); }
+        const sub=header.querySelector(".muted:not(.pg-offname)"); if(sub){ sub.style.fontSize=".72em"; sub.textContent=([o.lastName,o.firstName].filter(Boolean).join(" ")||"Propriétaire non renseigné"); const ch=document.createElement("div"); ch.className="chronic-chips"; ch.innerHTML=chipsHtml(h.id); sub.insertAdjacentElement("afterend",ch); }
         const strong=header.querySelector("strong");
         if(strong){ const b=document.createElement("button"); b.type="button"; b.className="pg-alert-ico"; b.setAttribute("aria-label","Éléments à mettre à jour"); strong.insertAdjacentElement("afterend",b);
           b.addEventListener("click",e=>{ e.stopPropagation(); let bub=header.querySelector(".pg-bubble"); if(bub){ bub.remove(); return; } const al=window.pgHorseAlerts(h);
@@ -16233,6 +16233,16 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #horse-profile-content > details.pg-sec:not([open])[data-sec="general"] > summary::before,body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #horse-profile-content > details.pg-sec:not([open])[data-sec="notes"] > summary::before{display:block!important;font-size:64px;line-height:92px;height:92px;margin:auto 0;filter:drop-shadow(0 3px 3px rgba(60,40,10,.18));background:none!important;width:auto!important;position:static!important}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #horse-profile-content > details.pg-sec:not([open]) > summary .pg-badges{position:absolute!important;top:6px!important;right:6px!important;margin:0!important;transform:scale(.85);transform-origin:top right}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #horse-profile-content > details.pg-sec:not([open]) > summary::after,body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #horse-profile-content > details.pg-sec:not([open]) > summary .pg-arrow,body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #horse-profile-content > details.pg-sec:not([open]) > summary .info-i,body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #horse-profile-content > details.pg-sec:not([open]) > summary .wx-export,body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #horse-profile-content > details.pg-sec:not([open]) > summary .pg-x{display:none!important}
+/* V210 : propriétaire sur 1 ligne sans « Propriétaire : », affections sous export/disquette, photo 96px, icône/texte proportionnels à l'encart */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #horse-profile-content > .horse-profile{position:relative!important;min-height:96px}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #horse-profile-content > .horse-profile > div[style*="flex"]{padding-right:96px!important;min-width:0}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #horse-profile-content > .horse-profile .muted:not(.pg-offname){white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important;max-width:100%}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #horse-profile-content > .horse-profile label.photo-edit,body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #horse-profile-content > .horse-profile .photo-edit .horse-photo,body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #horse-profile-content > .horse-profile .photo-edit img{width:96px!important;height:96px!important;min-width:96px!important;min-height:96px!important;max-height:96px!important;font-size:40px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #horse-profile-content > .horse-profile .chronic-chips{position:absolute!important;right:0!important;top:44px!important;width:92px!important;display:flex!important;flex-wrap:wrap!important;justify-content:flex-end!important;gap:3px!important;margin:0!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #horse-profile-content > .horse-profile .chronic-chips > .chronic-chip,body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #horse-profile-content > .horse-profile .chronic-chips > *{font-size:11px!important;line-height:1.3!important;padding:1px 7px!important;margin:0!important;max-width:92px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #horse-profile-content > details.pg-sec:not([open]) > summary{font-size:clamp(13px,calc(var(--pgtileh,168px) * .095),17px)!important;padding:calc(var(--pgtileh,168px) * .13) 6px calc(var(--pgtileh,168px) * .07)!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #horse-profile-content > details.pg-sec:not([open]) > summary img{width:calc(var(--pgtileh,168px) * .62)!important;height:calc(var(--pgtileh,168px) * .62)!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #horse-profile-content > details.pg-sec:not([open])[data-sec="general"] > summary::before,body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #horse-profile-content > details.pg-sec:not([open])[data-sec="notes"] > summary::before{font-size:calc(var(--pgtileh,168px) * .44)!important;line-height:calc(var(--pgtileh,168px) * .62)!important;height:calc(var(--pgtileh,168px) * .62)!important}
 </style>
 <script>
 /* V209 : hauteur des encarts = remplir l'écran (max 168 px), couleur de bordure = couleur du bandeau */
@@ -16249,6 +16259,52 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   let t=0; new MutationObserver(()=>{ if(!t) t=requestAnimationFrame(()=>{ t=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true});
   window.addEventListener("resize",pass); pass();
 })();
+</script>
+<style id="pg-v210-raceage">
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #horse-profile-content > .horse-profile .pg-raceage{font-size:12.5px!important;color:#5d6860!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;line-height:1.25}
+</style>
+<script>
+/* V210 : race · âge sous le propriétaire dans l'en-tête de la fiche cheval */
+(function(){
+  function age(d,h){ if(d&&d.birthDate){ const b=new Date(d.birthDate+"T12:00:00"), n=new Date(); if(!isNaN(b)){ let y=n.getFullYear()-b.getFullYear(); const m=n.getMonth()-b.getMonth(); if(m<0||(m===0&&n.getDate()<b.getDate())) y--; return y+" an"+(y>1?"s":""); } }
+    const m=/\((\d+)\s*ans?\)/i.exec((h&&h.name)||""); return m?m[1]+" ans":""; }
+  function pass(){ const sh=document.getElementById("horse-sheet"); if(!sh||sh.classList.contains("hidden")||typeof state==="undefined") return;
+    const hp=document.querySelector("#horse-profile-content > .horse-profile"); if(!hp) return;
+    const own=hp.querySelector(".muted:not(.pg-offname):not(.pg-raceage)"); if(!own) return;
+    let id=(window.PG&&PG.sheet)||null; if(!id){ try{ id=activeInfoHorse; }catch(e){} } const h=(state.horses||[]).find(x=>x.id===id)||null; if(!h) return;
+    const d=(state.horseProfiles||{})[h.id]||{};
+    const br=(d.breed||"").trim()||(/^(.*?)\s*\(\d+\s*ans?\)/i.exec(h.name||"")||[])[1]||"";
+    const t=[br,age(d,h)].filter(Boolean).join(" · ");
+    let el=hp.querySelector(".pg-raceage");
+    if(!t){ if(el) el.remove(); return; }
+    if(!el){ el=document.createElement("div"); el.className="pg-raceage"; }
+    if(el.previousElementSibling!==own) own.insertAdjacentElement("afterend",el);
+    if(el.textContent!==t) el.textContent=t; 
+    hp.querySelectorAll(".chronic-chips > .chronic-chip").forEach(c=>{ const full=c.getAttribute("title")||c.textContent.trim(); const m=/\(([^)]+)\)\s*$/.exec(full); const sh=m?m[1]:(full.length>12?full.split(/\s+/)[0]:full);
+      if(c.getAttribute("title")!==full) c.setAttribute("title",full); if(c.textContent!==sh) c.textContent=sh; }); }
+  let k=0; new MutationObserver(()=>{ if(!k) k=requestAnimationFrame(()=>{ k=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+<style id="pg-v210-ver">
+/* V210 : numéro de version (admin) au milieu du logo */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) .brand{position:relative!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) .brand #app-version{position:absolute!important;left:var(--pgvx,32px)!important;top:var(--pgvy,32px)!important;transform:translate(-50%,-50%)!important;margin:0!important;z-index:3;pointer-events:none;background:rgba(255,255,255,.88)!important;color:#1f4d36!important;border:1px solid #1f7a45!important;border-radius:999px!important;padding:0 5px!important;font-size:10px!important;line-height:15px!important;font-weight:700!important;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+/* V210 : bandeau du haut le plus bas possible */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) header{padding:4px 10px!important;min-height:0!important;align-items:center!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) header .brand{align-items:center!important;gap:8px!important;min-width:0}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) header .brand-logo.pg-logo,body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) header .brand-logo.pg-logo img{width:42px!important;height:42px!important;margin:0!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) header .brand > div:not(.brand-logo){display:flex!important;align-items:center!important;gap:4px!important;min-width:0}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) header .brand-title{display:flex!important;align-items:center!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) header .brand-sub{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) header .header-actions{margin:0!important;gap:4px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) header .header-actions .icon-btn{width:32px!important;height:32px!important;min-width:32px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) .brand #app-version{font-size:9px!important;line-height:13px!important;padding:0 4px!important}
+</style>
+<script>
+(function(){ function p(){ const b=document.querySelector(".brand"), l=b&&b.querySelector(".brand-logo"); if(!l) return; const r=b.getBoundingClientRect(), q=l.getBoundingClientRect(); if(!q.width) return;
+  const x=Math.round(q.left-r.left+q.width/2)+"px", y=Math.round(q.top-r.top+q.height/2)+"px"; if(b.style.getPropertyValue("--pgvx")!==x) b.style.setProperty("--pgvx",x); if(b.style.getPropertyValue("--pgvy")!==y) b.style.setProperty("--pgvy",y); }
+  window.addEventListener("load",p); window.addEventListener("resize",p); setTimeout(p,800); setTimeout(p,2500); })();
 </script>
 </body>
 </html>
