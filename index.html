@@ -13604,7 +13604,7 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
   function week(all){ const T=today(), E=add(T,6);
     const late=all.filter(e=>e.s==="late"&&e.d<T).sort(sortE);
     const wk=all.filter(e=>e.s!=="done"&&e.d>=T&&e.d<=E).sort(sortE);
-    let h=legend()+'<div class="pc-card'+(late.length?" warn":"")+'"><div class="pc-h">🗓️ Les 7 prochains jours<span class="pc-n">'+(wk.length+late.length)+' échéance'+(wk.length+late.length>1?"s":"")+'</span></div>'; /* V221 : légende sortie de l'encart, entre les filtres et les 7 jours */
+    let h=legend()+'<div class="pc-card pc-wk'+(late.length?" warn":"")+(window.PG_wkClosed?" pc-wkoff":"")+'"><div class="pc-h pc-wkh" role="button" tabindex="0">🗓️ Les 7 prochains jours<span class="pc-n">'+(wk.length+late.length)+' échéance'+(wk.length+late.length>1?"s":"")+'</span></div>'; /* V221 : légende sortie de l'encart, entre les filtres et les 7 jours */
     if(late.length) h+='<div class="pc-day"><div class="pc-dt late"><small>retard</small><b>!</b></div><div class="pc-evs">'+late.map(e=>evHtml(e,true)).join("")+'</div></div>';
     if(!wk.length&&!late.length) h+='<div class="pc-empty">Rien de prévu cette semaine.</div>';
     const by={}; wk.forEach(e=>(by[e.d]=by[e.d]||[]).push(e)); Object.keys(by).sort().forEach(d=>{ h+=dayBlock(d,by[d],d===T?"today":""); });
@@ -17435,6 +17435,23 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
           try{ saveState(); }catch(x){} try{ renderHealthVisits(); }catch(x){} try{ renderAlertsAndWeather(); }catch(x){} }); }
       const after=box.querySelector(":scope > .pg-rdvest")||l3; if(e.previousElementSibling!==after) after.after(e); }); }
   let t=0; new MutationObserver(()=>{ if(!t) t=requestAnimationFrame(()=>{ t=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true}); pass();
+})();
+</script>
+<style id="pg-v221-wk">
+#pg-cal .pc-card.pc-wk > .pc-wkh{cursor:pointer;user-select:none}
+#pg-cal .pc-card.pc-wk > .pc-wkh::after{content:"▲";font-size:.8rem;color:#1f4d36;margin-left:8px}
+#pg-cal .pc-card.pc-wk.pc-wkoff > .pc-wkh::after{content:"▼"}
+#pg-cal .pc-card.pc-wk.pc-wkoff > :not(.pc-wkh){display:none!important}
+</style>
+<script>
+/* V221 : « Les 7 prochains jours » repliable ; ouvert à chaque arrivée sur l'onglet Calendrier ; replié → défile vers le mois en cours */
+(function(){
+  document.addEventListener("click",e=>{
+    const nb=e.target.closest&&e.target.closest('.nav-btn[data-tab="tab-home"]'); if(nb){ window.PG_wkClosed=false; document.querySelectorAll("#pg-cal .pc-wk.pc-wkoff").forEach(c=>c.classList.remove("pc-wkoff")); return; }
+    const h=e.target.closest&&e.target.closest("#pg-cal .pc-wkh"); if(!h) return; const c=h.closest(".pc-wk"); const off=!c.classList.contains("pc-wkoff");
+    c.classList.toggle("pc-wkoff",off); window.PG_wkClosed=off;
+    if(off) requestAnimationFrame(()=>{ const m=document.querySelector("#pg-cal details[open]")||[...document.querySelectorAll("#pg-cal .pc-card")].find(x=>x!==c); if(m){ const top=document.querySelector("header, .app-header, .topbar"); const off2=top&&getComputedStyle(top).position.match(/fixed|sticky/)?top.getBoundingClientRect().bottom:0; window.scrollTo({top:Math.max(0,c.getBoundingClientRect().top+scrollY-off2-8),behavior:"smooth"}); } });
+  },true);
 })();
 </script>
 </body>
