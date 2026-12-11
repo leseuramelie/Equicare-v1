@@ -14770,14 +14770,15 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
 .pg-gmode:checked::before{content:"";width:10px;height:10px;border-radius:50%;background:#1f7a45}
 .pg-goal input.pg-gro,.pg-goal2 input.pg-gro{background:#efebe3!important;color:#6b6252!important;border-color:#e2ddd3!important;box-shadow:none!important;font-style:italic;pointer-events:none}
 .pg-goal.pg-goff label,.pg-goal2.pg-goff label{color:#7a705f}
-.pg-garrow{display:flex;align-items:center;gap:6px;margin:-6px 0 2px;height:22px;font-size:.72rem;font-weight:700;color:#1f7a45}
-.pg-garrow svg{width:18px;height:22px;flex:0 0 18px}
+.pg-garrow{display:flex;align-items:center;gap:6px;margin:-4px 0 0;height:15px;font-size:.72rem;font-weight:700;color:#1f7a45}
+.pg-garrow svg{width:18px;height:14px;flex:0 0 18px}
+.pg-garrow > span{display:none}
 .pg-garrow.up svg{transform:rotate(180deg)}
 </style>
 <script>
 /* V183 : objectif piloté en kg OU en NEC (profile.goalMode), l'autre champ est calculé (lecture seule) ; flèche ↓/↑ entre les deux lignes */
 (function(){
-  const ARW='<svg viewBox="0 0 18 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v17"/><path d="M3.5 13.5 9 19l5.5-5.5"/></svg>';
+  const ARW='<svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v9.5"/><path d="M4 7.5 9 12l5-4.5"/></svg>'; /* V222 : flèche courte et épaisse, sans « calculé » */
   function hid(){ try{ return activeWeightHorse; }catch(e){ return null; } }
   function prof(h){ return (state.horseProfiles[h]=state.horseProfiles[h]||{}); }
   function canConv(h){ try{ return window.pgNecToKg&&pgNecToKg(h,3)!=null; }catch(e){ return false; } }
@@ -14790,7 +14791,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
     if(!rn){ rn=document.createElement("input"); rn.type="radio"; rn.name="pg-gmode"; rn.className="pg-gmode"; rn.value="nec"; rn.setAttribute("aria-label","Piloter l’objectif en NEC"); r2.prepend(rn); }
     [rk,rn].forEach(r=>{ if(!r.dataset.b){ r.dataset.b=1; r.addEventListener("change",()=>{ if(!r.checked) return; prof(hid()).goalMode=r.value; try{ saveState(); }catch(e){} pass(); }); } });
     let ar=r2.previousElementSibling&&r2.previousElementSibling.classList.contains("pg-garrow")?r2.previousElementSibling:null;
-    if(!ar){ ar=document.createElement("div"); ar.className="pg-garrow"; ar.innerHTML=ARW+'<span>calculé</span>'; r2.insertAdjacentElement("beforebegin",ar); }
+    if(!ar){ ar=document.createElement("div"); ar.className="pg-garrow"; ar.innerHTML=ARW; r2.insertAdjacentElement("beforebegin",ar); }
     const mode=prof(h).goalMode==="nec"?"nec":"kg";
     rk.checked=mode==="kg"; rn.checked=mode==="nec";
     [rk,rn].forEach(r=>r.style.display=conv?"":"none"); ar.style.display=conv?"":"none";
