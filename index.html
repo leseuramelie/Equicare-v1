@@ -13488,6 +13488,9 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
 #pg-cal .pc-msb .pc-c.out{background:transparent}
 #pg-cal .pc-all{margin-left:8px;border:0;background:#eef6f0;color:#1f4d36;border-radius:999px;padding:3px 10px;font:inherit;font-size:.72rem;font-weight:700;text-transform:none;letter-spacing:0;cursor:pointer}
 #pg-cal .pc-msb .pc-day{border-top-color:#ebe3d2}
+#pg-cal .pc-cats{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 0}
+#pg-cal .pc-cat{display:inline-flex;align-items:center;gap:5px;border:1px solid #e2ddd3;background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:.84rem;font-weight:700;color:#3b2f1a;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+#pg-cal .pc-cat.on{background:#eef6f0;border-color:#1f7a45;box-shadow:inset 0 0 0 1px #1f7a45;color:#1f4d36}
 #pg-cal .pc-more{display:block;margin:6px auto 12px;border:0;background:#f4f1ea;border-radius:999px;padding:7px 14px;font:inherit;font-size:.82rem;font-weight:700;color:#1f4d36;cursor:pointer}
 </style>
 <script>
@@ -13500,17 +13503,17 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
   const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
   const JS=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
-  const ST={rdv:"RDV pris",todo:"À prendre",late:"En retard",proj:"Prévisionnel",done:"Fait"};
+  const ST={rdv:"RDV pris",todo:"À prévoir",late:"En retard",proj:"À prévoir",done:"Fait"};
   const UI=window.PG_cal=window.PG_cal||{filter:"all",horse:"",sel:null};
   const HORIZON=365;
   function horses(){ return (state.horses||[]).filter(h=>!((state.horseProfiles||{})[h.id]||{}).archived); }
   function rule(e){ if(e.pgRec&&e.pgRec.n>0) return e.pgRec; const d=Number(e.intervalDays)||0; return d?{n:d,u:"j"}:null; }
   function addRule(s,r){ const d=pd(s); if(r.u==="j") d.setDate(d.getDate()+r.n); else if(r.u==="s") d.setDate(d.getDate()+7*r.n); else if(r.u==="m") d.setMonth(d.getMonth()+r.n); else d.setFullYear(d.getFullYear()+r.n); return iso(d); }
   function events(){
-    const T=today(), end=add(T,HORIZON), out=[], push=(o)=>out.push(o);
+    const T=today(), end=add(T,HORIZON), out=[], push0=(o)=>{ if(o.s==="proj") o.s="todo"; out.push(o); }, push=push0;
     horses().forEach(h=>{ const hid=h.id, name=(window.hn?hn(h):h.name)||"";
       /* intervenants */
-      (window.pgProvEntries?pgProvEntries(hid):[]).forEach(([k,p])=>{ const lab=String(p.label||k).replace(/^Mon\s+|^Ma\s+/i,""), ic=p.icon||"🧑‍⚕️", go={hid,a:"carnet",b:"carnet-iv-"+k};
+      (window.pgProvEntries?pgProvEntries(hid):[]).forEach(([k,p])=>{ const lab=String(p.label||k).replace(/^Mon\s+|^Ma\s+/i,""), ic=p.icon||"🧑‍⚕️", go={hid,a:"carnet",b:"carnet-iv-"+k}; const push=o=>push0(Object.assign(o,{c:"iv:"+k,cl:lab,ci:ic}));
         (p.visits||[]).forEach(v=>{ if(v&&v.date) push({d:v.date.slice(0,10),s:"done",ic,t:lab,h:name,go}); });
         const ap=p.appointmentDate||""; const booked=ap&&ap>=T;
         if(ap) push({d:ap,s:ap>=T?"rdv":"done",ic,t:lab+((ap>=T&&/^\d{2}:\d{2}$/.test(p.appointmentTime||""))?" · "+p.appointmentTime.replace(":","h"):""),h:name,go});
@@ -13521,7 +13524,7 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
           else { push({d:nx,s:"todo",ic,t:lab,h:name,go}); nx=add(nx,step); }
           for(let g=0;nx<=end&&g<60;g++){ push({d:nx,s:"proj",ic,t:lab,h:name,go}); nx=add(nx,step); } } });
       /* vaccins / vermifuges */
-      [["vaccines","💉","Vaccin"],["dewormings","💊","Vermifuge"]].forEach(([c,ic,L])=>((state[c]||{})[hid]||[]).forEach(e=>{ if(!e) return; const go={hid,a:"carnet",b:"carnet-vd"}, t=new RegExp("^"+L,"i").test(e.label||"")?e.label:(L+" "+(e.label||"")).trim();
+      [["vaccines","💉","Vaccin"],["dewormings","💊","Vermifuge"]].forEach(([c,ic,L])=>((state[c]||{})[hid]||[]).forEach(e=>{ if(!e) return; const push=o=>push0(Object.assign(o,{c:"vd",cl:"Vaccins & vermifuges",ci:"💉"})); const go={hid,a:"carnet",b:"carnet-vd"}, t=new RegExp("^"+L,"i").test(e.label||"")?e.label:(L+" "+(e.label||"")).trim();
         [e.lastDate].concat(e.history||[]).forEach(d=>{ if(d) push({d,s:"done",ic,t,h:name,go}); });
         const r=!e.pgNoRec&&rule(e); let est=r&&e.lastDate?addRule(e.lastDate,r):"";
         if(e.pgNext&&e.pgNext!==est){ push({d:e.pgNext,s:e.pgNext>=T?"rdv":"late",ic,t,h:name,go}); if(r) est=addRule(e.pgNext,r); else est=""; }
@@ -13529,14 +13532,19 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
         for(let g=0;r&&est&&est<=end&&g<60;g++){ if(est>=T) push({d:est,s:"proj",ic,t,h:name,go}); est=addRule(est,r); } }));
       /* pesées */
       const rs=[...((state.weightRecords||{})[hid]||[])].filter(x=>x&&x.date).sort((a,b)=>b.date.localeCompare(a.date)); const mx=Number((state.config||{}).weighMaxDays||60);
-      if(rs.length){ const go={hid,a:"alim",b:"alim-weight",f:"weight-add-section"}; rs.forEach(x=>push({d:x.date.slice(0,10),s:"done",ic:"⚖️",t:"Pesée",h:name,go})); const nx=add(rs[0].date.slice(0,10),mx); push({d:nx,s:nx<T?"late":"todo",ic:"⚖️",t:"Pesée",h:name,go}); }
+      if(rs.length){ const push=o=>push0(Object.assign(o,{c:"weight",cl:"Pesées",ci:"⚖️"})); const go={hid,a:"alim",b:"alim-weight",f:"weight-add-section"}; rs.forEach(x=>push({d:x.date.slice(0,10),s:"done",ic:"⚖️",t:"Pesée",h:name,go})); const nx=add(rs[0].date.slice(0,10),mx); push({d:nx,s:nx<T?"late":"todo",ic:"⚖️",t:"Pesée",h:name,go}); }
     });
     /* stock : rupture estimée */
     (state.foods||[]).forEach(f=>{ try{ const m=computeFoodMetrics(f); if(!(m.totalPurchasedBags>0&&m.avgRateInBaseUnit>0)) return; const d=add(T,m.estimatedDaysLeft); if(d>end) return;
-      push({d,s:m.estimatedDaysLeft<=Number((state.config||{}).stockAlertDays||5)?"late":"todo",ic:"📦",t:"Rupture "+(f.name||""),h:"Stock",go:{food:f.id}}); }catch(e){} });
+      push({d,s:m.estimatedDaysLeft<=Number((state.config||{}).stockAlertDays||5)?"late":"todo",ic:"📦",t:"Rupture "+(f.name||""),h:"Stock",go:{food:f.id},c:"stock",cl:"Stock",ci:"📦"}); }catch(e){} });
+    /* V214 : liste de courses = date « à commander le » */
+    (state.shoppingList||[]).forEach(x=>{ if(!x||x.done||!x.orderBy) return; const d=String(x.orderBy).slice(0,10); if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>end) return; push({d,s:d<T?"late":"todo",ic:"🛒",t:"Commander "+(x.name||"")+(x.qty?" ("+x.qty+")":""),h:"Stock",go:{shop:1},c:"stock",cl:"Stock",ci:"📦"}); });
     return out;
   }
-  function filt(list){ return list.filter(e=>(UI.filter==="all"||(UI.filter==="rdv"?e.s==="rdv":(e.s==="todo"||e.s==="late"||e.s==="proj")))&&(!UI.horse||e.h===UI.horse)); }
+  function filt(list){ return list.filter(e=>(UI.filter==="all"||(UI.filter==="rdv"?e.s==="rdv":(e.s==="todo"||e.s==="late"||e.s==="proj")))&&(!UI.horse||e.h===UI.horse||(UI.cat==="stock"&&e.c==="stock"))&&(!UI.cat||e.c===UI.cat)); }
+  /* V214 : boutons de filtre par rubrique du carnet de santé + Stock, tout en haut du calendrier */
+  function cats(all){ const m=new Map(); all.forEach(e=>{ if(e.c&&e.c!=="stock"&&!m.has(e.c)) m.set(e.c,[e.cl,e.ci]); }); const L=[...m.entries()].sort((a,b)=>(a[0]==="vd"?-1:b[0]==="vd"?1:a[0]==="weight"?1:b[0]==="weight"?-1:a[1][0].localeCompare(b[1][0]))); L.push(["stock",["Stock","📦"]]);
+    return '<div class="pc-cats" role="toolbar" aria-label="Filtrer par rubrique"><button type="button" class="pc-cat'+(!UI.cat?" on":"")+'" data-cat="">Tout</button>'+L.map(([k,[l,i]])=>'<button type="button" class="pc-cat'+(UI.cat===k?" on":"")+'" data-cat="'+esc(k)+'"><span>'+i+'</span>'+esc((x=>x.charAt(0).toUpperCase()+x.slice(1))(String(l).trim().replace(/^(mon|ma|mes)\s+/i,"").replace(/^dentiste\s+[ée]quin$/i,"Dentiste").replace(/^mar[ée]chal[\s-]+ferrant$/i,"Maréchal")))+'</button>').join("")+'</div>'; }
   const ORD={late:0,rdv:1,todo:2,proj:3,done:4};
   const sortE=(a,b)=>a.d.localeCompare(b.d)||ORD[a.s]-ORD[b.s]||a.t.localeCompare(b.t);
   let IDX=[];
@@ -13551,9 +13559,9 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
     if(!wk.length&&!late.length) h+='<div class="pc-empty">Rien de prévu cette semaine.</div>';
     const by={}; wk.forEach(e=>(by[e.d]=by[e.d]||[]).push(e)); Object.keys(by).sort().forEach(d=>{ h+=dayBlock(d,by[d],d===T?"today":""); });
     return h+'</div>'; }
-  function legend(){ return '<div class="pc-leg"><span><i class="d-rdv"></i>RDV pris</span><span><i class="d-todo"></i>À prendre</span><span><i class="d-late"></i>En retard</span><span><i class="d-proj"></i>Prévisionnel</span><span><i class="d-done"></i>Fait</span></div>'; }
+  function legend(){ return '<div class="pc-leg"><span><i class="d-rdv"></i>RDV pris</span><span><i class="d-todo"></i>À prévoir</span><span><i class="d-late"></i>En retard</span><span><i class="d-done"></i>Fait</span></div>'; }
   function controls(){ const H=[...new Set(horses().map(h=>(window.hn?hn(h):h.name)))];
-    const FL=[["all","Tout"],["rdv","RDV pris"],["todo","À prendre"]], fl=(FL.find(x=>x[0]===UI.filter)||FL[0])[1], hl=UI.horse||"Tous les chevaux";
+    const FL=[["all","Tout"],["rdv","RDV pris"],["todo","À prévoir"]], fl=(FL.find(x=>x[0]===UI.filter)||FL[0])[1], hl=UI.horse||"Tous les chevaux";
     const opt=(attr,v,l,on)=>'<button type="button" class="pc-opt pc-chip'+(on?" on":"")+'" '+attr+'="'+esc(v)+'">'+esc(l)+'</button>';
     let h='<div class="pc-bar pc-ddbar"><button type="button" class="pc-dd'+(UI.dd==="f"?" open":"")+'" data-dd="f" aria-expanded="'+(UI.dd==="f")+'"><span>'+esc(fl)+'</span><b>▾</b></button>'
       +'<button type="button" class="pc-dd'+(UI.dd==="h"?" open":"")+'" data-dd="h" aria-expanded="'+(UI.dd==="h")+'"><span>'+esc(hl)+'</span><b>▾</b></button></div>';
@@ -13569,7 +13577,7 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
     if(UI.open===undefined) UI.open=T.slice(0,7);
     for(let k=0;k<=12;k++){ const d=new Date(t0.getFullYear(),t0.getMonth()+k,1,12), ym=iso(d).slice(0,7), open=UI.open===ym;
       const ev=all.filter(e=>e.d.slice(0,7)===ym&&e.s!=="done"&&(e.d>=T||e.s==="late"||e.s==="rdv"));
-      const n=s=>ev.filter(e=>e.s===s).length; const cnt=[["rdv",n("rdv")],["todo",n("todo")+n("late")],["proj",n("proj")]].filter(x=>x[1]).map(([c,v])=>'<span class="pc-cnt"><i class="d-'+c+'"></i>'+v+'</span>').join("");
+      const n=s=>ev.filter(e=>e.s===s).length; const cnt=[["rdv",n("rdv")],["todo",n("todo")+n("late")+n("proj")]].filter(x=>x[1]).map(([c,v])=>'<span class="pc-cnt"><i class="d-'+c+'"></i>'+v+'</span>').join("");
       h+='<div class="pc-ms'+(open?" open":"")+'"><button type="button" class="pc-msh" data-ym="'+ym+'"><span class="nm">'+MOIS[d.getMonth()]+' '+d.getFullYear()+'</span><span class="pc-cnts">'+cnt+'</span><span class="ar">'+(open?"▲":"▼")+'</span></button>';
       if(open){ const sel=UI.sel&&UI.sel.slice(0,7)===ym?UI.sel:null; h+='<div class="pc-msb">'+grid(ym,by);
         const L=(sel?(by[sel]||[]):all.filter(e=>e.d.slice(0,7)===ym)).filter(e=>e.s!=="done"||sel).slice().sort(sortE);
@@ -13585,16 +13593,18 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
     let all; try{ all=events(); }catch(e){ console.error("v149",e); return; }
     const sig=JSON.stringify([all.length,UI,all.map(e=>e.d+e.s+e.t).join("|").length,today()]); let box=tab.querySelector("#pg-cal");
     if(box&&!force&&sig===SIG) return; SIG=sig; IDX=[];
-    const F=filt(all); const html=week(F)+'<div class="pc-card"><div class="pc-h">📅 Planning des 12 prochains mois</div>'+controls()+'<div class="pc-mss">'+months(F)+'</div></div>';
+    const F=filt(all); const html=cats(all)+week(F)+'<div class="pc-card"><div class="pc-h">📅 Planning des 12 prochains mois</div>'+controls()+'<div class="pc-mss">'+months(F)+'</div></div>';
     if(!box){ box=document.createElement("div"); box.id="pg-cal"; tab.appendChild(box); } box.innerHTML=html; }
   document.addEventListener("click",e=>{ const box=e.target.closest&&e.target.closest("#pg-cal"); if(!box) return; const b=e.target.closest("button"); if(!b) return;
     if(b.dataset.ym){ UI.open=UI.open===b.dataset.ym?null:b.dataset.ym; UI.sel=null; render(true); const t=document.querySelector('#pg-cal .pc-msh[data-ym="'+b.dataset.ym+'"]'); if(t&&UI.open) t.scrollIntoView({block:"start",behavior:"smooth"}); return; }
     if(b.classList.contains("pc-all")){ UI.sel=null; return render(true); }
+    if(b.dataset.cat!==undefined&&b.classList.contains("pc-cat")){ UI.cat=b.dataset.cat||""; UI.sel=null; return render(true); }
     if(b.dataset.dd){ UI.dd=UI.dd===b.dataset.dd?null:b.dataset.dd; return render(true); }
     if(b.dataset.f){ UI.filter=b.dataset.f; UI.dd=null; return render(true); }
     if(b.dataset.h!==undefined&&b.classList.contains("pc-chip")){ UI.horse=b.dataset.h; UI.dd=null; return render(true); }
     if(b.dataset.d){ UI.sel=UI.sel===b.dataset.d?null:b.dataset.d; return render(true); }
     if(b.dataset.i){ const ev=IDX[+b.dataset.i]; if(!ev) return; const g=ev.go||{};
+      if(g.shop){ try{ switchTab("tab-foods"); }catch(_){} setTimeout(()=>{ const p=document.getElementById("v7-shopping-panel"), bt=document.getElementById("btn-shopping-list"); if(bt&&p&&p.classList.contains("hidden")) bt.click(); },200); return; }
       if(g.food){ try{ switchTab("tab-foods"); }catch(_){} setTimeout(()=>{ const c=document.getElementById("food-card-"+g.food)||document.querySelector('[data-food-id="'+g.food+'"]'); if(c) c.scrollIntoView({block:"start"}); },200); return; }
       if(g.hid&&window.pgGoSection) pgGoSection(g.hid,g.a,g.b,g.f); }
   });
