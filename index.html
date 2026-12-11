@@ -12442,10 +12442,20 @@ details[data-sec^="carnet-iv-"]>summary>.pg-badges{margin-left:10px!important;or
     const hid=m[1], key=m[2], v=inp.value; let g=l.querySelector(":scope > .pg-rdvgc");
     l.classList.toggle("pg-hasrdv",!!v);
     if(!v){ if(g) g.remove(); return; }
-    if(g&&g.dataset.d===v) return;
-    const p=(window.pgProv&&pgProv(hid,key))||{}, h=(state.horses||[]).find(x=>x.id===hid), hn=h?(window.hn?window.hn(h):h.name):"";
+    const p=(window.pgProv&&pgProv(hid,key))||{}, h=(state.horses||[]).find(x=>x.id===hid), HN=x=>window.hn?window.hn(x):x.name, hn=h?HN(h):"";
+    /* V208 : RDV commun à plusieurs chevaux (même intervenant, même date) → « Rendez-vous Maréchal (Nom, 3 chevaux) », chevaux listés dans les notes */
+    const lab=String(p.label||""), L=lab.toLowerCase();
+    const grp=(state.horses||[]).filter(x=>!(((state.horseProfiles||{})[x.id]||{}).archived)).filter(x=>{ const m=(state.healthVisits||{})[x.id]||{}; const q=m[key]&&m[key].label?m[key]:Object.values(m).find(y=>y&&y.label&&String(y.label).toLowerCase()===L); return q&&q.appointmentDate===v; });
+    const fw=t=>String(t||"").trim().split(/[\s-]/)[0].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+    const cn=(()=>{ for(const x of [h,...grp].filter(Boolean)){ const c=((state.practitionerContacts||{})[x.id]||[]).find(c=>c&&c.name&&fw(c.type)===fw(lab)); if(c) return String(c.name).trim(); } return ""; })();
+    const multi=grp.length>1, names=grp.map(HN);
+    const sig=v+"|"+names.join(",")+"|"+cn;
+    if(g&&g.dataset.d===sig) return;
     if(!g){ g=document.createElement("span"); g.className="pg-rdvgc"; l.appendChild(g); }
-    g.dataset.d=v; g.innerHTML=pgGcalLink("Rendez-vous "+(p.label||"intervenant")+(hn?" – "+hn:""),v,"Rendez-vous "+(p.label||"")+(hn?" pour "+hn:"")+" – PONY GEST"); }); }
+    g.dataset.d=sig;
+    const title=multi?"Rendez-vous "+(lab||"intervenant")+" ("+(cn?cn+", ":"")+grp.length+" chevaux)":"Rendez-vous "+(lab||"intervenant")+(cn?" ("+cn+")":"")+(hn?" – "+hn:"");
+    const notes=multi?"Chevaux concernés :\n"+names.map(n=>"• "+n).join("\n")+"\n\n– PONY GEST":"Rendez-vous "+lab+(hn?" pour "+hn:"")+" – PONY GEST";
+    g.innerHTML=pgGcalLink(title,v,notes); }); }
   document.addEventListener("input",e=>{ if(e.target.closest&&e.target.closest(".iv-l3.pg-rdvline")) setTimeout(pass,30); });
   document.addEventListener("change",e=>{ if(e.target.closest&&e.target.closest(".iv-l3.pg-rdvline")) setTimeout(pass,30); });
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
@@ -16061,6 +16071,7 @@ summary .pg-actimg{width:46px!important;height:46px!important;margin:-8px 2px -8
 })();
 </script>
 <style id="pg-v208-mccard">
+.pg-mct-none{display:none!important}
 /* V208 : cartes Mes chevaux au format de l'encart « Chevaux partis » (marges 8px, arrondi 14px, bord fin beige) ; bandeau gauche d'alerte inchangé */
 body:not(#q1):not(#q2) .mc-grid > .mc-card{margin:0 8px 4px!important;width:calc(100% - 16px)!important;max-width:calc(100% - 16px)!important;border-radius:14px!important;border-top:1px solid #d8c9a8!important;border-right:1px solid #d8c9a8!important;border-bottom:1px solid #d8c9a8!important;overflow:hidden;box-sizing:border-box}
 </style>
