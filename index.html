@@ -13556,7 +13556,7 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
     const hl=!HS.length?"Tous les chevaux":HS.length===1?HS[0]:HS.length+" chevaux";
     const ho=(v,l,on)=>'<button type="button" class="pc-opt pc-hzopt'+(on?" on":"")+'" data-hz="'+esc(v)+'">'+esc(l)+'</button>';
     return '<div class="pc-bar pc-ddbar pc-catbar"><button type="button" class="pc-dd'+(op?" open":"")+'" data-dd="c" aria-expanded="'+op+'" aria-label="Filtrer par rubrique"><span>'+lab+'</span><b>▾</b></button>'
-      +'<button type="button" class="pc-dd'+(oh?" open":"")+'" data-dd="hz" aria-expanded="'+oh+'" aria-label="Filtrer par cheval"><span>🐴 '+esc(hl)+'</span><b>▾</b></button></div>'
+      +'<button type="button" class="pc-dd'+(oh?" open":"")+'" data-dd="hz" aria-expanded="'+oh+'" aria-label="Filtrer par cheval"><span>'+esc(hl)+'</span><b>▾</b></button></div>'
       +(op?'<div class="pc-ddl pc-catl">'+o("","Tout")+L.map(([k,[l,ic]])=>o(k,'<span class="pc-ci">'+ic+'</span>'+nm(l))).join("")+'</div>':"")
       +(oh?'<div class="pc-ddl pc-catl pc-hzl">'+ho("","Tous les chevaux",!HS.length)+HN.map(n=>ho(n,n,HS.includes(n))).join("")+'<button type="button" class="pc-opt pc-hzok" data-hzok="1">OK</button></div>':""); }
   const ORD={late:0,rdv:1,todo:2,proj:3,done:4};
