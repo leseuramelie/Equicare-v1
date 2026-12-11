@@ -14965,7 +14965,7 @@ body.pg-vopen #pg-mic{display:none}
   function open(auto){
     if(ov) return; document.body.classList.add("pg-vopen");
     ov=document.createElement("div"); ov.className="pg-vov";
-    ov.innerHTML='<div class="pg-vp" role="dialog" aria-label="Assistant vocal"><div class="pg-vp-h">🎙️ Pony assist <span class="pb">Premium</span><button type="button" class="snd" aria-label="Lecture à voix haute"></button><button type="button" class="x" aria-label="Fermer">×</button></div>'
+    ov.innerHTML='<div class="pg-vp" role="dialog" aria-label="Assistant vocal"><div class="pg-vp-h">🎙️ Pony Assist <span class="pb">Premium</span><button type="button" class="snd" aria-label="Lecture à voix haute"></button><button type="button" class="x" aria-label="Fermer">×</button></div>'
       +'<div class="pg-vp-b"><div class="pg-vhint pg-vhello">'+(()=>{ const pr=state.profile||{}; const n=String(pr.nickname||pr.firstName||"").trim(); return "Bonjour"+(n?" "+E(n):"")+" ! Que puis-je faire pour toi ?"; })()+'</div></div>'
       +'<div class="pg-vp-f"><input type="text" enterkeyhint="send" placeholder="Ou écrivez votre demande…" aria-label="Demande"><button type="button" class="s" aria-label="Envoyer">➤</button><button type="button" class="m" aria-label="Parler">'+MIC+'</button></div></div>';
     document.body.appendChild(ov);
@@ -16294,13 +16294,13 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 /* V210 : bandeau du haut le plus bas possible */
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) header{padding:4px 10px!important;min-height:0!important;align-items:center!important}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) header .brand{align-items:center!important;gap:8px!important;min-width:0}
-body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) header .brand-logo.pg-logo,body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) header .brand-logo.pg-logo img{width:42px!important;height:42px!important;margin:0!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) header .brand-logo.pg-logo,body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) header .brand-logo.pg-logo img{width:50px!important;height:50px!important;margin:-4px 0!important}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) header .brand > div:not(.brand-logo){display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:1px!important;min-width:0}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) header .brand-title{display:flex!important;align-items:center!important}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) header .brand-sub{max-width:100%;line-height:1.25!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) header .header-actions{margin:0!important;gap:4px!important}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) header .header-actions .icon-btn{width:32px!important;height:32px!important;min-width:32px!important}
-body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) .brand #app-version{font-size:9px!important;line-height:13px!important;padding:0 4px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) .brand #app-version{font-size:10px!important;line-height:14px!important;padding:0 5px!important}
 </style>
 <script>
 (function(){ function p(){ const b=document.querySelector(".brand"), l=b&&b.querySelector(".brand-logo"); if(!l) return; const r=b.getBoundingClientRect(), q=l.getBoundingClientRect(); if(!q.width) return;
