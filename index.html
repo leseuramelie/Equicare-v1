@@ -16742,6 +16742,8 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 .pg-bobo .pg-bbform textarea{min-height:64px;resize:vertical}
 .pg-bobo .pg-bbtt{grid-column:1/-1;font-weight:800;font-size:1rem;color:#1f4d36;display:flex;align-items:center;gap:6px}
 .pg-bobo .pg-bbchips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.pg-bobo .pg-bbchip.pg-bbadd{width:32px;padding:5px 0;font-weight:800;color:#1f7a45;border-color:#1f7a45;background:#eef6f0}
+.pg-bobo .pg-bbcx{margin-left:6px;color:#8b1a2b;font-size:.72rem;font-weight:800}
 .pg-bobo .pg-bbchip{border:1px solid #e2ddd3;background:#fbf7ef;border-radius:999px;padding:5px 10px;font:inherit;font-size:.8rem;cursor:pointer;color:#3b2f1a}
 .pg-bobo .pg-bbrow{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .pg-bobo .pg-bbheal{display:flex!important;flex-direction:row!important;align-items:center;gap:6px!important;font-weight:600}
@@ -16773,6 +16775,8 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 (function(){
   const SUG=["Abcès","Plaie","Coup de pied","Boiterie","Œdème","Gale de boue","Crevasses","Piqûre d'insecte","Toux","Coliques","Conjonctivite","Fourbure"];
   const UI={hist:false,edit:null};
+  /* V218 : bobos / affections ajoutés par l'utilisateur (communs à tous les chevaux) */
+  const CUS=()=>{ state.config=state.config||{}; return (state.config.pgBoboTypes=state.config.pgBoboTypes||[]); };
   const T=()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
   const fr=d=>{ try{ return formatDateFR(d); }catch(_){ return d; } };
   const e=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -16782,7 +16786,7 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
     return '<div class="pg-bbform"><div class="pg-bbtt">🩹 '+(ed?"Modifier le bobo":"Nouveau bobo")+'</div>'
       +'<label>Date<input type="date" class="bb-date" value="'+e(x.date||T())+'"></label>'
       +'<label>Quoi ?<input type="text" class="bb-what" list="pg-bb-dl" placeholder="Ex. abcès" value="'+e(x.what||"")+'"></label>'
-      +'<div class="pg-bbchips">'+SUG.slice(0,6).map(s=>'<button type="button" class="pg-bbchip" data-s="'+e(s)+'">'+e(s)+'</button>').join("")+'</div>'
+      +'<div class="pg-bbchips">'+SUG.slice(0,6).map(s=>'<button type="button" class="pg-bbchip" data-s="'+e(s)+'">'+e(s)+'</button>').join("")+CUS().map(s=>'<button type="button" class="pg-bbchip pg-bbcus" data-s="'+e(s)+'">'+e(s)+'<span class="pg-bbcx" role="button" aria-label="Retirer de la liste" title="Retirer de la liste">✕</span></button>').join("")+'<button type="button" class="pg-bbchip pg-bbadd" title="Ajouter à la liste" aria-label="Ajouter un bobo ou une affection à la liste">＋</button></div>'
       +'<label class="full">Où ?<input type="text" class="bb-zone" placeholder="Ex. antérieur gauche, sabot" value="'+e(x.zone||"")+'"></label>'
       +'<label class="full">Protocole / soins<textarea class="bb-prot" placeholder="Ex. bain d\'eau tiède + Bétadine 2×/jour pendant 5 jours, pansement…">'+e(x.prot||"")+'</textarea></label>'
       +'<label class="full">Remarques<input type="text" class="bb-note" placeholder="Vétérinaire appelé, évolution…" value="'+e(x.note||"")+'"></label>'
@@ -16800,9 +16804,9 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
     html+='<div class="pg-bbhrow"><button type="button" class="pg-bbhbtn'+(UI.hist?" on":"")+'" title="Historique des bobos" aria-label="Historique des bobos">🧾<b>'+L.length+'</b></button></div>';
     if(UI.hist) html+='<div class="pg-bblist pg-bbhist">'+(L.length?L.map(itemHtml).join(""):'<div class="pg-bbempty">Aucun bobo enregistré pour l\'instant.</div>')+'</div>';
     box.innerHTML=html; box.dataset.sig=sig(h); }
-  const sig=h=>JSON.stringify([h,UI,list(h)]);
+  const sig=h=>JSON.stringify([h,UI,list(h),CUS()]);
   function pass(){ const det=document.querySelector('#horse-profile-content details[data-sec="notes"]'); const h=hid(); if(!det||!h) return; const body=det.querySelector(":scope > .pg-sec-body"); if(!body) return;
-    if(!document.getElementById("pg-bb-dl")){ const dl=document.createElement("datalist"); dl.id="pg-bb-dl"; dl.innerHTML=SUG.map(s=>'<option value="'+e(s)+'">').join(""); document.body.appendChild(dl); }
+    { let dl=document.getElementById("pg-bb-dl"); if(!dl){ dl=document.createElement("datalist"); dl.id="pg-bb-dl"; document.body.appendChild(dl); } const k=JSON.stringify(CUS()); if(dl.dataset.k!==k){ dl.dataset.k=k; dl.innerHTML=SUG.concat(CUS()).map(s=>'<option value="'+e(s)+'">').join(""); } }
     let box=body.querySelector(":scope > .pg-bobo"); if(!box){ box=document.createElement("div"); box.className="pg-bobo"; body.prepend(box); }
     const ta=body.querySelector("#profile-notes"); const lab=ta&&ta.closest("label"); if(lab&&!lab.classList.contains("pg-bobo-notes")){ lab.classList.add("pg-bobo-notes"); if(lab.firstChild&&lab.firstChild.nodeType===3) lab.firstChild.nodeValue="Notes générales"; }
     if(box.dataset.sig!==sig(h)&&!box.contains(document.activeElement)) render(box,h); }
@@ -16812,6 +16816,11 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
     Object.assign(x,{date,what,zone:q(".bb-zone").value.trim(),prot:q(".bb-prot").value.trim(),note:q(".bb-note").value.trim(),healed:q(".bb-heal").checked,healDate:q(".bb-heal").checked?(q(".bb-hdate").value||T()):""});
     UI.edit=null; try{ saveState(); }catch(_){} document.activeElement&&document.activeElement.blur&&document.activeElement.blur(); render(box,h); }
   document.addEventListener("click",ev=>{ const box=ev.target.closest&&ev.target.closest(".pg-bobo"); if(!box) return; const h=hid(); if(!h) return; const t=ev.target;
+    if(t.closest(".pg-bbcx")){ const c=t.closest(".pg-bbchip").dataset.s; if(!confirm("Retirer « "+c+" » de la liste ? (les bobos déjà enregistrés sont conservés)")) return; const L=CUS(); const i=L.indexOf(c); if(i>=0) L.splice(i,1); try{ saveState(); }catch(_){} return render(box,h); }
+    if(t.closest(".pg-bbadd")){ const keep={what:box.querySelector(".bb-what").value,zone:box.querySelector(".bb-zone").value,prot:box.querySelector(".bb-prot").value,note:box.querySelector(".bb-note").value,date:box.querySelector(".bb-date").value};
+      const v=(prompt("Quel bobo ou quelle affection ajouter à la liste ?","")||"").trim(); if(!v) return;
+      const L=CUS(); if(![...SUG.slice(0,6),...L].some(x=>x.toLowerCase()===v.toLowerCase())) L.push(v); try{ saveState(); }catch(_){}
+      render(box,h); const q=c=>box.querySelector(c); q(".bb-date").value=keep.date||T(); q(".bb-zone").value=keep.zone; q(".bb-prot").value=keep.prot; q(".bb-note").value=keep.note; q(".bb-what").value=v; return; }
     const chip=t.closest(".pg-bbchip"); if(chip){ const i=box.querySelector(".bb-what"); i.value=chip.dataset.s; i.style.borderColor=""; return; }
     if(t.closest(".pg-bbsave")) return save(box);
     if(t.closest(".pg-bbcancel")){ UI.edit=null; return render(box,h); }
