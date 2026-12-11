@@ -17387,5 +17387,27 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   document.addEventListener("toggle",e=>{ const d=e.target; if(!d||!d.classList||!d.classList.contains("v7-psec")||!d.open) return; const host=d.parentElement; if(!host) return; host.querySelectorAll(":scope > details.v7-psec[open]").forEach(x=>{ if(x!==d) x.open=false; }); },true);
 })();
 </script>
+<style id="pg-v221-ivcoord">
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .wx2-ivact{display:grid!important;grid-template-columns:1fr auto;grid-auto-rows:auto;gap:6px 8px!important;align-items:center}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .wx2-ivact>button{grid-column:1;width:100%!important;flex:none!important;white-space:nowrap!important;justify-content:center}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .wx2-ivact>button.pg-imp{grid-row:1}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .wx2-ivact>button:not(.pg-imp){grid-row:2}
+main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13) .wx2-ivact>.pg-ivx{grid-column:2;grid-row:1 / span 2;align-self:center}
+.pg-contact-icon.pg-ccimgw{background:#fff!important;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pg-contact-icon > img.pg-ccimg{width:86%;height:86%;object-fit:contain;display:block}
+</style>
+<script>
+/* V221 : contact d'intervenant sans photo = icône de la spécialité (images de la personne) */
+(function(){
+  const pick=t=>{ t=(t||"").toLowerCase(); return /v[ée]t[ée]rin|veto/.test(t)?"vet":/ost[ée]o/.test(t)?"ost":/mar[ée]chal|ferr|pareur/.test(t)?"mar":/dent/.test(t)?"den":""; };
+  function pass(){ const I=window.PG_IV_IMG; if(!I) return;
+    document.querySelectorAll(".pg-contact-icon").forEach(ic=>{ const d=ic.closest('details[data-sec^="carnet-iv-"]'); if(!d) return;
+      const sm=d.querySelector(":scope > summary"); const k=pick(d.dataset.sec.slice(10)+" "+((sm&&(sm.querySelector(".pg-ivname")||sm).textContent)||"")); if(!k||!I[k]) return;
+      const im=ic.querySelector(":scope > img.pg-ccimg"); if(im&&im.dataset.k===k) return;
+      ic.innerHTML='<img class="pg-ccimg" alt="" data-k="'+k+'" src="'+I[k]+'">'; ic.classList.add("pg-ccimgw"); });
+  }
+  let t=0; new MutationObserver(()=>{ if(!t) t=requestAnimationFrame(()=>{ t=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true}); pass();
+})();
+</script>
 </body>
 </html>
