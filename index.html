@@ -17600,5 +17600,24 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   let k=0; new MutationObserver(()=>{ if(!k) k=requestAnimationFrame(()=>{ k=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true}); pass();
 })();
 </script>
+<style id="pg-v223-iconctr">
+/* V223 : icônes des encarts centrées et alignées : titre réservé sur 2 lignes, l'icône est centrée dans l'espace au-dessus */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19) .pg-tbody > details.pg-nested:not([open]) > summary:has(> :is(img,.pg-ivico,.pg-tico)) > :is(.pg-ttl,.pg-ivname),
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19) .pg-tbody > .pg-gwrap > details.pg-nested:not([open]) > summary:has(> :is(img,.pg-ivico,.pg-tico)) > :is(.pg-ttl,.pg-ivname),
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19) #horse-profile-content > details.pg-sec:not([open]) > summary > .pg-ttl{min-height:2.3em;margin-top:4px!important;margin-bottom:0!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19) .pg-tbody > details.pg-nested:not([open]) > summary > :is(img,.pg-ivico,.pg-tico):not(.pg-gearhid):not(.pg-hid),
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19) .pg-tbody > .pg-gwrap > details.pg-nested:not([open]) > summary > :is(img,.pg-ivico,.pg-tico):not(.pg-gearhid):not(.pg-hid){margin-top:auto!important;margin-bottom:auto!important}
+</style>
+<style id="pg-v223-iconctr2">
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19) #horse-profile-content > details.pg-sec:not([open]) > summary > .pg-tw{display:flex;align-items:flex-start;justify-content:center;text-align:center;min-height:2.3em;line-height:1.15}
+</style>
+<script>
+/* V223 : encarts de la fiche cheval — titre (texte nu) enveloppé pour lui réserver 2 lignes → toutes les icônes à la même hauteur */
+(function(){
+  function pass(){ document.querySelectorAll("#horse-profile-content > details.pg-sec > summary").forEach(sm=>{ if(sm.parentElement.open){ sm.querySelectorAll(":scope > .pg-tw").forEach(sp=>sp.replaceWith(...sp.childNodes)); return; } /* ouvert : texte remis tel quel (croix ⓧ etc.) */
+      [...sm.childNodes].forEach(n=>{ if(n.nodeType===3&&n.nodeValue.trim()){ const sp=document.createElement("span"); sp.className="pg-tw"; n.replaceWith(sp); sp.appendChild(n); } }); }); }
+  let k=0; new MutationObserver(()=>{ if(!k) k=requestAnimationFrame(()=>{ k=0; pass(); }); document.addEventListener("toggle",e=>{ if(e.target&&e.target.matches&&e.target.matches("#horse-profile-content > details.pg-sec")) pass(); },true); }).observe(document.documentElement,{childList:true,subtree:true}); pass();
+})();
+</script>
 </body>
 </html>
