@@ -13530,7 +13530,7 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
           else { push({d:nx,s:"todo",ic,t:lab,h:name,go}); nx=add(nx,step); }
           for(let g=0;nx<=end&&g<60;g++){ push({d:nx,s:"proj",ic,t:lab,h:name,go}); nx=add(nx,step); } } });
       /* vaccins / vermifuges */
-      [["vaccines","💉","Vaccin"],["dewormings","💊","Vermifuge"]].forEach(([c,ic,L])=>((state[c]||{})[hid]||[]).forEach(e=>{ if(!e) return; const push=o=>push0(Object.assign(o,{c:"vd",cl:"Vaccins & vermifuges",ci:"💉"})); const go={hid,a:"carnet",b:"carnet-vd"}, t=new RegExp("^"+L,"i").test(e.label||"")?e.label:(L+" "+(e.label||"")).trim();
+      [["vaccines","💉","Vaccin"],["dewormings","💊","Vermifuge"]].forEach(([c,ic,L])=>((state[c]||{})[hid]||[]).forEach(e=>{ if(!e) return; const push=o=>push0(Object.assign(o,{c:"vd",cl:"Vaccins & vermifuges",ci:"💉"})); const go={hid,a:"carnet",b:"carnet-vd",cid:e.id}, t=new RegExp("^"+L,"i").test(e.label||"")?e.label:(L+" "+(e.label||"")).trim();
         [e.lastDate].concat(e.history||[]).forEach(d=>{ if(d) push({d,s:"done",ic,t,h:name,go}); });
         const r=!e.pgNoRec&&rule(e); let est=r&&e.lastDate?addRule(e.lastDate,r):"";
         if(e.pgNext&&e.pgNext!==est){ push({d:e.pgNext,s:e.pgNext>=T?"rdv":"late",ic,t,h:name,go}); if(r) est=addRule(e.pgNext,r); else est=""; }
@@ -13615,7 +13615,7 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
     if(b.dataset.i){ const ev=IDX[+b.dataset.i]; if(!ev) return; const g=ev.go||{};
       if(g.shop){ try{ switchTab("tab-foods"); }catch(_){} setTimeout(()=>{ const p=document.getElementById("v7-shopping-panel"), bt=document.getElementById("btn-shopping-list"); if(bt&&p&&p.classList.contains("hidden")) bt.click(); },200); return; }
       if(g.food){ try{ switchTab("tab-foods"); }catch(_){} setTimeout(()=>{ const c=document.getElementById("food-card-"+g.food)||document.querySelector('[data-food-id="'+g.food+'"]'); if(c) c.scrollIntoView({block:"start"}); },200); return; }
-      if(g.hid&&window.pgGoSection) pgGoSection(g.hid,g.a,g.b,g.f); }
+      if(g.hid&&window.pgGoSection){ pgGoSection(g.hid,g.a,g.b,g.f); if(ev.s==="done"&&window.PG_calJump) PG_calJump(ev); } }
   });
   /* onglet renommé : onglet Alertes (tab-home) → 📅 Calendrier */
   function nav(){ const b=document.querySelector('.nav-btn[data-tab="tab-home"]'); if(!b) return; const sp=b.querySelectorAll("span"); if(sp[0]&&!sp[0].querySelector("img.pg-navimg")&&sp[0].textContent!=="📅") sp[0].textContent="📅"; if(sp[1]&&sp[1].textContent!=="Calendrier") sp[1].textContent="Calendrier"; }
@@ -16631,5 +16631,33 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) #horse-profile-content > details.pg-sec[open] > .pg-sec-body:not(.pg-tbody){padding-top:2px!important}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) #horse-profile-content > details.pg-sec[open] > .pg-sec-body:not(.pg-tbody) > details.pg-nested:first-of-type{margin-top:0!important}
 </style>
+<style id="pg-v215-caljump">
+@keyframes pgCalFlash{0%,60%{background:#fff3c4;box-shadow:0 0 0 2px #e0a800}100%{background:transparent;box-shadow:none}}
+.pg-caljump{animation:pgCalFlash 3s ease-out 1;border-radius:10px}
+</style>
+<script>
+/* V215 : clic sur un élément « Fait » du calendrier → ouvre l'historique concerné et met la ligne de la date en évidence */
+(function(){
+  const fr=d=>{ try{ return formatDateFR(d); }catch(_){ return d; } };
+  function openUp(el){ for(let d=el&&el.parentElement;d;d=d.parentElement){ if(d.tagName==="DETAILS"&&!d.open){ const sm=d.querySelector(":scope>summary"); if(sm) sm.click(); else d.open=true; } } }
+  function find(rows,ev){ const a=fr(ev.d), b=ev.d.split("-").reverse().join("/"); return rows.find(r=>{ const t=r.textContent||""; return t.includes(a)||t.includes(b); }); }
+  function more(box){ const m=[...box.querySelectorAll("button")].find(x=>x.offsetParent&&/Afficher\s+\d+\s+de plus/i.test(x.textContent)); if(m){ m.click(); return true; } return false; }
+  function step(ev){ const g=ev.go||{}; let box=null, rows=[];
+    if(g.cid){ const c=document.getElementById("care-card-"+g.cid); if(!c) return false; openUp(c);
+      const ph=c.querySelector(".pg-phist"); if(!ph) return false; if(!ph.classList.contains("pg-on")){ const h=ph.querySelector(".pg-phh"); h&&h.click(); return false; }
+      box=ph.querySelector(".pg-phbody")||ph; rows=[...box.querySelectorAll(".pg-phrow")]; const x=rows.find(r=>r.dataset.d===ev.d); if(x) rows=[x]; }
+    else if(/^carnet-iv-/.test(g.b||"")){ const det=document.querySelector('#horse-profile-content details[data-sec="'+g.b+'"]'); if(!det) return false; if(!det.open){ const sm=det.querySelector(":scope>summary"); sm&&sm.click(); return false; }
+      const hd=[...det.querySelectorAll("details.pg-histd")][0]; if(!hd) return false;
+      if(!hd.open){ const r=hd.previousElementSibling; if(r&&r.classList.contains("pg-histrow")) r.firstChild.click(); else hd.open=true; return false; }
+      box=hd; rows=[...hd.querySelectorAll(".visit-entry")]; }
+    else if(g.f==="weight-add-section"){ const hb=document.getElementById("v8-hist-btn"); if(!hb) return false; if(hb.getAttribute("aria-expanded")!=="true"){ hb.click(); return false; }
+      box=document.getElementById("horse-profile-content")||document; rows=[...box.querySelectorAll(".v8-hrow")]; }
+    else return true;
+    const r=find(rows,ev); if(!r){ if(more(box)) return false; return true; }
+    r.classList.remove("pg-caljump"); void r.offsetWidth; r.classList.add("pg-caljump"); setTimeout(()=>r.classList.remove("pg-caljump"),3200);
+    setTimeout(()=>r.scrollIntoView({block:"center",behavior:"smooth"}),120); return true; }
+  window.PG_calJump=function(ev){ let n=0; const t0=Date.now(); (function loop(){ let done=false; try{ done=step(ev); }catch(e){ done=true; } if(done||Date.now()-t0>4000) return; setTimeout(loop, n++<2?450:250); })(); };
+})();
+</script>
 </body>
 </html>
