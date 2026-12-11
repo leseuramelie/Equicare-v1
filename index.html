@@ -5815,7 +5815,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const GCAL='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2.5" fill="#fff" stroke="#4285f4" stroke-width="1.6"/><rect x="3" y="4" width="18" height="5" rx="2" fill="#4285f4"/><text x="12" y="18" text-anchor="middle" font-size="9" font-weight="700" fill="#34a853" font-family="Arial,sans-serif">31</text></svg>';
       function gcalUrl(title,dateISO,details){
         let u="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(title);
-        if(dateISO&&/^\d{4}-\d{2}-\d{2}$/.test(dateISO)) u+="&dates="+dateISO.replace(/-/g,"")+"/"+addDays(dateISO,1).replace(/-/g,"");
+        const pgTm=/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/.exec(dateISO||""); if(pgTm){ const st=pgTm[1].replace(/-/g,"")+"T"+pgTm[2]+pgTm[3]+"00"; let hh=Number(pgTm[2])+1, d2=pgTm[1]; if(hh>=24){ hh-=24; d2=addDays(pgTm[1],1); } u+="&dates="+st+"/"+d2.replace(/-/g,"")+"T"+String(hh).padStart(2,"0")+pgTm[3]+"00&ctz=Europe/Paris"; } else if(dateISO&&/^\d{4}-\d{2}-\d{2}$/.test(dateISO)) u+="&dates="+dateISO.replace(/-/g,"")+"/"+addDays(dateISO,1).replace(/-/g,"");
         if(details) u+="&details="+encodeURIComponent(details);
         return u;
       }
@@ -12452,13 +12452,13 @@ details[data-sec^="carnet-iv-"]>summary>.pg-badges{margin-left:10px!important;or
     const fw=t=>String(t||"").trim().split(/[\s-]/)[0].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
     const cn=p.appointmentWith||(()=>{ for(const x of [h,...grp].filter(Boolean)){ const cs=((state.practitionerContacts||{})[x.id]||[]).filter(c=>c&&c.name&&fw(c.type)===fw(lab)); const c=cs.find(c=>c.pgRef)||cs[0]; if(c) return [c.firstName,c.name].filter(Boolean).join(" ").trim(); } return ""; })();
     const multi=grp.length>1, names=grp.map(HN);
-    const sig=v+"|"+names.join(",")+"|"+cn;
+    const tm=(p.appointmentTime&&/^\d{2}:\d{2}$/.test(p.appointmentTime))?p.appointmentTime:""; const sig=v+"|"+tm+"|"+names.join(",")+"|"+cn;
     if(g&&g.dataset.d===sig) return;
     if(!g){ g=document.createElement("span"); g.className="pg-rdvgc"; l.appendChild(g); }
     g.dataset.d=sig;
     const title=multi?"Rendez-vous "+(lab||"intervenant")+" ("+(cn?cn+", ":"")+grp.length+" chevaux)":"Rendez-vous "+(lab||"intervenant")+(cn?" ("+cn+")":"")+(hn?" – "+hn:"");
     const notes=multi?"Chevaux concernés :\n"+names.map(n=>"• "+n).join("\n")+"\n\n– PONY GEST":"Rendez-vous "+lab+(hn?" pour "+hn:"")+" – PONY GEST";
-    g.innerHTML=pgGcalLink(title,v,notes); }); }
+    g.innerHTML=pgGcalLink(title,v+(tm?"T"+tm:""),notes); }); }
   document.addEventListener("input",e=>{ if(e.target.closest&&e.target.closest(".iv-l3.pg-rdvline")) setTimeout(pass,30); });
   document.addEventListener("change",e=>{ if(e.target.closest&&e.target.closest(".iv-l3.pg-rdvline")) setTimeout(pass,30); }); window.PG_rdvGcal=pass;
   /* V211 : URL Google Agenda d'un RDV (même titre/notes que le lien de la fiche), pour l'assistant vocal */
@@ -12468,7 +12468,7 @@ details[data-sec^="carnet-iv-"]>summary>.pg-badges{margin-left:10px!important;or
     const cn=p.appointmentWith||"", multi=grp.length>1, names=grp.map(HN);
     const title=multi?"Rendez-vous "+(lab||"intervenant")+" ("+(cn?cn+", ":"")+grp.length+" chevaux)":"Rendez-vous "+(lab||"intervenant")+(cn?" ("+cn+")":"")+(hn?" – "+hn:"");
     const notes=multi?"Chevaux concernés :\n"+names.map(n=>"• "+n).join("\n")+"\n\n– PONY GEST":"Rendez-vous "+lab+(hn?" pour "+hn:"")+" – PONY GEST";
-    const m=/href="([^"]+)"/.exec(pgGcalLink(title,v,notes)); return m?m[1].replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&lt;/g,"<").replace(/&gt;/g,">"):""; };
+    const tm=(p.appointmentTime&&/^\d{2}:\d{2}$/.test(p.appointmentTime))?p.appointmentTime:""; const m=/href="([^"]+)"/.exec(pgGcalLink(title,v+(tm?"T"+tm:""),notes)); return m?m[1].replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&lt;/g,"<").replace(/&gt;/g,">"):""; };
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,150); }).observe(document.body,{childList:true,subtree:true});
   pass();
@@ -13513,7 +13513,7 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
       (window.pgProvEntries?pgProvEntries(hid):[]).forEach(([k,p])=>{ const lab=String(p.label||k).replace(/^Mon\s+|^Ma\s+/i,""), ic=p.icon||"🧑‍⚕️", go={hid,a:"carnet",b:"carnet-iv-"+k};
         (p.visits||[]).forEach(v=>{ if(v&&v.date) push({d:v.date.slice(0,10),s:"done",ic,t:lab,h:name,go}); });
         const ap=p.appointmentDate||""; const booked=ap&&ap>=T;
-        if(ap) push({d:ap,s:ap>=T?"rdv":"done",ic,t:lab,h:name,go});
+        if(ap) push({d:ap,s:ap>=T?"rdv":"done",ic,t:lab+((ap>=T&&/^\d{2}:\d{2}$/.test(p.appointmentTime||""))?" · "+p.appointmentTime.replace(":","h"):""),h:name,go});
         if(p.intervalWeeks>0){ let info={}; try{ info=getPractitionerNextVisitInfo(p)||{}; }catch(e){}
           let nx=info.nextDate; if(!nx) return; const step=p.intervalWeeks*7;
           if(booked){ nx=add(ap,step); }
@@ -14834,7 +14834,7 @@ body.pg-vopen #pg-mic{display:none}
       '{"action":"shopping_add","food_id":"… ou null","name":"article","qty":"8 rounds","lead_days":7} → ajouter un article à la liste de courses. food_id = id de l’aliment concerné s’il y en a un (sinon null, et name obligatoire). lead_days = nombre de jours AVANT l’épuisement du stock où il faut commander (ex. « une semaine avant la fin du stock » → 7) ; null si l’achat n’est pas lié au stock. Champ "summary" obligatoire.',
       '{"action":"shopping_done","item_id":"…","done":true} → cocher (done true) ou décocher (false) un article de la liste de courses ; {"action":"shopping_delete","item_id":"…"} → le retirer. Articles dans liste_de_courses.',
       '{"action":"visit_done","horse_id":"…","provider_key":"…","date":"AAAA-MM-JJ","provider":"nom ou null","details":"texte ou null","price":null} → visite d’un intervenant (maréchal, dentiste, ostéo, vétérinaire…) effectuée. provider_key = clé dans intervenants[].cle du cheval.',
-      '{"action":"appointment","horse_id":"…","provider_key":"…","date":"AAAA-MM-JJ","avec":"nom du contact ou null","autres_chevaux":["id",…]} → rendez-vous réservé avec un intervenant (date future) ; date "" = annuler. TOUT SE FAIT À L’ORAL, l’application n’ouvre AUCUNE fenêtre : AVANT de proposer cette saisie, pose les questions manquantes UNE PAR UNE dans ta réponse (elle est lue à voix haute) : 1) si intervenants[cheval][].contacts contient plusieurs noms pour cette spécialité et que la personne n’a pas précisé : « Avec qui : <noms, le contact de référence en premier> ? » ; 2) si la personne n’a pas déjà cité d’autres chevaux : « Ce rendez-vous concerne-t-il aussi d’autres chevaux ? » en citant les autres chevaux présents. Ne propose la saisie (actions) qu’une fois toutes les réponses obtenues (utilise historique_conversation). avec = nom exact choisi parmi contacts (null si un seul ou aucun contact) ; UNE SEULE saisie même pour plusieurs chevaux : horse_id = 1er cheval, autres_chevaux = ids des autres chevaux concernés (liste vide sinon).',
+      '{"action":"appointment","horse_id":"…","provider_key":"…","date":"AAAA-MM-JJ","heure":"HH:MM ou null","avec":"nom du contact ou null","autres_chevaux":["id",…]} → rendez-vous réservé avec un intervenant (date future) ; date "" = annuler. TOUT SE FAIT À L’ORAL, l’application n’ouvre AUCUNE fenêtre : AVANT de proposer cette saisie, pose les questions manquantes UNE PAR UNE dans ta réponse (elle est lue à voix haute) : 1) si intervenants[cheval][].contacts contient plusieurs noms pour cette spécialité et que la personne n’a pas précisé : « Avec qui : <noms, le contact de référence en premier> ? » ; 2) si la personne n’a pas déjà cité d’autres chevaux : « Ce rendez-vous concerne-t-il aussi d’autres chevaux ? » en citant les autres chevaux présents ; 3) si l’heure n’a pas été donnée : « À quelle heure ? » (facultatif : si la personne ne sait pas, heure = null). Ne propose la saisie (actions) qu’une fois toutes les réponses obtenues (utilise historique_conversation). avec = nom exact choisi parmi contacts (null si un seul ou aucun contact) ; UNE SEULE saisie même pour plusieurs chevaux : horse_id = 1er cheval, autres_chevaux = ids des autres chevaux concernés (liste vide sinon).',
       '{"action":"activity","horse_id":"…","date":"AAAA-MM-JJ","type":"Balade|Travail à pied|Longe|Plat|Obstacle|autre texte","duration":45,"note":"…"} → séance de travail / sortie faite (durée en minutes).',
       '{"action":"pharmacy_add","name":"…","qty":"…","purchase_date":"AAAA-MM-JJ","expiry_date":"AAAA-MM-JJ ou null","price":null,"horse_id":"… ou \"shared\"","notes":""} → produit ajouté à la pharmacie.',
       '{"action":"horse_info","horse_id":"…","field":"callName|breed|sex|birthDate|heightAtWithers|sireNumber|chipNumber|father|mother|weightTarget|necTarget|targetUfcPerDay|weeklyWorkHours","value":"…"} → modifier une information de la fiche du cheval (sex = Jument|Hongre|Étalon ; dates AAAA-MM-JJ ; nombres sans unité). Une saisie par champ.',
@@ -14947,6 +14947,7 @@ body.pg-vopen #pg-mic{display:none}
       pr.visits.push({id:"hv-"+a.horse_id+"-"+Date.now(),date:d,provider:String(a.provider||"").trim(),details:String(a.details||"").trim(),splitFrom:0,price:Number(a.price)>0?Number(a.price):0});
       pr.visits.sort((x,y)=>String(x.date).localeCompare(String(y.date))); if(pr.appointmentDate&&pr.appointmentDate<=d) pr.appointmentDate=""; }
     else if(a.action==="appointment"){ const oth=(Array.isArray(a.autres_chevaux)?a.autres_chevaux:[]).filter(id=>id!==a.horse_id&&H(id)); window.PG_rdvVoice={avec:a.avec?String(a.avec):"",others:oth};
+      { const pr0=state.healthVisits[a.horse_id][a.provider_key]; const hm=String(a.heure||"").trim().replace(/h/i,":").replace(/^(\d):/,"0$1:").replace(/:$/,":00"); pr0.appointmentTime=(a.date&&/^([01]\d|2[0-3]):[0-5]\d$/.test(hm))?hm:""; }
       if(a.date&&typeof window.updatePractitionerAppointment==="function") window.updatePractitionerAppointment(a.horse_id,a.provider_key,a.date); else state.healthVisits[a.horse_id][a.provider_key].appointmentDate=a.date||""; }
     else if(a.action==="activity"){ state.activityRecords=state.activityRecords||{}; (state.activityRecords[a.horse_id]=state.activityRecords[a.horse_id]||[]).push({id:"activity-"+Date.now(),date:d,type:String(a.type||"Balade"),duration:Number(a.duration),note:String(a.note||"").trim(),completed:true}); }
     else if(a.action==="pharmacy_add"){ state.pharmacy=state.pharmacy||[]; state.pharmacy.unshift({id:"ph-"+Date.now(),name:String(a.name).trim(),qty:String(a.qty||"").trim(),expiryDate:a.expiry_date||"",notes:String(a.notes||"").trim(),price:Number(a.price)>0?Number(a.price):0,horseId:a.horse_id||"shared",purchaseDate:a.purchase_date&&okDate(a.purchase_date)?a.purchase_date:today()}); try{ if(typeof renderPharmacy==="function") renderPharmacy(); }catch(e){} }
@@ -16090,7 +16091,7 @@ summary .pg-actimg{width:46px!important;height:46px!important;margin:-8px 2px -8
       const ids=[...d.querySelectorAll(".pg-ral input:checked")].map(c=>c.value); close(); if(!ids.length) return;
       ids.forEach(id=>{ state.healthVisits=state.healthVisits||{}; const m=state.healthVisits[id]=state.healthVisits[id]||{}; let [k,p]=provOf(id,key,src.label);
         if(!p){ p=m[k]={label:src.label,icon:src.icon||"",intervalWeeks:src.intervalWeeks||0,appointmentDate:"",visits:[]}; }
-        p.appointmentDate=date; p.appointmentWith=src.appointmentWith||""; });
+        p.appointmentDate=date; p.appointmentWith=src.appointmentWith||""; p.appointmentTime=src.appointmentTime||""; });
       try{ saveState(); }catch(e){} try{ renderHealthVisits(); }catch(e){} try{ renderAlertsAndWeather(); }catch(e){}
       try{ if(window.equicareToast) equicareToast("✓ Rendez-vous appliqué à "+ids.length+" autre"+(ids.length>1?"s":"")+" cheva"+(ids.length>1?"ux":"l")+"."); }catch(e){}
     };
@@ -16121,7 +16122,7 @@ summary .pg-actimg{width:46px!important;height:46px!important;margin:-8px 2px -8
         const hit=V.avec?cs.find(c=>nv(full(c))===nv(V.avec))||cs.find(c=>nv(full(c)).includes(nv(V.avec))||nv(V.avec).includes(nv(c.name||"~"))):null;
         p.appointmentWith=hit?full(hit):(cs.length?full(cs[0]):(V.avec||""));
         if(V.others&&V.others.length){ V.others.forEach(id=>{ state.healthVisits=state.healthVisits||{}; const m=state.healthVisits[id]=state.healthVisits[id]||{}; let [k,q]=provOf(id,pracKey,p.label);
-          if(!q){ q=m[k]={label:p.label,icon:p.icon||"",intervalWeeks:p.intervalWeeks||0,appointmentDate:"",visits:[]}; } q.appointmentDate=dateVal; q.appointmentWith=p.appointmentWith||""; }); }
+          if(!q){ q=m[k]={label:p.label,icon:p.icon||"",intervalWeeks:p.intervalWeeks||0,appointmentDate:"",visits:[]}; } q.appointmentDate=dateVal; q.appointmentWith=p.appointmentWith||""; q.appointmentTime=p.appointmentTime||""; }); }
         try{ saveState(); }catch(e){} try{ renderHealthVisits(); }catch(e){} try{ renderAlertsAndWeather(); }catch(e){} try{ window.PG_rdvGcal&&PG_rdvGcal(); }catch(e){} }
       return r; }
     if(dateVal&&(dateVal!==before||(window.PG_rdvPre&&PG_rdvPre.length))&&horseId!=="shared") setTimeout(()=>who(horseId,pracKey,dateVal,()=>ask(horseId,pracKey,dateVal)),250);
@@ -16561,6 +16562,36 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
     var d=m.querySelector("[data-a=del]"); if(d&&prof().avatarId&&!prof().avatar&&d.textContent!=="🗑️ Retirer l'avatar") d.textContent="🗑️ Retirer l'avatar"; }
   var t=0; new MutationObserver(function(){ if(!t) t=requestAnimationFrame(function(){ t=0; menu(); paint(); syncAcc(); }); }).observe(document.body,{childList:true,subtree:true});
   setInterval(syncAcc,3000); paint();
+})();
+</script>
+<style id="pg-v214-rdvtime">
+/* V214 : heure du prochain RDV d'un intervenant (p.appointmentTime « HH:MM »), à côté de la date */
+.iv-l3.pg-rdvline:has(>.pg-rdvtmrow){flex-wrap:wrap!important}
+.iv-l3.pg-rdvline:has(>.pg-rdvtmrow:not([hidden]))>.pg-rdvgc{order:100}
+.pg-rdvtmrow{flex:1 0 calc(100% - 56px)!important;order:99;display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:6px 0 2px;white-space:nowrap;font-size:.92em;color:#1f4d36;font-weight:600}
+.pg-rdvtmrow[hidden]{display:none!important}
+.pg-rdvtmrow .pg-rdvtm{width:112px;padding:5px 8px;font:inherit;font-weight:500;color:#2b2416;border:1px solid #e2ddd3;border-radius:10px;background:#fff}
+.pg-rdvtmrow .pg-rdvtm.pg-empty{color:#9ca3af}
+</style>
+<script>
+(function(){
+  const ok=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t||"");
+  function key(l){ const inp=l.querySelector('input[type="date"]'); if(!inp) return null; const m=/updatePractitionerAppointment\('([^']*)','([^']*)'/.exec(inp.getAttribute("onchange")||""); return m?{inp,hid:m[1],key:m[2]}:null; }
+  function grp(hid,key,p){ const L=String(p.label||"").toLowerCase(), v=p.appointmentDate;
+    return (state.horses||[]).filter(x=>x.id!==hid&&!(((state.horseProfiles||{})[x.id]||{}).archived)).map(x=>{ const m=(state.healthVisits||{})[x.id]||{}; return m[key]&&m[key].label?m[key]:Object.values(m).find(y=>y&&y.label&&String(y.label).toLowerCase()===L); }).filter(q=>q&&q.appointmentDate===v); }
+  function pass(){ if(typeof state==="undefined") return;
+    document.querySelectorAll(".iv-l3.pg-rdvline").forEach(l=>{ const k=key(l); if(!k) return; const p=(window.pgProv&&pgProv(k.hid,k.key))||null; if(!p) return;
+      if(!p.appointmentDate&&p.appointmentTime){ p.appointmentTime=""; }
+      const rs=l.querySelectorAll(":scope > .pg-rdvtmrow"); for(let i=1;i<rs.length;i++) rs[i].remove(); let row=rs[0]; if(!row){ row=document.createElement("div"); row.className="pg-rdvtmrow"; row.innerHTML='<span>🕐 Heure du RDV</span><input type="time" class="pg-rdvtm" step="300" aria-label="Heure du rendez-vous">'; l.appendChild(row); }
+      row._pgk=k; const hs=l.classList.contains("pg-hasrdv"); if(row.hidden===hs) row.hidden=!hs; const t=row.querySelector(".pg-rdvtm");
+      const v=ok(p.appointmentTime)?p.appointmentTime:""; if(document.activeElement!==t&&t.value!==v) t.value=v;
+      const e=!t.value; if(t.classList.contains("pg-empty")!==e) t.classList.toggle("pg-empty",e); }); }
+  document.addEventListener("change",e=>{ const t=e.target; if(!t.classList||!t.classList.contains("pg-rdvtm")) return; const l=t.closest(".iv-l3"), k=l&&key(l); if(!k) return; const p=pgProv(k.hid,k.key); if(!p) return;
+    const v=ok(t.value)?t.value:""; p.appointmentTime=v; grp(k.hid,k.key,p).forEach(q=>{ q.appointmentTime=v; });
+    try{ saveState(); }catch(_){} try{ window.PG_rdvGcal&&PG_rdvGcal(); }catch(_){} try{ if(typeof renderAlertsAndWeather==="function") renderAlertsAndWeather(); }catch(_){}
+    if(v&&window.equicareToast) equicareToast("✓ Heure du rendez-vous enregistrée."); pass(); });
+  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  let r=0; new MutationObserver(()=>{ if(!r) r=requestAnimationFrame(()=>{ r=0; pass(); }); }).observe(document.body,{childList:true,subtree:true}); pass();
 })();
 </script>
 </body>
