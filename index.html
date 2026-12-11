@@ -17243,5 +17243,44 @@ main svg.v8-chart,main svg.weight-chart,main .wx3-combo svg,main #v7-prices svg,
   let k=0; new MutationObserver(()=>{ if(!k) k=requestAnimationFrame(()=>{ k=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true}); pass();
 })();
 </script>
+<style id="pg-v219-wform">
+/* V219 : Nouvelle pesée = hauteur au garrot non modifiable (lien vers l'Identité), commentaire + ampoule 💡 du conseil sur une ligne */
+.pg-hgro{display:flex;align-items:center;height:38px;padding:0 10px;border:1px dashed #c9b48f;border-radius:10px;background:#f7f4ee;font-weight:700;color:#1f4d36;cursor:pointer;text-decoration:none;gap:6px;box-sizing:border-box;width:100%;font:inherit;font-size:.95rem;text-align:left}
+.pg-hgro.empty{color:#8b1a2b;border-color:#8b1a2b;font-weight:600;font-size:.85rem}
+.pg-hgro small{margin-left:auto;font-size:.7rem;font-weight:600;color:#8a7d66}
+#weight-height.pg-hghid{display:none!important}
+.pg-wnrow{display:flex;align-items:center;gap:8px}
+.pg-wnrow #weight-note{flex:1 1 auto;min-width:0}
+.pg-bulb{width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:1px solid #e6dcc8;background:#fff8e1;font-size:20px;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 4px rgba(70,45,10,.15);padding:0}
+.pg-bulb.on{border:2px solid #d97706;background:#fdf0dc}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) details.pg-wtip.pg-wtipb{margin:0 0 10px!important;width:auto!important;border:1px solid #f0d9a8!important;border-radius:12px!important;background:#fffaf0!important;box-shadow:0 6px 14px -6px rgba(70,45,10,.3)!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) details.pg-wtip.pg-wtipb:not([open]){display:none!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) details.pg-wtip.pg-wtipb > summary{display:none!important}
+details.pg-wtip.pg-wtipb > .b{padding:10px 12px!important;font-size:.86rem}
+</style>
+<script>
+(function(){
+  const hid=()=>{ try{ return (typeof activeWeightHorse!=="undefined"&&activeWeightHorse)||activeInfoHorse; }catch(_){ try{ return activeInfoHorse; }catch(__){ return null; } } };
+  function pass(){ const inp=document.getElementById("weight-height"); if(!inp) return; const f=inp.closest(".item-card"); if(!f) return;
+    /* hauteur au garrot : texte fixe, cliquable */
+    if(!inp.classList.contains("pg-hghid")) inp.classList.add("pg-hghid");
+    let ro=inp.parentElement.querySelector(":scope > .pg-hgro"); if(!ro){ ro=document.createElement("button"); ro.type="button"; ro.className="pg-hgro"; inp.after(ro); }
+    const v=String(inp.value||"").trim(); const html=v?(v+' cm<small>Modifier ›</small>'):'À renseigner dans l’Identité ›'; if(ro.dataset.v!==v){ ro.dataset.v=v; ro.innerHTML=html; ro.classList.toggle("empty",!v); ro.title="Modifier la hauteur au garrot dans la fiche Identité"; }
+    /* commentaire au-dessus du conseil + ampoule à droite */
+    const note=document.getElementById("weight-note"), tip=f.querySelector("details.pg-wtip"); if(!note||!tip) return; const fld=note.closest(".info-field"); if(!fld) return;
+    if(tip.previousElementSibling!==fld) tip.before(fld);
+    if(!tip.classList.contains("pg-wtipb")) tip.classList.add("pg-wtipb");
+    let row=note.parentElement; if(!row.classList.contains("pg-wnrow")){ row=document.createElement("div"); row.className="pg-wnrow"; note.before(row); row.appendChild(note); }
+    let bb=row.querySelector(":scope > .pg-bulb"); if(!bb){ bb=document.createElement("button"); bb.type="button"; bb.className="pg-bulb"; bb.textContent="💡"; bb.title="Conseil"; bb.setAttribute("aria-label","Afficher le conseil"); row.appendChild(bb); }
+    const on=tip.open; if(bb.classList.contains("on")!==on) bb.classList.toggle("on",on);
+    if(fld.style.marginBottom!=="8px") fld.style.marginBottom="8px"; }
+  document.addEventListener("click",ev=>{ const t=ev.target;
+    const b=t.closest&&t.closest(".pg-bulb"); if(b){ ev.preventDefault(); const f=b.closest(".item-card"); const tip=f&&f.querySelector("details.pg-wtip"); if(tip){ tip.open=!tip.open; b.classList.toggle("on",tip.open); } return; }
+    const r=t.closest&&t.closest(".pg-hgro"); if(r){ ev.preventDefault(); const h=hid(); if(!h) return; try{ window.pgGoSection(h,"general","gen-identity","profile-height"); }catch(_){} return; }
+    const op=document.querySelector("details.pg-wtip.pg-wtipb[open]"); if(op&&!op.contains(t)){ op.open=false; const bb=document.querySelector(".pg-bulb.on"); if(bb) bb.classList.remove("on"); } },true);
+  let k=0; new MutationObserver(()=>{ if(!k) k=requestAnimationFrame(()=>{ k=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["value"]}); pass();
+  document.addEventListener("input",ev=>{ if(ev.target&&ev.target.id==="weight-height") pass(); });
+})();
+</script>
 </body>
 </html>
