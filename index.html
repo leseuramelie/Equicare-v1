@@ -16576,11 +16576,18 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 </script>
 <style id="pg-v214-rdvtime">
 /* V214 : heure du prochain RDV d'un intervenant (p.appointmentTime « HH:MM »), à côté de la date */
-.iv-l3.pg-rdvline:has(>.pg-rdvtmrow){flex-wrap:wrap!important}
-.iv-l3.pg-rdvline:has(>.pg-rdvtmrow:not([hidden]))>.pg-rdvgc{order:100}
-.pg-rdvtmrow{flex:1 0 calc(100% - 56px)!important;order:99;display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:6px 0 2px;white-space:nowrap;font-size:.92em;color:#1f4d36;font-weight:600}
+.iv-4l .iv-l3.pg-rdvline.pg-hastm{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:4px!important}
+.iv-4l .iv-l3.pg-rdvline.pg-hastm>.pg-rdvleft{flex:1 1 auto;min-width:0;gap:4px!important;white-space:nowrap}
+.iv-4l .iv-l3.pg-rdvline.pg-hastm>.pg-rdvgc{flex:none;margin-left:auto}
+.iv-4l .iv-l3.pg-rdvline.pg-hastm .pg-rdvlbl{font-size:0!important;padding:4px 7px!important}
+.iv-4l .iv-l3.pg-rdvline.pg-hastm .pg-rdvlbl .pg-rdvck{font-size:12.5px}
+.iv-4l .iv-l3.pg-rdvline.pg-hastm .pg-rdvlbl::after{content:"RDV le";font-size:12.5px}
+.iv-4l .iv-l3.pg-rdvline.pg-hastm input[type=date]{width:92px!important;padding:3px 2px!important}
+.iv-4l .iv-l3.pg-rdvline.pg-hastm input[type=date]::-webkit-calendar-picker-indicator{display:none}
+.pg-rdvtmrow{flex:none!important;display:inline-flex;align-items:center;gap:4px;margin:0;white-space:nowrap;font-weight:600;font-size:12.5px;color:#2b2416}
 .pg-rdvtmrow[hidden]{display:none!important}
-.pg-rdvtmrow .pg-rdvtm{width:112px;padding:5px 8px;font:inherit;font-weight:500;color:#2b2416;border:1px solid #e2ddd3;border-radius:10px;background:#fff}
+.pg-rdvtmrow .pg-rdvtm{width:62px;padding:3px 2px;font:inherit;font-weight:500;color:#2b2416;border:1px solid #e2ddd3;border-radius:10px;background:#fff;text-align:center}
+.pg-rdvtmrow .pg-rdvtm::-webkit-calendar-picker-indicator{display:none}
 .pg-rdvtmrow .pg-rdvtm.pg-empty{color:#9ca3af}
 </style>
 <script>
@@ -16592,8 +16599,10 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   function pass(){ if(typeof state==="undefined") return;
     document.querySelectorAll(".iv-l3.pg-rdvline").forEach(l=>{ const k=key(l); if(!k) return; const p=(window.pgProv&&pgProv(k.hid,k.key))||null; if(!p) return;
       if(!p.appointmentDate&&p.appointmentTime){ p.appointmentTime=""; }
-      const rs=l.querySelectorAll(":scope > .pg-rdvtmrow"); for(let i=1;i<rs.length;i++) rs[i].remove(); let row=rs[0]; if(!row){ row=document.createElement("div"); row.className="pg-rdvtmrow"; row.innerHTML='<span>🕐 Heure du RDV</span><input type="time" class="pg-rdvtm" step="300" aria-label="Heure du rendez-vous">'; l.appendChild(row); }
-      row._pgk=k; const hs=l.classList.contains("pg-hasrdv"); if(row.hidden===hs) row.hidden=!hs; const t=row.querySelector(".pg-rdvtm");
+      const rs=l.querySelectorAll(".pg-rdvtmrow"); for(let i=1;i<rs.length;i++) rs[i].remove(); let row=rs[0]; const cont=k.inp.closest(".pg-rdvleft")||l; let a=k.inp; while(a.parentElement&&a.parentElement!==cont) a=a.parentElement; while(a.nextElementSibling&&a.nextElementSibling.classList.contains("pg-d2t")) a=a.nextElementSibling;
+      if(!row){ row=document.createElement("span"); row.className="pg-rdvtmrow"; row.innerHTML='<span>à</span><input type="time" class="pg-rdvtm" step="300" aria-label="Heure du rendez-vous">'; }
+      if(a.nextElementSibling!==row) a.after(row);
+      row._pgk=k; const hs=l.classList.contains("pg-hasrdv"); if(row.hidden===hs) row.hidden=!hs; if(l.classList.contains("pg-hastm")!==hs) l.classList.toggle("pg-hastm",hs); const t=row.querySelector(".pg-rdvtm");
       const v=ok(p.appointmentTime)?p.appointmentTime:""; if(document.activeElement!==t&&t.value!==v) t.value=v;
       const e=!t.value; if(t.classList.contains("pg-empty")!==e) t.classList.toggle("pg-empty",e); }); }
   document.addEventListener("change",e=>{ const t=e.target; if(!t.classList||!t.classList.contains("pg-rdvtm")) return; const l=t.closest(".iv-l3"), k=l&&key(l); if(!k) return; const p=pgProv(k.hid,k.key); if(!p) return;
