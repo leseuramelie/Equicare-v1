@@ -14472,7 +14472,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
     var row=host.querySelector(".pg-goal");
     if(!row||row.dataset.h!==h){ if(row) row.remove(); var gp=document.getElementById("pg-goal-ai"); if(gp) gp.remove();
       row=document.createElement("div"); row.className="pg-goal"; row.dataset.h=h;
-      row.innerHTML='<label for="pg-goal-in">🎯 Objectif de poids</label><input id="pg-goal-in" type="number" min="50" max="1500" step="5" placeholder="Ex. 480"><span class="u">kg</span><button type="button" class="pg-gai" title="Proposer un objectif de poids avec l’IA (race, taille)" aria-label="Proposer un objectif avec l’IA">✨</button>';
+      row.innerHTML='<label for="pg-goal-in">Objectif de poids</label><input id="pg-goal-in" type="number" min="50" max="1500" step="5" placeholder="480"><span class="u">kg</span><button type="button" class="pg-gai" title="Proposer un objectif de poids avec l’IA (race, taille)" aria-label="Proposer un objectif avec l’IA">✨</button>';
       wrap.insertAdjacentElement("beforebegin",row);
       var inp=row.querySelector("input"); inp.value=prof(h).weightTarget||"";
       inp.addEventListener("change",function(){ var v=Number(inp.value); if(v>0) prof(h).weightTarget=v; else delete prof(h).weightTarget; try{ window.PG_goalSync&&PG_goalSync("kg"); }catch(x){} saveState(); draw(); });
@@ -14710,7 +14710,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
     var r2=row.parentNode.querySelector(".pg-goal2");
     if(r2&&r2.dataset.h!==h){ r2.remove(); r2=null; var nt=row.parentNode.querySelector(".pg-goalnote"); if(nt) nt.remove(); }
     if(!r2){ r2=document.createElement("div"); r2.className="pg-goal2"; r2.dataset.h=h;
-      r2.innerHTML='<label for="pg-goal-nec">🎯 Objectif de NEC</label><input id="pg-goal-nec" type="number" min="0" max="5" step="0.25" placeholder="Ex. 3"><span class="u">/ 5</span>';
+      r2.innerHTML='<label for="pg-goal-nec">Objectif de NEC</label><input id="pg-goal-nec" type="number" min="0" max="5" step="0.25" placeholder="3"><span class="u">/ 5</span>';
       row.insertAdjacentElement("afterend",r2); var nd=document.createElement("div"); nd.className="pg-goalnote"; r2.insertAdjacentElement("afterend",nd);
       var inp=r2.querySelector("input"), p=prof(h); inp.value=(p.necTarget!=null&&p.necTarget!=="")?p.necTarget:"";
       inp.addEventListener("change",function(){ var v=inp.value===""?null:Math.max(0,Math.min(5,Math.round(Number(inp.value)*4)/4)); var pp=prof(h); if(v==null){ delete pp.necTarget; saveState(); try{ PG_goalDraw(); }catch(e){} return; } pp.necTarget=v; inp.value=v; PG_goalSync("nec"); });
@@ -17204,5 +17204,12 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   window.PG_search=open;
 })();
 </script>
+<style id="pg-v219-goal">
+/* V219 : objectif poids / NEC = champ court (3 chiffres), cible 🎯 à la place du point vert quand coché */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20) :is(.pg-goal,.pg-goal2) input:is(#pg-goal-in,#pg-goal-nec){width:58px!important;min-width:0!important;max-width:58px!important;flex:0 0 58px!important;padding-left:6px!important;padding-right:4px!important;text-align:center}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20) :is(.pg-goal,.pg-goal2) input.pg-gmode{width:26px!important;min-width:26px!important;max-width:26px!important;height:26px!important;flex:0 0 26px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20) :is(.pg-goal,.pg-goal2) input.pg-gmode:checked{border-color:#1f7a45;background:#eef6f0}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20) :is(.pg-goal,.pg-goal2) input.pg-gmode:checked::before{content:"🎯";width:auto;height:auto;border-radius:0;background:none;font-size:16px;line-height:1}
+</style>
 </body>
 </html>
