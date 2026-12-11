@@ -5007,7 +5007,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       window.pgClearDirty=pgClearDirty;
       function markDirty(e){
         const t=e.target; if(!t||!t.closest||t.type==="file") return;
-        if(t.closest("#horse-ration-editor")||t.closest("#horse-ration-summary")||t.closest('[data-sec="carnet"]')||t.closest('[data-sec="contacts"]')||t.closest("#sub-weight")||t.closest(".iv-form")||t.closest("#ration-add-panel")) return;
+        if(t.closest("#horse-ration-editor")||t.closest("#horse-ration-summary")||t.closest('[data-sec="carnet"]')||t.closest('[data-sec="contacts"]')||t.closest("#sub-weight")||t.closest(".iv-form")||t.closest("#ration-add-panel")||t.closest(".pg-bobo")) return;
         const hp=t.closest("#horse-profile-content"), st=t.closest("#structure-content");
         if(!hp&&!st) return;
         PG.dirty=true; PG.kind=hp?"horse":"structure"; pushGuard();
@@ -16781,6 +16781,21 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 .pg-bobo .pg-bbact{display:flex;gap:8px;margin-top:8px}
 .pg-bobo .pg-bbact button{border:1px solid #e2ddd3;background:#fff;border-radius:10px;padding:5px 10px;font:inherit;font-size:.82rem;cursor:pointer}
 .pg-bobo .pg-bbempty{color:#8a7d66;font-style:italic;font-size:.9rem;padding:4px 2px}
+.pg-bobo .pg-bbtools{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.pg-bobo .pg-bbdocbtn,.pg-bobo .pg-bbaibtn{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:4px!important;border:1px solid #e2ddd3;background:#fff;border-radius:999px;padding:6px 12px!important;font:inherit;font-size:.82rem!important;font-weight:700!important;color:#1f4d36!important;cursor:pointer}
+.pg-bobo .pg-bbaibtn{border-color:#c9b48f;background:#fbf7ef}
+.pg-bobo .pg-bbdocs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.pg-bobo .pg-bbdocs:empty{display:none}
+.pg-bobo .pg-bbidocs{margin-top:6px}
+.pg-bobo .pg-bbdoc{position:relative;width:58px;height:58px;border-radius:10px;border:1px solid #e2ddd3;background:#fbf7ef;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+.pg-bobo .pg-bbdoc img{width:100%;height:100%;object-fit:cover}
+.pg-bobo .pg-bbdoc small{font-size:.58rem;line-height:1.1;text-align:center;padding:0 2px;word-break:break-all}
+.pg-bobo .pg-bbdx{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:#8b1a2b;color:#fff;font-size:10px;display:grid;place-items:center}
+.pg-bobo .pg-bbai{grid-column:1/-1;background:#fbf7ef;border:1px solid #e6dcc8;border-radius:12px;padding:10px 12px;font-size:.88rem}
+.pg-bobo .pg-bbaih{font-weight:800;color:#1f4d36;margin-bottom:4px}
+.pg-bobo .pg-bbait{white-space:pre-wrap;color:#3b2f1a}
+.pg-bobo .pg-bbaif{font-size:.75rem;color:#8a7d66;font-style:italic;margin-top:6px}
+.pg-bobo .bb-aiadd{margin-top:8px;border:1px solid #1f7a45;background:#eef6f0;color:#1f7a45;border-radius:999px;padding:5px 12px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
 .pg-bobo-notes > label{font-size:.82rem}
 </style>
 <script>
@@ -16803,21 +16818,32 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
       +'<label class="full">Où ?<input type="text" class="bb-zone" placeholder="Ex. antérieur gauche, sabot" value="'+e(x.zone||"")+'"></label>'
       +'<label class="full">Protocole / soins<textarea class="bb-prot" placeholder="Ex. bain d\'eau tiède + Bétadine 2×/jour pendant 5 jours, pansement…">'+e(x.prot||"")+'</textarea></label>'
       +'<label class="full">Remarques<input type="text" class="bb-note" placeholder="Vétérinaire appelé, évolution…" value="'+e(x.note||"")+'"></label>'
+      +'<div class="pg-bbtools"><label class="pg-bbdocbtn" title="Ajouter une photo ou un document">📎 Document<input type="file" class="bb-file" accept="image/*,application/pdf" multiple hidden></label><button type="button" class="pg-bbaibtn" title="Conseils de l\'IA pour traiter ce bobo">✨ Conseils IA</button></div>'
+      +'<div class="pg-bbdocs">'+docsHtml(DRAFT,true)+'</div><div class="pg-bbai" hidden></div>'
       +'<div class="pg-bbrow"><label class="pg-bbheal"><input type="checkbox" class="bb-heal"'+(x.healed?" checked":"")+'> Guéri'+'</label>'
       +'<input type="date" class="bb-hdate" value="'+e(x.healDate||"")+'" style="max-width:150px'+(x.healed?"":";display:none")+'" aria-label="Guéri le">'
       +(ed?'<button type="button" class="pg-bbcancel">Annuler</button>':'')+'<button type="button" class="pg-bbsave" title="Enregistrer" aria-label="Enregistrer">💾</button></div></div>'; }
+  /* V219 : documents (photos / PDF) joints à un bobo ; brouillon du formulaire dans DRAFT */
+  let DRAFT=[];
+  function docsHtml(L,ed){ return (L||[]).map((d,i)=>'<span class="pg-bbdoc" data-i="'+i+'" title="'+e(d.name||"")+'">'+(/^image\//.test(d.type)?'<img src="'+d.data+'" alt="">':'<b>📄</b><small>'+e((d.name||"Document").slice(0,18))+'</small>')+(ed?'<span class="pg-bbdx" role="button" aria-label="Retirer le document">✕</span>':'')+'</span>').join(""); }
+  function openDoc(d){ try{ fetch(d.data).then(r=>r.blob()).then(b=>{ const u=URL.createObjectURL(b); const w=window.open(u,"_blank"); if(!w){ const a=document.createElement("a"); a.href=u; a.download=d.name||"document"; a.click(); } setTimeout(()=>URL.revokeObjectURL(u),60000); }); }catch(_){} }
+  function readFile(f){ return new Promise(res=>{ const r=new FileReader(); r.onload=()=>{ const data=r.result;
+      if(!/^image\//.test(f.type)) return res({id:"doc-"+Date.now()+Math.random().toString(36).slice(2,6),name:f.name,type:f.type||"application/pdf",data});
+      const im=new Image(); im.onload=()=>{ const k=Math.min(1,1280/Math.max(im.width,im.height)); const c=document.createElement("canvas"); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+        res({id:"doc-"+Date.now()+Math.random().toString(36).slice(2,6),name:f.name,type:"image/jpeg",data:c.toDataURL("image/jpeg",0.8)}); }; im.onerror=()=>res(null); im.src=data; };
+    r.onerror=()=>res(null); r.readAsDataURL(f); }); }
   function itemHtml(x){ const cur=!x.healed;
     return '<div class="pg-bbit'+(cur?" cur":"")+'" data-id="'+e(x.id)+'" data-d="'+e(x.date)+'"><div class="pg-bbh"><span class="pg-bbd">'+e(fr(x.date))+'</span><span class="pg-bbw">'+e(x.what||"Bobo")+'</span>'+(x.zone?'<span class="pg-bbz">· '+e(x.zone)+'</span>':'')+'<span class="pg-bbst">'+(cur?"En cours":"Guéri"+(x.healDate?" le "+e(fr(x.healDate)):""))+'</span></div>'
-      +(x.prot?'<div class="pg-bbp"><span class="lb">Protocole : </span>'+e(x.prot)+'</div>':'')+(x.note?'<div class="pg-bbp"><span class="lb">Remarques : </span>'+e(x.note)+'</div>':'')
+      +(x.prot?'<div class="pg-bbp"><span class="lb">Protocole : </span>'+e(x.prot)+'</div>':'')+(x.note?'<div class="pg-bbp"><span class="lb">Remarques : </span>'+e(x.note)+'</div>':'')+((x.docs||[]).length?'<div class="pg-bbdocs pg-bbidocs">'+docsHtml(x.docs,false)+'</div>':'')
       +'<div class="pg-bbact">'+(cur?'<button type="button" class="bb-ok">✔ Guéri aujourd\'hui</button>':'')+'<button type="button" class="bb-ed">✎ Modifier</button><button type="button" class="bb-del">🗑️</button></div></div>'; }
   function render(box,h){ const L=list(h).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))); const cur=L.filter(x=>!x.healed);
-    const ed=UI.edit&&L.find(x=>x.id===UI.edit);
+    const ed=UI.edit&&L.find(x=>x.id===UI.edit); if(box.dataset.dfor!==String(UI.edit||"")){ box.dataset.dfor=String(UI.edit||""); DRAFT=ed?(ed.docs||[]).slice():[]; }
     let html=formHtml(ed||null);
     if(cur.length&&!UI.hist) html+='<div class="pg-bblist">'+cur.map(itemHtml).join("")+'</div>';
     html+='<div class="pg-bbhrow"><button type="button" class="pg-bbhbtn'+(UI.hist?" on":"")+'" title="Historique des bobos" aria-label="Historique des bobos">🧾<b>'+L.length+'</b></button></div>';
     if(UI.hist) html+='<div class="pg-bblist pg-bbhist">'+(L.length?L.map(itemHtml).join(""):'<div class="pg-bbempty">Aucun bobo enregistré pour l\'instant.</div>')+'</div>';
     box.innerHTML=html; box.dataset.sig=sig(h); }
-  const sig=h=>JSON.stringify([h,UI,list(h),CUS()]);
+  const sig=h=>JSON.stringify([h,UI,list(h).map(x=>Object.assign({},x,{docs:(x.docs||[]).map(d=>d.id)})),CUS()]);
   function pass(){ const det=document.querySelector('#horse-profile-content details[data-sec="notes"]'); const h=hid(); if(!det||!h) return; const body=det.querySelector(":scope > .pg-sec-body"); if(!body) return;
     { let dl=document.getElementById("pg-bb-dl"); if(!dl){ dl=document.createElement("datalist"); dl.id="pg-bb-dl"; document.body.appendChild(dl); } const k=JSON.stringify(CUS()); if(dl.dataset.k!==k){ dl.dataset.k=k; dl.innerHTML=SUG.concat(CUS()).map(s=>'<option value="'+e(s)+'">').join(""); } }
     let box=body.querySelector(":scope > .pg-bobo"); if(!box){ box=document.createElement("div"); box.className="pg-bobo"; body.prepend(box); }
@@ -16826,9 +16852,14 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   function save(box){ const h=hid(); if(!h) return; const q=c=>box.querySelector(c); const what=q(".bb-what").value.trim(), date=q(".bb-date").value;
     if(!what){ q(".bb-what").focus(); q(".bb-what").style.borderColor="#8b1a2b"; return; } if(!date){ q(".bb-date").focus(); return; }
     const L=list(h); let x=UI.edit&&L.find(y=>y.id===UI.edit); if(!x){ x={id:"bobo-"+Date.now()}; L.push(x); }
-    Object.assign(x,{date,what,zone:q(".bb-zone").value.trim(),prot:q(".bb-prot").value.trim(),note:q(".bb-note").value.trim(),healed:q(".bb-heal").checked,healDate:q(".bb-heal").checked?(q(".bb-hdate").value||T()):""});
+    Object.assign(x,{date,what,zone:q(".bb-zone").value.trim(),prot:q(".bb-prot").value.trim(),note:q(".bb-note").value.trim(),healed:q(".bb-heal").checked,healDate:q(".bb-heal").checked?(q(".bb-hdate").value||T()):"",docs:DRAFT.slice()});
+    DRAFT=[]; box.dataset.dfor="";
     UI.edit=null; try{ saveState(); }catch(_){} document.activeElement&&document.activeElement.blur&&document.activeElement.blur(); render(box,h); }
   document.addEventListener("click",ev=>{ const box=ev.target.closest&&ev.target.closest(".pg-bobo"); if(!box) return; const h=hid(); if(!h) return; const t=ev.target;
+    const dx=t.closest(".pg-bbdx"); if(dx){ const i=Number(dx.closest(".pg-bbdoc").dataset.i); const d=DRAFT[i]; if(!d) return; if(!confirm("Retirer le document « "+(d.name||"document")+" » ?")) return; DRAFT.splice(i,1); box.querySelector(".pg-bbform .pg-bbdocs").innerHTML=docsHtml(DRAFT,true); return; }
+    const dc=t.closest(".pg-bbdoc"); if(dc){ const it=dc.closest(".pg-bbit"); const src=it?((list(h).find(y=>y.id===it.dataset.id)||{}).docs||[]):DRAFT; const d=src[Number(dc.dataset.i)]; if(d) openDoc(d); return; }
+    if(t.closest(".pg-bbaibtn")) return askAI(box,h);
+    if(t.closest(".pg-bbai .bb-aiadd")){ const pr=box.querySelector(".bb-prot"); const tx=box.querySelector(".pg-bbai").dataset.txt||""; pr.value=(pr.value.trim()?pr.value.trim()+"\n\n":"")+tx; return; }
     if(t.closest(".pg-bbcx")){ const c=t.closest(".pg-bbchip").dataset.s; if(!confirm("Retirer « "+c+" » de la liste ? (les bobos déjà enregistrés sont conservés)")) return; const L=CUS(); const i=L.indexOf(c); if(i>=0) L.splice(i,1); try{ saveState(); }catch(_){} return render(box,h); }
     if(t.closest(".pg-bbadd")){ const keep={what:box.querySelector(".bb-what").value,zone:box.querySelector(".bb-zone").value,prot:box.querySelector(".bb-prot").value,note:box.querySelector(".bb-note").value,date:box.querySelector(".bb-date").value};
       const v=(prompt("Quel bobo ou quelle affection ajouter à la liste ?","")||"").trim(); if(!v) return;
@@ -16843,7 +16874,21 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
     if(t.closest(".bb-ed")){ UI.edit=x.id; render(box,h); const f=box.querySelector(".pg-bbform"); f&&f.scrollIntoView({block:"start",behavior:"smooth"}); return; }
     if(t.closest(".bb-del")){ if(!confirm("Supprimer ce bobo du "+fr(x.date)+" ("+(x.what||"")+") ?")) return; L.splice(L.indexOf(x),1); if(UI.edit===x.id) UI.edit=null; try{ saveState(); }catch(_){} return render(box,h); }
   });
-  document.addEventListener("change",ev=>{ const t=ev.target; if(!t.closest||!t.closest(".pg-bobo")) return; if(t.classList.contains("bb-heal")){ const d=t.closest(".pg-bbform").querySelector(".bb-hdate"); d.style.display=t.checked?"":"none"; if(t.checked&&!d.value) d.value=T(); } });
+  async function askAI(box,h){ const q=c=>box.querySelector(c), out=q(".pg-bbai"); const what=q(".bb-what").value.trim();
+    if(!what){ q(".bb-what").focus(); q(".bb-what").style.borderColor="#8b1a2b"; return; }
+    out.hidden=false; out.innerHTML='<div class="pg-bbaiw">✨ L’IA réfléchit…</div>';
+    let c=null; try{ c=supabaseClient; }catch(_){}
+    if(!c){ out.innerHTML='<div class="pg-bbaiw">Connectez-vous à votre compte pour utiliser l’IA.</div>'; return; }
+    const hs=(state.horses||[]).find(x=>x.id===h)||{}, pf=(state.horseProfiles||{})[h]||{};
+    const info={nom:(typeof hn==="function"?hn(hs):""),race:pf.breed||"",naissance:pf.birthDate||pf.birth||"",affections_chroniques:pf.chronic||[]};
+    const txt="Bobo de mon cheval : "+what+(q(".bb-zone").value.trim()?" — localisation : "+q(".bb-zone").value.trim():"")+(q(".bb-prot").value.trim()?" — soins déjà faits : "+q(".bb-prot").value.trim():"")+(q(".bb-note").value.trim()?" — remarques : "+q(".bb-note").value.trim():"")+". Comment le traiter ?";
+    let r; try{ r=await c.functions.invoke("ponygest-ia",{body:{task:"assistant",text:"QUESTION GÉNÉRALE – réponds avec tes connaissances générales, sans proposer de saisie : "+txt,today:T(),context:{mode:"ia_generale",cheval:info,consigne:"Tu es un conseiller en soins équins. Donne des conseils pratiques et prudents pour traiter ce petit bobo : 1) premiers gestes, 2) protocole de soins (produits courants, fréquence, durée), 3) signes qui doivent faire appeler le vétérinaire. Français, phrases courtes, 6 à 12 lignes, listes avec des tirets. Aucune action : actions = []. Termine en rappelant de demander l’avis du vétérinaire en cas de doute."}}}); }catch(err){ r={error:err}; }
+    const d=r&&r.data, rep=d&&d.ok&&d.result&&d.result.reply;
+    if(rep){ out.dataset.txt=rep; out.innerHTML='<div class="pg-bbaih">✨ Conseils de l’IA</div><div class="pg-bbait"></div><div class="pg-bbaif">⚕️ Ces conseils ne remplacent pas l’avis de votre vétérinaire.</div><button type="button" class="bb-aiadd">＋ Ajouter au protocole</button>'; out.querySelector(".pg-bbait").textContent=rep; }
+    else { const why=d&&d.reason; out.innerHTML='<div class="pg-bbaiw">'+(why==="quota"?"Quota IA atteint pour ce mois.":(why==="plan"?"Votre abonnement n’inclut pas l’IA.":"L’IA n’a pas pu répondre pour le moment."))+'</div>'; } }
+  document.addEventListener("change",ev=>{ const t=ev.target; if(t&&t.classList&&t.classList.contains("bb-file")&&t.closest(".pg-bobo")){ const box=t.closest(".pg-bobo"); const fs=[...(t.files||[])]; t.value="";
+      (async()=>{ for(const f of fs){ if(!/^image\//.test(f.type)&&f.size>2*1024*1024){ alert("« "+f.name+" » est trop lourd (2 Mo maximum pour un PDF)."); continue; } const d=await readFile(f); if(d) DRAFT.push(d); } const st=box.querySelector(".pg-bbform .pg-bbdocs"); if(st) st.innerHTML=docsHtml(DRAFT,true); })(); return; }
+    if(!t.closest||!t.closest(".pg-bobo")) return; if(t.classList.contains("bb-heal")){ const d=t.closest(".pg-bbform").querySelector(".bb-hdate"); d.style.display=t.checked?"":"none"; if(t.checked&&!d.value) d.value=T(); } });
   let k=0; new MutationObserver(()=>{ if(!k) k=requestAnimationFrame(()=>{ k=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true}); pass();
   window.PG_bobos=list;
 })();
@@ -17015,5 +17060,38 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 #tab-budget .pg-cleg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 #tab-budget .pg-cleg i.sL{background:#1f7a45}#tab-budget .pg-cleg i.sR{background:#9cc9ad}
 </style>
+<style id="pg-v219-boboalert">
+/* V219 : bobos en cours = pastilles orangées à côté des affections chroniques (fiche cheval + Mes chevaux) */
+.pg-bobochips{display:flex;flex-wrap:wrap;gap:4px;justify-content:inherit}
+.pg-bobochip{display:inline-flex;align-items:center;gap:3px;border:1px solid #f0b46a;background:#fde6c8;color:#9a4a07;border-radius:999px;padding:2px 9px;font:inherit;font-size:.72rem;font-weight:700;line-height:1.25;cursor:pointer;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#my-horses-list .pg-mct-r{flex-wrap:wrap;gap:4px;justify-content:flex-end}
+#my-horses-list .pg-mct-r .pg-bobochips{justify-content:flex-end}
+.horse-profile .pg-bobochips{margin-top:4px}
+</style>
+<script>
+(function(){
+  const e=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const cur=h=>((state.bobos||{})[h]||[]).filter(x=>!x.healed).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const fr=d=>{ try{ return formatDateFR(d); }catch(_){ return d; } };
+  const html=(h,L)=>L.map(x=>'<button type="button" class="pg-bobochip" data-h="'+e(h)+'" data-b="'+e(x.id)+'" title="'+e("Bobo en cours depuis le "+fr(x.date)+(x.zone?" · "+x.zone:""))+'">🩹 '+e(x.what||"Bobo")+'</button>').join("");
+  function put(host,h,before){ let box=host.querySelector(":scope > .pg-bobochips"); const L=cur(h);
+    if(!L.length){ if(box) box.remove(); return; }
+    const k=JSON.stringify(L.map(x=>[x.id,x.what,x.date,x.zone]));
+    if(!box){ box=document.createElement("div"); box.className="pg-bobochips"; if(before) host.insertBefore(box,before); else host.appendChild(box); }
+    if(box.dataset.k!==k){ box.dataset.k=k; box.innerHTML=html(h,L); } }
+  function pass(){
+    document.querySelectorAll("#my-horses-list .mc-card").forEach(c=>{ const m=(c.getAttribute("onclick")||"").match(/openHorseSheet\('([^']+)'\)/); if(!m) return; const r=c.querySelector(".pg-mct-r"); if(r) put(r,m[1]); });
+    const hp=document.querySelector(".horse-profile"); const h=(typeof activeInfoHorse!=="undefined"&&activeInfoHorse)||null;
+    if(hp&&h){ const cc=hp.querySelector(".chronic-chips"); if(cc&&cc.parentElement) put(cc.parentElement,h,cc.nextSibling); }
+  }
+  function go(h,id){
+    const open=(typeof activeInfoHorse!=="undefined"&&activeInfoHorse===h)&&document.querySelector('#horse-profile-content details[data-sec="notes"]');
+    if(!open){ try{ if(typeof switchTab==="function") switchTab("tab-horses"); }catch(_){} try{ openHorseSheet(h); }catch(_){} }
+    setTimeout(()=>{ try{ window.pgGoSection&&window.pgGoSection(h,"notes"); }catch(_){}
+      let n=0; const t=setInterval(()=>{ const it=document.querySelector('.pg-bobo .pg-bbit[data-id="'+(window.CSS&&CSS.escape?CSS.escape(id):id)+'"]'); if(it||++n>20){ clearInterval(t); if(it){ it.scrollIntoView({block:"center",behavior:"smooth"}); it.classList.remove("pg-caljump"); void it.offsetWidth; it.classList.add("pg-caljump"); setTimeout(()=>it.classList.remove("pg-caljump"),3200); } } },120); },open?0:450); }
+  document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest(".pg-bobochip"); if(!b) return; ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); go(b.dataset.h,b.dataset.b); },true);
+  let k=0; new MutationObserver(()=>{ if(!k) k=requestAnimationFrame(()=>{ k=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true}); pass();
+})();
+</script>
 </body>
 </html>
