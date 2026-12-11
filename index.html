@@ -11375,7 +11375,9 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) [id^="food-c
     if(nb){ setTimeout(()=>{ const c=document.getElementById("food-card-"+nb.dataset.food); if(c&&!c.classList.contains("hidden")) go(nb); },60); return; }
     const sm=t.closest("summary"); if(!sm) return; const d=sm.parentElement; if(!d||d.tagName!=="DETAILS") return;
     if(d.open){ if(pad) setTimeout(()=>setPad(0),400); return; }
-    setTimeout(()=>{ if(d.open&&d.offsetParent) go(sm); },0);
+    /* V221 : encart ouvert → c'est le titre de la section parente qui remonte en haut (titre de section toujours visible) */
+    const head=x=>{ let c=x; while(window.PG_isTile&&window.PG_isTile(c)){ const pd=c.parentElement&&c.parentElement.closest("details"); if(!pd||!pd.open) break; c=pd; } const s2=c.querySelector(":scope > summary"); return s2||sm; };
+    setTimeout(()=>{ if(d.open&&d.offsetParent) go(head(d)); },0);
   },true);
 })();
 </script>
