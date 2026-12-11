@@ -16926,5 +16926,13 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   let t=0; new MutationObserver(()=>{ if(!t) t=requestAnimationFrame(()=>{ t=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true}); pass();
 })();
 </script>
+<style id="pg-v218-notitles">
+/* V218 : titres « Stock » et « Budget des chevaux » retirés (boutons conservés) */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) #tab-foods > .card > .card-header > div:first-child{display:none!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) #tab-foods > .card > .card-header{justify-content:flex-end!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) #tab-budget .card-header h2.card-title{font-size:0!important;line-height:0!important;margin:0!important;display:flex!important;justify-content:flex-end}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) #tab-budget .card-header h2.card-title > #budget-ai-btn{font-size:18px!important;line-height:1!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12) #tab-budget .card-header h2.card-title + .muted{display:none!important}
+</style>
 </body>
 </html>
