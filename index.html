@@ -17102,5 +17102,107 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24) main .pg-sec-body > details.pg-nested[open],body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24) main .pg-sec-body > .pg-gwrap > details.pg-nested[open]{border-left-width:0!important;border-left-color:transparent!important}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24) main .pg-sec-body > details.pg-nested[open] > summary,body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24) main .pg-sec-body > .pg-gwrap > details.pg-nested[open] > summary{border-left-width:2px!important}
 </style>
+<style id="pg-v219-search">
+/* V219 : loupe de recherche par mots-clés dans le bandeau */
+#pg-srchbtn svg{width:20px;height:20px}
+.pg-srch{position:fixed;inset:0;z-index:10150;background:rgba(30,25,15,.35);display:flex;align-items:flex-start;justify-content:center;padding:10px 8px}
+.pg-srch-p{width:100%;max-width:480px;background:#f4f1ea;border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:12px;max-height:86vh;display:flex;flex-direction:column;gap:10px}
+.pg-srch-h{display:flex;align-items:center;gap:8px}
+.pg-srch-h input{flex:1;min-width:0;font:inherit;font-size:16px;border:2px solid #1f7a45;border-radius:999px;padding:10px 14px;background:#fff;outline:none}
+.pg-srch-x{width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:2px solid #1f7a45;background:#fff;color:#1f7a45;font-size:18px;font-weight:800;cursor:pointer}
+.pg-srch-l{overflow:auto;display:flex;flex-direction:column;gap:6px}
+.pg-srch-r{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid #e2ddd3;background:#fff;border-radius:12px;padding:10px 12px;font:inherit;font-size:.95rem;cursor:pointer;color:#2b2416}
+.pg-srch-r .ic{font-size:20px;width:26px;text-align:center;flex:0 0 26px}
+.pg-srch-r .tx{flex:1;min-width:0}.pg-srch-r small{display:block;color:#8a7d66;font-size:.75rem}
+.pg-srch-r.on{border:2px solid #1f7a45;background:#eef6f0;font-weight:700}
+.pg-srch-q{font-weight:800;color:#1f4d36;font-size:1rem;padding:2px 4px}
+.pg-srch-ok{align-self:flex-end;border:0;background:#1f7a45;color:#fff;border-radius:999px;padding:10px 22px;font:inherit;font-weight:800;cursor:pointer}
+.pg-srch-ok:disabled{opacity:.45}
+.pg-srch-back{align-self:flex-start;border:0;background:none;color:#1f7a45;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;padding:0 4px}
+.pg-srch-0{color:#8a7d66;font-style:italic;padding:6px 4px;font-size:.9rem}
+</style>
+<script>
+(function(){
+  const E=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const N=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  const LOUPE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>';
+  const present=()=>(state.horses||[]).filter(h=>{ const p=(state.horseProfiles||{})[h.id]||{}; return !p.archived&&!p.departed; });
+  const name=h=>{ try{ return hn(h); }catch(_){ return h.name||h.id; } };
+  /* entrées propres à un cheval : [libellé, icône, section, sous-section, mots-clés] */
+  const H=[["Ration","🥣","alim","alim-ration","ration repas alimentation nourriture quantite granules foin"],
+    ["Poids et NEC","⚖️","alim","alim-weight","poids pesee nec etat corporel ufc objectif"],
+    ["Bilan nutritionnel IFCE","📊","alim","alim-bilan","bilan ifce nutrition nutritionnel carence mineraux vitamines"],
+    ["Identité","🪪","general","gen-identity","identite naissance age race sexe robe taille nom"],
+    ["Livret SIRE","📖","general","gen-sire","sire livret transpondeur puce pere mere"],
+    ["Propriétaire","👤","general","gen-owner","proprietaire owner coordonnees"],
+    ["Affections chroniques","🤧","carnet","carnet-chronic","affection maladie chronique sme ulceres cushing fourbure arthrose"],
+    ["Vaccins","💉","carnet","carnet-vaccines","vaccin vaccination grippe tetanos rhino"],
+    ["Vermifuges","🪱","carnet","carnet-deworm","vermifuge vers coproscopie"],
+    ["Protocoles de soins","📋","carnet","carnet-protocols","protocole soins traitement"],
+    ["Masque","😎","mc","mc-mask","masque mouches uv"],
+    ["Couverture","🧥","mc","mc-blanket","couverture froid"],
+    ["Bobologie","🩹","notes",null,"bobo bobologie blessure plaie abces soin notes"],
+    ["Activité","🐎","act",null,"activite travail sortie entrainement"]];
+  const IVSYN={veterinaire:"veto veterinaire vaccin",marechal:"marechal ferrant ferrure fer parage pieds",dentiste:"dentiste dents",osteopathe:"osteo osteopathe"};
+  function ivEntries(){ const m={}; Object.keys(state.healthVisits||{}).filter(k=>k!=="shared").forEach(h=>Object.entries(state.healthVisits[h]||{}).forEach(([k,pr])=>{ if(!m[k]) m[k]=(pr&&pr.label)||k; }));
+    return Object.entries(m).map(([k,l])=>[String(l).replace(/^Mon\s+/i,""),"🩺","carnet","carnet-iv-"+k,"intervenant rdv rendez-vous visite "+N(l)+" "+(IVSYN[k]||"")]); }
+  function glob(){ const L=[
+    ["Calendrier","📅","calendrier rendez-vous rdv agenda planning",()=>tab("tab-home")],
+    ["Stock des aliments","🌾","stock aliments aliment foin sacs",()=>{ tab("tab-foods"); acc("Alimentation"); }],
+    ["Pharmacie","🩹","pharmacie medicament trousse",()=>{ tab("tab-foods"); acc("Pharmacie"); }],
+    ["Liste de courses","🛒","courses liste commande acheter commander",()=>{ tab("tab-foods"); setTimeout(()=>clk("btn-shopping-list"),250); }],
+    ["Budget","🐷","budget depenses cout argent",()=>tab("tab-budget")],
+    ["Détails des dépenses","💶","details depenses factures budget",()=>{ tab("tab-budget"); setTimeout(()=>openD("v7-detsec"),300); }],
+    ["Suivi des prix","📈","prix hausse suivi tarif",()=>{ tab("tab-budget"); setTimeout(()=>openD("v7-prices"),300); }],
+    ["Mon compte","👤","compte profil abonnement avatar pseudo",()=>info("info-account")],
+    ["Structure","🏠","structure ecurie hebergement litiere eau adresse",()=>info("info-structure")],
+    ["Seuils d'alerte","🔔","seuils alertes reglages parametres",()=>info("info-alert-settings")],
+    ["Météo","🌦️","meteo temps pluie vent vigilance",()=>clk("pg-sunbtn")],
+    ["Urgence santé","➕","urgence clinique veto garde",()=>clk("pg-sosbtn")],
+    ["Pony Assist","🎙️","assistant pony assist vocal ia",()=>clk("pg-mic")]];
+    (state.foods||[]).forEach(f=>L.push([f.name,"🌾","aliment stock "+N(f.name),()=>{ tab("tab-foods"); acc("Alimentation"); setTimeout(()=>{ try{ window.pgGoFood&&window.pgGoFood(f.id); }catch(_){} },300); },"Fiche de l'aliment"]));
+    (state.horses||[]).forEach(h=>L.push([name(h),"🐴","cheval fiche "+N(name(h))+" "+N(h.name),()=>{ tab("tab-horses"); setTimeout(()=>{ try{ openHorseSheet(h.id); }catch(_){} },120); },"Fiche du cheval"]));
+    return L; }
+  const clk=id=>{ const b=document.getElementById(id); if(b) b.click(); };
+  const tab=id=>{ try{ switchTab(id); }catch(_){ const b=document.querySelector('[data-tab="'+id+'"]'); if(b) b.click(); } };
+  const acc=l=>setTimeout(()=>{ const d=[...document.querySelectorAll("#tab-foods details")].find(x=>{ const s=x.querySelector(":scope>summary"); return s&&s.textContent.indexOf(l)>-1; }); if(d){ d.open=true; d.scrollIntoView({block:"start",behavior:"smooth"}); } },200);
+  const openD=id=>{ const d=document.getElementById(id); if(d){ d.open=true; d.scrollIntoView({block:"start",behavior:"smooth"}); } };
+  const info=sub=>{ clk("btn-settings"); setTimeout(()=>{ try{ switchInfoSub(sub); }catch(_){} },200); };
+  function goHorse(e,hid){ const [ , , sec, sub]=e;
+    if(sec==="act"){ tab("tab-horses"); try{ openHorseSheet(hid); }catch(_){} setTimeout(()=>{ const a=document.getElementById("wx3-activity"); if(a){ a.open=true; a.scrollIntoView({block:"start",behavior:"smooth"}); } },700); return; }
+    const closeSibs=()=>{ const root=document.getElementById("horse-profile-content"); const sd=sub&&root&&root.querySelector('details[data-sec="'+sub+'"]'); if(!sd) return; const body=sd.closest(".pg-sec-body"); if(!body) return; body.querySelectorAll(":scope > details.pg-nested[open], :scope > .pg-gwrap > details.pg-nested[open]").forEach(d=>{ if(d!==sd) d.open=false; }); };
+    try{ window.pgGoSection(hid,sec,sub); }catch(_){} setTimeout(closeSibs,60); setTimeout(closeSibs,400); }
+  let ov=null;
+  function close(){ if(ov){ ov.remove(); ov=null; } }
+  function results(q){ const t=N(q).split(/[\s']+/).filter(Boolean); if(!t.length) return [];
+    const hit=(txt)=>{ const w=N(txt).split(/[\s'\/-]+/); return t.every(k=>w.some(x=>x.startsWith(k)||(k.length>=4&&x.includes(k)))); };
+    const out=[]; H.concat(ivEntries()).forEach(e=>{ if(hit(e[0]+" "+e[4])) out.push({e,horse:true}); });
+    glob().forEach(g=>{ if(hit(g[0]+" "+g[2])) out.push({g}); });
+    return out.slice(0,14); }
+  function list(q){ const L=ov.querySelector(".pg-srch-l"); const R=results(q); ov._R=R;
+    L.innerHTML=q.trim()?(R.length?R.map((r,i)=>r.e?'<button type="button" class="pg-srch-r" data-i="'+i+'"><span class="ic">'+r.e[1]+'</span><span class="tx">'+E(r.e[0])+'<small>Fiche cheval</small></span></button>':'<button type="button" class="pg-srch-r" data-i="'+i+'"><span class="ic">'+r.g[1]+'</span><span class="tx">'+E(r.g[0])+(r.g[4]?'<small>'+E(r.g[4])+'</small>':'')+'</span></button>').join(""):'<div class="pg-srch-0">Aucun résultat pour « '+E(q)+' ».</div>'):'<div class="pg-srch-0">Tape un mot-clé : ration, vaccin, maréchal, budget, courses…</div>'; }
+  function askHorse(e){ const hs=present(); if(hs.length<=1){ close(); goHorse(e,(hs[0]||(state.horses||[])[0]||{}).id); return; }
+    const cur=(typeof activeInfoHorse!=="undefined"&&activeInfoHorse&&hs.some(h=>h.id===activeInfoHorse))?activeInfoHorse:null;
+    const P=ov.querySelector(".pg-srch-p"); const lb=e[0]; const art=/^(Identité|Activité|Bobologie)$/.test(lb)?"L'":(/^(Vaccins|Vermifuges|Protocoles|Affections)/.test(lb)?"Les ":(/^(Ration|Couverture)$/.test(lb)?"La ":"Le "));
+    P.innerHTML='<button type="button" class="pg-srch-back">← Retour</button><div class="pg-srch-q">'+E(art+lb.charAt(0).toLowerCase()+lb.slice(1))+' de quel cheval souhaitez-vous consulter ?</div><div class="pg-srch-l">'+hs.map(h=>'<button type="button" class="pg-srch-r pg-srch-h1'+(h.id===cur?" on":"")+'" data-h="'+E(h.id)+'"><span class="ic">🐴</span><span class="tx">'+E(name(h))+'</span></button>').join("")+'</div><button type="button" class="pg-srch-ok"'+(cur?"":" disabled")+'>Valider</button>';
+    P.onclick=ev=>{ const t=ev.target; if(t.closest(".pg-srch-back")){ const q=ov._q||""; close(); open(q); return; }
+      const b=t.closest(".pg-srch-h1"); if(b){ P.querySelectorAll(".pg-srch-h1").forEach(x=>x.classList.toggle("on",x===b)); P.querySelector(".pg-srch-ok").disabled=false; return; }
+      if(t.closest(".pg-srch-ok")){ const on=P.querySelector(".pg-srch-h1.on"); if(!on) return; close(); goHorse(e,on.dataset.h); } }; }
+  function pick(i){ const r=ov._R&&ov._R[i]; if(!r) return; if(r.e) return askHorse(r.e); close(); r.g[3](); }
+  function open(q){ close(); ov=document.createElement("div"); ov.className="pg-srch";
+    ov.innerHTML='<div class="pg-srch-p" role="dialog" aria-label="Recherche"><div class="pg-srch-h"><input type="search" placeholder="Rechercher (ration, vaccin, budget…)" aria-label="Mots-clés" enterkeyhint="search"><button type="button" class="pg-srch-x" aria-label="Fermer">✕</button></div><div class="pg-srch-l"></div></div>';
+    document.body.appendChild(ov); const inp=ov.querySelector("input"); inp.value=q||""; list(inp.value);
+    inp.addEventListener("input",()=>{ ov._q=inp.value; list(inp.value); });
+    inp.addEventListener("keydown",ev=>{ if(ev.key==="Enter"&&ov._R&&ov._R.length){ ev.preventDefault(); inp.blur(); pick(0); } });
+    ov.addEventListener("click",ev=>{ if(ev.target===ov||ev.target.closest(".pg-srch-x")) return close(); const r=ev.target.closest(".pg-srch-l > .pg-srch-r[data-i]"); if(r) pick(Number(r.dataset.i)); });
+    setTimeout(()=>inp.focus(),50); }
+  document.addEventListener("keydown",ev=>{ if(ev.key==="Escape"&&ov) close(); });
+  function place(){ const sun=document.getElementById("pg-sunbtn"); if(!sun||!sun.parentElement) return; let b=document.getElementById("pg-srchbtn");
+    if(!b){ b=document.createElement("button"); b.type="button"; b.id="pg-srchbtn"; b.className="icon-btn"; b.title="Rechercher"; b.setAttribute("aria-label","Rechercher par mots-clés"); b.innerHTML=LOUPE; b.addEventListener("click",ev=>{ ev.stopPropagation(); open(""); }); }
+    if(sun.previousElementSibling!==b) sun.parentElement.insertBefore(b,sun); }
+  let k=0; new MutationObserver(()=>{ if(!k) k=requestAnimationFrame(()=>{ k=0; place(); }); }).observe(document.documentElement,{childList:true,subtree:true}); place();
+  window.PG_search=open;
+})();
+</script>
 </body>
 </html>
