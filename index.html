@@ -16420,5 +16420,24 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   const r=sh.getBoundingClientRect(), q=last.getBoundingClientRect(); if(!q.width||!r.width) return; const v=Math.max(0,Math.round(r.right-q.right))+"px"; if(sh.style.getPropertyValue("--pgharight")!==v) sh.style.setProperty("--pgharight",v); }
   let k=0; new MutationObserver(()=>{ if(!k) k=requestAnimationFrame(()=>{ k=0; p(); }); }).observe(document.documentElement,{childList:true,subtree:true}); window.addEventListener("resize",p); p(); })();
 </script>
+<style id="pg-v211-shop">
+/* V211 : liste de courses = page à part entière (plein écran), croix pour revenir */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #v7-shopping-panel:not(.hidden){position:fixed!important;inset:0!important;z-index:10050!important;background:#f4f1ea!important;overflow-y:auto!important;margin:0!important;padding:0 12px 24px!important;border:0!important;border-radius:0!important;max-width:none!important;width:auto!important;box-shadow:none!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #v7-shopping-panel > .sub-section-title{display:none!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #v7-shopping-panel .pg-shbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;margin:0 -12px 12px;padding:12px 14px;background:#fff;border-bottom:1px solid #e6dcc8;font-size:19px;font-weight:800;color:#3b2f1a}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10) #v7-shopping-panel .pg-shbar .pg-shx{margin-left:auto;width:36px;height:36px;border-radius:50%;border:2px solid #1f7a45;background:#fff;color:#1f7a45;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+body:has(#v7-shopping-panel:not(.hidden)){overflow:hidden!important}
+</style>
+<script>
+(function(){
+  function closeP(){ const p=document.getElementById("v7-shopping-panel"), b=document.getElementById("btn-shopping-list"); if(p&&!p.classList.contains("hidden")&&b) b.click(); }
+  function pass(){ const p=document.getElementById("v7-shopping-panel"); if(!p) return;
+    if(!p.querySelector(":scope > .pg-shbar")){ const bar=document.createElement("div"); bar.className="pg-shbar"; bar.innerHTML='<span>🛒 Liste de courses</span><button type="button" class="pg-shx" aria-label="Fermer la liste de courses" title="Fermer">✕</button>'; p.prepend(bar); bar.querySelector(".pg-shx").addEventListener("click",e=>{ e.preventDefault(); if(history.state&&history.state.pgShop) history.back(); else closeP(); }); } }
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#btn-shopping-list"); if(!b) return; setTimeout(()=>{ const p=document.getElementById("v7-shopping-panel"); if(p&&!p.classList.contains("hidden")){ p.scrollTop=0; try{ if(!(history.state&&history.state.pgShop)) history.pushState({pgShop:1},""); }catch(_){} } },0); });
+  window.addEventListener("popstate",()=>closeP());
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeP(); });
+  let k=0; new MutationObserver(()=>{ if(!k) k=requestAnimationFrame(()=>{ k=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true}); pass();
+})();
+</script>
 </body>
 </html>
