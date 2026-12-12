@@ -279,7 +279,7 @@ begin
 end $$;
 
 create or replace function public.admin_create_beta_codes(p_count integer default 30, p_days integer default 90, p_note text default null)
-returns setof text language plpgsql security definer set search_path = public as $$
+returns setof text language plpgsql security definer set search_path = public, extensions as $$
 declare i integer; c text;
 begin
   if not public.is_admin() then raise exception 'Réservé à l''administrateur.'; end if;
@@ -295,7 +295,7 @@ begin
 end $$;
 
 create or replace function public.admin_add_beta_email(p_email text, p_days integer default 90)
-returns text language plpgsql security definer set search_path = public as $$
+returns text language plpgsql security definer set search_path = public, extensions as $$
 declare c text; uid uuid;
 begin
   if not public.is_admin() then raise exception 'Réservé à l''administrateur.'; end if;
