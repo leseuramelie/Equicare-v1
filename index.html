@@ -6197,8 +6197,8 @@ const SUPABASE_TABLE = "equicare_user_data";
 
       /* ---------- Ville de l'en-tête cliquable ---------- */
       const hs=$("header-sub");
-      if(hs){ hs.setAttribute("role","button"); hs.setAttribute("tabindex","0"); hs.title="Modifier le nom de la structure (Compte)"; hs.style.cssText="cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px";
-        hs.addEventListener("click",()=>window.pgOpenProfile&&window.pgOpenProfile()); hs.addEventListener("keydown",e=>{ if(e.key==="Enter"&&window.pgOpenProfile) window.pgOpenProfile(); }); }
+      if(hs){ hs.setAttribute("role","button"); hs.setAttribute("tabindex","0"); hs.title="Ouvrir la structure"; hs.style.cssText="cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px";
+        const goSt=()=>{ const b=document.getElementById("btn-settings"); if(b) b.click(); setTimeout(()=>{ try{ switchInfoSub("info-structure"); }catch(_){} },200); }; /* V232 : nom de l'écurie → onglet Structure */ hs.addEventListener("click",goSt); hs.addEventListener("keydown",e=>{ if(e.key==="Enter") goSt(); }); }
 
       /* ---------- Google Agenda dans la liste des alertes ---------- */
       function pgDecorateAlerts(){
@@ -8450,7 +8450,7 @@ window.pgBrandSub=function(){
   hs.textContent=n||"Nom de la structure à renseigner";
   hs.style.opacity=n?"":".7";
 };
-safe("3/31",()=>{ window.pgBrandSub(); const hs=$("header-sub"); if(hs){ hs.title="Modifier le nom de la structure (Compte)"; } });
+safe("3/31",()=>{ window.pgBrandSub(); const hs=$("header-sub"); if(hs){ hs.title="Ouvrir la structure"; } });
 
 /* ---------- [2/31] Compte : profil utilisateur modulaire ---------- */
 const PROFILE_SECTIONS=[];
@@ -14107,9 +14107,9 @@ main:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8) #my
 (function(){
   var nav=document.querySelector("#tab-info .info-subnav"); if(!nav) return;
   var btn=document.createElement("button"); btn.className="info-subbtn"; btn.dataset.infoSub="info-account"; btn.textContent="👤 Mon compte";
-  nav.insertBefore(btn,nav.firstChild);
+  /* V232 : Mon compte n'est plus un onglet de la roue crantée (accès par l'avatar seulement) */
   var panel=document.createElement("div"); panel.id="info-account"; panel.className="info-panel hidden";
-  var first=document.querySelector("#tab-info .info-panel"); first.parentNode.insertBefore(panel,first);
+  /* panneau non inséré (V232) */
   function box(){ return document.querySelector("#profile-modal .modal-box, #info-account .modal-box"); }
   function home(){ var b=document.querySelector("#info-account .modal-box"), m=document.getElementById("profile-modal"); if(b&&m) m.appendChild(b); }
   function mount(){
@@ -17221,7 +17221,7 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
     ["Budget","🐷","budget depenses cout argent",()=>tab("tab-budget")],
     ["Détails des dépenses","💶","details depenses factures budget",()=>{ tab("tab-budget"); setTimeout(()=>openD("v7-detsec"),300); }],
     ["Suivi des prix","📈","prix hausse suivi tarif",()=>{ tab("tab-budget"); setTimeout(()=>openD("v7-prices"),300); }],
-    ["Mon compte","👤","compte profil abonnement avatar pseudo",()=>info("info-account")],
+    ["Mon compte","👤","compte profil abonnement avatar pseudo",()=>{ if(window.pgOpenProfile) pgOpenProfile(); }],
     ["Écurie","🏠","structure ecurie hebergement litiere eau adresse",()=>info("info-structure")],
     ["Seuils d'alerte","🔔","seuils alertes reglages parametres",()=>info("info-alert-settings")],
     ["Météo","🌦️","meteo temps pluie vent vigilance",()=>clk("pg-sunbtn")],
@@ -19059,7 +19059,7 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
     /* 1. Repas du créneau */
     const meals=[];
     horses().forEach(hr=>{ const d=(state.horseProfiles||{})[hr.id]||{}; const L=[];
-      (Array.isArray(d.ration)?d.ration:[]).forEach(l=>{ const f=(state.foods||[]).find(x=>x.id===l.foodId); if(!f||f.id==="pg-water") return; const sl=window.pgSlotsOf?pgSlotsOf(l):{am:Number(l.qtyAm??l.qty)||0,pm:Number(l.qtyPm)||0}; const q=Number(sl[slot])||0; if(q<=0) return;
+      (Array.isArray(d.ration)?d.ration:[]).forEach(l=>{ const f=(state.foods||[]).find(x=>x.id===l.foodId); if(!f||f.id==="pg-water"||/^pg-herbe-/.test(f.id)) return; const sl=window.pgSlotsOf?pgSlotsOf(l):{am:Number(l.qtyAm??l.qty)||0,pm:Number(l.qtyPm)||0}; const q=Number(sl[slot])||0; if(q<=0) return;
         const oil=(typeof isOil==="function")?isOil(f):/huile/i.test(f.name||""); L.push(E(f.name)+" "+fq(q,oil)); });
       if(L.length) meals.push('<li><b>'+E(hname(hr))+'</b> : '+L.join(", ")+'</li>'); });
     h+='<h5>🥣 Repas de '+(P.am?"ce matin":"ce soir")+'</h5>'+(meals.length?'<ul>'+meals.join("")+'</ul>':'<div><small>Aucune ration renseignée pour '+lab+'.</small></div>');
@@ -19234,7 +19234,7 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
   function lead(){ const c=state.config||{}; const v=Number(c.shopLeadDays!=null&&c.shopLeadDays!==""?c.shopLeadDays:15); return isFinite(v)?v:15; }
   function lastP(f){ return (f.purchases||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]||null; }
   function plan(f){
-    if(!f||f.id==="pg-water"||f.archived||typeof computeFoodMetrics!=="function") return null;
+    if(!f||f.id==="pg-water"||/^pg-herbe-/.test(f.id)||f.archived||typeof computeFoodMetrics!=="function") return null;
     let m; try{ m=computeFoodMetrics(f); }catch(e){ return null; }
     const dl=Number(m.estimatedDaysLeft); if(!(m.totalPurchasedBags>0)||!(m.avgRateInBaseUnit>0)||!isFinite(dl)) return null;
     const lp=lastP(f); if(!lp) return null;
@@ -19296,6 +19296,7 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
 <style id="pg-v232-water">
 /* V232 : Eau (Stock + fiche cheval), configurée comme un aliment (id pg-water, unité L) */
 html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) main .pg-tbody > details[data-sec="alim-water"]{order:3}
+html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) main .pg-tbody > details[data-sec="alim-pre"]{order:3}
 html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) main .pg-tbody > details[data-sec="alim-bilan"]{order:4}
 html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) #horse-ration-editor tr[data-food="pg-water"]{display:none!important}
 .pg-wtr{background:#fff;border:1px solid #e6dcc8;border-radius:14px;padding:10px 12px;margin:4px 0}
@@ -19450,6 +19451,175 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
   let t=0; const pass=()=>{ try{ food(); stock(); sheet(); }catch(e){ console.warn("V232 eau",e); } };
   new MutationObserver(()=>{ if(t) return; t=setTimeout(()=>{ t=0; pass(); },150); }).observe(document.body,{childList:true,subtree:true});
   setTimeout(pass,1200);
+})();
+</script>
+<style id="pg-v232-pre">
+#horse-ration-editor tr[data-food^="pg-herbe-"],#foods-quick-nav > .food-nav-btn[data-food^="pg-herbe-"],[id^="food-card-pg-herbe-"]{display:none!important}
+.pg-pre{display:flex;flex-direction:column;gap:8px}
+.pg-pre .pg-psb{background:#fff;border:1px solid #e6dcc8;border-radius:14px;padding:10px 12px}
+.pg-pre .pg-psb>b{display:flex;align-items:center;gap:6px;font-size:15px;color:#3b2f1a;margin-bottom:6px}
+.pg-pre .pg-psb>b img{width:22px;height:22px}
+.pg-pre label.f{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px;font-weight:600;color:#3b2f1a}
+.pg-pre label.f>span{flex:1}
+.pg-pre select,.pg-pre input[type=number]{font:inherit;font-size:15px;padding:7px 8px;border:1px solid #d8c9a8;border-radius:10px;background:#fbf7ef;color:#3b2f1a}
+.pg-pre select{max-width:62%}
+.pg-pre input[type=number]{width:74px;text-align:center}
+.pg-pre .seg{display:flex;gap:5px;margin:6px 0}
+.pg-pre .seg button{flex:1;padding:7px 4px;border:1.5px solid #cdb98f;border-radius:12px;background:linear-gradient(#fffdf8,#efe4cc);font:inherit;font-size:12.5px;font-weight:600;color:#3b2f1a;box-shadow:0 3px 6px -3px rgba(60,40,10,.45)}
+.pg-pre .seg button.on{background:#d9c9a5;border-color:#b49a68;box-shadow:inset 0 3px 7px rgba(60,40,10,.35)}
+.pg-pre .info{font-size:13px;line-height:1.45;color:#3b2f1a;background:#faf6ec;border-radius:10px;padding:7px 10px;margin:6px 0 0}
+.pg-pre .hint{font-size:11.5px;color:#6b7280;margin-top:6px;line-height:1.35}
+.pg-pre .months{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;align-items:end;height:46px;margin:8px 0 2px}
+.pg-pre .months i{display:block;background:#9cc59a;border-radius:3px 3px 0 0}
+.pg-pre .months i.on{background:#1f7a45}
+.pg-pre .mlab{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;font-size:9.5px;color:#6b7280;text-align:center}
+.pg-pre .st{border:1px solid #e6dcc8;border-radius:12px;padding:8px 10px;margin:6px 0}
+.pg-pre .st .t{display:flex;align-items:center;gap:6px;font-weight:700;color:#3b2f1a}
+.pg-pre .st .t span{flex:1}
+.pg-pre .st .t button{border:0;background:none;font-size:16px;color:#5d6860;padding:2px 6px}
+.pg-pre .st small{display:block;color:#5d6860;font-size:12.5px;margin:2px 0}
+.pg-pre .st .res{font-size:13.5px;margin:4px 0;color:#1f4d36}
+.pg-pre .st .res b.hi{color:#b45309}.pg-pre .st .res b.lo{color:#8b1a2b}
+.pg-pre .st .hist{font-size:12.5px;color:#3b2f1a;margin-top:4px}
+.pg-pre .st .hist div{display:flex;gap:6px;padding:2px 0;border-top:1px dashed #eee3cf}
+.pg-pre .st .hist div span{flex:1}
+.pg-pre .st .hist button{border:0;background:none;color:#8b1a2b;font-size:14px;padding:0 4px}
+.pg-pre .btn2{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:6px 0 0;padding:9px;border:1px solid #cdb98f;border-radius:12px;background:linear-gradient(#fffdf8,#efe4cc);font:inherit;font-weight:700;color:#1f4d36;box-shadow:0 3px 6px -3px rgba(60,40,10,.45)}
+.pg-wfm .hs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pg-wfm .hs label{display:flex;align-items:center;gap:5px;margin:0;padding:6px 9px;border:1px solid #d8c9a8;border-radius:10px;background:#fff;font-size:13.5px;color:#3b2f1a}
+.pg-wfm .hs input{width:auto;display:inline;margin:0;padding:0}
+</style>
+<script id="pg-v232-pre-js">
+/* V232 : encart « Pré » dans Fiche cheval › Alimentation : pierres à sel (state.saltStones) + accès à l'herbe (horseProfiles[hid].grass).
+   Herbe : aliments réservés pg-herbe-<type> (masqués) dont la valeur nutritive suit le mois ; ligne de ration = kg d'herbe fraîche/j estimés,
+   donc l'apport s'ajoute au bilan de la ration.
+   SOURCES / repères :
+   - Valeur de l'herbe : IFCE « Le cheval à l'herbe » (Équi-pâture) : stade feuillu 0,70–0,80 UFC et 100–150 g MADC / kg MS ; épiaison 0,5–0,6 UFC et 45–60 g MADC.
+     Herbe fraîche = 70–80 % d'eau (IFCE, Alimenter les équins). Le profil mois par mois est une ESTIMATION calée sur ces stades
+     (pousse feuillue mars–avril et septembre–octobre, épiaison fin mai–juin, herbe sèche et tiges en été, peu de pousse en hiver).
+   - Ingestion : accès 3 h/j → 0,8 à 0,9 % du poids vif en MS sur les 3 h (Longland/Ince, résumé KER « Revelations about ponies and pastures ») ;
+     herbe à volonté 1,8–2,1 kg MS / 100 kg PV (INRA, tables d'ingestibilité, AFPF). Le cheval mange plus vite quand l'accès est court (IFCE).
+   - Sel : ≈ 25 g de NaCl / j au repos pour un cheval de 500 kg (NRC, résumé KER « The nitty gritty on salt »), bien plus s'il transpire. */
+(function(){
+  const E=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const f1=v=>(Math.round(v*10)/10).toLocaleString("fr-FR"), f2=v=>(Math.round(v*100)/100).toLocaleString("fr-FR");
+  const MN=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  const ML=["J","F","M","A","M","J","J","A","S","O","N","D"];
+  /* prairie permanente : [UFC/kg MS, MADC g/kg MS, MS %, disponibilité 0–1] */
+  const BASE=[[.60,70,22,.15],[.62,75,20,.25],[.75,115,17,.55],[.80,135,17,1],[.72,105,19,1],[.60,65,23,.85],[.55,55,27,.6],[.55,55,30,.5],[.66,90,23,.65],[.72,105,19,.65],[.68,95,19,.4],[.62,80,21,.2]];
+  const TYPES={
+    perm:{s:"Prairie permanente",n:"Prairie permanente (naturelle)",m:BASE,ca:5.5,p:3},
+    temp:{s:"Ray-grass, fétuque, dactyle",n:"Prairie semée de graminées (ray-grass, fétuque, dactyle)",m:BASE.map(r=>[r[0]+.05,r[1]+10,r[2],Math.min(1.1,r[3]*1.1)]),ca:5,p:3.2},
+    leg:{s:"Trèfle ou luzerne",n:"Prairie riche en trèfle ou luzerne",m:BASE.map(r=>[r[0]+.02,r[1]+40,r[2],r[3]]),ca:10,p:3},
+    pauv:{s:"Prairie pauvre ou sèche",n:"Prairie pauvre ou séchante (parcours, coteau)",m:BASE.map((r,i)=>[r[0]-.08,Math.max(40,r[1]-20),r[2]+3,r[3]*((i>=5&&i<=7)?.5:.7)]),ca:5,p:2.5}
+  };
+  const HGT={rase:[.6,"Herbe rase"],norm:[1,"Normale"],abond:[1.25,"Abondante"]};
+  const IMG="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8e07a"/><stop offset="1" stop-color="#2f7d32"/></linearGradient><radialGradient id="s" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#f1e7e1"/><stop offset="1" stop-color="#c9b2a6"/></radialGradient></defs><ellipse cx="32" cy="56" rx="26" ry="5" fill="#6b4f2a" opacity=".35"/><path d="M10 56C12 40 9 28 4 20c9 6 13 18 14 30 1-14-1-28-6-40 10 10 13 26 13 42 2-16 4-30 12-44-2 16-3 30-3 44 3-12 8-22 16-28-5 9-8 19-9 28 4-8 10-13 17-15-6 6-9 12-10 19z" fill="url(#g)" stroke="#256b29" stroke-width="1"/><rect x="36" y="40" width="22" height="15" rx="4" fill="url(#s)" stroke="#a88d80"/></svg>');
+  window.PG_PRE_IMG=IMG;
+  const P=hid=>{ const A=state.horseProfiles=state.horseProfiles||{}; return A[hid]=A[hid]||{}; };
+  function kgOf(hid){ try{ const r=[...((state.weightRecords||{})[hid]||[])].sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")))[0]; const k=r&&typeof getEstimatedWeightRecord==="function"?Number(getEstimatedWeightRecord(r)):0; return k>0?k:0; }catch(e){ return 0; } }
+  const hname=h=>h?(h.name||h.nom||"Cheval"):"Cheval";
+  const horses=()=>(state.horses||[]).filter(h=>h&&!((state.horseProfiles||{})[h.id]||{}).archived);
+  /* ---------- Herbe ---------- */
+  function food(t,create){ const id="pg-herbe-"+t, T=TYPES[t]; if(!T) return null; let f=(state.foods||[]).find(x=>x.id===id);
+    if(!f&&create){ f={id,name:"Herbe – "+T.n,unit:"kg",bagKg:1000,estimatedDailyKg:0,purchases:[],openedBags:[],productDocs:[],consumers:[],kind:"fourrage",pgGrass:1,nutrition:{}}; state.foods.push(f); }
+    if(f){ const r=T.m[new Date().getMonth()]; const n=f.nutrition=f.nutrition||{}; n.msPercent=r[2]; n.ufcPerKgMS=Math.round(r[0]*100)/100; n.madc=Math.round(r[1]); n.ca=T.ca; n.p=T.p; f.nutritionSource="Valeurs moyennes de l'herbe en "+MN[new Date().getMonth()]+" (repères IFCE / INRA, estimation Ponygest)"; }
+    return f; }
+  /* kg MS / j : 0,27 % PV/h les 3 premières heures, 0,12 %/h jusqu'à 12 h, 0,06 %/h au-delà ; plafond 2,5 % PV ; × disponibilité du mois × hauteur */
+  function intake(hid,g){ const kg=kgOf(hid)||500, h=Math.max(0,Math.min(24,Number(g.hours)||0)); const pct=Math.min(2.5,Math.min(h,3)*.27+Math.max(0,Math.min(h,12)-3)*.12+Math.max(0,h-12)*.06);
+    const T=TYPES[g.type], r=T.m[new Date().getMonth()], fac=(HGT[g.height||"norm"]||HGT.norm)[0]; const ms=kg*pct/100*Math.min(1.1,r[3])*fac;
+    return {kg,pkg:!kgOf(hid),ms,fresh:ms/(r[2]/100),ufc:ms*r[0],madc:ms*r[1],r}; }
+  function sync(hid){ const d=P(hid), g=d.grass||{}; d.ration=Array.isArray(d.ration)?d.ration:[]; let ch=false;
+    const want=(g.type&&TYPES[g.type]&&Number(g.hours)>0)?"pg-herbe-"+g.type:"";
+    d.ration.slice().forEach(l=>{ if(/^pg-herbe-/.test(l.foodId)&&l.foodId!==want){ d.ration.splice(d.ration.indexOf(l),1); const f=(state.foods||[]).find(x=>x.id===l.foodId); if(f&&Array.isArray(f.consumers)) f.consumers=f.consumers.filter(x=>x!==hid); ch=true; } });
+    if(want){ const f=food(g.type,true), q=Math.round(intake(hid,g).fresh*10)/10; let l=d.ration.find(x=>x.foodId===want); if(!l){ l={foodId:want}; d.ration.push(l); ch=true; }
+      if(l.qty!==q){ l.qty=q; l.qtyAm=q; l.qtyNoon=0; l.qtyPm=0; ch=true; } f.consumers=Array.isArray(f.consumers)?f.consumers:[]; if(!f.consumers.includes(hid)){ f.consumers.push(hid); ch=true; } }
+    return ch; }
+  window.PG_grassSync=function(){ let ch=false; Object.keys(TYPES).forEach(t=>food(t,false)); horses().forEach(h=>{ if(sync(h.id)) ch=true; }); if(ch){ try{ saveState(); }catch(e){} } return ch; };
+  function grassHtml(hid){ const g=P(hid).grass||{}; const opt='<option value="">Pas d’accès à l’herbe</option>'+Object.entries(TYPES).map(([k,T])=>'<option value="'+k+'"'+(g.type===k?" selected":"")+'>'+E(T.s)+'</option>').join("");
+    let h='<div class="pg-psb" data-grass="'+E(hid)+'"><b>🌱 Accès à l’herbe</b><label class="f"><span>Type d’herbe</span><select data-g="type">'+opt+'</select></label>';
+    if(g.type&&TYPES[g.type]){ const m=new Date().getMonth();
+      h+='<label class="f"><span>Heures d’accès par jour</span><input type="number" inputmode="decimal" min="0" max="24" step="0.5" data-g="hours" value="'+(g.hours!=null?E(g.hours):"")+'" placeholder="0"> h</label>'
+        +'<div class="seg">'+Object.entries(HGT).map(([k,v])=>'<button type="button" data-gh="'+k+'"'+((g.height||"norm")===k?' class="on"':'')+'>'+v[1]+'</button>').join("")+'</div>';
+      const T=TYPES[g.type], r=T.m[m];
+      if(Number(g.hours)>0){ const I=intake(hid,g);
+        h+='<div class="info">En '+MN[m]+', '+E(T.n.charAt(0).toLowerCase()+T.n.slice(1))+' vaut environ <b>'+f2(r[0])+' UFC</b> et <b>'+Math.round(r[1])+' g de MADC</b> par kg de matière sèche ('+Math.round(r[2])+' % de MS).<br>Avec '+f1(Number(g.hours))+' h par jour, '+(I.pkg?"un cheval de 500 kg (aucune pesée)":"ton cheval de "+Math.round(I.kg)+" kg")+' en mange environ <b>'+f1(I.ms)+' kg de MS</b> (≈ '+Math.round(I.fresh)+' kg d’herbe fraîche) : <b>+'+f2(I.ufc)+' UFC</b> et <b>+'+Math.round(I.madc)+' g de MADC</b> par jour, ajoutés au bilan de la ration. Recalculé chaque mois.</div>'; }
+      else h+='<div class="info">Indique combien d’heures par jour il a accès à l’herbe pour calculer l’apport.</div>';
+      const mx=Math.max(...T.m.map(x=>x[0]*Math.min(1.1,x[3])));
+      h+='<div class="months" title="Apport énergétique de l’herbe selon le mois">'+T.m.map((x,i)=>'<i'+(i===m?' class="on"':'')+' style="height:'+Math.max(6,Math.round(x[0]*Math.min(1.1,x[3])/mx*100))+'%"></i>').join("")+'</div><div class="mlab">'+ML.map(x=>'<span>'+x+'</span>').join("")+'</div>'
+        +'<div class="hint">Barres : énergie apportée par heure de pâturage selon le mois (valeur de l’herbe × quantité disponible). Repères : IFCE (herbe feuillue 0,70–0,80 UFC et 100–150 g MADC/kg MS, herbe épiée 0,5–0,6 UFC et 45–60 g) et études sur l’ingestion au pâturage (0,8–0,9 % du poids en MS en 3 h). Le détail mois par mois est une estimation.</div>'; }
+    return h+'</div>'; }
+  /* ---------- Pierres à sel ---------- */
+  const ST=()=>{ state.saltStones=Array.isArray(state.saltStones)?state.saltStones:[]; return state.saltStones; };
+  const dFR=d=>d?d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(2,4):"";
+  const days=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
+  const today=()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+  function intervals(s){ const C=(s.changes||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))); const n=Math.max(1,(s.horses||[]).length); const out=[];
+    for(let i=0;i<C.length-1;i++){ const dd=days(C[i].date,C[i+1].date), kg=Number(C[i].kg)||Number(s.kg)||0; out.push({from:C[i].date,to:C[i+1].date,days:dd,kg,g:dd>0?kg*1000/dd/n:null}); }
+    return {C,out,n}; }
+  function need(hid){ return Math.round(25*(kgOf(hid)||500)/500); }
+  function stoneHtml(s,hid){ const {C,out,n}=intervals(s); const last=out[out.length-1]; const cur=C[C.length-1]; const nd=need(hid);
+    const others=(s.horses||[]).filter(x=>x!==hid).map(x=>hname((state.horses||[]).find(h=>h.id===x))).filter(Boolean);
+    let res="";
+    if(last&&last.g!=null){ const cl=last.g>nd*2?"hi":last.g<nd*.6?"lo":""; const avg=out.filter(x=>x.g!=null); const ag=avg.reduce((a,x)=>a+x.g,0)/Math.max(1,avg.length);
+      res='<div class="res">Dernière pierre : '+last.days+' jours → <b class="'+cl+'">'+Math.round(last.g)+' g de sel / jour</b> par cheval'+(avg.length>1?' (moyenne '+Math.round(ag)+' g)':'')+'.<br><small>Repère au repos ≈ '+nd+' g / jour pour son poids ; plus s’il transpire.</small></div>'; }
+    else res='<div class="res"><small>Le calcul apparaîtra au prochain changement de pierre (il faut deux dates).</small></div>';
+    if(cur){ const dd=days(cur.date,today()); if(dd>=0) res+='<small>Pierre actuelle posée le '+dFR(cur.date)+' (il y a '+dd+' j).</small>'; }
+    return '<div class="st" data-st="'+E(s.id)+'"><div class="t"><span>🧂 '+E(s.name||"Pierre à sel")+'</span><button type="button" data-sed="'+E(s.id)+'" aria-label="Modifier">✎</button></div>'
+      +'<small>'+f1(Number(s.kg)||0)+' kg · '+(n>1?'partagée par '+n+' chevaux'+(others.length?' (avec '+E(others.join(", "))+')':''):'pour lui seul')+'</small>'+res
+      +'<button type="button" class="btn2" data-schg="'+E(s.id)+'">🔄 Pierre changée</button>'
+      +(C.length?'<div class="hist">'+C.slice().reverse().map(c=>{ const it=out.find(x=>x.from===c.date); return '<div><span>'+dFR(c.date)+' · '+f1(Number(c.kg)||Number(s.kg)||0)+' kg'+(it&&it.g!=null?' · '+it.days+' j · '+Math.round(it.g)+' g/j/cheval':' · en cours')+'</span><button type="button" data-sdel="'+E(s.id)+'|'+E(c.date)+'" aria-label="Supprimer">×</button></div>'; }).join("")+'</div>':'')+'</div>'; }
+  function saltHtml(hid){ const L=ST().filter(s=>(s.horses||[]).includes(hid));
+    return '<div class="pg-psb"><b>🧂 Pierres à sel</b>'+(L.length?L.map(s=>stoneHtml(s,hid)).join(""):'<div class="hint">Aucune pierre à sel. Ajoute-la, puis note chaque changement : je calcule le sel mangé par cheval et par jour.</div>')
+      +'<button type="button" class="btn2" data-sadd="'+E(hid)+'">＋ Ajouter une pierre à sel</button></div>'; }
+  function stoneForm(hid,id){ const s=id?ST().find(x=>x.id===id):null; const ov=document.createElement("div"); ov.className="pg-wov";
+    const hs=horses(); const sel=s?(s.horses||[]):[hid];
+    ov.innerHTML='<div class="pg-wfm" role="dialog" aria-label="Pierre à sel"><div class="h"><b>'+(s?"Modifier la pierre à sel":"Nouvelle pierre à sel")+'</b><button type="button" class="x" aria-label="Fermer">✕</button></div>'
+      +'<label>Nom<input type="text" data-f="name" value="'+E(s?s.name:"Pierre à sel")+'" placeholder="ex. Pierre du grand pré"></label>'
+      +'<label>Poids d’une pierre neuve (kg)<input type="number" inputmode="decimal" min="0" step="0.1" data-f="kg" value="'+(s?E(s.kg):"")+'" placeholder="ex. 5"></label>'
+      +(s?'':'<label>Date de pose<input type="date" data-f="date" value="'+today()+'"></label>')
+      +'<label>Chevaux qui y ont accès</label><div class="hs">'+hs.map(h=>'<label><input type="checkbox" data-h="'+E(h.id)+'"'+(sel.includes(h.id)?" checked":"")+'>'+E(hname(h))+'</label>').join("")+'</div>'
+      +'<div class="ft">'+(s?'<button type="button" class="dl" style="margin-right:auto;border:0;background:none;color:#8b1a2b;font-weight:600">Supprimer la pierre</button>':'')+'<button type="button" class="sv" aria-label="Enregistrer">💾</button></div></div>';
+    document.body.appendChild(ov); const close=()=>ov.remove();
+    ov.addEventListener("click",e=>{ if(e.target===ov||e.target.closest(".x")) return close();
+      if(e.target.closest(".dl")){ if(!confirm("Supprimer cette pierre à sel et son historique ?")) return; state.saltStones=ST().filter(x=>x!==s); try{ saveState(); }catch(_){} close(); pass(true); return; }
+      if(e.target.closest(".sv")){ const g=f=>{ const i=ov.querySelector('[data-f="'+f+'"]'); return i?i.value.trim():""; }; const kg=Number(g("kg").replace(",","."));
+        if(!(kg>0)){ ov.querySelector('[data-f="kg"]').focus(); return; } const H=[...ov.querySelectorAll("[data-h]:checked")].map(i=>i.dataset.h); if(!H.length) H.push(hid);
+        const o=s||{id:"salt_"+Date.now().toString(36),changes:[]}; o.name=g("name")||"Pierre à sel"; o.kg=kg; o.horses=H;
+        if(!s){ if(g("date")) o.changes.push({date:g("date"),kg}); ST().push(o); } try{ saveState(); }catch(_){} close(); pass(true); } });
+  }
+  function changeForm(id){ const s=ST().find(x=>x.id===id); if(!s) return; const ov=document.createElement("div"); ov.className="pg-wov";
+    ov.innerHTML='<div class="pg-wfm" role="dialog" aria-label="Pierre changée"><div class="h"><b>🔄 Pierre changée</b><button type="button" class="x" aria-label="Fermer">✕</button></div>'
+      +'<label>Date du changement<input type="date" data-f="date" value="'+today()+'"></label><label>Poids de la nouvelle pierre (kg)<input type="number" inputmode="decimal" min="0" step="0.1" data-f="kg" value="'+E(s.kg||"")+'"></label>'
+      +'<div class="ft"><button type="button" class="sv" aria-label="Enregistrer">💾</button></div></div>';
+    document.body.appendChild(ov); const close=()=>ov.remove();
+    ov.addEventListener("click",e=>{ if(e.target===ov||e.target.closest(".x")) return close();
+      if(e.target.closest(".sv")){ const d=ov.querySelector('[data-f="date"]').value, kg=Number(String(ov.querySelector('[data-f="kg"]').value).replace(",","."))||Number(s.kg)||0; if(!d) return;
+        s.changes=(s.changes||[]).filter(c=>c.date!==d); s.changes.push({date:d,kg}); s.changes.sort((a,b)=>String(a.date).localeCompare(String(b.date))); try{ saveState(); }catch(_){} close(); pass(true); } });
+  }
+  /* ---------- encart ---------- */
+  function hidNow(){ try{ return (typeof activeInfoHorse!=="undefined"&&activeInfoHorse)||window.activeInfoHorse||""; }catch(e){ return window.activeInfoHorse||""; } }
+  function bodyHtml(hid){ return '<div class="pg-pre" data-hid="'+E(hid)+'">'+grassHtml(hid)+saltHtml(hid)+'</div>'; }
+  function pass(force){
+    const r=document.querySelector('#horse-sheet details[data-sec="alim-ration"], details[data-sec="alim-ration"]'); if(!r||!r.parentElement) return;
+    const hid=hidNow(); if(!hid) return; let d=r.parentElement.querySelector(':scope > details[data-sec="alim-pre"]');
+    if(!d){ d=document.createElement("details"); d.className="pg-sec pg-nested"; d.dataset.sec="alim-pre"; d.dataset.grp="alim";
+      d.innerHTML='<summary><img class="pg-gearimg pg-preimg" alt="" src="'+IMG+'"><span class="pg-ttl">Pré</span></summary><div class="pg-sec-body"></div>';
+      const w=r.parentElement.querySelector(':scope > details[data-sec="alim-water"]'); if(w) w.after(d); else r.parentElement.appendChild(d); }
+    const bd=d.querySelector(":scope > .pg-sec-body"); const cur=bd.querySelector(".pg-pre");
+    const h=bodyHtml(hid); if(force||!cur||cur.dataset.hid!==hid||(bd.dataset.k!==h&&!bd.contains(document.activeElement))){ bd.dataset.k=h; bd.innerHTML=h; }
+  }
+  function changed(hid){ sync(hid); try{ saveState(); }catch(_){} pass(true); try{ renderFoods(); }catch(_){} try{ if(typeof renderHorseRationSummary==="function") renderHorseRationSummary(hid); }catch(_){} }
+  document.addEventListener("change",e=>{ const i=e.target.closest&&e.target.closest(".pg-pre [data-g]"); if(!i) return; const hid=i.closest(".pg-pre").dataset.hid; const g=P(hid).grass=P(hid).grass||{};
+    if(i.dataset.g==="type") g.type=i.value; else { const v=Number(String(i.value).replace(",",".")); g.hours=isFinite(v)?Math.max(0,Math.min(24,v)):0; }
+    changed(hid); });
+  document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest(".pg-pre [data-gh],.pg-pre [data-sadd],.pg-pre [data-sed],.pg-pre [data-schg],.pg-pre [data-sdel]"); if(!t) return; e.preventDefault(); const hid=t.closest(".pg-pre").dataset.hid;
+    if(t.dataset.gh){ const g=P(hid).grass=P(hid).grass||{}; g.height=t.dataset.gh; changed(hid); return; }
+    if(t.dataset.sadd) return stoneForm(hid,null); if(t.dataset.sed) return stoneForm(hid,t.dataset.sed); if(t.dataset.schg) return changeForm(t.dataset.schg);
+    if(t.dataset.sdel){ const [id,date]=t.dataset.sdel.split("|"); const s=ST().find(x=>x.id===id); if(!s||!confirm("Supprimer le changement du "+dFR(date)+" ?")) return; s.changes=(s.changes||[]).filter(c=>c.date!==date); try{ saveState(); }catch(_){} pass(true); } });
+  let t=0, mon=-1; const run=()=>{ try{ const m=new Date().getMonth(); if(m!==mon){ mon=m; window.PG_grassSync(); } pass(false); }catch(e){ console.warn("V232 pré",e); } };
+  new MutationObserver(()=>{ if(t) return; t=setTimeout(()=>{ t=0; run(); },150); }).observe(document.body,{childList:true,subtree:true});
+  setTimeout(()=>{ try{ window.PG_grassSync(); }catch(e){} run(); },1300);
 })();
 </script>
 </body>
