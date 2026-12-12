@@ -18120,10 +18120,11 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 (function(){
   function n(){ try{ return (state.shoppingList||[]).filter(function(x){ return !x.done; }).length; }catch(e){ return 0; } }
   function pass(){
+    var sp0=document.getElementById("v7-shopping-panel"); if(sp0&&sp0.parentElement!==document.body) document.body.appendChild(sp0); /* V227 : liste de courses hors de la carte Stock (sinon masquée) */
     var ref=document.getElementById("pg-srchbtn")||document.getElementById("pg-sunbtn"); if(!ref||!ref.parentElement) return;
     var b=document.getElementById("pg-cartbtn");
     if(!b){ b=document.createElement("button"); b.type="button"; b.id="pg-cartbtn"; b.className="icon-btn"; b.title="Liste de courses"; b.setAttribute("aria-label","Liste de courses"); b.innerHTML='<span class="pg-cartn"></span>';
-      b.addEventListener("click",function(e){ e.preventDefault(); e.stopPropagation(); var p=document.getElementById("v7-shopping-panel"); if(p&&!p.classList.contains("hidden")) return; try{ switchTab("tab-foods"); }catch(_){ var t=document.querySelector('.bottom-nav [data-tab="tab-foods"]'); t&&t.click(); } setTimeout(function(){ var bt=document.getElementById("btn-shopping-list"); bt&&bt.click(); },250); });
+      b.addEventListener("click",function(e){ e.preventDefault(); e.stopPropagation(); var p=document.getElementById("v7-shopping-panel"); if(p&&!p.classList.contains("hidden")) return; var bt=document.getElementById("btn-shopping-list"); if(bt) bt.click(); });
       ref.parentElement.insertBefore(b,ref); }
     else if(b.nextElementSibling!==ref&&ref.parentElement===b.parentElement&&b.previousElementSibling!==ref){}
     var src=(window.PG_ICONS&&PG_ICONS.CART)||""; if(src&&!b.querySelector("img.pg-cartimg2")){ var im=document.createElement("img"); im.className="pg-cartimg2"; im.alt=""; im.src=src; b.insertBefore(im,b.firstChild); }
