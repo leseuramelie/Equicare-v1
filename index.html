@@ -18760,5 +18760,152 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
 
 html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29):not(#q30) .food-nav-btn.active{margin-left:var(--pgfa-ml,0)!important;margin-right:var(--pgfa-mr,0)!important;width:100%!important;box-sizing:border-box!important;max-width:none!important;align-self:stretch}
 </style>
+<style id="pg-v230-shoplist">
+/* V230 : nouvelle liste de courses (cartes par magasin + logo, fiche magasin) */
+#v7-shopping-panel #shopping-list.pg-shv2{display:block}
+.pg-shv2 .pg-shsum{display:flex;gap:8px;margin:2px 0 6px}
+.pg-shv2 .pg-shsum>div{flex:1;min-width:0;background:#fff;border:1px solid #e6dcc8;border-radius:14px;padding:8px 6px;box-shadow:0 2px 6px -3px rgba(60,40,10,.25);text-align:center}
+.pg-shv2 .pg-shsum b{display:block;font-size:19px;line-height:1.1;color:#1f4d36}
+.pg-shv2 .pg-shsum b.late{color:#b45309}
+.pg-shv2 .pg-shsum span{display:block;font-size:11.5px;color:#6b5d45;line-height:1.2}
+.pg-shv2 .pg-shc{margin:10px 0;background:linear-gradient(160deg,#fff 0%,#fbf8f2 60%,#f4eee2 100%);border:1px solid #d8c9a8;border-radius:16px;box-shadow:0 4px 10px -6px rgba(60,40,10,.35);overflow:hidden}
+.pg-shv2 .pg-shch{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #eee4d2}
+.pg-shlogo{width:48px;height:48px;border-radius:12px;background:#fff;border:1px solid #e6dcc8;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px -2px rgba(0,0,0,.25);position:relative;flex:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pg-shlogo img{width:36px;height:36px;object-fit:contain;display:block}
+.pg-shlogo .ini{font:800 16px/1 Poppins,system-ui,sans-serif;color:#1f4d36;letter-spacing:-.5px;text-align:center}
+.pg-shlogo .i{position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;border-radius:50%;background:#1f7a45;color:#fff;font:700 10px/1 Poppins,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-sizing:content-box}
+.pg-shv2 .pg-shcn{flex:1;min-width:0}
+.pg-shv2 .pg-shcn b{display:block;font-size:15.5px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg-shv2 .pg-shcn small{display:block;font-size:11.5px;color:#6b5d45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg-shv2 .pg-shcnt{min-width:26px;height:26px;border-radius:13px;background:#eef6f0;color:#1f4d36;font:700 13px/1 Poppins,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:0 7px;box-sizing:border-box}
+.pg-shv2 .pg-shr{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid #f1ebdf}
+.pg-shv2 .pg-shr:first-of-type{border-top:0}
+.pg-shv2 .pg-shck{width:26px;height:26px;border-radius:8px;border:2px solid #b9a984;background:#fff;flex:none;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;color:#fff;font:800 15px/1 system-ui}
+.pg-shv2 .pg-shr.done .pg-shck{background:#1f7a45;border-color:#1f7a45}
+.pg-shv2 .pg-shri{width:30px;height:30px;object-fit:contain;flex:none}
+.pg-shv2 .pg-shrn{flex:1;min-width:0;font-size:14px;font-weight:600;line-height:1.25}
+.pg-shv2 .pg-shrn small{display:block;font-weight:500;font-size:11.5px;color:#8a6a2c}
+.pg-shv2 .pg-shr.done .pg-shrn{opacity:.5;text-decoration:line-through}
+.pg-shv2 .pg-shq{background:#fff;border:1px solid #e6dcc8;border-radius:12px;padding:4px 9px;font:700 12.5px/1.2 Poppins,system-ui,sans-serif;color:#3b2f1a;white-space:nowrap;max-width:34%;overflow:hidden;text-overflow:ellipsis}
+.pg-shv2 .pg-shdel{width:28px;height:28px;border-radius:50%;border:1px solid #e6dcc8;background:#fff;color:#8a7a5c;display:flex;align-items:center;justify-content:center;padding:0;flex:none;cursor:pointer;font:600 14px/1 system-ui}
+.pg-shv2 .pg-shempty{text-align:center;color:#6b5d45;padding:30px 10px;font-size:14px}
+/* fiche magasin */
+.pg-sup-ov{position:fixed;inset:0;z-index:10080;background:rgba(40,30,15,.28);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:flex-end}
+.pg-sup{width:100%;max-height:92vh;overflow:auto;box-sizing:border-box;background:#fffdf8;border-radius:22px 22px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(40,30,15,.25);font:500 14px/1.3 Poppins,system-ui,sans-serif;color:#2b2416;animation:pgShsUp .22s ease-out}
+.pg-sup-h{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.pg-sup-h .pg-shlogo{width:58px;height:58px}.pg-sup-h .pg-shlogo img{width:44px;height:44px}
+.pg-sup-h h3{flex:1;min-width:0;margin:0;font:700 18px/1.2 Poppins,system-ui,sans-serif}
+.pg-sup-h h3 small{display:block;font-size:12px;color:#6b5d45;font-weight:500}
+.pg-sup label{display:block;font-size:12px;color:#6b5d45;margin:8px 0 3px}
+.pg-sup .fw{display:flex;align-items:center;gap:6px}
+.pg-sup input{flex:1;min-width:0;width:100%;box-sizing:border-box;height:40px;border:1.5px solid #d8c9a8;border-radius:12px;padding:0 12px;font:500 14px Poppins,system-ui,sans-serif;background:#fff;color:#2b2416}
+.pg-sup input:focus{outline:none;border-color:#1f7a45;box-shadow:0 0 0 3px rgba(31,122,69,.15)}
+.pg-sup .fw a{width:40px;height:40px;flex:none;border-radius:12px;border:1.5px solid #d8c9a8;background:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:18px;line-height:1}
+.pg-sup .two{display:flex;gap:8px}.pg-sup .two>div{flex:1;min-width:0}
+.pg-sup .acts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.pg-sup .acts button,.pg-sup .acts a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 12px;border-radius:14px;background:linear-gradient(160deg,#fffdf6,#efe4cc);border:1.5px solid #d8c9a8;font:700 14px/1.2 Poppins,system-ui,sans-serif;color:#1f4d36;text-align:center;text-decoration:none;box-shadow:0 3px 7px -3px rgba(60,40,10,.35);box-sizing:border-box;cursor:pointer}
+.pg-sup .acts .row2{display:flex;gap:8px}.pg-sup .acts .row2>*{flex:1}
+.pg-sup .prop{margin-top:10px;border:1.5px dashed #4f9a6c;background:#f4faf2;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.35}
+.pg-sup .prop b{font-size:14px}
+.pg-sup .prop .bt{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.pg-sup .prop .bt button{display:flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:14px;font:700 12.5px/1.2 Poppins,system-ui,sans-serif;border:1.5px solid #d8c9a8;background:#fff;color:#3b2f1a;cursor:pointer;text-align:center}
+.pg-sup .prop .bt button.y{background:#1f7a45;color:#fff;border-color:#1f7a45}
+.pg-sup .msg{margin-top:8px;font-size:12.5px;color:#8b1a2b;text-align:center}
+</style>
+<script id="pg-v230-shoplist-js">
+(function(){
+  const E=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const XS='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const DS='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h8V3"/><rect x="7" y="13" width="10" height="6" rx="1"/></svg>';
+  const sups=()=>Array.isArray(state.suppliers)?state.suppliers:[];
+  const IC=k=>(window.PG_ICONS&&PG_ICONS[k])||"";
+  function ini(n){ const w=String(n||"?").replace(/[^A-Za-zÀ-ÿ0-9 ]/g," ").trim().split(/\s+/).filter(Boolean); return ((w[0]||"?")[0]+(w[1]?w[1][0]:(w[0]||"")[1]||"")).toUpperCase(); }
+  function domain(s){ if(s.logoDomain) return s.logoDomain; if(s.site) return String(s.site).replace(/^https?:\/\//,"").replace(/\/.*$/,""); return ""; }
+  function logo(s,cls){ const d=domain(s); return '<button type="button" class="pg-shlogo '+(cls||"")+'" data-sup="'+E(s.id)+'" aria-label="Fiche de '+E(s.name)+'">'+(d&&navigator.onLine?'<img alt="" src="https://www.google.com/s2/favicons?sz=128&domain='+encodeURIComponent(d)+'" onerror="this.outerHTML=\'<span class=ini>'+E(ini(s.name))+'</span>\'">':'<span class="ini">'+E(ini(s.name))+'</span>')+(cls?'':'<span class="i">i</span>')+'</button>'; }
+  function geo(){ const g=state.structure&&state.structure.geo; return g&&isFinite(+g.lat)&&isFinite(+g.lon)?{lat:+g.lat,lon:+g.lon}:null; }
+  function km(a,b){ const r=x=>x*Math.PI/180,R=6371,dLa=r(b.lat-a.lat),dLo=r(b.lon-a.lon),h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
+  function subline(s){ const g=geo(); const city=s.city||((s.address||"").split(",").pop()||"").replace(/\d{5}/,"").trim(); const d=(g&&isFinite(+s.lat)&&isFinite(+s.lon))?Math.round(km(g,{lat:+s.lat,lon:+s.lon})):null;
+    if(city||d!=null) return "📍 "+[city,d!=null?d+" km":""].filter(Boolean).join(" · "); if(domain(s)) return "🌐 "+domain(s); return "Touche le logo pour ses coordonnées"; }
+  function when(x){ if(x.foodId&&x.leadDays!=null&&!x.done){ try{ const f=(state.foods||[]).find(y=>y.id===x.foodId), dl=Number(computeFoodMetrics(f).estimatedDaysLeft); if(f&&isFinite(dl)){ const w=new Date(); w.setHours(12,0,0,0); w.setDate(w.getDate()+Math.max(0,Math.floor(dl-x.leadDays))); const z=n=>String(n).padStart(2,"0"); return w.getFullYear()+"-"+z(w.getMonth()+1)+"-"+z(w.getDate()); } }catch(e){} } return x.orderBy||""; }
+  function icon(x){ const r=String(x.ref||""); if(x.foodId||r.indexOf("food:")===0) return window.PG_ALIM_IMG||IC("STK"); if(r.indexOf("pharma")===0||r.indexOf("ph")===0) return IC("PHARMA")||IC("CART"); return IC("CART"); }
+  function render(){
+    const host=document.getElementById("shopping-list"); if(!host) return;
+    const L=state.shoppingList||[]; const S=sups();
+    const groups=S.map(s=>({s,items:L.filter(x=>x.supplierId===s.id||(!x.supplierId&&x.store===s.name))})).filter(g=>g.items.length).sort((a,b)=>a.s.name.localeCompare(b.s.name,"fr",{sensitivity:"base"}));
+    const orph=L.filter(x=>!groups.some(g=>g.items.includes(x))); if(orph.length) groups.push({s:{id:"",name:"Sans fournisseur"},items:orph});
+    const todo=L.filter(x=>!x.done); const ws=todo.map(when).filter(Boolean);
+    const z=d=>d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(2,4);
+    let h='<div class="pg-shsum"><div><b>'+todo.length+'</b><span>article'+(todo.length>1?"s":"")+' à acheter</span></div><div><b>'+groups.filter(g=>g.items.some(x=>!x.done)).length+'</b><span>magasin'+(groups.length>1?"s":"")+'</span></div><div><b class="'+(ws.length?"late":"")+'">'+ws.length+'</b><span>à commander</span></div></div>';
+    if(!L.length) h+='<div class="pg-shempty">Ta liste est vide.<br>Touche le « + » pour ajouter un article.</div>';
+    groups.forEach(g=>{ const its=g.items.slice().sort((a,b)=>(a.done-b.done));
+      h+='<div class="pg-shc"><div class="pg-shch">'+(g.s.id?logo(g.s):'<span class="pg-shlogo"><span class="ini">?</span></span>')+'<div class="pg-shcn"><b>'+E(g.s.name)+'</b><small>'+E(g.s.id?subline(g.s):"Choisis un magasin pour ces articles")+'</small></div><span class="pg-shcnt">'+its.filter(x=>!x.done).length+'</span></div>'
+        +its.map(x=>{ const w=when(x); return '<div class="pg-shr'+(x.done?" done":"")+'"><button type="button" class="pg-shck" data-ck="'+E(x.id)+'" aria-label="'+(x.done?"Décocher":"Cocher")+'">'+(x.done?"✓":"")+'</button><img class="pg-shri" alt="" src="'+icon(x)+'"><div class="pg-shrn">'+E(x.name)+(w&&!x.done?'<small>à commander le '+z(w)+'</small>':"")+'</div>'+(x.qty?'<span class="pg-shq">'+E(x.qty)+'</span>':"")+'<button type="button" class="pg-shdel" data-del="'+E(x.id)+'" aria-label="Retirer">✕</button></div>'; }).join("")+'</div>'; });
+    host.classList.add("pg-shv2"); if(host.dataset.pgk!==h){ host.dataset.pgk=h; host.innerHTML=h; }
+  }
+  const orig=window.renderShoppingList;
+  if(typeof orig==="function"){ window.renderShoppingList=function(){ const r=orig.apply(this,arguments); try{ render(); }catch(e){ console.warn("V230 shop",e); } return r; }; try{ renderShoppingList=window.renderShoppingList; }catch(e){} }
+  document.addEventListener("click",e=>{
+    const host=document.getElementById("shopping-list"); if(!host||!host.contains(e.target)) return;
+    const ck=e.target.closest("[data-ck]"), dl=e.target.closest("[data-del]"), lg=e.target.closest(".pg-shlogo[data-sup]");
+    if(ck){ e.preventDefault(); const x=(state.shoppingList||[]).find(y=>y.id===ck.dataset.ck); if(x&&typeof toggleShoppingItem==="function") toggleShoppingItem(x.id,!x.done); return; }
+    if(dl){ e.preventDefault(); if(typeof deleteShoppingItem==="function") deleteShoppingItem(dl.dataset.del); return; }
+    if(lg){ e.preventDefault(); openSup(lg.dataset.sup); }
+  });
+  /* ---- fiche magasin ---- */
+  let ov=null;
+  function close(){ if(ov){ ov.remove(); ov=null; } }
+  const F=[["name","Nom du magasin",""],["address","Adresse","N°, rue, code postal, ville"],["phone","Téléphone",""],["email","E-mail",""],["site","Site internet","ex. decathlon.fr"],["hours","Horaires",""],["account","Lien de mon compte / appli","ex. https://www.decathlon.fr/account"]];
+  function openSup(id){
+    const s=sups().find(x=>x.id===id); if(!s) return; close();
+    const v=k=>E(s[k]||"");
+    const lnk=(k)=>k==="phone"?(s.phone?'<a href="tel:'+E(String(s.phone).replace(/[^\d+]/g,""))+'" aria-label="Appeler">📞</a>':""):k==="email"?(s.email?'<a href="mailto:'+v("email")+'" aria-label="Écrire">✉️</a>':""):k==="site"?(s.site?'<a href="'+E(/^https?:/.test(s.site)?s.site:"https://"+s.site)+'" target="_blank" rel="noopener" aria-label="Ouvrir le site">🌐</a>':""):"";
+    const fld=k=>{ const f=F.find(x=>x[0]===k); return '<div><label for="pg-sup-'+k+'">'+f[1]+'</label><div class="fw"><input id="pg-sup-'+k+'" data-k="'+k+'" value="'+v(k)+'" placeholder="'+E(f[2])+'"'+(k==="phone"?' inputmode="tel"':k==="email"?' inputmode="email"':"")+'>'+lnk(k)+'</div></div>'; };
+    const acc=s.account||(domain(s)?"https://www."+domain(s).replace(/^www\./,""):"");
+    const q=encodeURIComponent(s.name+(s.city?" "+s.city:"")); const g=geo();
+    const maps=g?"https://www.google.com/maps/search/"+q+"/@"+g.lat+","+g.lon+",12z":"https://www.google.com/maps/search/"+q;
+    ov=document.createElement("div"); ov.className="pg-sup-ov";
+    ov.innerHTML='<div class="pg-sup" role="dialog" aria-label="Fiche du magasin"><div class="pg-sup-h">'+logo(s,"big")+'<h3>'+E(s.name)+'<small>Fournisseur</small></h3><button type="button" class="pg-shs-x" aria-label="Fermer">'+XS+'</button></div>'
+      +fld("name")+fld("address")+'<div class="two">'+fld("phone")+fld("email")+'</div>'+fld("site")+fld("hours")+fld("account")
+      +'<div class="acts"><button type="button" data-a="near">📍 Trouver le magasin le plus proche de mon écurie</button><div class="row2"><a href="'+E(maps)+'" target="_blank" rel="noopener">🗺️ Voir sur la carte</a>'+(acc?'<a href="'+E(acc)+'" target="_blank" rel="noopener">🔗 Ouvrir mon compte</a>':"")+'</div></div><div class="pg-sup-res"></div></div>';
+    document.body.appendChild(ov);
+    const $=x=>ov.querySelector(x), xb=$(".pg-shs-x");
+    const snap=()=>[...ov.querySelectorAll("input[data-k]")].map(i=>i.value.trim()).join("|"); let base=snap();
+    const dirty=()=>snap()!==base;
+    const upd=()=>{ const d=dirty(); xb.classList.toggle("dirty",d); xb.innerHTML=d?DS:XS; xb.setAttribute("aria-label",d?"Enregistrer":"Fermer"); };
+    ov.addEventListener("input",upd);
+    function save(){ ov.querySelectorAll("input[data-k]").forEach(i=>{ const k=i.dataset.k, val=i.value.trim(); if(k==="name"&&!val) return; if(val) s[k]=val; else delete s[k]; });
+      if(s.site&&!s.logoDomain){ s.logoDomain=String(s.site).replace(/^https?:\/\//,"").replace(/\/.*$/,""); }
+      (state.shoppingList||[]).forEach(x=>{ if(x.supplierId===s.id) x.store=s.name; });
+      try{ saveState(); }catch(e){} try{ renderShoppingList(); }catch(e){} }
+    xb.onclick=()=>{ if(dirty()) save(); close(); };
+    ov.addEventListener("click",e=>{ if(e.target===ov&&!dirty()) close(); });
+    $('[data-a="near"]').onclick=async()=>{
+      const res=$(".pg-sup-res"); const g=geo();
+      if(!g){ res.innerHTML='<div class="msg">Renseigne d’abord l’adresse de ton écurie (onglet Écurie) pour que je puisse chercher autour.</div>'; return; }
+      res.innerHTML='<div class="prop">🔎 Recherche sur OpenStreetMap…</div>';
+      try{
+        const d=0.6, url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=15&addressdetails=1&extratags=1&bounded=1&viewbox="+(g.lon-d)+","+(g.lat+d)+","+(g.lon+d)+","+(g.lat-d)+"&q="+encodeURIComponent($("#pg-sup-name").value.trim()||s.name);
+        const r=await fetch(url,{headers:{"Accept-Language":"fr"}}); const A=await r.json();
+        const C=(A||[]).map(a=>Object.assign(a,{km:km(g,{lat:+a.lat,lon:+a.lon})})).sort((a,b)=>a.km-b.km);
+        if(!C.length){ res.innerHTML='<div class="msg">Aucun magasin « '+E(s.name)+' » trouvé à moins de 60 km. Essaie « Voir sur la carte ».</div>'; return; }
+        const a=C[0], ad=a.address||{}, t=a.extratags||{};
+        const addr=[[ad.house_number,ad.road].filter(Boolean).join(" "),[ad.postcode,ad.city||ad.town||ad.village||ad.municipality].filter(Boolean).join(" ")].filter(Boolean).join(", ")||a.display_name;
+        const ph=t.phone||t["contact:phone"]||"", web=t.website||t["contact:website"]||"", hrs=t.opening_hours||"";
+        res.innerHTML='<div class="prop">📍 <b>Proposition :</b> '+E(a.name||s.name)+' – '+Math.round(a.km)+' km<br>'+E(addr)+(ph?' · '+E(ph):"")+(hrs?'<br>🕐 '+E(hrs):"")+'<div class="bt"><button type="button" class="y" data-a="use">✔ Utiliser ces coordonnées</button><button type="button" data-a="no">Non merci</button></div></div>';
+        res.querySelector('[data-a="no"]').onclick=()=>{ res.innerHTML=""; };
+        res.querySelector('[data-a="use"]').onclick=()=>{ const set=(k,val)=>{ if(!val) return; const i=$("#pg-sup-"+k); if(i){ i.value=val; } };
+          set("address",addr); set("phone",ph); set("site",web.replace(/^https?:\/\//,"").replace(/\/$/,"")); set("hours",hrs);
+          s.lat=+a.lat; s.lon=+a.lon; s.city=ad.city||ad.town||ad.village||ad.municipality||s.city||"";
+          res.innerHTML='<div class="prop">✓ Coordonnées ajoutées. Touche la disquette en haut pour enregistrer.</div>'; upd(); };
+      }catch(e){ res.innerHTML='<div class="msg">La recherche n’a pas fonctionné (connexion ?). Essaie « Voir sur la carte ».</div>'; }
+    };
+  }
+  window.PG_openSupplier=openSup;
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&ov&&!ov.querySelector(".pg-shs-x.dirty")) close(); });
+  setTimeout(()=>{ try{ render(); }catch(e){} },900);
+  /* le rendu d'origine réécrit la liste : on remet la nouvelle présentation dès qu'il passe */
+  let t=0; new MutationObserver(()=>{ const h=document.getElementById("shopping-list"); if(!h||h.querySelector(":scope > .pg-shsum")&&!h.querySelector(":scope > .sub-section, :scope > details, :scope > .muted")) return; if(t) return; t=requestAnimationFrame(()=>{ t=0; const h2=document.getElementById("shopping-list"); if(h2){ delete h2.dataset.pgk; try{ render(); }catch(e){} } }); }).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
