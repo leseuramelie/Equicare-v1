@@ -6829,7 +6829,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const kind=pgFoodKind(f);
         let html='<label class="info-field">Type d’aliment<select id="food-kind-'+escapeAttr(f.id)+'">'+KINDS.map(k=>'<option value="'+k[0]+'"'+(k[0]===kind?" selected":"")+'>'+k[1]+'</option>').join("")+'</select></label>';
         html+=NUT.map(nu=>{ const k=nu[0], v=n[k]; const empty=(v===null||v===undefined||v==="")&&!(isOil(f)&&k!=="fat");
-          const hints=consumers.slice(0,3).map(h=>{ const reco=pgReco(h,k,null); const line=((state.horseProfiles[h.id]||{}).ration||[]).find(l=>l.foodId===f.id); let ap=""; if(!empty&&line&&num(line.qty)>0){ const dens=isOil(f)?num(n.densityKgL):1; const kgMS=num(line.qty)*(dens||0)*num(n.msPercent)/100; ap=" · apport de cet aliment : "+(kgMS*Number(v)).toFixed(1)+" "+nu[3]+"/j"; } return reco?escapeHtml(hn(h))+" : recommandé "+(reco[1]!==null?reco[0].toFixed(1)+"–"+reco[1].toFixed(1):"≥ "+reco[0].toFixed(1))+" "+reco[2]+ap:""; }).filter(Boolean);
+          const hints=consumers.slice(0,3).map(h=>{ const reco=pgReco(h,k,null); const line=((state.horseProfiles[h.id]||{}).ration||[]).find(l=>l.foodId===f.id); let ap=""; if(!empty&&line&&num(line.qty)>0){ const dens=isOil(f)?num(n.densityKgL):1; const kgMS=num(line.qty)*(dens||0)*num(n.msPercent)/100; ap=" · apport de cet aliment : "+(kgMS*Number(v)).toFixed(1)+" "+nu[3]+"/j"; } return (reco&&reco[0]!=null)?escapeHtml(hn(h))+" : recommandé "+(reco[1]!==null?reco[0].toFixed(1)+"–"+reco[1].toFixed(1):"≥ "+reco[0].toFixed(1))+" "+reco[2]+ap:""; }).filter(Boolean);
           return '<label class="info-field">'+(empty&&used?'<span class="fld-ico fld-missing" title="Valeur manquante">ℹ️</span>':"")+nu[1]+' ('+nu[2]+')<input id="food-nut-'+k+'-'+escapeAttr(f.id)+'" type="number" min="0" step="0.01" value="'+(empty?"":escapeHtml(String(v)))+'" placeholder="—"/>'+(hints.length?'<span class="muted nut-reco">Reco. IFCE : '+hints.join(" ‖ ")+'</span>':"")+'</label>'; }).join("");
         box.innerHTML='<div class="muted" style="margin:6px 0">Valeurs ci-dessous : de préférence par kg de matière sèche (MS). Les recommandations IFCE sont calculées pour chaque cheval consommateur (poids, ration).</div>'+html; return box;
       };
@@ -15134,6 +15134,7 @@ body.pg-vopen #pg-mic{display:none}
   function gcDone(msg){ if(!gcPend) return; const x=gcPend.b.querySelector(".pg-vgc"); if(x) x.remove(); gcPend=null; bubble("ai",E(msg)); say(msg); }
   async function send(text){
     text=String(text||"").trim(); if(!text||busy) return;
+    if(window.PG_wizIntent&&PG_wizIntent(text)){ inp.value=""; close(); return; } /* V234 : « ajoute un nouveau cheval » → assistant d'arrivée en vocal */
     if(gcPend){ const T=text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
       if(/^(oui|ouais|ok|okay|d'?accord|vas-?y|bien sur|volontiers|yes|ajoute|enregistre)/.test(T)){ inp.value=""; bubble("me",E(text)); const url=gcPend.url; let w=null; try{ w=window.open(url,"_blank"); if(w) try{ w.opener=null; }catch(_){} }catch(e){}
         if(w!==null||document.hidden){ gcalRec(url); gcDone("J’ouvre Google Agenda : touchez « Enregistrer » pour confirmer."); }
@@ -19778,6 +19779,390 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   pass();
 })();
 </script>
+<style id="pg-v234-wiz">
+#pg-wz{position:fixed;inset:0;z-index:2147480500;background:#fbf8f2;display:flex;flex-direction:column;font-family:inherit;color:#3b2f1a}
+#pg-wz *{box-sizing:border-box}
+#pg-wz .wz-h{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;background:#fff;border-bottom:1px solid #eee4d2}
+#pg-wz .wz-h .t{flex:1;min-width:0}
+#pg-wz .wz-h .t b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pg-wz .wz-h .t small{font-size:12px;color:#7a6c55}
+#pg-wz button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pg-wz .wz-x,#pg-wz .wz-mic{width:40px!important;height:40px!important;min-width:40px!important;border-radius:50%!important;border:1px solid #e2ddd3!important;background:#fff!important;font-size:18px!important;padding:0!important;display:flex;align-items:center;justify-content:center;color:#3b2f1a!important;box-shadow:none!important}
+#pg-wz .wz-mic{width:auto!important;border-radius:20px!important;padding:0 12px 0 4px!important;gap:4px;font-size:13px!important;font-weight:600}
+#pg-wz .wz-mic img{width:34px;height:34px;object-fit:contain}
+#pg-wz .wz-mic.on{background:#e8f3ec!important;border-color:#1f7a45!important;color:#1f7a45!important}
+#pg-wz .wz-mic.rec{animation:pgwzp 1.2s infinite}
+@keyframes pgwzp{0%,100%{box-shadow:0 0 0 0 rgba(31,122,69,.45)}50%{box-shadow:0 0 0 7px rgba(31,122,69,0)}}
+#pg-wz .wz-pr{height:6px;background:#efe7d8;margin:0}
+#pg-wz .wz-pr i{display:block;height:100%;background:linear-gradient(90deg,#a3b99c,#1f7a45);transition:width .3s}
+#pg-wz .wz-b{flex:1;overflow:auto;padding:18px 16px 24px;-webkit-overflow-scrolling:touch}
+#pg-wz .wz-sec{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8a7a5c;margin-bottom:6px}
+#pg-wz h2{white-space:normal!important;overflow-wrap:anywhere;font-size:21px;line-height:1.25;margin:0 0 6px;font-weight:700;color:#3b2f1a}
+#pg-wz .wz-hint{font-size:13.5px;color:#7a6c55;margin:0 0 16px;line-height:1.4}
+#pg-wz .wz-in,#pg-wz input[type=text],#pg-wz input[type=number],#pg-wz input[type=date],#pg-wz input[type=tel],#pg-wz input[type=email],#pg-wz select{width:100%;font-size:17px;padding:12px 12px;border:1.5px solid #d8c9a8;border-radius:12px;background:#fff;color:#3b2f1a;font-family:inherit;min-height:48px}
+#pg-wz input:focus,#pg-wz select:focus{outline:none;border-color:#1f7a45;box-shadow:0 0 0 3px rgba(31,122,69,.15)}
+#pg-wz label.f{display:block;font-size:13px;font-weight:600;color:#5a4b33;margin:0 0 12px}
+#pg-wz label.f>span{display:block;margin-bottom:4px}
+#pg-wz .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pg-wz .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#pg-wz .chs{display:flex;flex-direction:column;gap:8px}
+#pg-wz .chs.wrap{flex-direction:row;flex-wrap:wrap}
+#pg-wz .ch{display:flex!important;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 14px!important;border:1.5px solid #e2d6bd!important;border-radius:14px!important;background:#fff!important;font-size:16px!important;color:#3b2f1a!important;min-height:50px;box-shadow:none!important;font-weight:500!important;line-height:1.25}
+#pg-wz .chs.wrap .ch{width:auto;padding:9px 13px!important;font-size:14.5px!important;min-height:0;border-radius:20px!important}
+#pg-wz .ch.on{border-color:#1f7a45!important;background:#e8f3ec!important;font-weight:700!important}
+#pg-wz .ch small{display:block;font-size:12px;color:#7a6c55;font-weight:400}
+#pg-wz .ch .e{font-size:22px;width:28px;text-align:center;flex:none}
+#pg-wz .card{background:#fff;border:1px solid #eee4d2;border-radius:14px;padding:12px;margin-bottom:10px}
+#pg-wz .card .hd{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin-bottom:8px}
+#pg-wz .card .hd input[type=checkbox]{width:22px;height:22px;accent-color:#1f7a45}
+#pg-wz .card.off>:not(.hd){display:none}
+#pg-wz .card.off{opacity:.65}
+#pg-wz .mini{font-size:12px;color:#7a6c55;margin:2px 0 0}
+#pg-wz .lnk{background:none!important;border:none!important;color:#1f7a45!important;text-decoration:underline;padding:4px 0!important;font-size:14px!important;box-shadow:none!important;min-height:0!important;width:auto!important}
+#pg-wz .cp{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+#pg-wz .cp button{padding:6px 11px!important;border-radius:16px!important;border:1px solid #c9d8c4!important;background:#f2f7f0!important;color:#1f5c37!important;font-size:13px!important;min-height:0!important;box-shadow:none!important;width:auto!important}
+#pg-wz .rl{display:grid;grid-template-columns:1fr;gap:4px;padding:10px 0;border-top:1px solid #f1ebdf}
+#pg-wz .rl:first-child{border-top:none;padding-top:0}
+#pg-wz .rl .nm{font-weight:600;font-size:14.5px}
+#pg-wz .rl .row3 input{padding:8px!important;font-size:15px!important;min-height:40px!important;text-align:center}
+#pg-wz .rl .row3 label{font-size:11px;color:#7a6c55;text-align:center;display:block}
+#pg-wz .est{margin-top:4px;padding:12px;border-radius:12px;background:#e8f3ec;color:#1f5c37;font-size:15px}
+#pg-wz .ph{display:flex;flex-direction:column;align-items:center;gap:12px}
+#pg-wz .ph .pv{width:150px;height:150px;border-radius:50%;background:#fff center/cover no-repeat;border:4px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;font-size:60px}
+#pg-wz .ph label.btnp{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:24px;background:#1f7a45;color:#fff;font-weight:600;font-size:15px;cursor:pointer}
+#pg-wz .wz-f{display:flex;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #eee4d2}
+#pg-wz .wz-f button{min-height:48px!important;border-radius:24px!important;font-size:15px!important;font-weight:600!important;padding:0 16px!important;box-shadow:none!important}
+#pg-wz .wz-back{background:#fff!important;border:1px solid #e2ddd3!important;color:#3b2f1a!important}
+#pg-wz .wz-skip{background:transparent!important;border:none!important;color:#7a6c55!important;text-decoration:underline;margin-left:auto}
+#pg-wz .wz-next{margin-left:auto;background:#1f7a45!important;border:1px solid #1f7a45!important;color:#fff!important;min-width:120px}
+#pg-wz .wz-next[disabled]{opacity:.45}
+#pg-wz .rc{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #eee4d2;margin-bottom:6px;font-size:14.5px}
+#pg-wz .rc .s{flex:1}
+#pg-wz .rc.ok .i{color:#1f7a45}
+#pg-wz .rc.no{background:#fff8ec;border-color:#f0d9a8}
+#pg-wz .rc button{padding:6px 12px!important;border-radius:16px!important;border:1px solid #d8c9a8!important;background:#fff!important;font-size:13px!important;min-height:0!important;width:auto!important;color:#3b2f1a!important;box-shadow:none!important}
+#pg-wz .vh{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:#f2f7f0;border:1px dashed #a3b99c;font-size:13.5px;color:#1f5c37;display:none}
+#pg-wz.voice .vh{display:block}
+#pg-wz .vh b{font-weight:700}
+#pg-wz .done{text-align:center;font-size:56px;margin:4px 0 8px}
+.pg-wzban{display:flex;align-items:center;gap:10px;margin:8px 0 10px;padding:10px 12px;border-radius:14px;background:#fff8ec;border:1px solid #f0d9a8;color:#5a4b33;font-size:13.5px;line-height:1.3}
+.pg-wzban .s{flex:1}
+.pg-wzban .s b{display:block;font-size:14px;color:#3b2f1a}
+.pg-wzban button.go{background:#1f7a45!important;color:#fff!important;border:none!important;border-radius:18px!important;padding:8px 14px!important;font-size:13.5px!important;font-weight:600!important;min-height:0!important;width:auto!important;box-shadow:none!important;white-space:nowrap}
+.pg-wzban button.x{background:none!important;border:none!important;color:#8a7a5c!important;font-size:18px!important;padding:0 2px!important;min-height:0!important;width:auto!important;box-shadow:none!important}
+</style>
+<script id="pg-v234-wiz-js">
+/* V234 : assistant d'arrivée d'un nouveau cheval (pas à pas, plein écran, réponses à voix haute possibles).
+   Chaque réponse est enregistrée tout de suite ; les étapes passées restent « à compléter » (horseProfiles[hid].pgSetup). */
+(function(){
+  const E=t=>(typeof escapeHtml==="function")?escapeHtml(String(t==null?"":t)):String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const N=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’']/g," ").replace(/\s+/g," ").trim();
+  const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const today=()=>iso(new Date());
+  const frd=x=>{ if(!x) return ""; const [y,m,d]=String(x).slice(0,10).split("-"); return d+"/"+m+"/"+y; };
+  const save=()=>{ try{ saveState(); }catch(e){} };
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let W=null; /* {hid, i, voice, el} */
+  const S=()=>state; const PR=hid=>{ const P=state.horseProfiles=state.horseProfiles||{}; return P[hid]=P[hid]||{}; };
+  const H=()=>W&&W.hid?(state.horses||[]).find(h=>h.id===W.hid):null;
+  const D=()=>W&&W.hid?PR(W.hid):{};
+  const setup=()=>{ const d=D(); d.pgSetup=d.pgSetup&&typeof d.pgSetup==="object"?d.pgSetup:{v:1,skipped:{},ans:{}}; d.pgSetup.skipped=d.pgSetup.skipped||{}; d.pgSetup.ans=d.pgSetup.ans||{}; return d.pgSetup; };
+  const others=()=>(state.horses||[]).filter(h=>h&&h.id!==(W&&W.hid)&&!((state.horseProfiles||{})[h.id]||{}).archived);
+  const nm=h=>(window.hn?window.hn(h):h.name)||"Cheval";
+  const lastW=hid=>{ const r=[...((state.weightRecords||{})[hid]||[])].sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")))[0]; if(!r) return 0; try{ return Number(getEstimatedWeightRecord(r))||Number(r.kg)||0; }catch(e){ return Number(r.kg)||0; } };
+  const foods=()=>(state.foods||[]).filter(f=>f&&f.id!=="pg-water"&&!/^pg-herbe-/.test(f.id)&&!f.archived&&!f.pgArchivedAt);
+  const isOil=f=>{ try{ return typeof isOilFood==="function"&&isOilFood(f); }catch(e){ return false; } };
+  const num=v=>{ const x=Number(String(v==null?"":v).replace(",",".")); return isFinite(x)?x:0; };
+
+  /* ---------- Lecture des réponses orales ---------- */
+  const MOIS={janvier:1,fevrier:2,mars:3,avril:4,mai:5,juin:6,juillet:7,aout:8,septembre:9,octobre:10,novembre:11,decembre:12};
+  const WN={un:1,une:1,premier:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12,treize:13,quatorze:14,quinze:15,seize:16,vingt:20,trente:30};
+  const wnum=t=>N(t).replace(/\b(un|une|premier|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingt|trente)\b/g,m=>String(WN[m]));
+  const nums=t=>(wnum(t).replace(/(\d)\s*(virgule|,)\s*(\d)/g,"$1.$3").match(/\d+(?:\.\d+)?/g)||[]).map(Number);
+  function pDate(t){ const s=wnum(t);
+    let m=s.match(/(\d{1,2})\s*[\/\-. ]\s*(\d{1,2})\s*[\/\-. ]\s*(\d{2,4})/); if(m){ let y=+m[3]; if(y<100) y+=y>40?1900:2000; return chk(y,+m[2],+m[1]); }
+    m=s.match(/(\d{1,2})?\s*(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)\s*(\d{4})?/);
+    if(m){ const y=m[3]?+m[3]:new Date().getFullYear(); return chk(y,MOIS[m[2]],m[1]?+m[1]:1); }
+    m=s.match(/(\d+)\s*ans?\b/); if(m&&+m[1]<45) return chk(new Date().getFullYear()-(+m[1]),1,1);
+    m=s.match(/\b(19\d\d|20\d\d)\b/); if(m) return chk(+m[1],1,1);
+    if(/aujourd/.test(s)) return today(); if(/hier/.test(s)){ const d=new Date(); d.setDate(d.getDate()-1); return iso(d); }
+    return null;
+    function chk(y,mo,d){ if(!(mo>=1&&mo<=12&&d>=1&&d<=31&&y>1950&&y<2100)) return null; return y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0"); } }
+  function pChoice(t,opts){ const s=N(t); let best=null,bl=0; opts.forEach(o=>{ (o.say||[o.l]).forEach(w=>{ const k=N(w); if(k&&s.includes(k)&&k.length>bl){ best=o; bl=k.length; } }); }); return best; }
+  const pYes=t=>/\b(oui|ouais|bien sur|tout a fait|exact|d accord|yes)\b/.test(N(t))?true:(/\b(non|pas du tout|jamais|aucun|aucune|no)\b/.test(N(t))?false:null);
+
+  /* ---------- Composants ---------- */
+  const choiceHtml=(opts,cur,wrap)=>'<div class="chs'+(wrap?" wrap":"")+'">'+opts.map(o=>'<button type="button" class="ch'+(String(cur)===String(o.v)?" on":"")+'" data-v="'+E(o.v)+'">'+(o.e?'<span class="e">'+o.e+'</span>':"")+'<span>'+E(o.l)+(o.s?'<small>'+E(o.s)+'</small>':"")+'</span></button>').join("")+'</div>';
+  const bindChoice=(box,cb,multi)=>box.querySelectorAll(".ch[data-v]").forEach(b=>b.addEventListener("click",()=>{ if(multi){ b.classList.toggle("on"); } else { box.querySelectorAll(".ch[data-v]").forEach(x=>x.classList.toggle("on",x===b)); } cb&&cb(b.dataset.v,b); }));
+
+  /* ---------- Gabarits venant des autres chevaux ---------- */
+  function careTpl(cat){ const map=new Map(); others().forEach(h=>((state[cat]||{})[h.id]||[]).forEach(e=>{ if(!e||!e.label) return; const k=N(e.label); if(!map.has(k)) map.set(k,{label:e.label,intervalDays:e.intervalDays,pgRec:e.pgRec,pgNoRec:e.pgNoRec}); }));
+    let l=[...map.values()];
+    if(!l.length&&cat==="vaccines") l=[{label:"Grippe équine & Tétanos",intervalDays:365,pgRec:{n:1,u:"a"}},{label:"Rhinopneumonie (EHV-1 / EHV-4)",intervalDays:182,pgRec:{n:6,u:"m"}}];
+    return l; }
+  const SPEC=[["marechal","Maréchal-ferrant","🔨",8],["veterinaire","Vétérinaire","🩺",52],["dentiste","Dentiste équin","🦷",52],["osteopathe","Ostéopathe","🦴",26]];
+  function provTpl(){ const map=new Map(); others().forEach(h=>{ const hv=(state.healthVisits||{})[h.id]||{}; Object.entries(hv).forEach(([k,p])=>{ if(!p||typeof p!=="object"||!p.label) return; if(!map.has(k)) map.set(k,{key:k,label:p.label,icon:p.icon||"",intervalWeeks:p.intervalWeeks||0,from:h.id}); }); });
+    if(!map.size) SPEC.forEach(([k,l,i,w])=>map.set(k,{key:k,label:l,icon:i,intervalWeeks:w,from:null}));
+    return [...map.values()]; }
+  const fw=t=>N(t).split(/[^a-z0-9]+/)[0]||"";
+  function contactsOf(label){ const seen=new Set(), out=[]; Object.values(state.practitionerContacts||{}).filter(Array.isArray).flat().forEach(c=>{ if(!c||seen.has(c.id)) return; if(fw(c.type)!==fw(label)) return; seen.add(c.id); out.push(c); }); return out; }
+  const cName=c=>[c.firstName,c.name].filter(Boolean).join(" ").trim()||c.company||c.type||"Intervenant";
+  function owners(){ const m=new Map(); others().forEach(h=>{ const o=((state.horseProfiles||{})[h.id]||{}).owner; if(o&&(o.lastName||o.firstName)){ const k=N((o.firstName||"")+" "+(o.lastName||"")); if(!m.has(k)) m.set(k,o); } }); return [...m.values()]; }
+  const BREEDS=["Selle Français","Pur-sang","Trotteur Français","Anglo-Arabe","Pur-sang arabe","Connemara","Welsh","Shetland","Haflinger","Frison","Quarter Horse","Appaloosa","Paint Horse","Mérens","Camargue","Lusitanien","Pure Race Espagnole (PRE)","KWPN","Hanovrien","Holsteiner","Comtois","Percheron","Trait Breton","Poney Français de Selle","Barbe","Fjord","Irish Cob","Henson","Landais","Origine non constatée (ONC)"];
+
+  /* ---------- Étapes ---------- */
+  const ACT=[["repos","Sans activité / entretien",""],["light","Travail léger","1 à 3 h par semaine"],["light-moderate","Travail léger à modéré","3 à 5 h par semaine"],["moderate-intense","Travail modéré à intense","5 à 7 h par semaine"],["intense","Travail intense / compétition","plus de 7 h par semaine"]];
+  const STEPS=[
+  {k:"name",sec:"Identité",q:"Comment s’appelle ton cheval ?",hint:"Le nom que tu utilises tous les jours à l’écurie.",req:true,
+    html:()=>'<input class="wz-in" type="text" data-f autocomplete="off" placeholder="Ex. Caramel" value="'+E(H()?nm(H()):"")+'">',
+    filled:()=>!!H(), read:b=>b.querySelector("[data-f]").value.trim(),
+    save:v=>{ if(!v) return false; if(!W.hid){ const id="horse-"+Date.now(); state.horses.push({id,name:v}); state.horseProfiles=state.horseProfiles||{}; state.horseProfiles[id]={callName:"",ration:[]}; state.weightRecords=state.weightRecords||{}; state.weightRecords[id]=[]; state.practitionerContacts=state.practitionerContacts||{}; state.practitionerContacts[id]=[]; W.hid=id; try{ activeInfoHorse=id; activeWeightHorse=id; activeHealthHorse=id; activeActivityHorse=id; }catch(e){} }
+      else { const h=H(), d=D(); if(d.callName) d.callName=v; else h.name=v; } return true; },
+    voice:t=>{ const v=t.trim().replace(/^(il s appelle|elle s appelle|son nom est|c est)\s+/i,"").replace(/[.!]$/,""); return v?{v:v.charAt(0).toUpperCase()+v.slice(1)}:null; }},
+  {k:"official",sec:"Identité",q:"Quel est son nom officiel (sur le livret SIRE) ?",hint:"Si c’est le même nom, passe simplement cette étape.",
+    html:()=>{ const h=H(), d=D(); return '<input class="wz-in" type="text" data-f autocomplete="off" placeholder="Ex. Caramel du Moulin" value="'+E(d.callName?h.name:"")+'">'; },
+    filled:()=>!!D().callName, read:b=>b.querySelector("[data-f]").value.trim(),
+    save:v=>{ if(!v) return false; const h=H(), d=D(); const usual=d.callName||h.name; if(N(v)===N(usual)){ d.callName=""; h.name=usual; return true; } d.callName=usual; h.name=v; return true; },
+    voice:t=>t.trim()?{v:t.trim().replace(/[.!]$/,"")}:null},
+  {k:"photo",sec:"Identité",q:"Ajoute une photo de "+"%N",hint:"Elle s’affichera sur sa carte et sa fiche. Tu pourras la détourer plus tard.",
+    html:()=>{ const p=D().photoData; return '<div class="ph"><div class="pv" style="'+(p?'background-image:url('+p+')':"")+'">'+(p?"":"🐴")+'</div><label class="btnp">📷 '+(p?"Changer la photo":"Prendre ou choisir une photo")+'<input type="file" accept="image/*" hidden data-ph></label></div>'; },
+    filled:()=>!!D().photoData, voiceComplex:true,
+    mount:b=>{ const i=b.querySelector("[data-ph]"); i.addEventListener("change",async()=>{ const f=i.files&&i.files[0]; if(!f) return; try{ const url=typeof resizeImageFile==="function"?await resizeImageFile(f,900,.78):await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(f); }); const d=D(); d.photoData=url; d.photoKind=""; d.photoOrig=""; delete setup().skipped.photo; save(); render(); }catch(e){ console.warn(e); } }); }},
+  {k:"sex",sec:"Identité",q:"Est-ce une jument, un hongre ou un étalon ?",opts:[{v:"Jument",l:"Jument",e:"♀",say:["jument","femelle","pouliche"]},{v:"Hongre",l:"Hongre",e:"♂",say:["hongre","castre"]},{v:"Étalon",l:"Étalon",e:"♂",say:["etalon","entier","poulain"]}],
+    field:"sex"},
+  {k:"birth",sec:"Identité",q:"Quelle est sa date de naissance ?",hint:"Si tu ne connais que l’année, mets le 1er janvier.",
+    html:()=>'<input class="wz-in" type="date" data-f max="'+today()+'" value="'+E(D().birthDate||"")+'">',
+    filled:()=>!!D().birthDate, read:b=>b.querySelector("[data-f]").value, save:v=>{ if(!v) return false; D().birthDate=v; return true; },
+    voice:t=>{ const v=pDate(t); return v?{v,say:frd(v)}:null; }},
+  {k:"breed",sec:"Identité",q:"De quelle race est-il ?",
+    html:()=>{ const l=[...new Set(others().map(h=>((state.horseProfiles||{})[h.id]||{}).breed).filter(Boolean).concat(BREEDS))]; return '<input class="wz-in" type="text" data-f list="pg-wz-br" autocomplete="off" placeholder="Commence à taper…" value="'+E(D().breed||"")+'"><datalist id="pg-wz-br">'+l.map(x=>'<option value="'+E(x)+'">').join("")+'</datalist>'; },
+    filled:()=>!!D().breed, read:b=>b.querySelector("[data-f]").value.trim(), save:v=>{ if(!v) return false; D().breed=v; return true; },
+    voice:t=>{ const s=N(t); const b=BREEDS.find(x=>s.includes(N(x).replace(/\s*\(.*\)/,""))); const v=b||t.trim().replace(/[.!]$/,""); return v?{v:v.charAt(0).toUpperCase()+v.slice(1)}:null; }},
+  {k:"height",sec:"Identité",q:"Combien mesure-t-il au garrot ?",hint:"En centimètres, par exemple 162.",
+    html:()=>'<input class="wz-in" type="number" inputmode="decimal" data-f min="50" max="220" placeholder="Ex. 162" value="'+E(D().heightAtWithers||"")+'">',
+    filled:()=>!!D().heightAtWithers, read:b=>num(b.querySelector("[data-f]").value), save:v=>{ if(!(v>=50&&v<=230)) return false; D().heightAtWithers=v; return true; },
+    voice:t=>{ const n=nums(t); if(!n.length) return null; let v=n[0]; if(v<3){ v=Math.round(v*100); if(n[1]!=null&&n[0]===Math.floor(n[0])) v=n[0]*100+n[1]; } return v>=50&&v<=230?{v,say:v+" centimètres"}:null; }},
+  {k:"sire",sec:"Identité",q:"Quel est son numéro SIRE ?",hint:"8 chiffres suivis d’une lettre, en haut du livret. Tu pourras aussi photographier le livret plus tard dans la fiche.",
+    html:()=>'<input class="wz-in" type="text" data-f autocomplete="off" autocapitalize="characters" placeholder="Ex. 25012345A" value="'+E(D().sireNumber||"")+'">',
+    filled:()=>!!D().sireNumber, read:b=>b.querySelector("[data-f]").value.trim().toUpperCase(), save:v=>{ if(!v) return false; D().sireNumber=v; return true; },
+    voice:t=>{ const v=wnum(t).replace(/[^0-9a-z]/gi,"").toUpperCase(); return v.length>=6?{v,say:v.split("").join(" ")}:null; }},
+  {k:"chip",sec:"Identité",q:"Quel est son numéro de transpondeur (puce) ?",hint:"15 chiffres, sur le livret ou lu par le vétérinaire.",
+    html:()=>'<input class="wz-in" type="text" inputmode="numeric" data-f autocomplete="off" placeholder="Ex. 250259600123456" value="'+E(D().chipNumber||"")+'">',
+    filled:()=>!!D().chipNumber, read:b=>b.querySelector("[data-f]").value.replace(/\s/g,""), save:v=>{ if(!v) return false; D().chipNumber=v; return true; },
+    voice:t=>{ const v=wnum(t).replace(/\D/g,""); return v.length>=8?{v,say:v.split("").join(" ")}:null; }},
+  {k:"owner",sec:"Propriétaire",q:"À qui appartient "+"%N"+" ?",hint:"Choisis un propriétaire déjà connu ou saisis-en un nouveau.",
+    html:()=>{ const o=D().owner||{}, os=owners(); return (os.length?'<div class="chs" data-own>'+os.map((x,i)=>'<button type="button" class="ch'+(N(x.lastName)===N(o.lastName)&&N(x.firstName)===N(o.firstName)?" on":"")+'" data-oi="'+i+'"><span class="e">👤</span><span>'+E([x.firstName,x.lastName].filter(Boolean).join(" "))+(x.phone?'<small>'+E(x.phone)+'</small>':"")+'</span></button>').join("")+'</div><p class="mini" style="margin:12px 0 8px">Ou un nouveau propriétaire :</p>':"")
+      +'<div class="row2"><label class="f"><span>Prénom</span><input type="text" data-o="firstName" value="'+E(o.firstName||"")+'"></label><label class="f"><span>Nom</span><input type="text" data-o="lastName" value="'+E(o.lastName||"")+'"></label></div>'
+      +'<label class="f"><span>Téléphone</span><input type="text" inputmode="tel" data-o="phone" value="'+E(o.phone||"")+'"></label><label class="f"><span>E-mail</span><input type="text" inputmode="email" autocapitalize="off" data-o="email" value="'+E(o.email||"")+'"></label>'; },
+    mount:b=>{ const os=owners(); b.querySelectorAll("[data-oi]").forEach(x=>x.addEventListener("click",()=>{ const o=os[+x.dataset.oi]; b.querySelectorAll("[data-oi]").forEach(y=>y.classList.toggle("on",y===x)); ["firstName","lastName","phone","email"].forEach(k=>{ const i=b.querySelector('[data-o="'+k+'"]'); if(i) i.value=o[k]||""; }); })); },
+    filled:()=>{ const o=D().owner||{}; return !!(o.lastName||o.firstName); },
+    read:b=>{ const o={}; b.querySelectorAll("[data-o]").forEach(i=>o[i.dataset.o]=i.value.trim()); return o; },
+    save:v=>{ if(!(v.lastName||v.firstName)) return false; const d=D(); d.owner=Object.assign({},d.owner||{},v); return true; },
+    voice:t=>{ const s=N(t); const o=owners().find(x=>{ const a=N(x.lastName), b=N(x.firstName); return (a&&s.includes(a))||(b&&a&&s.includes(b)); }); if(o) return {fill:{firstName:o.firstName||"",lastName:o.lastName||"",phone:o.phone||"",email:o.email||""},say:[o.firstName,o.lastName].filter(Boolean).join(" ")};
+      const w=t.trim().replace(/^(c est|il appartient a|elle appartient a|a)\s+/i,"").replace(/[.!]$/,"").split(/\s+/); if(!w[0]) return null; return {fill:{firstName:w.length>1?w[0]:"",lastName:w.length>1?w.slice(1).join(" "):w[0]},say:w.join(" ")}; }},
+  {k:"weight",sec:"Alimentation",q:"Combien pèse "+"%N"+" ?",hint:"Si tu ne connais pas son poids, mesure son tour de poitrine avec un ruban : on l’estime pour toi.",
+    html:()=>{ const kg=lastW(W.hid); const hh=D().heightAtWithers||""; return '<label class="f"><span>Poids connu (kg)</span><input type="number" inputmode="decimal" data-w="kg" placeholder="Ex. 520" value="'+(kg?Math.round(kg):"")+'"></label><p class="mini" style="margin:4px 0 10px;font-weight:700">ou estimation au ruban</p><div class="row2"><label class="f"><span>Tour de poitrine (cm)</span><input type="number" inputmode="decimal" data-w="g" placeholder="Ex. 190"></label><label class="f"><span>Hauteur au garrot (cm)</span><input type="number" inputmode="decimal" data-w="h" value="'+E(hh)+'" placeholder="Ex. 162"></label></div><div class="est" data-est style="display:none"></div>'; },
+    mount:b=>{ const g=b.querySelector('[data-w="g"]'), h=b.querySelector('[data-w="h"]'), out=b.querySelector("[data-est]"); const up=()=>{ let e=null; try{ e=estimateHorseWeight(num(g.value),num(h.value)); }catch(_){} if(e){ out.style.display="block"; out.innerHTML="Poids estimé : <b>"+Math.round(e)+" kg</b>"; b.querySelector('[data-w="kg"]').value=""; } else out.style.display="none"; }; g.addEventListener("input",up); h.addEventListener("input",up); },
+    filled:()=>lastW(W.hid)>0,
+    read:b=>({kg:num(b.querySelector('[data-w="kg"]').value),g:num(b.querySelector('[data-w="g"]').value),h:num(b.querySelector('[data-w="h"]').value)}),
+    save:v=>{ const id=W.hid; state.weightRecords=state.weightRecords||{}; const L=state.weightRecords[id]=state.weightRecords[id]||[];
+      if(v.kg>=50){ if(Math.round(lastW(id))===Math.round(v.kg)) return true; L.push({id:"weight-"+Date.now(),date:today(),kg:v.kg,note:"Saisi à l’arrivée"}); return true; }
+      let e=null; try{ e=estimateHorseWeight(v.g,v.h); }catch(_){} if(!e) return lastW(id)>0;
+      L.push({id:"weight-"+Date.now(),date:today(),kg:Math.round(e),estimatedKg:Math.round(e),girth:v.g,heightAtWithers:v.h,note:"Estimé au ruban à l’arrivée"}); if(v.h&&!D().heightAtWithers) D().heightAtWithers=v.h; return true; },
+    voice:t=>{ const n=nums(t); const v=n.find(x=>x>=80&&x<=1300); return v?{fill:{kg:v},say:v+" kilos"}:null; }},
+  {k:"format",sec:"Alimentation",q:"Quel est son gabarit ?",hint:"Sert à calculer ses besoins (méthode IFCE).",opts:[{v:"poney",l:"Poney / petit format",e:"🐴",say:["poney","petit"]},{v:"selle",l:"Cheval de selle / sang",e:"🏇",say:["selle","sang","cheval"]},{v:"trait",l:"Cheval de trait",e:"🐎",say:["trait","lourd"]}],field:"format"},
+  {k:"activity",sec:"Alimentation",q:"Quel est son niveau de travail ?",opts:ACT.map(a=>({v:a[0],l:a[1],s:a[2],say:a[0]==="repos"?["repos","sans activite","entretien","retraite","aucun"]:a[0]==="light"?["leger"]:a[0]==="light-moderate"?["leger a modere"]:a[0]==="moderate-intense"?["modere","moyen"]:["intense","competition"]})),field:"activityLevel"},
+  {k:"ration",sec:"Alimentation",q:"Que mange "+"%N"+" chaque jour ?",hint:"Quantités par repas, en kg (huile en mL). Laisse vide ce qu’il ne mange pas.",voiceComplex:true,
+    html:()=>{ const fs=foods(); if(!fs.length) return '<div class="card">Aucun aliment dans ton stock pour l’instant. Ajoute-les dans <b>Stock</b>, puis complète sa ration depuis sa fiche.</div>';
+      const R=(D().ration||[]); const os=others().filter(h=>(((state.horseProfiles||{})[h.id]||{}).ration||[]).some(l=>num(l.qty)>0&&fs.some(f=>f.id===l.foodId)));
+      return (os.length?'<div class="mini" style="margin-bottom:6px">Copier la ration de :</div><div class="cp">'+os.map(h=>'<button type="button" data-cp="'+E(h.id)+'">'+E(nm(h))+'</button>').join("")+'</div>':"")
+        +'<div class="card">'+fs.map(f=>{ const l=R.find(x=>x.foodId===f.id)||{}; const k=isOil(f)?1000:1; const sl=s=>{ let v=l[s]; if(v===undefined&&s==="qtyAm"&&l.qty!==undefined&&l.qtyNoon===undefined&&l.qtyPm===undefined) v=l.qty; v=num(v)*k; return v?String(Math.round(v*100)/100):""; };
+          return '<div class="rl" data-food="'+E(f.id)+'" data-k="'+k+'"><div class="nm">'+E(f.name)+'</div><div class="row3">'+[["qtyAm","Matin"],["qtyNoon","Midi"],["qtyPm","Soir"]].map(([s,lab])=>'<div><label>'+lab+'</label><input type="number" inputmode="decimal" min="0" step="any" data-s="'+s+'" value="'+sl(s)+'" placeholder="0"></div>').join("")+'</div></div>'; }).join("")+'</div>'; },
+    mount:b=>b.querySelectorAll("[data-cp]").forEach(x=>x.addEventListener("click",()=>{ const R=((state.horseProfiles||{})[x.dataset.cp]||{}).ration||[]; b.querySelectorAll(".rl").forEach(row=>{ const l=R.find(y=>y.foodId===row.dataset.food)||{}; const k=+row.dataset.k; row.querySelectorAll("[data-s]").forEach(i=>{ let v=l[i.dataset.s]; if(v===undefined&&i.dataset.s==="qtyAm"&&l.qtyNoon===undefined&&l.qtyPm===undefined) v=l.qty; v=num(v)*k; i.value=v?String(Math.round(v*100)/100):""; }); }); })),
+    filled:()=>(D().ration||[]).some(l=>num(l.qty)>0&&l.foodId!=="pg-water"&&!/^pg-herbe-/.test(l.foodId)),
+    read:b=>[...b.querySelectorAll(".rl")].map(row=>{ const k=+row.dataset.k, o={foodId:row.dataset.food}; row.querySelectorAll("[data-s]").forEach(i=>o[i.dataset.s]=num(i.value)/k); o.qty=(o.qtyAm||0)+(o.qtyNoon||0)+(o.qtyPm||0); return o; }),
+    save:v=>{ if(!v||!v.length) return false; const d=D(), id=W.hid; d.ration=Array.isArray(d.ration)?d.ration:[]; let any=false;
+      v.forEach(o=>{ const i=d.ration.findIndex(l=>l.foodId===o.foodId); const f=(state.foods||[]).find(x=>x.id===o.foodId);
+        if(o.qty>0){ any=true; if(i>=0) Object.assign(d.ration[i],o); else d.ration.push(o); if(f){ f.consumers=Array.isArray(f.consumers)?f.consumers:[]; if(!f.consumers.includes(id)) f.consumers.push(id); } }
+        else if(i>=0){ d.ration.splice(i,1); if(f&&Array.isArray(f.consumers)) f.consumers=f.consumers.filter(x=>x!==id); } });
+      return any; }},
+  {k:"water",sec:"Alimentation",q:"Comment calculer sa consommation d’eau ?",opts:[{v:"month",l:"Mois type",s:"Estimation selon le mois et son poids (recommandé)",e:"📅",say:["mois","type","estimation","automatique"]},{v:"real",l:"Mes relevés",s:"D’après tes relevés de compteur (Stock › Eau)",e:"🔢",say:["releve","compteur"]},{v:"manual",l:"Je saisis une quantité",s:"Litres par jour",e:"✍️",say:["manuel","saisis","moi meme","litre"]}],
+    extra:cur=>cur==="manual"?'<label class="f" style="margin-top:12px"><span>Consommation par jour (L)</span><input type="number" inputmode="decimal" data-wl value="'+(()=>{ const l=(D().ration||[]).find(x=>x.foodId==="pg-water"); return l&&num(l.qty)?num(l.qty):""; })()+'" placeholder="Ex. 30"></label>':"",
+    cur:()=>D().waterMode||"", filled:()=>!!D().waterMode,
+    read:b=>{ const o=b.querySelector(".ch.on"); const l=b.querySelector("[data-wl]"); return o?{m:o.dataset.v,l:l?num(l.value):0}:null; },
+    save:v=>{ if(!v) return false; const d=D(), id=W.hid; d.waterMode=v.m;
+      if(v.m==="manual"&&v.l>0){ const f=(state.foods||[]).find(x=>x.id==="pg-water"); d.ration=d.ration||[]; let l=d.ration.find(x=>x.foodId==="pg-water"); if(!l){ l={foodId:"pg-water"}; d.ration.push(l); } l.qty=v.l; l.qtyAm=v.l; l.qtyNoon=0; l.qtyPm=0; if(f){ f.consumers=Array.isArray(f.consumers)?f.consumers:[]; if(!f.consumers.includes(id)) f.consumers.push(id); } }
+      try{ window.PG_waterSync&&PG_waterSync(); }catch(e){} return true; }},
+  {k:"grass",sec:"Alimentation",q:"A-t-il accès au pré ?",hint:"L’herbe compte dans sa ration : on estime ce qu’il en mange selon le type de prairie, le mois et le temps passé au pré.",
+    html:()=>{ const g=D().grass||{}; const on=setup().ans.grass?(Number(g.hours)>0?"1":"0"):""; const T=[["perm","Prairie permanente"],["temp","Ray-grass, fétuque, dactyle"],["leg","Trèfle ou luzerne"],["pauv","Prairie pauvre ou sèche"]];
+      return choiceHtml([{v:"1",l:"Oui",e:"🌿"},{v:"0",l:"Non",e:"🚫"}],on,true)
+        +'<div data-gx style="margin-top:14px;'+(on==="1"?"":"display:none")+'"><label class="f"><span>Type de prairie</span><select data-g="type">'+T.map(([k,l])=>'<option value="'+k+'"'+(g.type===k?" selected":"")+'>'+l+'</option>').join("")+'</select></label>'
+        +'<label class="f"><span>Heures au pré par jour</span><input type="number" inputmode="decimal" min="0" max="24" data-g="hours" value="'+(g.hours||"")+'" placeholder="Ex. 8 (24 = jour et nuit)"></label>'
+        +'<label class="f"><span>Hauteur de l’herbe</span><select data-g="height">'+[["rase","Rase (moins de 5 cm)"],["norm","Normale (5 à 15 cm)"],["abond","Abondante (plus de 15 cm)"]].map(([k,l])=>'<option value="'+k+'"'+((g.height||"norm")===k?" selected":"")+'>'+l+'</option>').join("")+'</select></label></div>'; },
+    mount:b=>bindChoice(b,v=>{ b.querySelector("[data-gx]").style.display=v==="1"?"":"none"; }),
+    filled:()=>!!setup().ans.grass,
+    read:b=>{ const o=b.querySelector(".ch.on"); if(!o) return null; if(o.dataset.v==="0") return {no:1}; const g={}; b.querySelectorAll("[data-g]").forEach(i=>g[i.dataset.g]=i.value); g.hours=num(g.hours); return g; },
+    save:v=>{ if(!v) return false; const d=D(); if(v.no){ d.grass=Object.assign({},d.grass||{},{hours:0}); } else { if(!(v.hours>0)) return false; d.grass={type:v.type||"perm",hours:Math.min(24,v.hours),height:v.height||"norm"}; } setup().ans.grass=true; try{ window.PG_grassSync&&PG_grassSync(); }catch(e){} return true; },
+    voice:(t,b)=>{ const y=pYes(t), n=nums(t); if(y===false) return {click:"0",say:"pas d’accès au pré"}; if(y||n.length){ const c=b.querySelector('.ch[data-v="1"]'); c&&c.click(); if(n.length){ const i=b.querySelector('[data-g="hours"]'); i.value=Math.min(24,n[0]); return {done:1,say:"oui, "+Math.min(24,n[0])+" heures par jour"}; } return {wait:"Combien d’heures par jour ?"}; } return null; }},
+  {k:"chronic",sec:"Santé",q:"A-t-il une affection chronique ?",hint:"Touche celles qui le concernent, ou « Aucune ».",
+    html:()=>{ let c={conditions:[],other:""}; try{ c=pgChronicOf(W.hid); }catch(e){} const L=(window.PG_CHRONIC||[]); const none=setup().ans.chronic&&!c.conditions.length&&!c.other;
+      return '<div class="chs wrap"><button type="button" class="ch'+(none?" on":"")+'" data-none="1">Aucune</button>'+L.map(([k,l])=>'<button type="button" class="ch'+(c.conditions.includes(k)?" on":"")+'" data-c="'+E(k)+'">'+E(l)+'</button>').join("")+'</div><label class="f" style="margin-top:14px"><span>Autre (séparer par ;)</span><input type="text" data-oth value="'+E(c.other||"")+'"></label>'; },
+    mount:b=>{ b.querySelectorAll(".ch").forEach(x=>x.addEventListener("click",()=>{ if(x.dataset.none){ const on=!x.classList.contains("on"); b.querySelectorAll(".ch[data-c]").forEach(y=>y.classList.remove("on")); x.classList.toggle("on",on); } else { x.classList.toggle("on"); b.querySelector("[data-none]").classList.remove("on"); } })); },
+    filled:()=>{ let c=null; try{ c=pgChronicOf(W.hid); }catch(e){} return !!(setup().ans.chronic||(c&&(c.conditions.length||c.other))); },
+    read:b=>({none:b.querySelector("[data-none].on")?1:0,c:[...b.querySelectorAll(".ch[data-c].on")].map(x=>x.dataset.c),o:b.querySelector("[data-oth]").value.trim()}),
+    save:v=>{ if(!v.none&&!v.c.length&&!v.o) return false; try{ const c=pgChronicOf(W.hid); c.conditions=v.none?[]:v.c; c.other=v.none?"":v.o; }catch(e){} setup().ans.chronic=true; return true; },
+    voice:(t,b)=>{ const s=N(t); if(/\b(aucune|non|rien|pas)\b/.test(s)&&!/(arthrose|fourbure|cushing|ulcere|emphyseme|sarcoide|uveite|tendin|metabolique)/.test(s)){ const x=b.querySelector("[data-none]"); if(!x.classList.contains("on")) x.click(); return {done:1,say:"aucune affection"}; }
+      const hit=[]; (window.PG_CHRONIC||[]).forEach(([k,l])=>{ const w=N(l).split(/[ ()]+/).filter(z=>z.length>4); if(w.some(z=>s.includes(z.slice(0,6)))||s.includes(k)){ const x=b.querySelector('[data-c="'+k+'"]'); if(x&&!x.classList.contains("on")) x.click(); hit.push(l); } }); return hit.length?{done:1,say:hit.join(", ")}:null; }},
+  {k:"vaccines",sec:"Santé",q:"Quand a-t-il été vacciné pour la dernière fois ?",hint:"Indique la date du dernier rappel de chaque vaccin. Laisse vide si tu ne sais pas.",cat:"vaccines",care:true},
+  {k:"dewormings",sec:"Santé",q:"Quand a-t-il été vermifugé pour la dernière fois ?",hint:"Indique le produit et la date du dernier vermifuge.",cat:"dewormings",care:true},
+  {k:"providers",sec:"Intervenants",q:"Qui s’occupe de "+"%N"+" ?",hint:"Coche les intervenants qui le suivent. On reprend les réglages de tes autres chevaux.",voiceComplex:true,
+    html:()=>{ const hv=(state.healthVisits||{})[W.hid]||{}; const mine=(state.practitionerContacts||{})[W.hid]||[];
+      return provTpl().map(p=>{ const cur=hv[p.key]; const on=cur?true:!setup().ans.providers; const cs=contactsOf(p.label); const sel=mine.find(c=>fw(c.type)===fw(p.label));
+        const lv=cur&&(cur.visits||[]).map(v=>v.date).filter(Boolean).sort().pop()||"";
+        const iw=cur?cur.intervalWeeks:p.intervalWeeks; let rl=""; try{ rl=p.from&&window.pgRecurLabel?pgRecurLabel(p.from,p.key):""; }catch(e){}
+        return '<div class="card'+(on?"":" off")+'" data-pk="'+E(p.key)+'"><div class="hd"><input type="checkbox"'+(on?" checked":"")+' data-on><span>'+E((p.icon?p.icon+" ":"")+p.label)+'</span></div>'
+          +(cs.length?'<label class="f"><span>Contact</span><select data-c><option value="">— Choisir —</option>'+cs.map(c=>'<option value="'+E(c.id)+'"'+(sel&&sel.id===c.id?" selected":"")+'>'+E(cName(c))+'</option>').join("")+'</select></label>':'<p class="mini" style="margin:0 0 8px">Aucun contact enregistré : tu pourras l’ajouter depuis sa fiche.</p>')
+          +'<label class="f"><span>Dernière visite</span><input type="date" data-d max="'+today()+'" value="'+E(lv)+'"></label>'
+          +'<label class="f" style="margin:0"><span>Fréquence</span><select data-iw><option value="tpl"'+(cur?"":" selected")+'>'+E(rl?("Comme les autres chevaux : "+rl.toLowerCase()):(p.intervalWeeks>0?"Toutes les "+p.intervalWeeks+" semaines":"Ponctuel (pas de rappel)"))+'</option>'+[0,4,6,8,10,12,26,52].map(w=>'<option value="'+w+'"'+(cur&&cur.intervalWeeks===w&&!rl?" selected":"")+'>'+(w?"Toutes les "+w+" semaines":"Ponctuel (pas de rappel)")+'</option>').join("")+'</select></label></div>'; }).join(""); },
+    mount:b=>b.querySelectorAll("[data-on]").forEach(x=>x.addEventListener("change",()=>x.closest(".card").classList.toggle("off",!x.checked))),
+    filled:()=>!!setup().ans.providers,
+    read:b=>[...b.querySelectorAll(".card[data-pk]")].map(c=>({key:c.dataset.pk,on:c.querySelector("[data-on]").checked,cid:(c.querySelector("[data-c]")||{}).value||"",date:c.querySelector("[data-d]").value,iw:c.querySelector("[data-iw]").value})),
+    save:v=>{ const id=W.hid; state.healthVisits=state.healthVisits||{}; const hv=state.healthVisits[id]=state.healthVisits[id]||{}; state.practitionerContacts=state.practitionerContacts||{}; const mine=state.practitionerContacts[id]=Array.isArray(state.practitionerContacts[id])?state.practitionerContacts[id]:[];
+      const tpl=provTpl(); const rules=(state.config=state.config||{}).recurRules=state.config.recurRules||{};
+      v.forEach(o=>{ const p=tpl.find(x=>x.key===o.key); if(!p) return;
+        if(!o.on){ if(hv[o.key]&&!(hv[o.key].visits||[]).length) delete hv[o.key]; return; }
+        const c=o.cid?contactsOf(p.label).find(x=>x.id===o.cid):null; if(c&&!mine.some(x=>x.id===c.id)) mine.push(JSON.parse(JSON.stringify(c)));
+        const cur=hv[o.key]=hv[o.key]||{label:p.label,icon:p.icon,intervalWeeks:0,appointmentDate:"",visits:[]};
+        if(o.date&&!(cur.visits||[]).some(x=>x.date===o.date)) (cur.visits=cur.visits||[]).push({id:"hv-"+Date.now()+"-"+o.key,date:o.date,provider:c?cName(c):"",details:"Saisie à l’arrivée du cheval"});
+        if(o.iw==="tpl"){ cur.intervalWeeks=p.intervalWeeks||0; const r=p.from&&rules[p.from+"|"+o.key]; if(r&&cur.intervalWeeks>0){ const r2=JSON.parse(JSON.stringify(r)); r2.start=o.date||today(); if(r2.freq==="week"&&Array.isArray(r2.byDay)&&r2.byDay.length===1) r2.byDay=[new Date(r2.start+"T12:00:00").getDay()]; rules[id+"|"+o.key]=r2; } }
+        else { cur.intervalWeeks=+o.iw||0; delete rules[id+"|"+o.key]; } });
+      setup().ans.providers=true; return true; }},
+  {k:"recap",sec:"Terminé",q:"%N est prêt !",recap:true}
+  ];
+  /* Étapes « choix » génériques */
+  STEPS.forEach(s=>{ if(s.opts&&s.field){ s.html=()=>choiceHtml(s.opts,D()[s.field]||""); s.mount=b=>bindChoice(b,()=>{ if(!W.voice) setTimeout(()=>next(),250); }); s.filled=()=>!!D()[s.field]; s.read=b=>{ const o=b.querySelector(".ch.on"); return o?o.dataset.v:""; }; s.save=v=>{ if(!v) return false; D()[s.field]=v; return true; }; s.voice=(t,b)=>{ const o=pChoice(t,s.opts); if(!o) return null; return {click:o.v,say:o.l}; }; }
+    if(s.opts&&!s.field){ s.html=()=>choiceHtml(s.opts,s.cur())+'<div data-x>'+(s.extra?s.extra(s.cur()):"")+'</div>'; s.mount=b=>bindChoice(b,v=>{ const x=b.querySelector("[data-x]"); x.innerHTML=s.extra?s.extra(v):""; }); s.voice=(t,b)=>{ const o=pChoice(t,s.opts); if(!o) return null; return {click:o.v,say:o.l,wait:o.v==="manual"?"Combien de litres par jour ?":null}; }; }
+    if(s.care){ const cat=s.cat;
+      s.html=()=>{ const cur=(state[cat]||{})[W.hid]||[]; const tpl=careTpl(cat); const rows=tpl.map(t=>{ const e=cur.find(x=>N(x.label)===N(t.label)); return {label:t.label,date:e?e.lastDate:"",fixed:1}; }); cur.forEach(e=>{ if(!rows.some(r=>N(r.label)===N(e.label))) rows.push({label:e.label,date:e.lastDate,fixed:1}); }); if(cat==="dewormings"||!rows.length) rows.push({label:"",date:"",fixed:0});
+        return rows.map(r=>'<div class="card" data-row>'+(r.fixed?'<div class="hd" style="margin-bottom:6px">'+E(r.label)+'</div><input type="hidden" data-l value="'+E(r.label)+'">':'<label class="f"><span>'+(cat==="vaccines"?"Autre vaccin":"Nom du vermifuge")+'</span><input type="text" data-l placeholder="'+(cat==="vaccines"?"Ex. Rage":"Ex. Equest Pramox")+'"></label>')+'<label class="f" style="margin:0"><span>Date du dernier '+(cat==="vaccines"?"rappel":"vermifuge")+'</span><input type="date" data-d max="'+today()+'" value="'+E(r.date||"")+'"></label></div>').join("")
+          +'<button type="button" class="lnk" data-addrow>Ajouter un autre '+(cat==="vaccines"?"vaccin":"vermifuge")+'</button>'; };
+      s.mount=b=>{ const a=b.querySelector("[data-addrow]"); a&&a.addEventListener("click",()=>{ const d=document.createElement("div"); d.className="card"; d.dataset.row=""; d.innerHTML='<label class="f"><span>'+(cat==="vaccines"?"Autre vaccin":"Nom du vermifuge")+'</span><input type="text" data-l></label><label class="f" style="margin:0"><span>Date</span><input type="date" data-d max="'+today()+'"></label>'; a.before(d); d.querySelector("input").focus(); }); };
+      s.filled=()=>((state[cat]||{})[W.hid]||[]).some(e=>e.lastDate);
+      s.read=b=>[...b.querySelectorAll("[data-row]")].map(r=>({label:r.querySelector("[data-l]").value.trim(),date:r.querySelector("[data-d]").value})).filter(x=>x.label&&x.date);
+      s.save=v=>{ if(!v.length) return false; state[cat]=state[cat]||{}; const L=state[cat][W.hid]=state[cat][W.hid]||[]; const tpl=careTpl(cat);
+        v.forEach(o=>{ let e=L.find(x=>N(x.label)===N(o.label)); if(e){ if(e.lastDate&&e.lastDate!==o.date){ e.history=Array.isArray(e.history)?e.history:[]; if(!e.history.includes(e.lastDate)) e.history.push(e.lastDate); } e.lastDate=o.date; return; }
+          const t=tpl.find(x=>N(x.label)===N(o.label)); e={id:(cat==="vaccines"?"vc-":"dw-")+Date.now()+"-"+L.length,label:o.label,lastDate:o.date,intervalDays:t?(t.intervalDays||0):(cat==="vaccines"?365:90)}; if(t&&t.pgRec) e.pgRec=JSON.parse(JSON.stringify(t.pgRec)); if(t&&t.pgNoRec) e.pgNoRec=true; if(!t) e.pgRec=cat==="vaccines"?{n:1,u:"a"}:{n:3,u:"m"}; L.push(e); });
+        return true; };
+      s.voiceComplex=true; }
+  });
+
+  /* ---------- Rendu ---------- */
+  const LBL={official:"Nom officiel (SIRE)",photo:"Photo",sex:"Sexe",birth:"Date de naissance",breed:"Race",height:"Hauteur au garrot",sire:"N° SIRE",chip:"N° transpondeur",owner:"Propriétaire",weight:"Poids",format:"Gabarit",activity:"Niveau de travail",ration:"Ration",water:"Eau",grass:"Accès au pré",chronic:"Affections chroniques",vaccines:"Vaccins",dewormings:"Vermifuges",providers:"Intervenants"};
+  const qOf=s=>s.q.replace("%N",H()?nm(H()):"ton cheval");
+  function render(){
+    if(!W) return; const s=STEPS[W.i], el=W.el; const tot=STEPS.length-1;
+    el.querySelector(".wz-h .t b").textContent=H()?nm(H()):"Nouveau cheval";
+    el.querySelector(".wz-h .t small").textContent=s.recap?"Récapitulatif":("Étape "+(W.i+1)+" sur "+tot+" · "+s.sec);
+    el.querySelector(".wz-pr i").style.width=Math.round(W.i/tot*100)+"%";
+    const b=el.querySelector(".wz-b");
+    if(s.recap){ const rows=STEPS.filter(x=>!x.recap&&x.k!=="name"); const miss=rows.filter(x=>!x.filled());
+      b.innerHTML='<div class="done">🎉</div><h2 style="text-align:center">'+E(qOf(s))+'</h2><p class="wz-hint" style="text-align:center">'+(miss.length?miss.length+" information"+(miss.length>1?"s":"")+" à compléter plus tard. Elles restent signalées sur sa fiche.":"Toutes les informations sont renseignées. Bravo !")+'</p>'
+        +rows.map(x=>{ const ok=x.filled(); return '<div class="rc '+(ok?"ok":"no")+'"><span class="i">'+(ok?"✔":"⏭")+'</span><span class="s">'+E(LBL[x.k]||x.k)+'</span>'+(ok?"":'<button type="button" data-go="'+STEPS.indexOf(x)+'">Compléter</button>')+'</div>'; }).join("");
+      b.querySelectorAll("[data-go]").forEach(x=>x.addEventListener("click",()=>{ W.i=+x.dataset.go; render(); }));
+    } else {
+      b.innerHTML='<div class="wz-sec">'+E(s.sec)+'</div><h2>'+E(qOf(s))+'</h2>'+(s.hint?'<p class="wz-hint">'+E(s.hint)+'</p>':'<div style="height:10px"></div>')+'<div class="wz-c">'+s.html()+'</div>'
+        +'<div class="vh">🎙️ '+(s.voiceComplex?"Remplis cet écran puis dis <b>« suivant »</b>, ou <b>« passer »</b>.":"Réponds à voix haute. Tu peux dire <b>« passer »</b> ou <b>« retour »</b>.")+'</div>';
+      const c=b.querySelector(".wz-c"); s.mount&&s.mount(c);
+      const f=c.querySelector("input[data-f]"); if(f&&!W.voice&&f.type!=="date") setTimeout(()=>{ try{ f.focus({preventScroll:true}); }catch(e){} },120);
+      c.querySelectorAll("input[data-f]").forEach(i=>i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); next(); } }));
+    }
+    b.scrollTop=0;
+    el.querySelector(".wz-back").style.visibility=W.i>0?"visible":"hidden";
+    el.querySelector(".wz-skip").style.display=(s.req||s.recap)?"none":"";
+    el.querySelector(".wz-next").textContent=s.recap?"Ouvrir sa fiche":(W.i===STEPS.length-2?"Terminer":"Suivant");
+    const st=W.hid?setup():null; if(st){ st.step=W.i; save(); }
+    if(W.voice) ask();
+  }
+  function commit(){ const s=STEPS[W.i]; if(s.recap||!s.save) return true; const b=W.el.querySelector(".wz-c"); let v; try{ v=s.read?s.read(b):null; }catch(e){ v=null; }
+    let ok=false; try{ ok=s.save(v); }catch(e){ console.warn("[wiz]",s.k,e); }
+    if(ok){ if(W.hid){ delete setup().skipped[s.k]; } save(); return true; }
+    if(s.req){ const f=b.querySelector("input"); if(f){ f.focus(); f.style.borderColor="#c0392b"; } return false; }
+    return null; }
+  function next(){ if(!W) return; const s=STEPS[W.i]; if(s.recap) return finish(true); const r=commit(); if(r===false) return; if(r===null&&W.hid&&!s.filled()){ setup().skipped[s.k]=1; save(); } go(W.i+1); }
+  function skip(){ if(!W) return; const s=STEPS[W.i]; if(s.req) return; if(W.hid&&!s.filled()){ setup().skipped[s.k]=1; save(); } go(W.i+1); }
+  function back(){ if(!W||W.i<=0) return; go(W.i-1); }
+  function go(i){ W.i=Math.max(0,Math.min(STEPS.length-1,i)); if(STEPS[W.i].recap&&W.hid){ setup().done=true; save(); } render(); }
+  function finish(open){ if(!W) return; const hid=W.hid; stopVoice(); try{ speechSynthesis.cancel(); }catch(e){} W.el.remove(); document.body.classList.remove("pg-wzopen"); W=null;
+    if(!hid) return; save();
+    try{ renderMyHorses(); }catch(e){} try{ renderHealthVisits(); }catch(e){} try{ renderAllCare(); }catch(e){} try{ renderAlertsAndWeather(); }catch(e){}
+    if(open!==false&&typeof window.openHorseSheet==="function") setTimeout(()=>window.openHorseSheet(hid),60); else try{ renderHorseProfile(); }catch(e){} }
+
+  window.PG_wizOpen=function(hid,opt){ if(W) return; opt=opt||{};
+    const el=document.createElement("div"); el.id="pg-wz"; el.setAttribute("role","dialog"); el.setAttribute("aria-label","Ajouter un cheval");
+    const vi=window.PG_VOICE_IMG?'<img src="'+window.PG_VOICE_IMG+'" alt="">':"🎙️";
+    el.innerHTML='<div class="wz-h"><button type="button" class="wz-x" aria-label="Fermer" title="Enregistrer et quitter">✕</button><div class="t"><b></b><small></small></div>'+(SR?'<button type="button" class="wz-mic" aria-label="Répondre à voix haute" title="Répondre à voix haute">'+vi+'<span>Vocal</span></button>':"")+'</div><div class="wz-pr"><i></i></div><div class="wz-b"></div>'
+      +'<div class="wz-f"><button type="button" class="wz-back">← Retour</button><button type="button" class="wz-skip">Passer</button><button type="button" class="wz-next">Suivant</button></div>';
+    document.body.appendChild(el); document.body.classList.add("pg-wzopen");
+    W={hid:hid||null,i:0,voice:false,el};
+    if(hid){ const st=setup(); const first=STEPS.findIndex(s=>!s.recap&&st.skipped[s.k]&&!s.filled()); W.i=opt.step!=null?opt.step:(first>=0?first:Math.min(STEPS.length-1,st.step||0)); }
+    el.querySelector(".wz-x").addEventListener("click",()=>{ if(W.hid&&!STEPS[W.i].recap){ const s=STEPS[W.i]; if(!s.req) try{ commit(); }catch(e){} } finish(!!W.hid); });
+    el.querySelector(".wz-next").addEventListener("click",()=>next());
+    el.querySelector(".wz-skip").addEventListener("click",()=>skip());
+    el.querySelector(".wz-back").addEventListener("click",()=>{ const s=STEPS[W.i]; if(!s.req&&!s.recap) try{ commit(); }catch(e){} back(); });
+    const mic=el.querySelector(".wz-mic"); if(mic) mic.addEventListener("click",()=>{ W.voice=!W.voice; el.classList.toggle("voice",W.voice); mic.classList.toggle("on",W.voice); if(W.voice) ask(); else { stopVoice(); try{ speechSynthesis.cancel(); }catch(e){} } });
+    if(opt.voice&&SR){ W.voice=true; el.classList.add("voice"); mic&&mic.classList.add("on"); }
+    render();
+  };
+
+  /* ---------- Vocal ---------- */
+  let rec=null, tries=0, waitQ=null;
+  function stopVoice(){ try{ rec&&rec.abort(); }catch(e){} rec=null; W&&W.el.querySelector(".wz-mic")&&W.el.querySelector(".wz-mic").classList.remove("rec"); }
+  function speak(t,cb){ let done=false; const end=()=>{ if(done) return; done=true; cb&&cb(); };
+    try{ if((state.config||{}).pgVoiceMute||!window.speechSynthesis) return end(); speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="fr-FR"; u.onend=end; u.onerror=end; speechSynthesis.speak(u); setTimeout(end,Math.min(9000,1200+t.length*70)); }catch(e){ end(); } }
+  function ask(){ if(!W||!W.voice) return; stopVoice(); tries=0; waitQ=null; const s=STEPS[W.i]; const i=W.i;
+    const txt=s.recap?qOf(s)+" Dis « ouvrir sa fiche » ou « compléter »." : qOf(s)+(s.voiceComplex?" Remplis l’écran puis dis suivant.":"");
+    speak(txt,()=>{ if(W&&W.voice&&W.i===i) listen(); }); }
+  function listen(){ if(!W||!W.voice||!SR) return; stopVoice(); const i=W.i; const r=rec=new SR(); r.lang="fr-FR"; r.interimResults=false; r.continuous=false; r.maxAlternatives=1; let got=false;
+    const mic=W.el.querySelector(".wz-mic"); mic&&mic.classList.add("rec");
+    r.onresult=e=>{ got=true; const t=e.results[0][0].transcript; handle(t); };
+    r.onerror=()=>{};
+    r.onend=()=>{ mic&&mic.classList.remove("rec"); if(rec===r) rec=null; if(!got&&W&&W.voice&&W.i===i&&tries++<4) setTimeout(()=>{ if(W&&W.voice&&W.i===i&&!rec) listen(); },350); };
+    try{ r.start(); }catch(e){} }
+  function handle(t){ if(!W) return; const s=STEPS[W.i], n=N(t), b=W.el.querySelector(".wz-c");
+    if(/^(passe|passer|je ne sais pas|je sais pas|j en sais rien|plus tard|aucune idee|on passe|suivante?$)/.test(n)&&!(s.voiceComplex&&/^suivant/.test(n))) { if(/^suivant/.test(n)&&!s.req) return next(); return speak("D’accord, on passe.",()=>skip()); }
+    if(/^(retour|precedent|reviens|revenir)/.test(n)) return back();
+    if(/^(stop|arrete|arreter|fin du vocal|coupe le micro)/.test(n)){ W.voice=false; W.el.classList.remove("voice"); const m=W.el.querySelector(".wz-mic"); m&&m.classList.remove("on"); stopVoice(); return speak("Je coupe le micro."); }
+    if(s.recap){ if(/complet/.test(n)){ const x=W.el.querySelector("[data-go]"); if(x){ x.click(); return; } } return finish(true); }
+    if(/^(suivant|valide|valider|c est bon|ok|okay|continue|termine|terminer)\b/.test(n)) return next();
+    if(waitQ){ const k=waitQ; waitQ=null; const v=nums(t)[0]; if(v!=null){ const i=b.querySelector(k); if(i){ i.value=v; return speak("C’est noté.",()=>next()); } } }
+    if(!s.voice){ return speak("Remplis cet écran puis dis suivant, ou dis passer.",()=>listen()); }
+    let r=null; try{ r=s.voice(t,b); }catch(e){ r=null; }
+    if(!r) return speak("Je n’ai pas compris. Tu peux répéter, ou dire passer.",()=>listen());
+    if(r.v!=null){ const f=b.querySelector("[data-f]"); if(f) f.value=r.v; }
+    if(r.fill){ Object.entries(r.fill).forEach(([k,v])=>{ const i=b.querySelector('[data-o="'+k+'"],[data-w="'+k+'"]'); if(i) i.value=v; }); }
+    if(r.click!=null){ const c=b.querySelector('.ch[data-v="'+r.click+'"]'); if(c&&!c.classList.contains("on")) c.click(); }
+    if(r.wait){ waitQ=s.k==="water"?"[data-wl]":'[data-g="hours"]'; return speak(r.wait,()=>listen()); }
+    speak("J’ai noté : "+(r.say||r.v||"")+".",()=>{ if(W&&STEPS[W.i]===s) next(); }); }
+
+  /* ---------- Branchements ---------- */
+  window.openAddHorseForm=function(){ window.PG_wizOpen(null); };
+  try{ openAddHorseForm=window.openAddHorseForm; }catch(e){}
+  window.PG_wizIntent=function(text){ const n=N(text); if(/(nouve(au|l|lle)\s+(cheval|poney|jument|hongre|etalon))|((ajout\w*|cre\w*|enregistr\w*|inscri\w*)\s+(un|une)\s+(autre\s+)?(cheval|poney|jument|hongre|etalon)\b)/.test(n)&&!/(pesee|ration|vaccin|vermifuge|rdv|rendez|aliment)/.test(n)){ setTimeout(()=>window.PG_wizOpen(null,{voice:true}),250); return true; } return false; };
+
+  /* Bandeau « À compléter » sur la fiche du cheval */
+  function banner(){ const host=document.getElementById("horse-profile-content"); if(!host||!host.offsetParent) return; let hid=null; try{ hid=activeInfoHorse; }catch(e){} const old=host.querySelector(".pg-wzban");
+    const d=hid&&(state.horseProfiles||{})[hid]; const st=d&&d.pgSetup; if(!st||st.hide||W){ if(old) old.remove(); return; }
+    const prev=W; W={hid,i:0,el:null}; let miss=0; try{ miss=STEPS.filter(s=>!s.recap&&s.k!=="name"&&!s.filled()&&(st.skipped[s.k]||!st.done)).length; }catch(e){} W=prev;
+    if(!miss){ if(old) old.remove(); return; }
+    const html='<span style="font-size:22px">🧭</span><span class="s"><b>Configuration à terminer</b>'+miss+' information'+(miss>1?"s":"")+' à compléter</span><button type="button" class="go">Reprendre</button><button type="button" class="x" aria-label="Masquer" title="Masquer">✕</button>';
+    let bn=old; if(!bn){ bn=document.createElement("div"); bn.className="pg-wzban"; const hp=host.querySelector(".horse-profile"); if(hp) hp.after(bn); else host.prepend(bn); bn.dataset.h=""; }
+    if(bn.dataset.h!==html){ bn.innerHTML=html; bn.dataset.h=html; bn.dataset.hid=hid;
+      bn.querySelector(".go").onclick=()=>window.PG_wizOpen(bn.dataset.hid);
+      bn.querySelector(".x").onclick=()=>{ const p=(state.horseProfiles||{})[bn.dataset.hid]; if(p&&p.pgSetup){ p.pgSetup.hide=true; save(); } bn.remove(); }; } }
+  let bt=null; new MutationObserver(()=>{ if(bt) return; bt=setTimeout(()=>{ bt=null; try{ banner(); }catch(e){} },200); }).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
 
 <style id="pg-v233-ivdot">
 /* V233 : tuiles Intervenants : pas de coin avec cloche, la pastille des jours prend sa place */
