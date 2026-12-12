@@ -18575,5 +18575,32 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) #horse-sheet .horse-profile > .pg-todo.pg-todob.g .bl{background:radial-gradient(circle at 35% 30%,#6bb487,#4f9a6c 55%,#3b7a53)}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) #horse-sheet .horse-profile > .pg-todo.pg-todob:active{transform:scale(.94)}
 </style>
+<style id="pg-v230-chr1l">
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) #tab-horses .mc-card .pg-mct-r .chronic-chip{white-space:nowrap!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+</style>
+<script id="pg-v230-chr1l-js">
+(function(){
+  function fit(){
+    document.querySelectorAll("#tab-horses .mc-card .pg-mct-r .chronic-chip").forEach(c=>{
+      const box=c.parentElement; if(!box||!c.getClientRects().length) return;
+      const max=box.clientWidth; if(!max) return;
+      const SH={"Syndrome de Cushing (PPID)":"Cushing (PPID)","Syndrome métabolique":"SME","Ulcères gastriques":"Ulcères","Uvéite récurrente":"Uvéite","Emphysème (RAO)":"RAO"};
+      const tn=[...c.childNodes].filter(n=>n.nodeType===3&&n.nodeValue.trim()).pop();
+      if(tn&&!c.dataset.pgshort){ c.style.removeProperty("font-size"); const full=tn.nodeValue.trim(); if(SH[full]&&c.scrollWidth>c.clientWidth+0.5){ c.dataset.pgshort="1"; if(!c.title) c.title=full; tn.nodeValue=tn.nodeValue.replace(full,SH[full]); } }
+      if(c.dataset.pgfs){ c.style.removeProperty("font-size"); }
+      let fs=parseFloat(getComputedStyle(c).fontSize), base=fs, n=0;
+      while(c.scrollWidth>Math.min(max,c.clientWidth+0.5)&&fs>10&&n<12){ fs-=0.5; n++; c.style.setProperty("font-size",fs+"px","important"); }
+      const v=fs<base?String(fs):""; if((c.dataset.pgfs||"")!==v){ if(v) c.dataset.pgfs=v; else delete c.dataset.pgfs; }
+      if(!v&&c.style.fontSize) c.style.removeProperty("font-size");
+    });
+  }
+  let t=0,busy=false; const mo=new MutationObserver(()=>{ if(busy||t) return; t=setTimeout(()=>{ t=0; busy=true; try{fit();}finally{ mo.takeRecords(); busy=false; } },200); });
+  mo.observe(document.body,{childList:true,subtree:true});
+  addEventListener("resize",()=>setTimeout(fit,100)); setTimeout(fit,900);
+})();
+</script>
+<style id="pg-v230-budalign">
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) #tab-budget .pg-cmp{margin-left:0!important;margin-right:0!important;max-width:none!important;box-sizing:border-box}
+</style>
 </body>
 </html>
