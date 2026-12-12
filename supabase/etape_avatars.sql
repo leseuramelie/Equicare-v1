@@ -1,13 +1,13 @@
 -- =====================================================================
 -- PONY GEST — Avatars (à exécuter APRÈS l'étape 1 « comptes et plans »)
--- Bibliothèque commune de 30 avatars + identifiant de l'avatar choisi dans le profil.
+-- Bibliothèque commune de 50 avatars + identifiant de l'avatar choisi dans le profil.
 -- Les images sont stockées UNE SEULE FOIS avec l'application (dossier avatars/ du site) ;
 -- la base ne garde que leur identifiant et leur chemin. Script ré-exécutable sans risque.
 -- =====================================================================
 
 -- 1. Bibliothèque commune des avatars (lisible par tous)
 create table if not exists public.avatars (
-  id          text primary key,              -- avatar_01 … avatar_30
+  id          text primary key,              -- avatar_01 … avatar_50
   image_path  text not null,                 -- chemin de l'image dans l'application
   sort_order  integer not null default 0,
   active      boolean not null default true
@@ -20,7 +20,7 @@ grant select on public.avatars to anon, authenticated;
 
 insert into public.avatars (id, image_path, sort_order)
 select 'avatar_' || lpad(i::text, 2, '0'), 'avatars/avatar_' || lpad(i::text, 2, '0') || '.webp', i
-from generate_series(1, 30) as i
+from generate_series(1, 50) as i
 on conflict (id) do update set image_path = excluded.image_path, sort_order = excluded.sort_order;
 
 -- 2. Profil : seul l'identifiant de l'avatar est enregistré

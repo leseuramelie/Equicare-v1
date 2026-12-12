@@ -16605,7 +16605,7 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 })();
 </script>
 <style id="pg-v213-avatars">
-/* V213 : bibliothèque commune de 30 avatars (images dans avatars/, une seule fois) ; seul l'identifiant est enregistré */
+/* V213 : bibliothèque commune de 50 avatars (images dans avatars/, une seule fois) ; seul l'identifiant est enregistré */
 .pg-avpk{position:fixed;inset:0;z-index:10220;background:rgba(20,30,25,.45);display:flex;align-items:flex-end;justify-content:center}
 .pg-avpk-box{background:#f4f1ea;width:100%;max-width:520px;max-height:86vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
 .pg-avpk-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;font-weight:700;font-size:17px;color:#2b2416}
@@ -16624,12 +16624,12 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 <script>
 /* V213 : choix d'avatar dans Mon profil, enregistré dans Supabase (profiles.avatar_id) et dans les données locales (profile.avatarId) */
 (function(){
-  var LIB=[]; for(var i=1;i<=30;i++){ var id="avatar_"+String(i).padStart(2,"0"); LIB.push({id:id,path:"avatars/"+id+".webp"}); }
+  var LIB=[]; for(var i=1;i<=50;i++){ var id="avatar_"+String(i).padStart(2,"0"); LIB.push({id:id,path:"avatars/"+id+".webp"}); }
   var libLoaded=false, accSeen=null;
   function cli(){ try{ return (typeof supabaseClient!=="undefined"&&supabaseClient)||null; }catch(e){ return null; } }
   function user(){ try{ return (typeof cloudUser!=="undefined"&&cloudUser)||null; }catch(e){ return null; } }
   function prof(){ return (state.profile=state.profile||{}); }
-  function url(id){ var a=LIB.find(function(x){ return x.id===id; }); return a?a.path:null; }
+  function url(id){ var a=LIB.find(function(x){ return x.id===id; }); return a?a.path+(a.path.indexOf("?")<0?"?v=229":""):null; } /* V229 : ?v=229 = nouvelles images détourées (évite l'ancien cache) */
   window.PG_avatarUrl=url;
   /* image à afficher : photo personnelle en priorité, sinon avatar choisi */
   window.PG_userImg=function(){ var p=prof(); return p.avatar||(p.avatarId?url(p.avatarId):null); };
@@ -16644,7 +16644,7 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   window.PG_setAvatar=choose;
   function openPicker(){ loadLib(); var cur=prof().avatarId; var ov=document.createElement("div"); ov.className="pg-avpk";
     ov.innerHTML='<div class="pg-avpk-box" role="dialog" aria-label="Choisir un avatar"><div class="pg-avpk-hd"><span>Choisir mon avatar</span><button type="button" class="pg-avpk-x" aria-label="Fermer">✕</button></div><div class="pg-avpk-grid">'+
-      LIB.map(function(a){ return '<button type="button" class="pg-avpk-it'+(a.id===cur?" on":"")+'" data-id="'+a.id+'" aria-label="'+a.id+'"><img alt="" loading="lazy" src="'+a.path+'"></button>'; }).join("")+
+      LIB.map(function(a){ return '<button type="button" class="pg-avpk-it'+(a.id===cur?" on":"")+'" data-id="'+a.id+'" aria-label="'+a.id+'"><img alt="" loading="lazy" src="'+url(a.id)+'"></button>'; }).join("")+
       '</div><div class="pg-avpk-ft">Tu pourras changer d\'avatar quand tu veux depuis Mon profil.</div></div>';
     ov.addEventListener("click",function(e){ var it=e.target.closest(".pg-avpk-it"); if(it){ choose(it.dataset.id); ov.remove(); if(window.equicareToast) equicareToast("✓ Avatar enregistré."); return; }
       if(e.target===ov||e.target.closest(".pg-avpk-x")) ov.remove(); });
