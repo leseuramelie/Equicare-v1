@@ -12669,6 +12669,7 @@ details[data-sec^="carnet-iv-"]>summary>.pg-badges{margin-left:10px!important;or
     box.innerHTML='<svg class="v8-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Achats, consommation de référence et consommation réelle"><defs><linearGradient id="pgf-c" x1="0" x2="1"><stop offset="0" stop-color="#76a06c"/><stop offset=".3" stop-color="#b3d0a9"/><stop offset="1" stop-color="#86ad7b"/></linearGradient><filter id="pgf-sh" x="-30%" y="-10%" width="160%" height="130%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#2f4a2a" flood-opacity=".28"/></filter></defs>'+g+'</svg>'
       +'<div class="v8-legend"><span><i style="background:#91b287;height:10px;width:10px;border-radius:2px"></i>Achats ('+u+')</span><span><i style="background:repeating-linear-gradient(90deg,#1f4d36 0 6px,transparent 6px 10px)"></i>Conso de référence</span><span><i style="background:#d97706"></i>Conso réelle</span></div>'
       +'<div class="muted" style="font-size:.75rem;margin-top:2px">'+(monthly?'12 derniers mois, en '+u+' / mois (mois en cours : jusqu’à aujourd’hui)':'en '+u+' / an ; * année en cours')+'</div>';
+    { const sf="-"+(window.__pgfN=(window.__pgfN||0)+1); box.querySelectorAll("[id^=pgf-]").forEach(e=>e.id+=sf); box.querySelectorAll("[fill^='url(#pgf-'],[filter^='url(#pgf-']").forEach(e=>{ ["fill","filter"].forEach(a=>{ const v=e.getAttribute(a); if(v&&v.indexOf("url(#pgf-")===0) e.setAttribute(a,v.replace(/\)$/,sf+")")); }); }); } /* V232 : ids uniques (2 graphiques = barres invisibles) */
     return box;
   }
   const NOTE='Barres : quantités achetées sur la période. Courbe verte en pointillés : consommation de <b>référence</b> (rations des chevaux × nombre de jours). Courbe orange : consommation <b>réelle</b> (sacs ouverts dans le mois). À la fin de chaque mois, les deux valeurs du mois écoulé sont enregistrées : la référence est figée avec la ration du moment.';
@@ -19099,6 +19100,104 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   let t=0; new MutationObserver(()=>{ if(t) return; t=setTimeout(()=>{ t=0; pass(); },60); }).observe(document.body,{childList:true});
   document.addEventListener("click",()=>setTimeout(pass,80),true);
   setTimeout(pass,1000);
+})();
+</script>
+<style id="pg-v232-misc">
+/* V232 : avatar du compte sans bordure ni fond */
+html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) header .brand > #btn-profile{background:none!important;border:0!important;box-shadow:none!important}
+/* V232 : 3 boutons de la fiche aliment = boutons complets (bordure + arrondi tout autour) */
+html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29):not(#q30) .food-nav-btn.active + .item-card.food-compact > .pg-ftabs{gap:6px!important;margin:12px 10px 8px!important;align-items:stretch!important}
+html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29):not(#q30) .food-nav-btn.active + .item-card.food-compact > .pg-ftabs > button{border-radius:12px!important;border:1.5px solid #cdb98f!important;background:#e9dfc8!important;height:46px!important;opacity:.85;margin:0!important;box-shadow:0 2px 4px -2px rgba(60,40,10,.3)!important}
+html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29):not(#q30) .food-nav-btn.active + .item-card.food-compact > .pg-ftabs > button.on{background:#fff!important;border:2px solid #1f7a45!important;height:46px!important;opacity:1;margin:0!important;box-shadow:0 3px 8px -3px rgba(31,122,69,.45)!important}
+html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29):not(#q30) .food-nav-btn.active + .item-card.food-compact > details.pg-ftab.pg-fton{border-radius:14px!important}
+/* V232 : historique = total et achats sur une ligne (police réduite si besoin) */
+html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) .pg-hist .pg-histtot{white-space:nowrap!important;overflow:hidden}
+html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) .pg-hist .p-pill{white-space:nowrap!important}
+html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) .pg-hist .p-pill>.pg-supname{overflow:visible!important;text-overflow:clip!important;flex:0 0 auto!important;min-width:auto!important;max-width:none!important}
+html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) .pg-hist .p-pill>button:first-of-type{margin-left:auto!important}
+html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) .pg-hist .p-pill>span{font-size:inherit!important}
+html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) .pg-hist .p-pill.pg-fitx>.pg-supname{flex:0 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) .pg-hist .p-pill>.pg-ptxt{white-space:nowrap!important}
+/* V232 : chevaux consommateurs = noms cliquables, 1 à 3 colonnes */
+html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) details.pg-cons > ul{display:grid!important;grid-template-columns:1fr;gap:6px 14px;padding:6px 14px!important;margin:0!important;list-style:none}
+html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) details.pg-cons > ul.pg-c2{grid-template-columns:1fr 1fr}
+html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) details.pg-cons > ul.pg-c3{grid-template-columns:1fr 1fr 1fr}
+html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) details.pg-cons li.pg-conslink{background:none!important;border:0!important;box-shadow:none!important;padding:3px 0!important;margin:0!important;min-height:0!important;display:block!important;font-size:15px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1f7a45!important;font-weight:600;text-decoration:underline;text-underline-offset:3px;width:fit-content;max-width:100%}
+html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) details.pg-cons ul.pg-c3 li.pg-conslink{font-size:13.5px}
+html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) details.pg-cons li.pg-conslink .pg-clgo{display:none!important}
+html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) details.pg-cons li.pg-conslink .pg-cname{color:#1f7a45;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) details.pg-cons li.pg-conslink .pg-cpct{color:#6b7280;font-size:.85em;margin-left:4px}
+/* V232 : liste de courses automatique */
+.pg-shv2 .pg-shrn small.pg-shend{color:#8b1a2b}
+.pg-shv2 .pg-shq.pg-shqset{background:#fff7ed;border:1.5px dashed #d97706;color:#b45309;cursor:pointer}
+.pg-shv2 .pg-shqin{width:86px;font:inherit;font-size:14px;padding:5px 8px;border:1.5px solid #1f7a45;border-radius:10px}
+</style>
+<script id="pg-v232-misc-js">
+(function(){
+  /* --- historique : police réduite jusqu'à tenir sur une ligne --- */
+  function fit(){
+    document.querySelectorAll(".pg-hist .pg-histtot, .pg-hist .p-pill").forEach(el=>{ if(!el.getClientRects().length) return;
+      const key=el.clientWidth+"|"+el.textContent.length; if(el.dataset.pgfk===key) return;
+      el.style.removeProperty("font-size"); let fs=parseFloat(getComputedStyle(el).fontSize)||14; const min=9.5;
+      el.classList.remove("pg-fitx");
+      while(el.scrollWidth>el.clientWidth+1&&fs>min){ fs-=0.5; el.style.setProperty("font-size",fs+"px","important"); }
+      if(el.scrollWidth>el.clientWidth+1&&el.classList.contains("p-pill")) el.classList.add("pg-fitx");
+      el.dataset.pgfk=key; });
+  }
+  /* --- chevaux consommateurs : nom cliquable + colonnes --- */
+  function cons(){
+    document.querySelectorAll("details.pg-cons > ul").forEach(ul=>{ const L=[...ul.children];
+      const n=L.length, long=L.some(li=>li.textContent.replace(/Ration ›/,"").length>16);
+      const c=n<=4?"":(n>10&&!long)?"pg-c3":"pg-c2";
+      ["pg-c2","pg-c3"].forEach(k=>{ if(ul.classList.contains(k)!==(k===c)) ul.classList.toggle(k,k===c); }); });
+  }
+
+  /* --- liste de courses automatique : aliment à commander (fin de stock − délai de commande) --- */
+  const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  function lead(){ const c=state.config||{}; const v=Number(c.shopLeadDays!=null&&c.shopLeadDays!==""?c.shopLeadDays:15); return isFinite(v)?v:15; }
+  function endOf(f){ try{ if(typeof computeFoodMetrics!=="function") return null; const m=computeFoodMetrics(f); const dl=Number(m.estimatedDaysLeft); if(!(m.totalPurchasedBags>0)||!isFinite(dl)) return null; const d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+Math.max(0,Math.floor(dl))); return {end:iso(d),dl}; }catch(e){ return null; } }
+  window.PG_foodEnd=endOf;
+  const fidOf=x=>x&&(x.foodId||(String(x.ref||"").indexOf("food:")===0?String(x.ref).slice(5):""));
+  function sync(){
+    if(typeof state==="undefined"||!state) return false; const L=state.shoppingList=Array.isArray(state.shoppingList)?state.shoppingList:[];
+    const arch=new Set((state.archivedFoods||[]).map(f=>f&&f.id)); const skip=(state.config=state.config||{}).shopAutoSkip=state.config.shopAutoSkip||{};
+    let ch=false; const LD=lead();
+    (state.foods||[]).forEach(f=>{ if(!f||arch.has(f.id)||f.archived) return; const e=endOf(f); const need=e&&e.dl<=LD;
+      const mine=L.filter(x=>fidOf(x)===f.id);
+      if(need){ if(mine.length||skip[f.id]===e.end) return;
+        const lp=(f.purchases||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).find(p=>p.supplierId);
+        L.push({id:"auto_"+f.id+"_"+Date.now().toString(36),name:f.name||"Aliment",qty:"",supplierId:lp?lp.supplierId:"",store:"",done:false,foodId:f.id,ref:"food:"+f.id,pgAuto:1}); ch=true; }
+      else { mine.forEach(x=>{ if(x.pgAuto&&!x.done&&!x.qty){ L.splice(L.indexOf(x),1); ch=true; } }); if(skip[f.id]){ delete skip[f.id]; ch=true; } } });
+    return ch;
+  }
+  function run(){ try{ if(sync()){ try{ saveState(); }catch(e){} try{ renderShoppingList(); }catch(e){} } }catch(e){ console.warn("V232 shop",e); } }
+  window.PG_shopAutoSync=run;
+  /* suppression d'un article auto = ne plus le reproposer pour cette fin de stock */
+  const od=window.deleteShoppingItem;
+  if(typeof od==="function"){ window.deleteShoppingItem=function(id){ const x=(state.shoppingList||[]).find(y=>y.id===id), fid=fidOf(x); if(fid){ const e=endOf((state.foods||[]).find(f=>f.id===fid)||{}); if(e){ (state.config.shopAutoSkip=state.config.shopAutoSkip||{})[fid]=e.end; } } return od.apply(this,arguments); }; }
+  /* affichage : fin de stock estimée + quantité à paramétrer */
+  function deco(){
+    const host=document.getElementById("shopping-list"); if(!host||!host.classList.contains("pg-shv2")) return;
+    host.querySelectorAll(".pg-shr").forEach(r=>{ const b=r.querySelector("[data-ck]"); if(!b) return; const x=(state.shoppingList||[]).find(y=>y.id===b.dataset.ck); if(!x) return; const fid=fidOf(x);
+      const nm=r.querySelector(".pg-shrn");
+      if(fid&&!x.done&&nm&&!nm.querySelector(".pg-shend")){ const e=endOf((state.foods||[]).find(f=>f.id===fid)||{}); if(e){ const s=document.createElement("small"); s.className="pg-shend"; s.textContent="Fin de stock estimée le "+e.end.slice(8,10)+"/"+e.end.slice(5,7)+"/"+e.end.slice(2,4); nm.appendChild(s); } }
+      if(!x.qty&&!x.done&&!r.querySelector(".pg-shq")&&!r.querySelector(".pg-shqin")){ const q=document.createElement("button"); q.type="button"; q.className="pg-shq pg-shqset"; q.dataset.q=x.id; q.textContent="Quantité ?"; r.querySelector(".pg-shdel").before(q); }
+      else if(x.qty&&!x.done){ const q=r.querySelector(".pg-shq"); if(q&&!q.dataset.q) q.dataset.q=x.id; } });
+  }
+  document.addEventListener("click",e=>{ const q=e.target.closest&&e.target.closest("#shopping-list .pg-shq[data-q]"); if(!q) return; e.preventDefault(); e.stopPropagation();
+    const x=(state.shoppingList||[]).find(y=>y.id===q.dataset.q); if(!x) return; const i=document.createElement("input"); i.className="pg-shqin"; i.placeholder="ex. 10 sacs"; i.value=x.qty||""; q.replaceWith(i); i.focus();
+    const done=()=>{ const v=i.value.trim(); if(v!==(x.qty||"")){ x.qty=v; try{ saveState(); }catch(_){} } try{ renderShoppingList(); }catch(_){} };
+    i.addEventListener("keydown",k=>{ if(k.key==="Enter"){ k.preventDefault(); i.blur(); } }); i.addEventListener("blur",done,{once:true}); },true);
+
+  let t=0; const pass=()=>{ try{ fit(); }catch(e){} try{ cons(); }catch(e){} try{ deco(); }catch(e){} };
+  new MutationObserver(()=>{ if(t) return; t=setTimeout(()=>{ t=0; pass(); },120); }).observe(document.body,{childList:true,subtree:true});
+  window.addEventListener("resize",()=>setTimeout(pass,150));
+  document.addEventListener("toggle",()=>setTimeout(pass,60),true);
+  document.addEventListener("click",()=>setTimeout(pass,250),true);
+  setTimeout(()=>{ run(); pass(); },1500); setInterval(run,60000);
+  document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("#pg-cartbtn,.nav-btn,[data-tab]")) setTimeout(run,50); },true);
+  const ss=window.saveState; let busy=false;
+  if(typeof ss==="function"){ window.saveState=function(){ const r=ss.apply(this,arguments); if(!busy){ busy=true; setTimeout(()=>{ try{ if(sync()){ ss(); try{ renderShoppingList(); }catch(e){} } }catch(e){} busy=false; },400); } return r; }; }
 })();
 </script>
 </body>
