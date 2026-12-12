@@ -18949,5 +18949,25 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   setTimeout(pass,600);
 })();
 </script>
+<style id="pg-v230-supph">
+.pg-where .pg-supph{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 12px;border-radius:15px;border:1.5px dashed #b9a984;background:#fffdf8;color:#5d5040;font:600 12.5px/1 Poppins,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.pg-where .pg-supph:active{transform:scale(.96)}
+</style>
+<script id="pg-v230-supph-js">
+/* V230 : fiche aliment sans fournisseur = bouton « Fournisseur » (même action que le +) */
+(function(){
+  function pass(){
+    document.querySelectorAll(".pg-where.pg-wh2").forEach(w=>{
+      const add=w.querySelector(".pg-chipadd"); const has=[...w.querySelectorAll(".pg-chip")].some(c=>c!==add&&!c.classList.contains("pg-supph"));
+      let b=w.querySelector(".pg-supph");
+      if(has||!add){ if(b) b.remove(); if(add&&add.dataset.pghid){ delete add.dataset.pghid; add.style.removeProperty("display"); } return; }
+      if(!b){ b=document.createElement("button"); b.type="button"; b.className="pg-supph"; b.textContent="🏪 Fournisseur"; b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); const a=w.querySelector(".pg-chipadd"); if(a) a.click(); }); w.insertBefore(b,add); }
+      if(!add.dataset.pghid){ add.dataset.pghid="1"; add.style.setProperty("display","none","important"); }
+    });
+  }
+  let t=0; new MutationObserver(()=>{ if(t) return; t=setTimeout(()=>{ t=0; pass(); },150); }).observe(document.body,{childList:true,subtree:true});
+  setTimeout(pass,900);
+})();
+</script>
 </body>
 </html>
