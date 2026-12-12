@@ -18143,5 +18143,36 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 /* V227 : Budget = colonnes et encarts alignés sur les mêmes bords */
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #tab-budget .pg-tbody > .v7-bud{margin-left:0!important;margin-right:0!important;width:auto!important;max-width:none!important;gap:12px!important;padding-left:0!important;padding-right:0!important}
 </style>
+<style id="pg-v227-suplogo">
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) .pg-chip img.pg-suplogo{width:16px;height:16px;border-radius:4px;object-fit:contain;background:#fff;margin:-2px 5px -2px -4px;vertical-align:middle;display:inline-block}
+</style>
+<script id="pg-v227-suplogo-js">
+/* V227 : logo des fournisseurs (icône du site trouvée sur internet : site renseigné, sinon nom.fr / nom.com / nom-avec-tirets) */
+(function(){
+  var busy={};
+  function slug(n,sep){ return String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,sep).replace(/^-+|-+$/g,""); }
+  function fav(d){ return "https://www.google.com/s2/favicons?sz=64&domain="+encodeURIComponent(d); }
+  function test(d){ return new Promise(function(res){ var i=new Image(); var t=setTimeout(function(){ res(false); },6000); i.onload=function(){ clearTimeout(t); res(i.naturalWidth>=32); }; i.onerror=function(){ clearTimeout(t); res(false); }; i.src=fav(d); }); }
+  async function find(sup){
+    if(busy[sup.id]) return; busy[sup.id]=1;
+    var c=[]; if(sup.site) c.push(String(sup.site).replace(/^https?:\/\//,"").replace(/\/.*$/,""));
+    var a=slug(sup.name,""), b=slug(sup.name,"-"); [a+".fr",a+".com",b+".fr",b+".com"].forEach(function(x){ if(x.length>4&&c.indexOf(x)<0) c.push(x); });
+    for(var k=0;k<c.length;k++){ if(await test(c[k])){ sup.logoDomain=c[k]; break; } }
+    sup.logoTried=1; try{ saveState(); }catch(e){} busy[sup.id]=0; pass();
+  }
+  function pass(){
+    if(typeof state==="undefined"||!Array.isArray(state.suppliers)||!navigator.onLine) return;
+    document.querySelectorAll(".pg-where .pg-chip:not(.pg-chipadd)").forEach(function(ch){
+      var nm=(ch.textContent||"").trim(); if(!nm) return;
+      var sup=state.suppliers.find(function(x){ return (x.name||"").trim()===nm; }); if(!sup) return;
+      var im=ch.querySelector("img.pg-suplogo");
+      if(sup.logoDomain){ var src=fav(sup.logoDomain); if(!im){ im=document.createElement("img"); im.className="pg-suplogo"; im.alt=""; im.src=src; ch.insertBefore(im,ch.firstChild); } else if(im.getAttribute("src")!==src) im.src=src; }
+      else if(!sup.logoTried) find(sup);
+    });
+  }
+  var t=0; new MutationObserver(function(){ if(!t) t=requestAnimationFrame(function(){ t=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true});
+  setTimeout(pass,1500);
+})();
+</script>
 </body>
 </html>
