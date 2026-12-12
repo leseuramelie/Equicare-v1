@@ -18907,5 +18907,47 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
   let t=0; new MutationObserver(()=>{ const h=document.getElementById("shopping-list"); if(!h||h.querySelector(":scope > .pg-shsum")&&!h.querySelector(":scope > .sub-section, :scope > details, :scope > .muted")) return; if(t) return; t=requestAnimationFrame(()=>{ t=0; const h2=document.getElementById("shopping-list"); if(h2){ delete h2.dataset.pgk; try{ render(); }catch(e){} } }); }).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+<style id="pg-v230-hdr">
+/* V230 : Mon compte à la place du logo (logo = icône de l'appli seulement) ; urgence flottante au-dessus du + (Mes chevaux) ; rechargement flottant dans la météo (bandeau : admin seulement) */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) header .brand-logo.pg-logo{display:none!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) header .brand > #btn-profile{width:44px!important;height:44px!important;min-width:44px;border-radius:50%!important;flex:none;padding:0!important;display:flex!important;align-items:center;justify-content:center;background:radial-gradient(circle at 38% 30%,#fff 0%,#f7f1e3 60%,#e9dcc0 100%)!important;border:1.5px solid #d8c9a8!important;box-shadow:0 2px 6px -2px rgba(60,40,10,.35)!important;overflow:hidden;margin:0!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) header .brand > #btn-profile > svg{width:26px!important;height:26px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) header .brand > #btn-profile img{width:100%!important;height:100%!important;object-fit:cover;border-radius:50%}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) header .brand{--pgvx:22px!important;--pgvy:46px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) header #btn-refresh-weather{display:none!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29).pg-isadm header #btn-refresh-weather{display:inline-flex!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) #pg-sosbtn.pg-sosfab{position:fixed!important;right:17px!important;bottom:214px!important;width:40px!important;height:40px!important;min-width:0!important;z-index:9001;border:0!important;border-radius:50%!important;background-size:34px 34px!important;filter:drop-shadow(0 0 2px rgba(255,255,255,.95)) drop-shadow(0 3px 4px rgba(30,45,25,.4));display:none!important;padding:0!important;margin:0!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29).pg-sos-on #pg-sosbtn.pg-sosfab{display:block!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) #pg-wxrefab{position:fixed;right:10px;bottom:150px;z-index:10090;width:54px;height:54px;display:none;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29).pg-wx-on #pg-wxrefab{display:block}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29).pg-wx-on #pg-fab{visibility:hidden}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) #pg-wxrefab img{width:50px;height:50px;object-fit:contain;filter:drop-shadow(0 0 2px rgba(255,255,255,.95)) drop-shadow(0 0 5px rgba(255,253,246,.8)) drop-shadow(0 4px 5px rgba(30,45,25,.45))}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) #pg-wxrefab:active{transform:scale(.94)}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) #pg-sosbtn.pg-sosfab > *{display:none!important}
+</style>
+<script id="pg-v230-hdr-js">
+(function(){
+  function vis(e){ return !!(e&&e.getClientRects().length&&getComputedStyle(e).visibility!=="hidden"); }
+  function refImg(){ const r=document.getElementById("btn-refresh-weather"); if(!r) return ""; const bg=getComputedStyle(r).backgroundImage; const m=bg&&bg.match(/url\("?(.*?)"?\)/); if(m) return m[1]; const im=r.querySelector("img"); return im?im.src:""; }
+  function pass(){
+    const brand=document.querySelector("header .brand"), pb=document.getElementById("btn-profile");
+    if(brand&&pb&&pb.parentElement!==brand) brand.insertBefore(pb,brand.firstChild);
+    const sos=document.getElementById("pg-sosbtn");
+    if(sos){ if(sos.parentElement!==document.body) document.body.appendChild(sos); if(!sos.classList.contains("pg-sosfab")) sos.classList.add("pg-sosfab"); const u=window.PG_ICONS&&PG_ICONS.SOS; if(u&&!sos.dataset.pgbg){ sos.dataset.pgbg="1"; sos.style.setProperty("background","transparent url(\""+u+"\") center/36px 36px no-repeat","important"); } }
+    const th=document.getElementById("tab-horses"), hv=document.getElementById("horses-list-view");
+    const shop=document.querySelector("#v7-shopping-panel:not(.hidden)");
+    const sosOn=!!(th&&vis(th)&&hv&&vis(hv)&&!shop);
+    if(document.body.classList.contains("pg-sos-on")!==sosOn) document.body.classList.toggle("pg-sos-on",sosOn);
+    const wp=document.getElementById("pg-wxpanel"); const wxOn=!!(wp&&wp.getClientRects().length&&wp.offsetHeight>20);
+    if(document.body.classList.contains("pg-wx-on")!==wxOn) document.body.classList.toggle("pg-wx-on",wxOn);
+    let f=document.getElementById("pg-wxrefab");
+    if(!f){ f=document.createElement("button"); f.type="button"; f.id="pg-wxrefab"; f.setAttribute("aria-label","Recharger les données"); f.innerHTML='<img alt="">'; document.body.appendChild(f);
+      f.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); const r=document.getElementById("btn-refresh-weather"); if(r) r.click(); }); }
+    const im=f.querySelector("img"); if(im&&!im.getAttribute("src")){ const u=refImg(); if(u) im.src=u; }
+  }
+  let t=0; new MutationObserver(()=>{ if(t) return; t=requestAnimationFrame(()=>{ t=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden","open"]});
+  setTimeout(pass,600);
+})();
+</script>
 </body>
 </html>
