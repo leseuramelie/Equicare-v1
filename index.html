@@ -15096,8 +15096,9 @@ body.pg-vopen #pg-mic{display:none}
     ov.querySelector(".s").addEventListener("click",()=>send(inp.value));
     inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); send(inp.value); } });
     mbtn.addEventListener("click",()=>recOn?stop():start());
+    let offered=false; try{ offered=!!(window.PG_wizOfferShow&&PG_wizOfferShow(body,say,auto&&SR?start:null)); }catch(e){} /* V235 : proposer de compléter les infos manquantes */
     if(!SR){ mbtn.style.display="none"; bubble("err","La dictée vocale n’est pas disponible sur ce navigateur. Utilisez Chrome (Android) ou Safari (iPhone), ou écrivez votre demande."); }
-    else if(auto) start();
+    else if(auto&&!offered) start();
   }
   /* V204 : dictée plus patiente — la reconnaissance est relancée après chaque coupure du navigateur ;
      l'envoi n'a lieu qu'après SIL secondes de silence (state.config.pgVoiceSilence, 7 s par défaut, demande de la personne) ou un nouvel appui sur le micro. */
@@ -15134,6 +15135,7 @@ body.pg-vopen #pg-mic{display:none}
   function gcDone(msg){ if(!gcPend) return; const x=gcPend.b.querySelector(".pg-vgc"); if(x) x.remove(); gcPend=null; bubble("ai",E(msg)); say(msg); }
   async function send(text){
     text=String(text||"").trim(); if(!text||busy) return;
+    if(window.PG_wizOffer){ const o=PG_wizOffer(text); if(o==="yes"){ inp.value=""; close(); return; } if(o==="no"){ inp.value=""; bubble("me",E(text)); const m="D’accord. Que puis-je faire pour toi ?"; bubble("ai",E(m)); say(m); return; } }
     if(window.PG_wizIntent&&PG_wizIntent(text)){ inp.value=""; close(); return; } /* V234 : « ajoute un nouveau cheval » → assistant d'arrivée en vocal */
     if(gcPend){ const T=text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
       if(/^(oui|ouais|ok|okay|d'?accord|vas-?y|bien sur|volontiers|yes|ajoute|enregistre)/.test(T)){ inp.value=""; bubble("me",E(text)); const url=gcPend.url; let w=null; try{ w=window.open(url,"_blank"); if(w) try{ w.opener=null; }catch(_){} }catch(e){}
@@ -19845,6 +19847,25 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 #pg-wz.voice .vh{display:block}
 #pg-wz .vh b{font-weight:700}
 #pg-wz .done{text-align:center;font-size:56px;margin:4px 0 8px}
+#pg-wz .fl{background:#fff;border:1px solid #eee4d2;border-radius:14px;overflow:hidden;margin-bottom:10px}
+#pg-wz .fl .rl{display:block;padding:0;border-top:1px solid #f1ebdf}
+#pg-wz .fl .rl:first-child{border-top:none}
+#pg-wz .rh{display:flex!important;align-items:center;gap:8px;width:100%!important;padding:13px 14px!important;background:#fff!important;border:none!important;border-radius:0!important;text-align:left;box-shadow:none!important;color:#3b2f1a!important;min-height:52px}
+#pg-wz .rh .nm{flex:1;font-weight:600;font-size:15px}
+#pg-wz .rh .sm{font-size:12.5px;color:#9a8b70;white-space:nowrap}
+#pg-wz .rl.has .rh .sm{color:#1f7a45;font-weight:700}
+#pg-wz .rh .ar{font-size:20px;color:#b9a888;transition:transform .2s}
+#pg-wz .rl.open .rh .ar{transform:rotate(90deg)}
+#pg-wz .rl .rb{display:none;padding:0 14px 14px}
+#pg-wz .rl.open .rb{display:block}
+#pg-wz .rl.open .rh{background:#f7f1e5!important}
+#pg-wz .addf{width:100%!important;padding:12px!important;border:1.5px dashed #a3b99c!important;border-radius:14px!important;background:#f2f7f0!important;color:#1f5c37!important;font-weight:600!important;font-size:15px!important;box-shadow:none!important;margin-bottom:10px}
+#pg-wz .addok{background:#1f7a45!important;color:#fff!important;border:none!important;border-radius:20px!important;padding:10px 18px!important;font-weight:600!important;font-size:15px!important;box-shadow:none!important;width:auto!important}
+.pg-wzoff{background:#fff8ec!important;border:1px solid #f0d9a8!important;border-radius:14px!important;padding:10px 12px!important;color:#3b2f1a!important;margin-top:8px}
+.pg-wzoff .b{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.pg-wzoff .b button{border-radius:18px!important;padding:8px 14px!important;font-size:14px!important;font-weight:600!important;min-height:0!important;box-shadow:none!important;width:auto!important}
+.pg-wzoff .b .y{background:#1f7a45!important;color:#fff!important;border:none!important}
+.pg-wzoff .b .n{background:#fff!important;color:#5a4b33!important;border:1px solid #d8c9a8!important}
 .pg-wzban{display:flex;align-items:center;gap:10px;margin:8px 0 10px;padding:10px 12px;border-radius:14px;background:#fff8ec;border:1px solid #f0d9a8;color:#5a4b33;font-size:13.5px;line-height:1.3}
 .pg-wzban .s{flex:1}
 .pg-wzban .s b{display:block;font-size:14px;color:#3b2f1a}
@@ -19972,13 +19993,29 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
     voice:t=>{ const n=nums(t); const v=n.find(x=>x>=80&&x<=1300); return v?{fill:{kg:v},say:v+" kilos"}:null; }},
   {k:"format",sec:"Alimentation",q:"Quel est son gabarit ?",hint:"Sert à calculer ses besoins (méthode IFCE).",opts:[{v:"poney",l:"Poney / petit format",e:"🐴",say:["poney","petit"]},{v:"selle",l:"Cheval de selle / sang",e:"🏇",say:["selle","sang","cheval"]},{v:"trait",l:"Cheval de trait",e:"🐎",say:["trait","lourd"]}],field:"format"},
   {k:"activity",sec:"Alimentation",q:"Quel est son niveau de travail ?",opts:ACT.map(a=>({v:a[0],l:a[1],s:a[2],say:a[0]==="repos"?["repos","sans activite","entretien","retraite","aucun"]:a[0]==="light"?["leger"]:a[0]==="light-moderate"?["leger a modere"]:a[0]==="moderate-intense"?["modere","moyen"]:["intense","competition"]})),field:"activityLevel"},
-  {k:"ration",sec:"Alimentation",q:"Que mange "+"%N"+" chaque jour ?",hint:"Quantités par repas, en kg (huile en mL). Laisse vide ce qu’il ne mange pas.",voiceComplex:true,
-    html:()=>{ const fs=foods(); if(!fs.length) return '<div class="card">Aucun aliment dans ton stock pour l’instant. Ajoute-les dans <b>Stock</b>, puis complète sa ration depuis sa fiche.</div>';
-      const R=(D().ration||[]); const os=others().filter(h=>(((state.horseProfiles||{})[h.id]||{}).ration||[]).some(l=>num(l.qty)>0&&fs.some(f=>f.id===l.foodId)));
+  {k:"ration",sec:"Alimentation",q:"Que mange "+"%N"+" chaque jour ?",hint:"Touche un aliment pour indiquer les quantités par repas (kg, huile en mL). Tu peux aussi ajouter un nouvel aliment.",voiceComplex:true,
+    html:()=>{ const fs=foods(); const R=(D().ration||[]); const T=W.rtmp||{};
+      const os=others().filter(h=>(((state.horseProfiles||{})[h.id]||{}).ration||[]).some(l=>num(l.qty)>0&&fs.some(f=>f.id===l.foodId)));
+      const val=(f,s,k)=>{ if(T[f.id]) return T[f.id][s]?String(Math.round(T[f.id][s]*k*100)/100):""; const l=R.find(x=>x.foodId===f.id)||{}; let v=l[s]; if(v===undefined&&s==="qtyAm"&&l.qty!==undefined&&l.qtyNoon===undefined&&l.qtyPm===undefined) v=l.qty; v=num(v)*k; return v?String(Math.round(v*100)/100):""; };
       return (os.length?'<div class="mini" style="margin-bottom:6px">Copier la ration de :</div><div class="cp">'+os.map(h=>'<button type="button" data-cp="'+E(h.id)+'">'+E(nm(h))+'</button>').join("")+'</div>':"")
-        +'<div class="card">'+fs.map(f=>{ const l=R.find(x=>x.foodId===f.id)||{}; const k=isOil(f)?1000:1; const sl=s=>{ let v=l[s]; if(v===undefined&&s==="qtyAm"&&l.qty!==undefined&&l.qtyNoon===undefined&&l.qtyPm===undefined) v=l.qty; v=num(v)*k; return v?String(Math.round(v*100)/100):""; };
-          return '<div class="rl" data-food="'+E(f.id)+'" data-k="'+k+'"><div class="nm">'+E(f.name)+'</div><div class="row3">'+[["qtyAm","Matin"],["qtyNoon","Midi"],["qtyPm","Soir"]].map(([s,lab])=>'<div><label>'+lab+'</label><input type="number" inputmode="decimal" min="0" step="any" data-s="'+s+'" value="'+sl(s)+'" placeholder="0"></div>').join("")+'</div></div>'; }).join("")+'</div>'; },
-    mount:b=>b.querySelectorAll("[data-cp]").forEach(x=>x.addEventListener("click",()=>{ const R=((state.horseProfiles||{})[x.dataset.cp]||{}).ration||[]; b.querySelectorAll(".rl").forEach(row=>{ const l=R.find(y=>y.foodId===row.dataset.food)||{}; const k=+row.dataset.k; row.querySelectorAll("[data-s]").forEach(i=>{ let v=l[i.dataset.s]; if(v===undefined&&i.dataset.s==="qtyAm"&&l.qtyNoon===undefined&&l.qtyPm===undefined) v=l.qty; v=num(v)*k; i.value=v?String(Math.round(v*100)/100):""; }); }); })),
+        +(fs.length?'<div class="fl">'+fs.map(f=>{ const k=isOil(f)?1000:1;
+          return '<div class="rl" data-food="'+E(f.id)+'" data-k="'+k+'"><button type="button" class="rh"><span class="nm">'+E(f.name)+'</span><span class="sm"></span><span class="ar">›</span></button><div class="rb"><div class="row3">'+[["qtyAm","Matin"],["qtyNoon","Midi"],["qtyPm","Soir"]].map(([s,lab])=>'<div><label>'+lab+' ('+(k>1?"mL":"kg")+')</label><input type="number" inputmode="decimal" min="0" step="any" data-s="'+s+'" value="'+val(f,s,k)+'" placeholder="0"></div>').join("")+'</div></div></div>'; }).join("")+'</div>':'<p class="mini" style="margin:0 0 10px">Aucun aliment dans ton stock pour l’instant.</p>')
+        +'<button type="button" class="addf" data-nf>＋ Nouvel aliment</button>'
+        +'<div class="card nf" data-nfb style="display:none"><label class="f"><span>Nom de l’aliment</span><input type="text" data-n="name" placeholder="Ex. Foin de prairie"></label>'
+        +'<label class="f"><span>Type</span><select data-n="kind"><option value="fourrage">Fourrage (foin, enrubanné…)</option><option value="concentre">Concentré (granulés, floconnés, céréales…)</option><option value="complement">Complément / CMV</option><option value="huile">Huile</option></select></label>'
+        +'<label class="f"><span>Contenance d’un sac (kg, ou L pour l’huile)</span><input type="number" inputmode="decimal" data-n="bag" placeholder="Ex. 20"></label>'
+        +'<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="lnk" data-nfc>Annuler</button><button type="button" class="addok" data-nfo>Ajouter</button></div></div>'; },
+    mount:b=>{ const sum=row=>{ const k=+row.dataset.k; const v=[...row.querySelectorAll("[data-s]")].map(i=>num(i.value)); const tot=v.reduce((a,x)=>a+x,0); row.querySelector(".sm").textContent=tot?(v.map(x=>String(Math.round(x*100)/100).replace(".",",")).join(" · ")+" "+(k>1?"mL":"kg")):"Non distribué"; row.classList.toggle("has",tot>0); };
+      b.querySelectorAll(".rl").forEach(row=>{ sum(row); row.querySelector(".rh").addEventListener("click",()=>{ const o=!row.classList.contains("open"); b.querySelectorAll(".rl.open").forEach(x=>x.classList.remove("open")); row.classList.toggle("open",o); if(o){ const i=row.querySelector("[data-s]"); setTimeout(()=>{ try{ i.focus(); row.scrollIntoView({block:"nearest",behavior:"smooth"}); }catch(e){} },60); } }); row.querySelectorAll("[data-s]").forEach(i=>i.addEventListener("input",()=>sum(row))); });
+      b.querySelectorAll("[data-cp]").forEach(x=>x.addEventListener("click",()=>{ const R=((state.horseProfiles||{})[x.dataset.cp]||{}).ration||[]; b.querySelectorAll(".rl").forEach(row=>{ const l=R.find(y=>y.foodId===row.dataset.food)||{}; const k=+row.dataset.k; row.querySelectorAll("[data-s]").forEach(i=>{ let v=l[i.dataset.s]; if(v===undefined&&i.dataset.s==="qtyAm"&&l.qtyNoon===undefined&&l.qtyPm===undefined) v=l.qty; v=num(v)*k; i.value=v?String(Math.round(v*100)/100):""; }); sum(row); }); }));
+      const nfb=b.querySelector("[data-nfb]"), nf=b.querySelector("[data-nf]");
+      nf.addEventListener("click",()=>{ nfb.style.display=""; nf.style.display="none"; setTimeout(()=>{ try{ nfb.querySelector("input").focus(); nfb.scrollIntoView({block:"nearest",behavior:"smooth"}); }catch(e){} },60); });
+      b.querySelector("[data-nfc]").addEventListener("click",()=>{ nfb.style.display="none"; nf.style.display=""; });
+      b.querySelector("[data-nfo]").addEventListener("click",()=>{ const g=k=>nfb.querySelector('[data-n="'+k+'"]').value; const name=g("name").trim(); if(!name){ nfb.querySelector("input").focus(); return; } const kind=g("kind"), oil=kind==="huile", bag=num(g("bag"))||(oil?5:20);
+        const T={}; [...b.querySelectorAll(".rl")].forEach(row=>{ const k=+row.dataset.k, o={}; row.querySelectorAll("[data-s]").forEach(i=>o[i.dataset.s]=num(i.value)/k); T[row.dataset.food]=o; });
+        const id="food-"+Date.now(); state.foods=state.foods||[]; state.foods.push({id,name,unit:oil?"L":"kg",bagKg:bag,estimatedDailyKg:0,purchases:[],openedBags:[],productDocs:[],consumers:[],kind,nutrition:{}}); save(); try{ renderFoods(); }catch(e){}
+        W.rtmp=T; W.ropen=id; render(); });
+      if(W.ropen){ const r=b.querySelector('.rl[data-food="'+W.ropen+'"]'); W.ropen=null; if(r) r.querySelector(".rh").click(); } },
     filled:()=>(D().ration||[]).some(l=>num(l.qty)>0&&l.foodId!=="pg-water"&&!/^pg-herbe-/.test(l.foodId)),
     read:b=>[...b.querySelectorAll(".rl")].map(row=>{ const k=+row.dataset.k, o={foodId:row.dataset.food}; row.querySelectorAll("[data-s]").forEach(i=>o[i.dataset.s]=num(i.value)/k); o.qty=(o.qtyAm||0)+(o.qtyNoon||0)+(o.qtyPm||0); return o; }),
     save:v=>{ if(!v||!v.length) return false; const d=D(), id=W.hid; d.ration=Array.isArray(d.ration)?d.ration:[]; let any=false;
@@ -20062,13 +20099,14 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   function render(){
     if(!W) return; const s=STEPS[W.i], el=W.el; const tot=STEPS.length-1;
     el.querySelector(".wz-h .t b").textContent=H()?nm(H()):"Nouveau cheval";
-    el.querySelector(".wz-h .t small").textContent=s.recap?"Récapitulatif":("Étape "+(W.i+1)+" sur "+tot+" · "+s.sec);
-    el.querySelector(".wz-pr i").style.width=Math.round(W.i/tot*100)+"%";
+    const pos=W.only?W.only.indexOf(W.i):W.i, totn=W.only?W.only.length-1:tot;
+    el.querySelector(".wz-h .t small").textContent=s.recap?"Récapitulatif":((W.only?"À compléter ":"Étape ")+(pos+1)+" sur "+totn+" · "+s.sec);
+    el.querySelector(".wz-pr i").style.width=Math.round(pos/Math.max(1,totn)*100)+"%";
     const b=el.querySelector(".wz-b");
     if(s.recap){ const rows=STEPS.filter(x=>!x.recap&&x.k!=="name"); const miss=rows.filter(x=>!x.filled());
       b.innerHTML='<div class="done">🎉</div><h2 style="text-align:center">'+E(qOf(s))+'</h2><p class="wz-hint" style="text-align:center">'+(miss.length?miss.length+" information"+(miss.length>1?"s":"")+" à compléter plus tard. Elles restent signalées sur sa fiche.":"Toutes les informations sont renseignées. Bravo !")+'</p>'
         +rows.map(x=>{ const ok=x.filled(); return '<div class="rc '+(ok?"ok":"no")+'"><span class="i">'+(ok?"✔":"⏭")+'</span><span class="s">'+E(LBL[x.k]||x.k)+'</span>'+(ok?"":'<button type="button" data-go="'+STEPS.indexOf(x)+'">Compléter</button>')+'</div>'; }).join("");
-      b.querySelectorAll("[data-go]").forEach(x=>x.addEventListener("click",()=>{ W.i=+x.dataset.go; render(); }));
+      b.insertAdjacentHTML("beforeend",'<div class="vh"></div>'); b.querySelectorAll("[data-go]").forEach(x=>x.addEventListener("click",()=>{ W.i=+x.dataset.go; if(W.only&&!W.only.includes(W.i)){ W.only.splice(W.only.length-1,0,W.i); W.only.sort((a,b)=>a-b); } render(); }));
     } else {
       b.innerHTML='<div class="wz-sec">'+E(s.sec)+'</div><h2>'+E(qOf(s))+'</h2>'+(s.hint?'<p class="wz-hint">'+E(s.hint)+'</p>':'<div style="height:10px"></div>')+'<div class="wz-c">'+s.html()+'</div>'
         +'<div class="vh">🎙️ '+(s.voiceComplex?"Remplis cet écran puis dis <b>« suivant »</b>, ou <b>« passer »</b>.":"Réponds à voix haute. Tu peux dire <b>« passer »</b> ou <b>« retour »</b>.")+'</div>';
@@ -20077,9 +20115,9 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
       c.querySelectorAll("input[data-f]").forEach(i=>i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); next(); } }));
     }
     b.scrollTop=0;
-    el.querySelector(".wz-back").style.visibility=W.i>0?"visible":"hidden";
+    el.querySelector(".wz-back").style.visibility=(W.only?W.only.indexOf(W.i)>0:W.i>0)?"visible":"hidden";
     el.querySelector(".wz-skip").style.display=(s.req||s.recap)?"none":"";
-    el.querySelector(".wz-next").textContent=s.recap?"Ouvrir sa fiche":(W.i===STEPS.length-2?"Terminer":"Suivant");
+    el.querySelector(".wz-next").textContent=s.recap?"Ouvrir sa fiche":(nxt()===STEPS.length-1?"Terminer":"Suivant");
     const st=W.hid?setup():null; if(st){ st.step=W.i; save(); }
     if(W.voice) ask();
   }
@@ -20088,23 +20126,28 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
     if(ok){ if(W.hid){ delete setup().skipped[s.k]; } save(); return true; }
     if(s.req){ const f=b.querySelector("input"); if(f){ f.focus(); f.style.borderColor="#c0392b"; } return false; }
     return null; }
-  function next(){ if(!W) return; const s=STEPS[W.i]; if(s.recap) return finish(true); const r=commit(); if(r===false) return; if(r===null&&W.hid&&!s.filled()){ setup().skipped[s.k]=1; save(); } go(W.i+1); }
-  function skip(){ if(!W) return; const s=STEPS[W.i]; if(s.req) return; if(W.hid&&!s.filled()){ setup().skipped[s.k]=1; save(); } go(W.i+1); }
-  function back(){ if(!W||W.i<=0) return; go(W.i-1); }
-  function go(i){ W.i=Math.max(0,Math.min(STEPS.length-1,i)); if(STEPS[W.i].recap&&W.hid){ setup().done=true; save(); } render(); }
+  function nxt(){ if(W.only){ const k=W.only.indexOf(W.i); return W.only[Math.min(W.only.length-1,k+1)]; } return W.i+1; }
+  function prv(){ if(W.only){ const k=W.only.indexOf(W.i); return k>0?W.only[k-1]:W.i; } return W.i-1; }
+  function missingIdx(){ const st=setup(); return STEPS.map((s,i)=>i).filter(i=>{ const s=STEPS[i]; return !s.recap&&s.k!=="name"&&s.k!=="official"&&!s.filled(); }); }
+  window.PG_wizMissing=function(hid){ const prev=W; W={hid,i:0,el:null}; let n=0; try{ n=missingIdx().length; }catch(e){} W=prev; return n; };
+  function next(){ if(!W) return; const s=STEPS[W.i]; if(s.recap) return finish(true); const r=commit(); if(r===false) return; if(r===null&&W.hid&&!s.filled()){ setup().skipped[s.k]=1; save(); } go(nxt()); }
+  function skip(){ if(!W) return; const s=STEPS[W.i]; if(s.req) return; if(W.hid&&!s.filled()){ setup().skipped[s.k]=1; save(); } go(nxt()); }
+  function back(){ if(!W||W.i<=0) return; const p=prv(); if(p!==W.i) go(p); }
+  function go(i){ W.rtmp=null; W.i=Math.max(0,Math.min(STEPS.length-1,i)); if(STEPS[W.i].recap&&W.hid){ setup().done=true; save(); } render(); }
   function finish(open){ if(!W) return; const hid=W.hid; stopVoice(); try{ speechSynthesis.cancel(); }catch(e){} W.el.remove(); document.body.classList.remove("pg-wzopen"); W=null;
     if(!hid) return; save();
     try{ renderMyHorses(); }catch(e){} try{ renderHealthVisits(); }catch(e){} try{ renderAllCare(); }catch(e){} try{ renderAlertsAndWeather(); }catch(e){}
     if(open!==false&&typeof window.openHorseSheet==="function") setTimeout(()=>window.openHorseSheet(hid),60); else try{ renderHorseProfile(); }catch(e){} }
 
   window.PG_wizOpen=function(hid,opt){ if(W) return; opt=opt||{};
-    const el=document.createElement("div"); el.id="pg-wz"; el.setAttribute("role","dialog"); el.setAttribute("aria-label","Ajouter un cheval");
+    const el=document.createElement("div"); el.id="pg-wz"; el.setAttribute("data-native-select",""); el.setAttribute("role","dialog"); el.setAttribute("aria-label","Ajouter un cheval");
     const vi=window.PG_VOICE_IMG?'<img src="'+window.PG_VOICE_IMG+'" alt="">':"🎙️";
     el.innerHTML='<div class="wz-h"><button type="button" class="wz-x" aria-label="Fermer" title="Enregistrer et quitter">✕</button><div class="t"><b></b><small></small></div>'+(SR?'<button type="button" class="wz-mic" aria-label="Répondre à voix haute" title="Répondre à voix haute">'+vi+'<span>Vocal</span></button>':"")+'</div><div class="wz-pr"><i></i></div><div class="wz-b"></div>'
       +'<div class="wz-f"><button type="button" class="wz-back">← Retour</button><button type="button" class="wz-skip">Passer</button><button type="button" class="wz-next">Suivant</button></div>';
     document.body.appendChild(el); document.body.classList.add("pg-wzopen");
-    W={hid:hid||null,i:0,voice:false,el};
-    if(hid){ const st=setup(); const first=STEPS.findIndex(s=>!s.recap&&st.skipped[s.k]&&!s.filled()); W.i=opt.step!=null?opt.step:(first>=0?first:Math.min(STEPS.length-1,st.step||0)); }
+    W={hid:hid||null,i:0,voice:false,el,only:null};
+    if(hid&&opt.missing){ W.only=missingIdx(); if(W.only.length) W.only.push(STEPS.length-1); W.i=W.only[0]!=null?W.only[0]:STEPS.length-1; }
+    else if(hid){ const st=setup(); const first=STEPS.findIndex(s=>!s.recap&&st.skipped[s.k]&&!s.filled()); W.i=opt.step!=null?opt.step:(first>=0?first:Math.min(STEPS.length-1,st.step||0)); }
     el.querySelector(".wz-x").addEventListener("click",()=>{ if(W.hid&&!STEPS[W.i].recap){ const s=STEPS[W.i]; if(!s.req) try{ commit(); }catch(e){} } finish(!!W.hid); });
     el.querySelector(".wz-next").addEventListener("click",()=>next());
     el.querySelector(".wz-skip").addEventListener("click",()=>skip());
@@ -20114,35 +20157,113 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
     render();
   };
 
-  /* ---------- Vocal ---------- */
-  let rec=null, tries=0, waitQ=null;
-  function stopVoice(){ try{ rec&&rec.abort(); }catch(e){} rec=null; W&&W.el.querySelector(".wz-mic")&&W.el.querySelector(".wz-mic").classList.remove("rec"); }
-  function speak(t,cb){ let done=false; const end=()=>{ if(done) return; done=true; cb&&cb(); };
-    try{ if((state.config||{}).pgVoiceMute||!window.speechSynthesis) return end(); speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="fr-FR"; u.onend=end; u.onerror=end; speechSynthesis.speak(u); setTimeout(end,Math.min(9000,1200+t.length*70)); }catch(e){ end(); } }
-  function ask(){ if(!W||!W.voice) return; stopVoice(); tries=0; waitQ=null; const s=STEPS[W.i]; const i=W.i;
-    const txt=s.recap?qOf(s)+" Dis « ouvrir sa fiche » ou « compléter »." : qOf(s)+(s.voiceComplex?" Remplis l’écran puis dis suivant.":"");
-    speak(txt,()=>{ if(W&&W.voice&&W.i===i) listen(); }); }
+  /* ---------- Vocal (V235 : une question à la fois, lue à voix haute, écoute seulement après la lecture) ---------- */
+  const fire=el=>{ try{ el.dispatchEvent(new Event("input",{bubbles:true})); el.dispatchEvent(new Event("change",{bubbles:true})); }catch(e){} };
+  const setv=(el,v)=>{ if(!el) return; el.value=v; fire(el); };
+  const pHeight=t=>{ const n=nums(t); if(!n.length) return null; let v=n[0]; if(v<3){ v=Math.round(v*100); if(n[1]!=null&&n[0]===Math.floor(n[0])) v=n[0]*100+n[1]; } return v>=50&&v<=230?v:null; };
+  const PARSE={raw:t=>t.trim().replace(/[.!?]$/,"")||null, text:t=>{ const v=t.trim().replace(/[.!?]$/,""); return v?v.charAt(0).toUpperCase()+v.slice(1):null; },
+    number:t=>{ const n=nums(t); return n.length?n[0]:(/\b(zero|rien|aucun)\b/.test(N(t))?0:null); }, date:t=>pDate(t), yesno:t=>pYes(t), height:pHeight,
+    phone:t=>{ const v=wnum(t).replace(/\D/g,""); return v.length>=8?v:null; },
+    email:t=>{ const v=String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s*(arobase|at)\s*/g,"@").replace(/\s*(point|dot)\s*/g,".").replace(/\s*(tiret)\s*/g,"-").replace(/\s+/g,""); return /.+@.+\..+/.test(v)?v:null; }};
+  function meals(t,oil){ const s=wnum(t).replace(/(\d)\s*(virgule|,)\s*(\d)/g,"$1.$3"); if(/\b(rien|zero|pas|aucun|jamais|non)\b/.test(s)&&!/\d/.test(s)) return {qtyAm:0,qtyNoon:0,qtyPm:0};
+    const tk=s.match(/\d+(?:\.\d+)?|matin|midi|soir|gramme|grammes|demi/g)||[]; const o={}; let last=null, pend=null; const g=/gramme/.test(s)&&!oil;
+    tk.forEach(x=>{ if(/^\d/.test(x)){ const v=+x; if(pend){ o[pend]=v; pend=null; } else last=v; } else if(x==="demi"){ if(last!=null) last+=.5; } else if(/^(matin|midi|soir)$/.test(x)){ const k={matin:"qtyAm",midi:"qtyNoon",soir:"qtyPm"}[x]; if(last!=null){ o[k]=last; last=null; } else pend=k; } });
+    if(!Object.keys(o).length&&last!=null){ o.qtyAm=last/2; o.qtyPm=last/2; }
+    if(!Object.keys(o).length) return null; if(g) Object.keys(o).forEach(k=>o[k]=o[k]/1000); return o; }
+  /* Questions orales de chaque étape à plusieurs champs */
+  const VQ={
+    owner:b=>[{q:"Qui est le propriétaire ? Dis son prénom et son nom.",kind:"raw",apply:(v)=>{ const r=STEPS.find(x=>x.k==="owner").voice(v); if(!r) return false; Object.entries(r.fill).forEach(([k,x])=>setv(b.querySelector('[data-o="'+k+'"]'),x)); return r.say; }},
+      {q:"Quel est son numéro de téléphone ?",kind:"phone",el:b.querySelector('[data-o="phone"]'),when:()=>!b.querySelector('[data-o="phone"]').value},
+      {q:"Quelle est son adresse e-mail ?",kind:"email",el:b.querySelector('[data-o="email"]'),when:()=>!b.querySelector('[data-o="email"]').value}],
+    weight:b=>[{q:"Combien pèse-t-il, en kilos ? Si tu ne sais pas, dis passer.",kind:"number",el:b.querySelector('[data-w="kg"]'),ok:v=>v>=80&&v<=1300,say:v=>v+" kilos"},
+      {q:"Alors on l’estime au ruban. Quel est son tour de poitrine, en centimètres ?",kind:"number",el:b.querySelector('[data-w="g"]'),ok:v=>v>=80&&v<=260,when:()=>!b.querySelector('[data-w="kg"]').value,say:v=>v+" centimètres"},
+      {q:"Et sa hauteur au garrot, en centimètres ?",kind:"height",el:b.querySelector('[data-w="h"]'),when:()=>b.querySelector('[data-w="g"]').value&&!b.querySelector('[data-w="h"]').value,say:v=>v+" centimètres"}],
+    ration:b=>{ const out=[]; const cps=[...b.querySelectorAll("[data-cp]")]; let copied=false;
+      if(cps.length) out.push({q:"Veux-tu reprendre la ration d’un autre cheval ? Dis son nom, ou dis non.",kind:"raw",apply:v=>{ const n=N(v); if(pYes(v)===false) return "d’accord"; const c=cps.find(x=>n.includes(N(x.textContent))); if(!c) return false; c.click(); copied=true; return "la ration de "+x(c); function x(c){ return c.textContent; } }});
+      b.querySelectorAll(".rl").forEach(row=>{ const nm2=row.querySelector(".nm").textContent, oil=row.dataset.k==="1000";
+        out.push({q:"Combien de "+nm2+(oil?", en millilitres":"")+" ? Par exemple : 2 le matin et 2 le soir. Dis zéro s’il n’en mange pas.",kind:"raw",when:()=>!copied,apply:v=>{ const m=meals(v,oil); if(!m) return false; ["qtyAm","qtyNoon","qtyPm"].forEach(k=>{ const i=row.querySelector('[data-s="'+k+'"]'); i.value=m[k]?String(Math.round(m[k]*100)/100):""; }); const tot=(m.qtyAm||0)+(m.qtyNoon||0)+(m.qtyPm||0); return tot?"c’est noté":"il n’en mange pas"; }}); });
+      return out; },
+    water:b=>{ const s=STEPS.find(x=>x.k==="water"); return [{q:"Pour son eau, préfères-tu le mois type, tes relevés de compteur, ou saisir une quantité ?",kind:"choice",opts:s.opts,apply:(v)=>{ const c=b.querySelector('.ch[data-v="'+v.v+'"]'); c&&c.click(); return v.l; }},
+      {q:"Combien de litres boit-il par jour ?",kind:"number",get el(){ return b.querySelector("[data-wl]"); },when:()=>!!b.querySelector("[data-wl]"),say:v=>v+" litres"}]; },
+    grass:b=>[{q:"A-t-il accès au pré ?",kind:"yesno",apply:v=>{ const c=b.querySelector('.ch[data-v="'+(v?"1":"0")+'"]'); c&&c.click(); return v?"oui":"pas de pré"; },stop:v=>v===false},
+      {q:"Quel type de prairie ? Permanente, semée de ray-grass, riche en trèfle ou luzerne, ou pauvre et sèche ?",kind:"choice",opts:[{v:"perm",l:"prairie permanente",say:["permanente","naturelle"]},{v:"temp",l:"prairie semée",say:["ray","fetuque","dactyle","semee","graminee"]},{v:"leg",l:"trèfle ou luzerne",say:["trefle","luzerne"]},{v:"pauv",l:"prairie pauvre",say:["pauvre","seche","coteau","parcours"]}],el:b.querySelector('[data-g="type"]')},
+      {q:"Combien d’heures par jour est-il au pré ?",kind:"number",el:b.querySelector('[data-g="hours"]'),ok:v=>v>0&&v<=24,say:v=>v+" heures"},
+      {q:"L’herbe est-elle rase, normale ou abondante ?",kind:"choice",opts:[{v:"rase",l:"rase",say:["rase","courte","peu"]},{v:"norm",l:"normale",say:["normale","moyenne"]},{v:"abond",l:"abondante",say:["abondante","haute","beaucoup"]}],el:b.querySelector('[data-g="height"]')}],
+    vaccines:b=>care(b,"vaccines"), dewormings:b=>care(b,"dewormings"),
+    providers:b=>{ const out=[]; b.querySelectorAll(".card[data-pk]").forEach((c,gi)=>{ const lab=c.querySelector(".hd span").textContent.replace(/^[^\p{L}]+/u,"").trim(); const sel=c.querySelector("[data-c]"); const g="p"+gi;
+      out.push({g,q:"Est-il suivi par un "+lab.toLowerCase()+" ?",kind:"yesno",apply:v=>{ const cb=c.querySelector("[data-on]"); if(cb.checked!==!!v){ cb.checked=!!v; fire(cb); } return v?"oui":"non"; },stop:v=>v===false,stopGroup:true});
+      if(sel&&sel.options.length>1){ const opts=[...sel.options].filter(o=>o.value).map(o=>({v:o.value,l:o.text,say:[o.text].concat(o.text.split(/\s+/).filter(w=>w.length>2))}));
+        if(opts.length===1) out.push({g,q:"Est-ce "+opts[0].l+" ?",kind:"yesno",apply:v=>{ if(v) setv(sel,opts[0].v); return v?opts[0].l:"d’accord"; }});
+        else out.push({g,q:"Lequel : "+opts.map(o=>o.l).join(", ")+" ?",kind:"choice",opts,el:sel}); }
+      out.push({g,q:"Quand est-il venu pour la dernière fois ?",kind:"date",el:c.querySelector("[data-d]"),say:v=>frd(v)}); }); return out; }
+  };
+  function care(b,cat){ const out=[]; const vac=cat==="vaccines";
+    b.querySelectorAll("[data-row]").forEach((r,gi)=>{ const h=r.querySelector("input[type=hidden][data-l]"); const d=r.querySelector("[data-d]"); const g="c"+gi;
+      if(h) out.push({g,q:(vac?"Date du dernier rappel de ":"Date du dernier vermifuge ")+h.value+" ?",kind:"date",el:d,say:v=>frd(v)});
+      else { const l=r.querySelector("[data-l]"); out.push({g,q:vac?"As-tu un autre vaccin à noter ? Dis son nom, ou dis non.":"Quel vermifuge lui as-tu donné en dernier ? Dis son nom, ou passer.",kind:"raw",apply:v=>{ if(pYes(v)===false) return "d’accord"; setv(l,v.charAt(0).toUpperCase()+v.slice(1)); return v; },stop:()=>!l.value,stopGroup:true});
+        out.push({g,q:"À quelle date ?",kind:"date",el:d,when:()=>!!l.value,say:v=>frd(v)}); } });
+    return out; }
+
+  let rec=null, VS=null; /* VS = {s, list, j, i} questions orales en cours */
+  function stopVoice(){ try{ rec&&rec.abort(); }catch(e){} rec=null; if(W){ const m=W.el.querySelector(".wz-mic"); m&&m.classList.remove("rec"); } }
+  let spk=0;
+  function speak(t,cb){ const my=++spk; let done=false; const end=()=>{ if(done) return; done=true; clearInterval(iv); if(my===spk) setTimeout(()=>cb&&cb(),250); };
+    let iv=null; if(!window.speechSynthesis) return end();
+    try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="fr-FR"; u.rate=1.02; u.onend=end; u.onerror=end; speechSynthesis.speak(u);
+      const t0=Date.now(); let quiet=0; iv=setInterval(()=>{ if(Date.now()-t0<800) return; if(!speechSynthesis.speaking&&!speechSynthesis.pending){ if(++quiet>=2) end(); } else quiet=0; if(Date.now()-t0>25000) end(); },250); }catch(e){ end(); } }
+  function hint(html){ if(!W) return; const v=W.el.querySelector(".vh"); if(v) v.innerHTML=html; }
+  function curQ(){ if(!VS) return null; while(VS.j<VS.list.length){ const it=VS.list[VS.j]; if(!it.when||it.when()) return it; VS.j++; } return null; }
+  function ask(){ if(!W||!W.voice) return; stopVoice(); const s=STEPS[W.i], i=W.i; VS=null;
+    if(s.recap) return say2(qOf(s)+" Dis « ouvrir sa fiche » pour terminer.");
+    const b=W.el.querySelector(".wz-c"); if(VQ[s.k]){ VS={s,i,j:0,list:VQ[s.k](b)}; const intro=qOf(s); const it=curQ(); if(!it) return say2(intro); return say2((s.k==="owner"||s.k==="providers"||s.k==="ration")?intro+" "+it.q:it.q); }
+    say2(qOf(s)+(s.voiceComplex?" Remplis l’écran, puis dis suivant.":""));
+    function say2(t){ hint("🔊 "+E(t)); speak(t,()=>{ if(W&&W.voice&&W.i===i) listen(); }); } }
+  function askNext(prefix){ if(!W) return; const i=W.i; const it=curQ(); if(!it){ return speak((prefix?prefix+". ":"")+"C’est noté.",()=>{ if(W&&W.i===i){ VS=null; next(); } }); }
+    const t=(prefix?prefix+". ":"")+it.q; hint("🔊 "+E(it.q)); speak(t,()=>{ if(W&&W.voice&&W.i===i) listen(); }); }
   function listen(){ if(!W||!W.voice||!SR) return; stopVoice(); const i=W.i; const r=rec=new SR(); r.lang="fr-FR"; r.interimResults=false; r.continuous=false; r.maxAlternatives=1; let got=false;
-    const mic=W.el.querySelector(".wz-mic"); mic&&mic.classList.add("rec");
-    r.onresult=e=>{ got=true; const t=e.results[0][0].transcript; handle(t); };
+    const mic=W.el.querySelector(".wz-mic"); mic&&mic.classList.add("rec"); const v=W.el.querySelector(".vh"); if(v&&!/🎙️ À toi/.test(v.innerHTML)) v.innerHTML=v.innerHTML.replace(/^🔊 /,"")+"<br><b>🎙️ À toi…</b>";
+    r.onresult=e=>{ got=true; handle(e.results[0][0].transcript); };
     r.onerror=()=>{};
-    r.onend=()=>{ mic&&mic.classList.remove("rec"); if(rec===r) rec=null; if(!got&&W&&W.voice&&W.i===i&&tries++<4) setTimeout(()=>{ if(W&&W.voice&&W.i===i&&!rec) listen(); },350); };
+    r.onend=()=>{ mic&&mic.classList.remove("rec"); if(rec===r) rec=null; if(!got&&W&&W.voice&&W.i===i) hint('Je n’ai rien entendu. <button type="button" class="lnk" data-rep>🎙️ Répondre</button>'); };
     try{ r.start(); }catch(e){} }
   function handle(t){ if(!W) return; const s=STEPS[W.i], n=N(t), b=W.el.querySelector(".wz-c");
-    if(/^(passe|passer|je ne sais pas|je sais pas|j en sais rien|plus tard|aucune idee|on passe|suivante?$)/.test(n)&&!(s.voiceComplex&&/^suivant/.test(n))) { if(/^suivant/.test(n)&&!s.req) return next(); return speak("D’accord, on passe.",()=>skip()); }
-    if(/^(retour|precedent|reviens|revenir)/.test(n)) return back();
-    if(/^(stop|arrete|arreter|fin du vocal|coupe le micro)/.test(n)){ W.voice=false; W.el.classList.remove("voice"); const m=W.el.querySelector(".wz-mic"); m&&m.classList.remove("on"); stopVoice(); return speak("Je coupe le micro."); }
-    if(s.recap){ if(/complet/.test(n)){ const x=W.el.querySelector("[data-go]"); if(x){ x.click(); return; } } return finish(true); }
+    if(/^(stop|arrete|arreter|fin du vocal|coupe le micro)/.test(n)){ W.voice=false; W.el.classList.remove("voice"); const m=W.el.querySelector(".wz-mic"); m&&m.classList.remove("on"); stopVoice(); VS=null; return speak("Je coupe le micro."); }
+    if(/^(retour|precedent|reviens|revenir)/.test(n)){ VS=null; return back(); }
+    if(s.recap){ return finish(true); }
+    const skipW=/^(passe|passer|je ne sais pas|je sais pas|j en sais rien|plus tard|aucune idee|on passe|je ne connais pas)/.test(n);
+    if(VS&&VS.i===W.i){ const it=curQ(); if(!it){ VS=null; return next(); }
+      if(skipW){ VS.j++; if(it.stopGroup) skipGroup(it.g); return askNext(); }
+      let v=it.kind==="choice"?pChoice(t,it.opts):PARSE[it.kind](t);
+      if(v==null||(it.ok&&!it.ok(v))) return speak("Je n’ai pas compris. Tu peux répéter, ou dire passer.",()=>listen());
+      let said;
+      if(it.apply){ said=it.apply(v); if(said===false) return speak("Je n’ai pas compris. Tu peux répéter, ou dire passer.",()=>listen()); }
+      else { const el=it.el; if(el){ setv(el,it.kind==="choice"?v.v:v); } said=it.say?it.say(v):(it.kind==="choice"?v.l:(it.kind==="date"?frd(v):String(v))); }
+      VS.j++; if(it.stop&&it.stop(v)){ if(it.stopGroup) skipGroup(it.g); else VS.j=VS.list.length; }
+      return askNext(said?("J’ai noté : "+said):""); }
+    if(skipW) return speak("D’accord, on passe.",()=>skip());
     if(/^(suivant|valide|valider|c est bon|ok|okay|continue|termine|terminer)\b/.test(n)) return next();
-    if(waitQ){ const k=waitQ; waitQ=null; const v=nums(t)[0]; if(v!=null){ const i=b.querySelector(k); if(i){ i.value=v; return speak("C’est noté.",()=>next()); } } }
-    if(!s.voice){ return speak("Remplis cet écran puis dis suivant, ou dis passer.",()=>listen()); }
+    if(!s.voice) return speak("Remplis cet écran puis dis suivant, ou dis passer.",()=>listen());
     let r=null; try{ r=s.voice(t,b); }catch(e){ r=null; }
     if(!r) return speak("Je n’ai pas compris. Tu peux répéter, ou dire passer.",()=>listen());
     if(r.v!=null){ const f=b.querySelector("[data-f]"); if(f) f.value=r.v; }
-    if(r.fill){ Object.entries(r.fill).forEach(([k,v])=>{ const i=b.querySelector('[data-o="'+k+'"],[data-w="'+k+'"]'); if(i) i.value=v; }); }
     if(r.click!=null){ const c=b.querySelector('.ch[data-v="'+r.click+'"]'); if(c&&!c.classList.contains("on")) c.click(); }
-    if(r.wait){ waitQ=s.k==="water"?"[data-wl]":'[data-g="hours"]'; return speak(r.wait,()=>listen()); }
     speak("J’ai noté : "+(r.say||r.v||"")+".",()=>{ if(W&&STEPS[W.i]===s) next(); }); }
+  function skipGroup(g){ if(!VS||!g) return; while(VS.j<VS.list.length&&VS.list[VS.j].g===g) VS.j++; }
+  document.addEventListener("click",e=>{ const x=e.target.closest&&e.target.closest("#pg-wz [data-rep]"); if(x){ e.preventDefault(); listen(); } });
+
+  /* ---------- V235 : Pony Assist propose de compléter la fiche ouverte ---------- */
+  let OFFER=null;
+  function sheetHorse(){ const host=document.getElementById("horse-profile-content"); if(!host||!host.offsetParent) return null; let hid=null; try{ hid=activeInfoHorse; }catch(e){} return hid&&(state.horses||[]).some(h=>h.id===hid)?hid:null; }
+  window.PG_wizOfferShow=function(body,say,listenFn){ OFFER=null; const hid=sheetHorse(); if(!hid||!body) return false; const n=window.PG_wizMissing(hid); if(!n) return false; const h=(state.horses||[]).find(x=>x.id===hid);
+    const t="Il manque "+n+" information"+(n>1?"s":"")+" sur la fiche de "+nm(h)+". Veux-tu que je t’aide à "+(n>1?"les":"la")+" remplir ?";
+    const d=document.createElement("div"); d.className="pg-vhint pg-wzoff"; d.innerHTML='<div>🧭 '+E(t)+'</div><div class="b"><button type="button" class="y">Oui, aide-moi</button><button type="button" class="n">Non merci</button></div>'; body.appendChild(d);
+    OFFER={hid,el:d};
+    const go=()=>{ const x=OFFER; OFFER=null; d.remove(); const cl=document.querySelector(".pg-vov .pg-vp-h .x"); if(cl) cl.click(); setTimeout(()=>window.PG_wizOpen(x.hid,{missing:true,voice:true}),200); };
+    d.querySelector(".y").onclick=go; d.querySelector(".n").onclick=()=>{ OFFER=null; d.remove(); };
+    try{ say&&say(t); }catch(e){}
+    if(listenFn){ const t0=Date.now(); const iv=setInterval(()=>{ if(!OFFER){ clearInterval(iv); return; } const sp=window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending); if((!sp&&Date.now()-t0>900)||Date.now()-t0>12000){ clearInterval(iv); listenFn(); } },250); }
+    return true; };
+  window.PG_wizOffer=function(text){ if(!OFFER) return false; const y=pYes(text); const n=N(text); if(y===true||/^(aide|vas y|ok|d accord|go|on y va|allons y)/.test(n)){ const x=OFFER; OFFER=null; x.el.remove(); setTimeout(()=>window.PG_wizOpen(x.hid,{missing:true,voice:true}),250); return "yes"; } if(y===false){ OFFER.el.remove(); OFFER=null; return "no"; } OFFER.el.remove(); OFFER=null; return false; };
 
   /* ---------- Branchements ---------- */
   window.openAddHorseForm=function(){ window.PG_wizOpen(null); };
@@ -20152,7 +20273,7 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   /* Bandeau « À compléter » sur la fiche du cheval */
   function banner(){ const host=document.getElementById("horse-profile-content"); if(!host||!host.offsetParent) return; let hid=null; try{ hid=activeInfoHorse; }catch(e){} const old=host.querySelector(".pg-wzban");
     const d=hid&&(state.horseProfiles||{})[hid]; const st=d&&d.pgSetup; if(!st||st.hide||W){ if(old) old.remove(); return; }
-    const prev=W; W={hid,i:0,el:null}; let miss=0; try{ miss=STEPS.filter(s=>!s.recap&&s.k!=="name"&&!s.filled()&&(st.skipped[s.k]||!st.done)).length; }catch(e){} W=prev;
+    const prev=W; W={hid,i:0,el:null}; let miss=0; try{ miss=STEPS.filter(s=>!s.recap&&s.k!=="name"&&s.k!=="official"&&!s.filled()&&(st.skipped[s.k]||!st.done)).length; }catch(e){} W=prev;
     if(!miss){ if(old) old.remove(); return; }
     const html='<span style="font-size:22px">🧭</span><span class="s"><b>Configuration à terminer</b>'+miss+' information'+(miss>1?"s":"")+' à compléter</span><button type="button" class="go">Reprendre</button><button type="button" class="x" aria-label="Masquer" title="Masquer">✕</button>';
     let bn=old; if(!bn){ bn=document.createElement("div"); bn.className="pg-wzban"; const hp=host.querySelector(".horse-profile"); if(hp) hp.after(bn); else host.prepend(bn); bn.dataset.h=""; }
