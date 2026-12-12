@@ -9276,7 +9276,7 @@ function chartHtml(recs){   /* V110 : poids en barres (axe gauche, depuis 0) + N
   pts.forEach((p,i)=>{ if(i%step&&i!==n-1) return; g+='<text x="'+x(i).toFixed(1)+'" y="'+(B+15)+'" text-anchor="middle" font-size="9.5" fill="#5d6860">'+formatDateFR(p.d).slice(0,yr?8:5)+'</text>'; });
   if(!np.length) g+='<text x="'+(W/2)+'" y="'+(B+32)+'" text-anchor="middle" font-size="9.5" fill="#8a8f88">Aucune NEC renseignée</text>';
   return '<svg class="v8-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Évolution du poids en kg (barres) et de la note d’état corporel (courbe)">'+g+'</svg>'
-    +'<div class="v8-legend"><span><i style="background:#b9d3c4;height:10px;width:10px;border-radius:2px"></i>Poids estimé (kg)</span><span><i style="background:#d97706"></i>NEC</span></div>';
+    +'<div class="v8-legend"><span><i style="background:#b9d3c4;height:10px;width:10px;border-radius:2px"></i>Poids (kg)</span><span><i style="background:#d97706"></i>NEC</span></div>';
 }
 function histRows(recs){
   const rs=[...recs].sort((a,b)=>b.date.localeCompare(a.date));
@@ -12651,15 +12651,18 @@ details[data-sec^="carnet-iv-"]>summary>.pg-badges{margin-left:10px!important;or
     const lblEvery=(hi/step)>8?2:1; let g="", k=0;
     for(let v=0;v<=hi+1e-9;v+=step,k++){ const y=Y(v); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="'+(v?"#e4ddd0":"#bdb3a1")+'"'+(v?' stroke-dasharray="3 3"':'')+'/>'+(k%lblEvery===0?'<text x="'+(L-5)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" font-size="10" fill="#2f6b4a">'+v.toLocaleString("fr-FR")+'</text>':''); }
     g+='<line x1="'+L+'" x2="'+L+'" y1="'+T+'" y2="'+B+'" stroke="#bdb3a1"/><text x="'+(L-5)+'" y="10" text-anchor="end" font-size="9.5" font-weight="700" fill="#2f6b4a">'+u+'</text>';
-    S.forEach((x,i)=>{ if(x.buy>0){ const y=Y(x.buy); g+='<rect x="'+(X(i)-slot/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+slot.toFixed(1)+'" height="'+(B-y).toFixed(1)+'" fill="#b9d3c4" stroke="#faf7f0" stroke-width="1"><title>'+x.key+' : '+f0(x.buy)+' '+u+' achetés</title></rect>'; } });
+    const lblOn=n<=13, fs=slot<22?8.5:10;
+    S.forEach((x,i)=>{ if(x.buy>0){ const y=Y(x.buy), px=X(i)-slot/2+2, pw2=Math.max(4,slot-6), ph=B-y, prx=Math.min(7,pw2/2,ph/2);
+      g+='<g filter="url(#pgf-sh)"><rect data-pg3d="1" x="'+px.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+pw2.toFixed(1)+'" height="'+ph.toFixed(1)+'" rx="'+prx.toFixed(1)+'" fill="url(#pgf-c)"><title>'+x.key+' : '+f0(x.buy)+' '+u+' achetés</title></rect>'+(ph>10?'<rect data-pg3d="1" x="'+(px+3).toFixed(1)+'" y="'+(y+3).toFixed(1)+'" width="'+(pw2*0.28).toFixed(1)+'" height="'+Math.max(0,ph-8).toFixed(1)+'" rx="3" fill="#fff" opacity=".45" pointer-events="none"/>':'')+'</g>';
+      if(lblOn) g+='<text x="'+X(i).toFixed(1)+'" y="'+(ph>18?y+12:y-4).toFixed(1)+'" text-anchor="middle" font-size="'+fs+'" font-weight="700" fill="#1f4d36">'+f0(x.buy)+'</text>'; } });
     const line=(key,col,dash)=>{ const P=[]; let d="",pen=false; S.forEach((x,i)=>{ const v=x[key]; if(v==null){ pen=false; return; } d+=(pen?"L":"M")+X(i).toFixed(1)+","+Y(v).toFixed(1)+" "; pen=true; P.push([i,v]); });
       g+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"'+(dash?' stroke-dasharray="6 4"':'')+'/>';
-      P.forEach(([i,v])=>{ g+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="7" fill="transparent"><title>'+S[i].key+' : '+f0(v)+' '+u+(key==="ref"?" (référence)":" (réelle)")+'</title></circle>'; }); };
-    line("ref","#2f6b4a",true); line("real","#d97706",false);
+      P.forEach(([i,v])=>{ g+='<circle data-pg3d="1" cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="7" fill="transparent"><title>'+S[i].key+' : '+f0(v)+' '+u+(key==="ref"?" (référence)":" (réelle)")+'</title></circle>'+(key==="real"&&lblOn&&v>0?'<text x="'+X(i).toFixed(1)+'" y="'+(Y(v)-6).toFixed(1)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="#d97706" paint-order="stroke" stroke="#fff" stroke-width="3">'+f0(v)+'</text>':''); }); };
+    line("ref","#1f4d36",true); line("real","#d97706",false);
     S.forEach((x,i)=>{ if(x.lbl) g+='<text x="'+X(i).toFixed(1)+'" y="'+(B+15)+'" text-anchor="middle" font-size="9.5" fill="#5d6860">'+x.lbl+'</text>'; });
-    const box=document.createElement("div"); box.className="wx3-combo pg-v120"; box.dataset.v120=monthly?"m":"y";
-    box.innerHTML='<svg class="v8-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Achats, consommation de référence et consommation réelle">'+g+'</svg>'
-      +'<div class="v8-legend"><span><i style="background:#b9d3c4;height:10px;width:10px;border-radius:2px"></i>Achats ('+u+')</span><span><i style="background:repeating-linear-gradient(90deg,#2f6b4a 0 6px,transparent 6px 10px)"></i>Conso de référence</span><span><i style="background:#d97706"></i>Conso réelle</span></div>'
+    const box=document.createElement("div"); box.className="wx3-combo pg-v120"; box.dataset.v120=monthly?"m":"y"; box.dataset.v227="1";
+    box.innerHTML='<svg class="v8-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Achats, consommation de référence et consommation réelle"><defs><linearGradient id="pgf-c" x1="0" x2="1"><stop offset="0" stop-color="#76a06c"/><stop offset=".3" stop-color="#b3d0a9"/><stop offset="1" stop-color="#86ad7b"/></linearGradient><filter id="pgf-sh" x="-30%" y="-10%" width="160%" height="130%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#2f4a2a" flood-opacity=".28"/></filter></defs>'+g+'</svg>'
+      +'<div class="v8-legend"><span><i style="background:#91b287;height:10px;width:10px;border-radius:2px"></i>Achats ('+u+')</span><span><i style="background:repeating-linear-gradient(90deg,#1f4d36 0 6px,transparent 6px 10px)"></i>Conso de référence</span><span><i style="background:#d97706"></i>Conso réelle</span></div>'
       +'<div class="muted" style="font-size:.75rem;margin-top:2px">'+(monthly?'12 derniers mois, en '+u+' / mois (mois en cours : jusqu’à aujourd’hui)':'en '+u+' / an ; * année en cours')+'</div>';
     return box;
   }
@@ -12669,7 +12672,7 @@ details[data-sec^="carnet-iv-"]>summary>.pg-badges{margin-left:10px!important;or
     document.querySelectorAll('[id^="food-card-"] .wx3-combo').forEach(c=>{
       const card=c.closest('[id^="food-card-"]'), f=(state.foods||[]).find(x=>"food-card-"+x.id===card.id); if(!f) return;
       const body=c.closest(".pg-sec-body")||c.parentElement; const monthly=!body.querySelector('[data-mode="year"].btn-primary');
-      if(c.dataset.v120===(monthly?"m":"y")) return;
+      if(c.dataset.v120===(monthly?"m":"y")&&c.dataset.v227) return;
       c.replaceWith(chart(f,monthly));
       const nt=body.querySelector(".pg-suivi-note"); if(nt&&!nt.dataset.v120){ nt.dataset.v120="1"; nt.innerHTML=NOTE; }
     });
@@ -14502,7 +14505,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
     pts.forEach(function(p,i){ if(i%step&&i!==n-1) return; g+='<text x="'+x(i).toFixed(1)+'" y="'+(B+15)+'" text-anchor="middle" font-size="9.5" fill="#5d6860">'+formatDateFR(p.d).slice(0,yr?8:5)+'</text>'; });
     if(!np.length) g+='<text x="'+(W/2)+'" y="'+(B+32)+'" text-anchor="middle" font-size="9.5" fill="#8a8f88">Aucune NEC renseignée</text>';
     return '<svg class="v8-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Évolution du poids, de la NEC et objectif de poids"><defs><linearGradient id="pgw-c" x1="0" x2="1"><stop offset="0" stop-color="#b89a68"/><stop offset=".3" stop-color="#e6d5b3"/><stop offset="1" stop-color="#c2a675"/></linearGradient><filter id="pgw-sh" x="-30%" y="-10%" width="160%" height="130%"><feDropShadow dx="2" dy="3" stdDeviation="2" flood-color="#5a4528" flood-opacity=".28"/></filter></defs>'+g+'</svg>'
-      +'<div class="v8-legend"><span><i style="background:#d8c39a;height:10px;width:10px;border-radius:2px"></i>Poids estimé (kg)</span><span><i style="background:#d97706"></i>NEC</span>'+((target||tp.length)?'<span><i style="background:repeating-linear-gradient(90deg,#1f4d36 0 5px,transparent 5px 8px)"></i>Objectif poids</span>':'')+(necT?'<span><i style="background:repeating-linear-gradient(90deg,#d97706 0 3px,transparent 3px 6px)"></i>Objectif NEC</span>':'')+'</div>';
+      +'<div class="v8-legend"><span><i style="background:#d8c39a;height:10px;width:10px;border-radius:2px"></i>Poids (kg)</span><span><i style="background:#d97706"></i>NEC</span>'+((target||tp.length)?'<span><i style="background:repeating-linear-gradient(90deg,#1f4d36 0 5px,transparent 5px 8px)"></i>Obj. poids</span>':'')+(necT?'<span><i style="background:repeating-linear-gradient(90deg,#d97706 0 3px,transparent 3px 6px)"></i>Obj. NEC</span>':'')+'</div>';
   }
   function draw(){
     var host=document.getElementById("weight-content"), wrap=host&&host.querySelector(".v8-chartwrap"), h=hid(); if(!wrap||!h) return;
@@ -18130,5 +18133,11 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   pass();
 })();
 </script>
+<style id="pg-v227-legend">
+/* V227 : légendes des graphiques sur une seule ligne */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) .v8-legend{display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;align-items:center;gap:9px!important;white-space:nowrap!important;font-size:10.5px!important;overflow:hidden}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) .v8-legend > span{display:inline-flex!important;align-items:center;gap:4px!important;margin:0!important;flex:none}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) .v8-legend > span > i{width:14px!important;min-width:14px;margin:0!important}
+</style>
 </body>
 </html>
