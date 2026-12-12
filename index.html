@@ -16592,6 +16592,7 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   window.PG_isTile=function(el){ return !!(el&&el.matches&&el.matches(".pg-tbody > details.pg-nested, .pg-tbody > .pg-gwrap > details.pg-nested")); };
   function pass(){ const c=document.getElementById("horse-profile-content"); if(!c) return;
     c.querySelectorAll(":scope > details.pg-sec").forEach(d=>{ const b=d.querySelector(":scope > .pg-sec-body"); if(!b) return; const on=!!SECS[d.dataset.sec];
+      if(!on&&b.classList.contains("pg-gtile")) return; /* V232 : corps en tuiles géré ailleurs (Alimentation…) : ne plus retirer pg-tbody, ce qui faisait clignoter la vue zoomée */
       if(b.classList.contains("pg-tbody")!==on) b.classList.toggle("pg-tbody",on); if(!on) return;
       b.querySelectorAll(":scope > details.pg-nested").forEach(n=>{ const s=n.querySelector(":scope > summary"); if(!s) return;
         /* titre (texte nu) enveloppé une fois ; emoji de tête séparé */
@@ -19305,6 +19306,7 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
 .pg-wtr input{width:64px;text-align:center;font:inherit;font-size:16px;padding:7px 4px;border:1px solid #d8c9a8;border-radius:10px;background:#fbf7ef}
 .pg-wtr .tot{font-weight:700;color:#1f4d36}
 .pg-wtr .hint{font-size:12px;color:#6b7280;margin-top:6px;line-height:1.35}
+.pg-wtr .pg-wlead{font-size:13.5px;font-weight:600;color:#3b2f1a;margin:0 0 6px}
 .pg-wtr .pg-wseg{display:flex;gap:5px;margin:0 0 8px}
 .pg-wtr .pg-wseg button{flex:1;padding:8px 4px;border:1.5px solid #cdb98f;border-radius:12px;background:linear-gradient(#fffdf8,#efe4cc);font:inherit;font-size:13px;font-weight:600;color:#3b2f1a;box-shadow:0 3px 6px -3px rgba(60,40,10,.45)}
 .pg-wtr .pg-wseg button.on{background:#d9c9a5;border-color:#b49a68;box-shadow:inset 0 3px 7px rgba(60,40,10,.35)}
@@ -19426,11 +19428,11 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
     let info="";
     if(m==="month") info='Moyenne estimée pour un cheval en '+MN[new Date().getMonth()]+' : <b>'+a.v+' L / j</b>'+(a.kg?' (ajustée à son poids de '+Math.round(a.kg)+' kg)':' (base 500 kg : aucune pesée)')+'. Recalculée chaque mois.';
     else if(m==="real") info=a.v!=null?'Moyenne de tes relevés des 30 derniers jours, répartie sur '+a.n+' cheva'+(a.n>1?"ux":"l")+' : <b>'+String(a.v).replace(".",",")+' L / j</b>. Mise à jour à chaque relevé.':'<span class="pg-wmiss">Aucun relevé exploitable</span> : saisis au moins 2 relevés dans <span class="lk" data-gowater="1">Stock › Eau</span>.';
-    return '<div class="pg-wtr" data-hid="'+hid+'" data-m="'+m+'"><div class="pg-wseg">'+seg("manual","Manuel")+seg("month","Mois type")+seg("real","Mes relevés")+'</div>'
+    return '<div class="pg-wtr" data-hid="'+hid+'" data-m="'+m+'"><div class="pg-wlead">Comment calculer sa consommation d’eau ?</div><div class="pg-wseg">'+seg("manual","Manuel")+seg("month","Mois type")+seg("real","Mes relevés")+'</div>'
       +(info?'<div class="pg-winfo">'+info+'</div>':'')
       +'<div class="pg-wday"><label for="pg-wday-'+hid+'">Consommation par jour</label><input id="pg-wday-'+hid+'" type="number" inputmode="decimal" min="0" step="0.5" data-k="day" value="'+(tot?Math.round(tot*10)/10:"")+'" placeholder="0"'+(m!=="manual"?" disabled":"")+'><span>L</span></div><div class="hint">Repères : 20 à 60 L par jour selon la météo, l’alimentation (foin sec ou herbe) et le travail (IFCE). Les relevés se saisissent dans <span class="lk" data-gowater="1">Stock › Eau</span>.</div></div>'; }
   document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".pg-wtr [data-wm]"); if(!b) return; e.preventDefault(); const box=b.closest(".pg-wtr"), hid=box.dataset.hid;
-    const P=state.horseProfiles=state.horseProfiles||{}; const d=P[hid]=P[hid]||{}; d.waterMode=b.dataset.wm; if(d.waterMode!=="manual") apply(hid); try{ saveState(); }catch(_){} box.outerHTML=body(hid); try{ renderFoods(); }catch(_){} });
+    const P=state.horseProfiles=state.horseProfiles||{}; const d=P[hid]=P[hid]||{}; d.waterMode=b.dataset.wm; if(d.waterMode!=="manual") apply(hid); try{ saveState(); }catch(_){} /* V232 : rendu différé, sinon le bouton touché est détaché avant que les autres gestionnaires de clic le voient (la vue zoomée se fermait un instant) */ setTimeout(()=>{ const nb=document.querySelector('.pg-wtr[data-hid="'+hid+'"]'); if(nb){ const h=body(hid); nb.outerHTML=h; const bd=document.querySelector('details[data-sec="alim-water"] > .pg-sec-body'); if(bd) bd.dataset.k=h; } try{ renderFoods(); }catch(_){} },0); });
   function sheet(){
     const r=document.querySelector('#horse-sheet details[data-sec="alim-ration"], details[data-sec="alim-ration"]'); if(!r||!r.parentElement) return;
     const hid=hidNow(); if(!hid) return; let d=r.parentElement.querySelector(':scope > details[data-sec="alim-water"]');
@@ -19614,9 +19616,9 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
     if(i.dataset.g==="type") g.type=i.value; else { const v=Number(String(i.value).replace(",",".")); g.hours=isFinite(v)?Math.max(0,Math.min(24,v)):0; }
     changed(hid); });
   document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest(".pg-pre [data-gh],.pg-pre [data-sadd],.pg-pre [data-sed],.pg-pre [data-schg],.pg-pre [data-sdel]"); if(!t) return; e.preventDefault(); const hid=t.closest(".pg-pre").dataset.hid;
-    if(t.dataset.gh){ const g=P(hid).grass=P(hid).grass||{}; g.height=t.dataset.gh; changed(hid); return; }
+    if(t.dataset.gh){ const g=P(hid).grass=P(hid).grass||{}; g.height=t.dataset.gh; setTimeout(()=>changed(hid),0); return; }
     if(t.dataset.sadd) return stoneForm(hid,null); if(t.dataset.sed) return stoneForm(hid,t.dataset.sed); if(t.dataset.schg) return changeForm(t.dataset.schg);
-    if(t.dataset.sdel){ const [id,date]=t.dataset.sdel.split("|"); const s=ST().find(x=>x.id===id); if(!s||!confirm("Supprimer le changement du "+dFR(date)+" ?")) return; s.changes=(s.changes||[]).filter(c=>c.date!==date); try{ saveState(); }catch(_){} pass(true); } });
+    if(t.dataset.sdel){ const [id,date]=t.dataset.sdel.split("|"); const s=ST().find(x=>x.id===id); if(!s||!confirm("Supprimer le changement du "+dFR(date)+" ?")) return; s.changes=(s.changes||[]).filter(c=>c.date!==date); try{ saveState(); }catch(_){} setTimeout(()=>pass(true),0); } });
   let t=0, mon=-1; const run=()=>{ try{ const m=new Date().getMonth(); if(m!==mon){ mon=m; window.PG_grassSync(); } pass(false); }catch(e){ console.warn("V232 pré",e); } };
   new MutationObserver(()=>{ if(t) return; t=setTimeout(()=>{ t=0; run(); },150); }).observe(document.body,{childList:true,subtree:true});
   setTimeout(()=>{ try{ window.PG_grassSync(); }catch(e){} run(); },1300);
