@@ -13601,7 +13601,7 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
     (state.foods||[]).forEach(f=>{ try{ const m=computeFoodMetrics(f); if(!(m.totalPurchasedBags>0&&m.avgRateInBaseUnit>0)) return; const d=add(T,m.estimatedDaysLeft); if(d>end) return;
       push({d,s:m.estimatedDaysLeft<=Number((state.config||{}).stockAlertDays||5)?"late":"todo",ic:"📦",t:"Rupture "+(f.name||""),h:"Stock",go:{food:f.id},c:"stock",cl:"Stock",ci:"📦"}); }catch(e){} });
     /* V214 : liste de courses = date « à commander le » */
-    (state.shoppingList||[]).forEach(x=>{ const ob=(x&&!x.done&&window.PG_shopOrderBy)?window.PG_shopOrderBy(x):(x&&x.orderBy); if(!x||x.done||!ob) return; const d=String(ob).slice(0,10); if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>end) return; push({d,s:d<T?"late":"todo",ic:"🛒",t:"Commander "+(x.name||"")+(x.qty?" ("+x.qty+")":""),h:"Stock",go:{shop:1},c:"stock",cl:"Stock",ci:"📦"}); });
+    (state.shoppingList||[]).concat(window.PG_shopAutoItems?PG_shopAutoItems():[]).forEach(x=>{ const ob=(x&&x.pgFixed)?x.orderBy:(x&&!x.done&&window.PG_shopOrderBy)?window.PG_shopOrderBy(x):(x&&x.orderBy); if(!x||x.done||!ob) return; const d=String(ob).slice(0,10); if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>end) return; push({d,s:(d<T||x.late)?"late":"todo",ic:"🛒",t:"Commander "+(x.name||"")+(x.qty?" ("+x.qty+")":""),h:"Stock",go:{shop:1},c:"stock",cl:"Stock",ci:"📦"}); });
     return out;
   }
   window.PG_calEvents=events; /* V230 : utilisé par les questions préconfigurées de Pony Assist */
@@ -18837,16 +18837,16 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
   function icon(x){ const r=String(x.ref||""); if(x.foodId||r.indexOf("food:")===0) return window.PG_ALIM_IMG||IC("STK"); if(r.indexOf("pharma")===0||r.indexOf("ph")===0) return IC("PHARMA")||IC("CART"); return IC("CART"); }
   function render(){
     const host=document.getElementById("shopping-list"); if(!host) return;
-    const L=state.shoppingList||[]; const S=sups();
+    const L=(state.shoppingList||[]).concat(window.PG_shopAutoItems?PG_shopAutoItems():[]); const S=sups();
     const groups=S.map(s=>({s,items:L.filter(x=>x.supplierId===s.id||(!x.supplierId&&x.store===s.name))})).filter(g=>g.items.length).sort((a,b)=>a.s.name.localeCompare(b.s.name,"fr",{sensitivity:"base"}));
     const orph=L.filter(x=>!groups.some(g=>g.items.includes(x))); if(orph.length) groups.push({s:{id:"",name:"Sans fournisseur"},items:orph});
     const todo=L.filter(x=>!x.done); const ws=todo.map(when).filter(Boolean);
     const z=d=>d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(2,4);
-    let h='<div class="pg-shsum"><div><b>'+todo.length+'</b><span>article'+(todo.length>1?"s":"")+' à acheter</span></div><div><b>'+groups.filter(g=>g.items.some(x=>!x.done)).length+'</b><span>magasin'+(groups.length>1?"s":"")+'</span></div><div><b class="'+(ws.length?"late":"")+'">'+ws.length+'</b><span>à commander</span></div></div>';
+    let h='<label class="pg-shauto"><input type="checkbox" data-shauto'+((state.config||{}).shopAutoImport?" checked":"")+'><span>Importer automatiquement les quantités d’aliments à commander</span></label><div class="pg-shsum"><div><b>'+todo.length+'</b><span>article'+(todo.length>1?"s":"")+' à acheter</span></div><div><b>'+groups.filter(g=>g.items.some(x=>!x.done)).length+'</b><span>magasin'+(groups.length>1?"s":"")+'</span></div><div><b class="'+(ws.length?"late":"")+'">'+ws.length+'</b><span>à commander</span></div></div>';
     if(!L.length) h+='<div class="pg-shempty">Ta liste est vide.<br>Touche le « + » pour ajouter un article.</div>';
-    groups.forEach(g=>{ const its=g.items.slice().sort((a,b)=>(a.done-b.done));
+    groups.forEach(g=>{ const its=g.items.slice().sort((a,b)=>(a.done-b.done)||((b.pgFixed?1:0)-(a.pgFixed?1:0))||String(a.orderBy||"").localeCompare(String(b.orderBy||"")));
       h+='<div class="pg-shc"><div class="pg-shch">'+(g.s.id?logo(g.s):'<span class="pg-shlogo"><span class="ini">?</span></span>')+'<div class="pg-shcn"><b>'+E(g.s.name)+'</b><small>'+E(g.s.id?subline(g.s):"Choisis un magasin pour ces articles")+'</small></div><span class="pg-shcnt">'+its.filter(x=>!x.done).length+'</span></div>'
-        +its.map(x=>{ const w=when(x); return '<div class="pg-shr'+(x.done?" done":"")+'"><button type="button" class="pg-shck" data-ck="'+E(x.id)+'" aria-label="'+(x.done?"Décocher":"Cocher")+'">'+(x.done?"✓":"")+'</button><img class="pg-shri" alt="" src="'+icon(x)+'"><div class="pg-shrn">'+E(x.name)+(w&&!x.done?'<small>à commander le '+z(w)+'</small>':"")+'</div>'+(x.qty?'<span class="pg-shq">'+E(x.qty)+'</span>':"")+'<button type="button" class="pg-shdel" data-del="'+E(x.id)+'" aria-label="Retirer">✕</button></div>'; }).join("")+'</div>'; });
+        +its.map(x=>{ const w=when(x); if(x.pgFixed) return '<div class="pg-shr pg-shfix'+(x.late?" late":"")+'"><button type="button" class="pg-shck" data-ck="'+E(x.id)+'" aria-label="Acheté">'+'</button><img class="pg-shri" alt="" src="'+icon(x)+'"><div class="pg-shrn">'+E(x.name)+'<small class="pg-shwhen">'+(x.late?"à commander dès maintenant":"à commander le "+z(x.orderBy))+'</small><small class="pg-shend">Fin de stock ≈ '+z(x.end)+'</small></div><span class="pg-shq pg-shqfix">'+E(x.qty)+'</span><span class="pg-shlock" aria-label="Calculé automatiquement">🔒</span></div>'; return '<div class="pg-shr'+(x.done?" done":"")+'"><button type="button" class="pg-shck" data-ck="'+E(x.id)+'" aria-label="'+(x.done?"Décocher":"Cocher")+'">'+(x.done?"✓":"")+'</button><img class="pg-shri" alt="" src="'+icon(x)+'"><div class="pg-shrn">'+E(x.name)+(w&&!x.done?'<small>à commander le '+z(w)+'</small>':"")+'</div>'+(x.qty?'<span class="pg-shq">'+E(x.qty)+'</span>':"")+'<button type="button" class="pg-shdel" data-del="'+E(x.id)+'" aria-label="Retirer">✕</button></div>'; }).join("")+'</div>'; });
     host.classList.add("pg-shv2"); if(host.dataset.pgk!==h){ host.dataset.pgk=h; host.innerHTML=h; }
   }
   const orig=window.renderShoppingList;
@@ -18854,6 +18854,7 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
   document.addEventListener("click",e=>{
     const host=document.getElementById("shopping-list"); if(!host||!host.contains(e.target)) return;
     const ck=e.target.closest("[data-ck]"), dl=e.target.closest("[data-del]"), lg=e.target.closest(".pg-shlogo[data-sup]");
+    if(ck&&ck.dataset.ck.indexOf("pga_")===0){ e.preventDefault(); if(window.PG_shopAutoBuy) PG_shopAutoBuy(ck.dataset.ck.slice(4)); return; }
     if(ck){ e.preventDefault(); const x=(state.shoppingList||[]).find(y=>y.id===ck.dataset.ck); if(x&&typeof toggleShoppingItem==="function") toggleShoppingItem(x.id,!x.done); return; }
     if(dl){ e.preventDefault(); if(typeof deleteShoppingItem==="function") deleteShoppingItem(dl.dataset.del); return; }
     if(lg){ e.preventDefault(); openSup(lg.dataset.sup); }
@@ -19165,9 +19166,10 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
     if(typeof state==="undefined"||!state) return false; const L=state.shoppingList=Array.isArray(state.shoppingList)?state.shoppingList:[];
     const arch=new Set((state.archivedFoods||[]).map(f=>f&&f.id)); const skip=(state.config=state.config||{}).shopAutoSkip=state.config.shopAutoSkip||{};
     let ch=false; const LD=lead();
+    L.slice().forEach(x=>{ if(x&&x.pgAuto&&!x.done&&!x.qty){ L.splice(L.indexOf(x),1); ch=true; } });
     (state.foods||[]).forEach(f=>{ if(!f||arch.has(f.id)||f.archived) return; const e=endOf(f); const need=e&&e.dl<=LD;
       const mine=L.filter(x=>fidOf(x)===f.id);
-      if(need){ if(mine.length||skip[f.id]===e.end) return;
+      if(need){ return; /* V232 : remplacé par la case « Importer automatiquement » (lignes calculées, pg-v232-shauto-js) */ if(mine.length||skip[f.id]===e.end) return;
         const lp=(f.purchases||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).find(p=>p.supplierId);
         L.push({id:"auto_"+f.id+"_"+Date.now().toString(36),name:f.name||"Aliment",qty:"",supplierId:lp?lp.supplierId:"",store:"",done:false,foodId:f.id,ref:"food:"+f.id,pgAuto:1}); ch=true; }
       else { mine.forEach(x=>{ if(x.pgAuto&&!x.done&&!x.qty){ L.splice(L.indexOf(x),1); ch=true; } }); if(skip[f.id]){ delete skip[f.id]; ch=true; } } });
@@ -19201,6 +19203,72 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
   document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("#pg-cartbtn,.nav-btn,[data-tab]")) setTimeout(run,50); },true);
   const ss=window.saveState; let busy=false;
   if(typeof ss==="function"){ window.saveState=function(){ const r=ss.apply(this,arguments); if(!busy){ busy=true; setTimeout(()=>{ try{ if(sync()){ ss(); try{ renderShoppingList(); }catch(e){} } }catch(e){} busy=false; },400); } return r; }; }
+})();
+</script>
+<style id="pg-v232-shauto">
+.pg-shv2 .pg-shauto{display:flex;align-items:center;gap:10px;margin:2px 0 8px;padding:9px 12px;background:#fffdf8;border:1.5px solid #e6dcc8;border-radius:14px;font:600 13.5px/1.3 Poppins,system-ui,sans-serif;color:#3b2f1a;cursor:pointer}
+.pg-shv2 .pg-shauto input{width:20px;height:20px;flex:none;accent-color:#1f4d36;margin:0}
+.pg-shv2 .pg-shr.pg-shfix{background:#faf6ec}
+.pg-shv2 .pg-shr.pg-shfix .pg-shrn small{display:block}
+.pg-shv2 .pg-shr.pg-shfix .pg-shwhen{color:#1f4d36;font-weight:700}
+.pg-shv2 .pg-shr.pg-shfix.late .pg-shwhen{color:#8b1a2b}
+.pg-shv2 .pg-shqfix{background:#f2ede2;border-color:#d8c9a8;max-width:40%}
+.pg-shv2 .pg-shlock{font-size:13px;opacity:.7;flex:none}
+.pg-shb-ov{position:fixed;inset:0;z-index:10200;background:rgba(30,25,15,.45);display:flex;align-items:flex-end;justify-content:center}
+.pg-shb{width:100%;max-width:520px;background:#fffdf8;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));font:14.5px/1.45 Poppins,system-ui,sans-serif;color:#3b2f1a;box-shadow:0 -8px 24px rgba(0,0,0,.2)}
+.pg-shb h3{margin:0 0 8px;font-size:17px}
+.pg-shb p{margin:0 0 10px}
+.pg-shb small{display:block;color:#6b7280;font-size:12.5px;margin:0 0 12px}
+.pg-shb .bt{display:flex;gap:8px}
+.pg-shb .bt button{flex:1;padding:11px;border-radius:12px;border:1.5px solid #cdb98f;background:linear-gradient(#fffdf8,#efe4cc);font:inherit;font-weight:700;color:#3b2f1a}
+.pg-shb .bt button.y{background:#1f4d36;border-color:#1f4d36;color:#fff}
+</style>
+<script id="pg-v232-shauto-js">
+/* V232 : case « Importer automatiquement les quantités d'aliments à commander » (state.config.shopAutoImport).
+   Lignes calculées à chaque affichage (jamais stockées) : fin de stock estimée − délai de commande (Paramètres, shopLeadDays),
+   quantité = celle du dernier achat. Non modifiables ; « Acheté » ajoute l'achat au stock, ce qui repousse la prochaine commande. */
+(function(){
+  const E=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const fmt=n=>String(Math.round(Number(n)*100)/100).replace(".",",");
+  function lead(){ const c=state.config||{}; const v=Number(c.shopLeadDays!=null&&c.shopLeadDays!==""?c.shopLeadDays:15); return isFinite(v)?v:15; }
+  function lastP(f){ return (f.purchases||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]||null; }
+  function plan(f){
+    if(!f||f.id==="pg-water"||f.archived||typeof computeFoodMetrics!=="function") return null;
+    let m; try{ m=computeFoodMetrics(f); }catch(e){ return null; }
+    const dl=Number(m.estimatedDaysLeft); if(!(m.totalPurchasedBags>0)||!(m.avgRateInBaseUnit>0)||!isFinite(dl)) return null;
+    const lp=lastP(f); if(!lp) return null;
+    const bags=Math.max(1,Number(lp.bags)||1), per=Number(lp.kgPerBag)||Number(f.bagKg)||0;
+    const d=new Date(); d.setHours(12,0,0,0); const end=new Date(d); end.setDate(end.getDate()+Math.max(0,Math.floor(dl)));
+    const raw=Math.floor(dl-lead()); const ob=new Date(d); ob.setDate(ob.getDate()+Math.max(0,raw));
+    const sup=(f.purchases||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).find(p=>p.supplierId);
+    const qty=bags+" "+(bags>1?m.containersWord:m.containerWord)+(per>0?" de "+fmt(per)+" "+m.unitLabel:"");
+    return {id:"pga_"+f.id,name:f.name||"Aliment",qty,bags,per,supplierId:sup?sup.supplierId:"",store:"",done:false,foodId:f.id,ref:"food:"+f.id,pgFixed:1,orderBy:iso(ob),end:iso(end),late:raw<0,lp};
+  }
+  function items(){
+    if(typeof state==="undefined"||!state||!(state.config||{}).shopAutoImport) return [];
+    const arch=new Set((state.archivedFoods||[]).map(f=>f&&f.id));
+    return (state.foods||[]).filter(f=>f&&!arch.has(f.id)).map(plan).filter(Boolean);
+  }
+  window.PG_shopAutoItems=items;
+  function refresh(){ try{ saveState(); }catch(e){} try{ renderShoppingList(); }catch(e){} try{ renderFoods(); }catch(e){} try{ renderAlertsAndWeather(); }catch(e){} }
+  /* « Acheté » : confirmation puis achat ajouté au stock (date du jour, quantité affichée, prix au prorata du dernier achat) */
+  let ov=null; const close=()=>{ if(ov){ ov.remove(); ov=null; } };
+  window.PG_shopAutoBuy=function(fid){
+    const f=(state.foods||[]).find(x=>x.id===fid); const it=f&&plan(f); if(!it) return; close();
+    const lp=it.lp, pr=lp&&Number(lp.totalPrice)>0?Math.round(Number(lp.totalPrice)/Math.max(1,Number(lp.bags)||1)*it.bags*100)/100:0;
+    ov=document.createElement("div"); ov.className="pg-shb-ov";
+    ov.innerHTML='<div class="pg-shb" role="dialog" aria-label="Achat effectué"><h3>🛒 Achat effectué ?</h3><p>J’ai acheté <b>'+E(it.qty)+'</b> de <b>'+E(it.name)+'</b>.</p><small>L’achat sera ajouté au stock à la date d’aujourd’hui'+(pr?' ('+fmt(pr)+' €, comme le dernier achat)':'')+'. Tu pourras le corriger dans l’historique de l’aliment. La prochaine commande sera recalculée.</small><div class="bt"><button type="button" data-a="no">Annuler</button><button type="button" class="y" data-a="ok">✔ Acheté</button></div></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener("click",e=>{ const a=e.target.closest("[data-a]"); if(e.target===ov||(a&&a.dataset.a==="no")){ close(); return; }
+      if(a&&a.dataset.a==="ok"){ const p={id:"buy-"+Date.now(),date:iso(new Date()),bags:it.bags,kgPerBag:it.per||Number(f.bagKg)||20,totalPrice:pr,allocation:{}}; if(it.supplierId) p.supplierId=it.supplierId;
+        f.purchases=f.purchases||[]; f.purchases.push(p); f.purchases.sort((x,y)=>String(x.date).localeCompare(String(y.date))); f.bagKg=p.kgPerBag; close(); refresh();
+        try{ if(window.equicareToast) equicareToast("Achat ajouté au stock."); }catch(e){} } });
+  };
+  document.addEventListener("change",e=>{ const c=e.target.closest&&e.target.closest("#shopping-list [data-shauto]"); if(!c) return;
+    state.config=state.config||{}; state.config.shopAutoImport=!!c.checked; try{ saveState(); }catch(_){} try{ renderShoppingList(); }catch(_){} });
+  /* recalcul au changement de jour (l'appli peut rester ouverte) */
+  let day=iso(new Date()); setInterval(()=>{ const d=iso(new Date()); if(d!==day){ day=d; try{ renderShoppingList(); }catch(e){} } },60000);
 })();
 </script>
 <style id="pg-v232-active">
