@@ -13598,7 +13598,7 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
     (state.foods||[]).forEach(f=>{ try{ const m=computeFoodMetrics(f); if(!(m.totalPurchasedBags>0&&m.avgRateInBaseUnit>0)) return; const d=add(T,m.estimatedDaysLeft); if(d>end) return;
       push({d,s:m.estimatedDaysLeft<=Number((state.config||{}).stockAlertDays||5)?"late":"todo",ic:"📦",t:"Rupture "+(f.name||""),h:"Stock",go:{food:f.id},c:"stock",cl:"Stock",ci:"📦"}); }catch(e){} });
     /* V214 : liste de courses = date « à commander le » */
-    (state.shoppingList||[]).forEach(x=>{ if(!x||x.done||!x.orderBy) return; const d=String(x.orderBy).slice(0,10); if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>end) return; push({d,s:d<T?"late":"todo",ic:"🛒",t:"Commander "+(x.name||"")+(x.qty?" ("+x.qty+")":""),h:"Stock",go:{shop:1},c:"stock",cl:"Stock",ci:"📦"}); });
+    (state.shoppingList||[]).forEach(x=>{ const ob=(x&&!x.done&&window.PG_shopOrderBy)?window.PG_shopOrderBy(x):(x&&x.orderBy); if(!x||x.done||!ob) return; const d=String(ob).slice(0,10); if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>end) return; push({d,s:d<T?"late":"todo",ic:"🛒",t:"Commander "+(x.name||"")+(x.qty?" ("+x.qty+")":""),h:"Stock",go:{shop:1},c:"stock",cl:"Stock",ci:"📦"}); });
     return out;
   }
   function filt(list){ const HS=UI.horses||[]; return list.filter(e=>(!HS.length||HS.includes(e.h)||e.c==="stock")&&(!UI.cat||e.c===UI.cat)); }
@@ -18826,7 +18826,10 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
   function km(a,b){ const r=x=>x*Math.PI/180,R=6371,dLa=r(b.lat-a.lat),dLo=r(b.lon-a.lon),h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
   function subline(s){ const g=geo(); const city=s.city||((s.address||"").split(",").pop()||"").replace(/\d{5}/,"").trim(); const d=(g&&isFinite(+s.lat)&&isFinite(+s.lon))?Math.round(km(g,{lat:+s.lat,lon:+s.lon})):null;
     if(city||d!=null) return "📍 "+[city,d!=null?d+" km":""].filter(Boolean).join(" · "); if(domain(s)) return "🌐 "+domain(s); return "Touche le logo pour ses coordonnées"; }
-  function when(x){ if(x.foodId&&x.leadDays!=null&&!x.done){ try{ const f=(state.foods||[]).find(y=>y.id===x.foodId), dl=Number(computeFoodMetrics(f).estimatedDaysLeft); if(f&&isFinite(dl)){ const w=new Date(); w.setHours(12,0,0,0); w.setDate(w.getDate()+Math.max(0,Math.floor(dl-x.leadDays))); const z=n=>String(n).padStart(2,"0"); return w.getFullYear()+"-"+z(w.getMonth()+1)+"-"+z(w.getDate()); } }catch(e){} } return x.orderBy||""; }
+  function when(x){ if(!x||x.done) return ""; const fid=x.foodId||(String(x.ref||"").indexOf("food:")===0?String(x.ref).slice(5):"");
+    const lead=(x.leadDays!=null&&x.leadDays!=="")?Number(x.leadDays):Number((state.config||{}).shopLeadDays!=null?state.config.shopLeadDays:15);
+    if(fid&&isFinite(lead)){ try{ const f=(state.foods||[]).find(y=>y.id===fid), dl=f?Number(computeFoodMetrics(f).estimatedDaysLeft):NaN; if(f&&isFinite(dl)){ const w=new Date(); w.setHours(12,0,0,0); w.setDate(w.getDate()+Math.max(0,Math.floor(dl-lead))); const z=n=>String(n).padStart(2,"0"); return w.getFullYear()+"-"+z(w.getMonth()+1)+"-"+z(w.getDate()); } }catch(e){} } return x.orderBy||""; }
+  window.PG_shopOrderBy=when;
   function icon(x){ const r=String(x.ref||""); if(x.foodId||r.indexOf("food:")===0) return window.PG_ALIM_IMG||IC("STK"); if(r.indexOf("pharma")===0||r.indexOf("ph")===0) return IC("PHARMA")||IC("CART"); return IC("CART"); }
   function render(){
     const host=document.getElementById("shopping-list"); if(!host) return;
@@ -18961,11 +18964,27 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
       const add=w.querySelector(".pg-chipadd"); const has=[...w.querySelectorAll(".pg-chip")].some(c=>c!==add&&!c.classList.contains("pg-supph"));
       let b=w.querySelector(".pg-supph");
       if(has||!add){ if(b) b.remove(); if(add&&add.dataset.pghid){ delete add.dataset.pghid; add.style.removeProperty("display"); } return; }
-      if(!b){ b=document.createElement("button"); b.type="button"; b.className="pg-supph"; b.textContent="🏪 Fournisseur"; b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); const a=w.querySelector(".pg-chipadd"); if(a) a.click(); }); w.insertBefore(b,add); }
+      if(!b){ b=document.createElement("button"); b.type="button"; b.className="pg-supph"; b.textContent="Fournisseur"; b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); const a=w.querySelector(".pg-chipadd"); if(a) a.click(); }); w.insertBefore(b,add); }
       if(!add.dataset.pghid){ add.dataset.pghid="1"; add.style.setProperty("display","none","important"); }
     });
   }
   let t=0; new MutationObserver(()=>{ if(t) return; t=setTimeout(()=>{ t=0; pass(); },150); }).observe(document.body,{childList:true,subtree:true});
+  setTimeout(pass,900);
+})();
+</script>
+<script id="pg-v230-orderdays">
+/* V230 : seuil « commander N jours avant la fin du stock » (state.config.shopLeadDays, défaut 15) */
+(function(){
+  function pass(){
+    const g=document.getElementById("cfg-stock-green"); if(!g) return;
+    if(document.getElementById("cfg-order-days")) return;
+    const lab=g.closest("label")||g; const l=document.createElement("label"); l.className="muted pg-orderdays";
+    l.innerHTML='Commander <input type="number" id="cfg-order-days" min="0" max="120" step="1" style="width:74px;"> j avant la fin du stock';
+    lab.insertAdjacentElement("afterend",l);
+    const i=l.querySelector("input"); const c=state.config=state.config||{}; i.value=c.shopLeadDays!=null?c.shopLeadDays:15;
+    i.addEventListener("change",()=>{ const v=Math.max(0,Math.min(120,Math.round(Number(i.value)))); if(!isFinite(v)) return; i.value=v; state.config.shopLeadDays=v; try{ saveState(); }catch(e){} try{ renderShoppingList(); }catch(e){} });
+  }
+  let t=0; new MutationObserver(()=>{ if(t) return; t=setTimeout(()=>{ t=0; pass(); },200); }).observe(document.body,{childList:true,subtree:true});
   setTimeout(pass,900);
 })();
 </script>
