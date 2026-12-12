@@ -15007,7 +15007,7 @@ body.pg-vopen #pg-mic{display:none}
       const kgp=Number(a.kg_per_bag)>0?Number(a.kg_per_bag):(last&&last.kgPerBag)||f.bagKg||20;
       const p={id:"buy-"+Date.now(),date:d,bags:Number(a.bags),kgPerBag:kgp,totalPrice:Number(a.price)>0?Number(a.price):0,allocation:{}};
       if(last&&last.supplierId) p.supplierId=last.supplierId;
-      f.purchases.push(p); f.purchases.sort((x,y)=>x.date.localeCompare(y.date)); f.bagKg=kgp; }
+      f.purchases.push(p); f.purchases.sort((x,y)=>x.date.localeCompare(y.date)); f.bagKg=kgp; if(window.PG_afterVoicePurchase) setTimeout(()=>{ try{ window.PG_afterVoicePurchase(f,p); }catch(e){} },350); }
     else if(a.action==="weight"){ const p=(state.horseProfiles||{})[a.horse_id]||{}; const ht=Number(p.heightAtWithers)||null; const g=Number(a.girth)||null;
       let kg=Number(a.kg)||null, est=null; if(g&&ht){ try{ est=estimateHorseWeight(g,ht); }catch(e){} }
       const r={id:"w-"+Date.now(),date:d,girth:g,heightAtWithers:ht,kg:kg||est||null,estimatedKg:est||null,bodyConditionScore:(a.nec==null||a.nec==="")?null:Math.round(Number(a.nec)*4)/4,note:"Saisie vocale"};
@@ -18630,6 +18630,7 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 })();
 </script>
 <style id="pg-v230-shopfab">
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) #shopping-list > details.pg-supmgr,body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) #shopping-list > .muted[style*="margin-top:4px"]{display:none!important}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) #v7-shopping-panel .form-row:has(#shopping-item){display:none!important}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) #pg-shopfab{position:fixed;right:10px;bottom:150px;z-index:10060;width:54px;height:54px;display:none}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29):has(#v7-shopping-panel:not(.hidden)) #pg-shopfab{display:block}
@@ -18706,5 +18707,47 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   setTimeout(fab,900);
 })();
 </script>
+<script id="pg-v230-voiceshop">
+/* V230 : après un achat dicté à Pony Assist, question sur la liste de courses (retirer / garder le reste / modifier la quantité) */
+(function(){
+  const E=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const norm=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
+  const fmt=n=>String(Math.round(n*100)/100).replace(".",",");
+  function speak(t){ try{ if((state.config||{}).pgVoiceMute||!window.speechSynthesis) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="fr-FR"; speechSynthesis.speak(u); }catch(e){} }
+  function save(){ try{ saveState(); }catch(e){} try{ if(typeof renderShoppingList==="function") renderShoppingList(); }catch(e){} try{ if(typeof renderFoods==="function") renderFoods(); }catch(e){} }
+  window.PG_afterVoicePurchase=function(f,p){
+    const L=state.shoppingList||[]; const fn=norm(f.name);
+    const it=L.find(x=>!x.done&&((x.foodId&&x.foodId===f.id)||(fn&&(norm(x.name)===fn||norm(x.name).includes(fn)||fn.includes(norm(x.name))))));
+    const body=document.querySelector(".pg-vp-b"); if(!it||!body) return;
+    const bought=Number(p.bags)||0; const m=String(it.qty||"").match(/(\d+(?:[.,]\d+)?)\s*(.*)$/); const planned=m?Number(m[1].replace(",",".")):null; const unit=(m&&m[2].trim())||(f.unit==="round"?"rounds":"sacs");
+    const lbl=E(it.name)+(it.qty?" ("+E(it.qty)+")":"");
+    let q, btns;
+    if(planned!=null&&planned>bought&&bought>0){ const rest=planned-bought;
+      q="Tu avais « "+lbl+" » dans ta liste de courses et tu en as acheté "+fmt(bought)+". Que dois-je faire dans la liste ?";
+      btns=[["rest","Garder le reste ("+fmt(rest)+" "+E(unit)+")"],["del","Retirer de la liste"],["keep","Ne rien changer"]];
+    } else if(planned!=null&&planned!==bought){
+      q="Tu avais prévu « "+lbl+" » et tu en as acheté "+fmt(bought)+". Je le retire de la liste de courses ?";
+      btns=[["del","Oui, le retirer"],["edit","Modifier la quantité"],["keep","Non, le garder"]];
+    } else {
+      q="« "+lbl+" » est dans ta liste de courses. Je le retire de la liste ?";
+      btns=[["del","Oui, le retirer"],["edit","Modifier la quantité"],["keep","Non, le garder"]];
+    }
+    const b=document.createElement("div"); b.className="pg-vb ai";
+    b.innerHTML=q+'<div class="pg-vgc pg-vshop">'+btns.map((x,i)=>'<button type="button" class="'+(i===0?"pg-vgcy":"pg-vgcn")+'" data-k="'+x[0]+'">'+x[1]+'</button>').join("")+'</div>';
+    body.appendChild(b); body.scrollTop=body.scrollHeight; speak(q.replace(/[«»]/g,""));
+    const done=t=>{ b.querySelector(".pg-vshop").innerHTML='<span class="pg-vsdone">✓ '+E(t)+'</span>'; body.scrollTop=body.scrollHeight; speak(t); };
+    b.querySelector(".pg-vshop").addEventListener("click",e=>{ const k=e.target.closest("button")&&e.target.closest("button").dataset.k; if(!k) return;
+      const cur=(state.shoppingList||[]).find(x=>x.id===it.id); if(!cur){ done("L'article n'est plus dans la liste."); return; }
+      if(k==="del"){ state.shoppingList=state.shoppingList.filter(x=>x.id!==it.id); save(); done("Retiré de la liste de courses."); }
+      else if(k==="rest"){ cur.qty=fmt(planned-bought)+" "+unit; save(); done("Liste mise à jour : "+cur.name+" ("+cur.qty+")."); }
+      else if(k==="keep"){ done("La liste de courses n'a pas changé."); }
+      else if(k==="edit"){ const box=b.querySelector(".pg-vshop"); box.innerHTML='<input type="text" class="pg-vsq" value="'+E(cur.qty||"")+'" placeholder="Nouvelle quantité" style="flex:1;min-width:0;height:36px;border:1.5px solid #d8c9a8;border-radius:10px;padding:0 10px;font:500 14px Poppins,system-ui,sans-serif"><button type="button" class="pg-vgcy" data-k="ok">✔</button>';
+        const i=box.querySelector("input"); i.focus(); const ok=()=>{ const v=i.value.trim(); if(!v){ state.shoppingList=state.shoppingList.filter(x=>x.id!==it.id); save(); done("Retiré de la liste de courses."); return; } cur.qty=v; save(); done("Liste mise à jour : "+cur.name+" ("+v+")."); };
+        box.querySelector('[data-k="ok"]').onclick=ev=>{ ev.stopPropagation(); ok(); }; i.addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); ok(); } }); }
+    });
+  };
+})();
+</script>
+<style id="pg-v230-voiceshop-css">.pg-vshop{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.pg-vshop button{cursor:pointer;border-radius:16px;padding:7px 12px;font:600 13px/1.15 Poppins,system-ui,sans-serif;border:1.5px solid #d8c9a8;background:#fff;color:#3b2f1a}.pg-vshop button.pg-vgcy{background:#1f7a45;border-color:#1f7a45;color:#fff}.pg-vsdone{color:#1f7a45;font-weight:600}</style>
 </body>
 </html>
