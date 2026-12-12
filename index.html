@@ -13655,7 +13655,7 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
     let all; try{ all=events(); }catch(e){ console.error("v149",e); return; }
     const sig=JSON.stringify([all.length,UI,all.map(e=>e.d+e.s+e.t).join("|").length,today()]); let box=tab.querySelector("#pg-cal");
     if(box&&!force&&sig===SIG) return; SIG=sig; IDX=[];
-    const F=filt(all); const html=cats(all)+week(F)+'<div class="pc-card"><div class="pc-h">📅 Planning des 12 prochains mois</div><div class="pc-mss">'+months(F)+'</div></div>';
+    const F=filt(all); const html=cats(all)+week(F)+'<div class="pc-card"><div class="pc-h">📅 Les 12 prochains mois</div><div class="pc-mss">'+months(F)+'</div></div>';
     if(!box){ box=document.createElement("div"); box.id="pg-cal"; tab.appendChild(box); } box.innerHTML=html; }
   document.addEventListener("click",e=>{ const box=e.target.closest&&e.target.closest("#pg-cal"); if(!box) return; const b=e.target.closest("button"); if(!b) return;
     if(b.dataset.ym){ UI.open=UI.open===b.dataset.ym?null:b.dataset.ym; UI.sel=null; render(true); const t=document.querySelector('#pg-cal .pc-msh[data-ym="'+b.dataset.ym+'"]'); if(t&&UI.open) t.scrollIntoView({block:"start",behavior:"smooth"}); return; }
@@ -17748,12 +17748,15 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   function tileOf(el){ var d=el.closest&&el.closest("#horse-profile-content details:not([open]), #tab-horses .mc-card"); if(!d) return null; if(d.tagName==="DETAILS"&&!d.parentElement.closest("#horse-profile-content")) return null; return d; }
   function cnt(d){ var a=0,m=0; d.querySelectorAll(d.tagName==="DETAILS"?":scope > summary .pg-badges .bdg":".pg-badges .bdg").forEach(function(b){ var n=parseInt((b.querySelector(".pg-nc")||b).textContent.replace(/\D/g,""),10); if(isNaN(n)) n=1; if(b.classList.contains("bdg-missing")) m+=n; else a+=n; }); return {a:a,m:m}; }
   function hidOf(d){ if(d.classList.contains("mc-card")){ var r=/openHorseSheet\('([^']+)'/.exec(d.getAttribute("onclick")||""); return r&&r[1]; } try{ return (window.PG&&PG.sheet)||activeInfoHorse; }catch(e){ return window.PG&&PG.sheet; } }
-  function items(d,hid){ var all=[]; try{ all=window.pgHorseAlerts(hid)||[]; }catch(e){} if(d.classList.contains("mc-card")) return all; var k=d.dataset.sec; return all.filter(function(x){ return x.sec===k||x.sub===k||(x.sub&&d.querySelector('details[data-sec="'+x.sub+'"]')); }); }
+  function items(d,hid){ var all=[]; try{ var ho=((window.state&&state.horses)||[]).find(function(x){ return x.id===hid; })||{id:hid}; all=window.pgHorseAlerts(ho)||[]; }catch(e){} if(d.classList.contains("mc-card")) return all; var k=d.dataset.sec; return all.filter(function(x){ return x.sec===k||x.sub===k||(x.sub&&d.querySelector('details[data-sec="'+x.sub+'"]')); }); }
   function close(){ document.querySelectorAll(".pg-cpop,.pg-cpop-v").forEach(function(e){ e.remove(); }); }
-  function open(d,e){
-    close(); var c=cnt(d), hid=hidOf(d); if(!c.a&&!c.m) return false;
+  function open(d,e,ex0){
+    close(); var c=cnt(d), hid=hidOf(d); if(!c.a&&!c.m) return false; if(ex0==="a"&&!c.a) ex0=""; if(ex0==="m"&&!c.m) ex0="";
     var it=items(d,hid), al=it.filter(function(x){ return x.kind!=="missing"; }), mi=it.filter(function(x){ return x.kind==="missing"; });
-    var ttl=((d.tagName==="DETAILS"?d.querySelector("summary"):d.querySelector(".mc-name"))||d).innerText.trim().split("\n")[0];
+    function domItems(kind){ var r=[]; if(d.tagName!=="DETAILS") return r; d.querySelectorAll("[data-pgmsg]").forEach(function(el){ if(kind==="missing"&&el.closest(".pg-cpop")) return; r.push({text:el.getAttribute("data-pgmsg"),kind:kind,el:el}); }); if(kind==="missing") d.querySelectorAll(".pg-badt.pg-badl").forEach(function(el){ var lab=el.closest("label"); r.push({text:el.textContent.trim()+" à renseigner",kind:kind,el:lab||el}); }); return r; }
+    if(c.m&&!mi.length){ mi=domItems("missing"); it=it.concat(mi); }
+    var tn=d.tagName==="DETAILS"?d.querySelector(":scope > summary .pg-ttl, :scope > summary .pg-ivname, :scope > summary .pg-tw"):null;
+    var ttl=tn?tn.textContent.trim():((d.tagName==="DETAILS"?d.querySelector("summary"):d.querySelector(".mc-name"))||d).innerText.trim().split("\n")[0];
     var v=document.createElement("div"); v.className="pg-cpop-v"; v.onclick=close; document.body.appendChild(v);
     var p=document.createElement("div"); p.className="pg-cpop"; var esc=function(s){ return String(s).replace(/[&<>"]/g,function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]; }); };
     function list(arr){ if(!arr.length) return '<ul><li data-i="-1">Ouvrir pour voir le détail</li></ul>'; return "<ul>"+arr.map(function(x){ return '<li data-i="'+it.indexOf(x)+'">'+esc(String(x.text||"").replace(/ non renseigné\(e\)/,""))+"</li>"; }).join("")+"</ul>"; }
@@ -17761,14 +17764,18 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
       if(c.a) h+='<button type="button" class="pg-cr'+(ex==="a"?" on":"")+'" data-x="a"><span class="pg-cic">'+BELL+"</span><b>"+c.a+"</b> alerte"+(c.a>1?"s":"")+'<span class="pg-cch">'+(ex==="a"?"⌃":"›")+"</span></button>"+(ex==="a"?list(al):"");
       if(c.m) h+='<button type="button" class="pg-cr'+(ex==="m"?" on":"")+'" data-x="m"><span class="pg-cic">'+INFO+"</span><b>"+c.m+"</b> information"+(c.m>1?"s":"")+" manquante"+(c.m>1?"s":"")+'<span class="pg-cch">'+(ex==="m"?"⌃":"›")+"</span></button>"+(ex==="m"?list(mi):"");
       p.innerHTML=h; }
-    render(""); document.body.appendChild(p);
+    render(ex0||""); document.body.appendChild(p);
     p.addEventListener("click",function(ev){ ev.stopPropagation(); var r=ev.target.closest(".pg-cr"); if(r){ var on=r.classList.contains("on"); render(on?"":r.dataset.x); place(); return; }
       var li=ev.target.closest("li[data-i]"); if(!li) return; var i=+li.dataset.i; close();
       if(i<0||!it[i]){ if(d.classList.contains("mc-card")) window.openHorseSheet&&openHorseSheet(hid); else { var s=d.querySelector("summary"); if(s) s.click(); } return; }
-      var x=it[i]; if(window.pgGoSection) window.pgGoSection(hid,x.sec,x.sub,x.focus); });
+      var x=it[i];
+      if(x.el){ var el=x.el; if(d.tagName==="DETAILS"&&!d.open){ var s0=d.querySelector(":scope > summary"); if(s0) s0.click(); }
+        setTimeout(function(){ var inp=el.matches&&el.matches("label")?el.querySelector("input,select,textarea"):null; if(inp){ el.scrollIntoView({block:"center"}); try{ inp.focus({preventScroll:true}); }catch(_){ } } else el.click(); },350); return; }
+      if(window.pgGoSection) window.pgGoSection(hid,x.sec,x.sub,x.focus); });
     function place(){ var r=d.getBoundingClientRect(); p.style.left=Math.max(8,Math.min(r.left+14,innerWidth-p.offsetWidth-8))+"px"; var top=r.top+34; if(top+p.offsetHeight>innerHeight-70) top=Math.max(8,innerHeight-70-p.offsetHeight); p.style.top=(top+window.scrollY)+"px"; }
     place(); return true;
   }
+  window.PG_cpop=open; window.PG_cpopClose=close;
   function hasCorner(d){ var cs=getComputedStyle(d); return /linear-gradient\(135deg/.test(cs.backgroundImage); }
   window.addEventListener("click",function(e){ if(!e.isTrusted||!e.detail) return; if(e.target.closest&&e.target.closest(".pg-cpop")) return; var d=tileOf(e.target); if(!d||!hasCorner(d)) return;
     var r=d.getBoundingClientRect(), dx=e.clientX-r.left, dy=e.clientY-r.top; if(dx<0||dy<0||dx+dy>58) return;
@@ -17965,6 +17972,44 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ const d=det(); if(d&&d.open) d.open=false; } });
   let t=0; new MutationObserver(()=>{ if(!t) t=requestAnimationFrame(()=>{ t=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
   pass();
+})();
+</script>
+<script id="pg-v227-bellclick">
+/* V227 : toucher une cloche ou un « i » d'un titre = détail des alertes / infos manquantes + accès direct au champ */
+(function(){
+  window.addEventListener("click",function(e){
+    var t=e.target; if(!t.closest) return;
+    var b=t.closest(".bdg,.pg-notif"); if(!b) return;
+    if(b.closest(".food-nav-btn,.pg-cpop")) return;
+    var sm=b.closest("summary"); var d=sm&&sm.parentElement;
+    if(!d||d.tagName!=="DETAILS"||!d.closest("#horse-profile-content")||!d.dataset.sec) return;
+    if(!window.PG_cpop) return;
+    var ex=b.classList.contains("bdg-missing")?"m":"a";
+    if(window.PG_cpop(d,e,ex)){ e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }
+  },true);
+})();
+</script>
+<script id="pg-v227-alerts">
+/* V227 : alertes IFCE comptées dans « Bilan nutritionnel IFCE » (plus dans Ration) */
+(function(){
+  const _p=window.pgHorseAlerts; if(typeof _p!=="function") return;
+  window.pgHorseAlerts=function(h){ const out=_p.apply(this,arguments); (out||[]).forEach(function(a){ if(a&&a.sub==="alim-ration"&&/^IFCE\s*:/.test(a.text||"")) a.sub="alim-bilan"; }); return out; };
+  try{ if(typeof pgRefreshBadges==="function") pgRefreshBadges(); }catch(e){}
+})();
+</script>
+<script id="pg-v227-crumb">
+/* V227 : toucher le titre parent (fil d'Ariane) = revenir à la section et à ses encarts, sans la fermer */
+(function(){
+  window.addEventListener("click",function(e){
+    var t=e.target; if(!t.closest) return; var sm=t.closest("summary"); if(!sm) return;
+    if(t.closest(".bdg,.pg-notif,.pg-cpop")) return;
+    var d=sm.parentElement; if(!d||d.tagName!=="DETAILS"||!d.open) return;
+    var kids=[].slice.call(d.querySelectorAll(".pg-tbody > details[open]")).filter(function(k){ return k.closest("details:not([open])")===null&&k.parentElement.closest("details")===d&&!k.classList.contains("hidden"); });
+    if(!kids.length) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    kids.forEach(function(k){ k.querySelectorAll("details[open]").forEach(function(x){ x.open=false; }); k.open=false; });
+    requestAnimationFrame(function(){ var r=sm.getBoundingClientRect(); var hd=document.querySelector("header"); var off=hd?hd.getBoundingClientRect().bottom:0; window.scrollTo({top:Math.max(0,window.scrollY+r.top-off-6)}); });
+  },true);
 })();
 </script>
 </body>
