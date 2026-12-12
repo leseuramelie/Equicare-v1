@@ -14470,11 +14470,12 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
   function prof(h){ return (state.horseProfiles[h]=state.horseProfiles[h]||{}); }
   function fKg(v){ return Math.round(v).toLocaleString("fr-FR")+" kg"; } function fN(v){ return String(v).replace(".",","); }
   function chart(recs,target,necT){
-    var pts=recs.map(function(r){ return {d:r.date,kg:getEstimatedWeightRecord(r),nec:(r.bodyConditionScore===undefined||r.bodyConditionScore===null||r.bodyConditionScore==="")?null:Number(r.bodyConditionScore)}; })
+    var pts=recs.map(function(r){ return {d:r.date,kgT:Number(r.kgTarget)||null,kg:getEstimatedWeightRecord(r),nec:(r.bodyConditionScore===undefined||r.bodyConditionScore===null||r.bodyConditionScore==="")?null:Number(r.bodyConditionScore)}; })
       .filter(function(p){ return p.kg!==null&&Number.isFinite(p.kg); }).sort(function(a,b){ return a.d.localeCompare(b.d); });
     if(!pts.length) return null;
     var W=360,H=270,L=50,R=30,T=16,B=226,n=pts.length,pw=W-L-R,slot=Math.min(pw/n,34),x=function(i){ return L+slot*(i+.5); },bw=slot;
-    var kmax=Math.max.apply(null,pts.map(function(p){ return p.kg; }).concat(target?[target]:[])); var stepK=kmax>600?200:100; var hi=Math.max(stepK,Math.ceil(kmax*1.08/stepK)*stepK);
+    var tp=pts.map(function(p,i){ return {i:i,v:p.kgT}; }).filter(function(o){ return o.v>0; }); if(tp.length) target=null;
+    var kmax=Math.max.apply(null,pts.map(function(p){ return p.kg; }).concat(target?[target]:[]).concat(tp.map(function(o){ return o.v; }))); var stepK=kmax>600?200:100; var hi=Math.max(stepK,Math.ceil(kmax*1.08/stepK)*stepK);
     var yW=function(v){ return B-v/hi*(B-T); }, yN=function(v){ return B-v/5*(B-T); }, g="", v, y;
     for(v=0;v<=hi+1e-9;v+=stepK){ y=yW(v); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="'+(v?"#e4ddd0":"#bdb3a1")+'"'+(v?' stroke-dasharray="3 3"':'')+'/><text x="'+(L-5)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" font-size="10" fill="#2f6b4a">'+v.toLocaleString("fr-FR")+'</text>'; }
     for(v=0;v<=5;v++){ y=yN(v); g+='<line x1="'+(W-R)+'" x2="'+(W-R+4)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#b45309"/><text x="'+(W-R+7)+'" y="'+(y+3.5).toFixed(1)+'" font-size="10" fill="#b45309">'+v+'</text>'; }
@@ -14487,6 +14488,10 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
       g+='<g filter="url(#pgw-sh)"><rect data-pg3d="1" x="'+px.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+pw2.toFixed(1)+'" height="'+ph.toFixed(1)+'" rx="'+prx.toFixed(1)+'" fill="url(#pgw-c)"><title>'+tip+'</title></rect>'
         +(ph>10?'<rect data-pg3d="1" x="'+(px+3).toFixed(1)+'" y="'+(y+3).toFixed(1)+'" width="'+(pw2*0.28).toFixed(1)+'" height="'+Math.max(0,ph-8).toFixed(1)+'" rx="3" fill="#fff" opacity=".45" pointer-events="none"/>':'')+'</g>';
       if(lbl) g+='<text x="'+x(i).toFixed(1)+'" y="'+(B-y>18?y+12:y-4).toFixed(1)+'" text-anchor="middle" font-size="'+(bw<22?8.5:10)+'" font-weight="700" fill="#5a4528">'+Math.round(p.kg)+'</text>'; });
+    if(tp.length){ var xs=function(o){ return x(o.i); }; var dpath=tp.map(function(o,j){ var X=xs(o), Y=yW(o.v); return (j?"L"+X.toFixed(1)+","+yW(tp[j-1].v).toFixed(1)+" L":"M")+X.toFixed(1)+","+Y.toFixed(1); }).join(" "); var lastO=tp[tp.length-1]; dpath+=" L"+(W-R).toFixed(1)+","+yW(lastO.v).toFixed(1); if(tp[0].i>0||true) dpath="M"+L+","+yW(tp[0].v).toFixed(1)+" L"+dpath.slice(1);
+      g+='<path d="'+dpath+'" fill="none" stroke="#1f4d36" stroke-width="1.8" stroke-dasharray="6 4" stroke-linejoin="round"/>';
+      tp.forEach(function(o){ var X=x(o.i), Y=yW(o.v); g+='<circle cx="'+X.toFixed(1)+'" cy="'+Y.toFixed(1)+'" r="3.2" fill="#fffdf9" stroke="#1f4d36" stroke-width="1.6" data-pg3d="1"><title>'+formatDateFR(pts[o.i].d)+' : objectif '+fKg(o.v)+'</title></circle>'; });
+      g+='<text x="'+(W-R-3)+'" y="'+(yW(lastO.v)-5).toFixed(1)+'" text-anchor="end" font-size="9.5" font-weight="700" fill="#1f4d36" paint-order="stroke" stroke="#fff" stroke-width="3">Objectif '+Math.round(lastO.v)+' kg</text>'; }
     if(target){ y=yW(target); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#1f4d36" stroke-width="1.8" stroke-dasharray="6 4"><title>Objectif : '+fKg(target)+'</title></line><text x="'+(W-R-3)+'" y="'+(y-4).toFixed(1)+'" text-anchor="end" font-size="9.5" font-weight="700" fill="#1f4d36" paint-order="stroke" stroke="#fff" stroke-width="3">Objectif '+Math.round(target)+' kg</text>'; }
     if(necT){ y=yN(necT); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#d97706" stroke-width="1.6" stroke-dasharray="2 4" stroke-linecap="round"><title>Objectif NEC : '+fN(necT)+'</title></line><text x="'+(W-R-2)+'" y="'+(y+12).toFixed(1)+'" text-anchor="end" font-size="9.5" font-weight="700" fill="#b45309" paint-order="stroke" stroke="#fff" stroke-width="3">Objectif NEC '+fN(necT)+'</text>'; }
     var np=pts.map(function(p,i){ return {i:i,p:p}; }).filter(function(o){ return o.p.nec!==null; });
@@ -14496,11 +14501,11 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
     pts.forEach(function(p,i){ if(i%step&&i!==n-1) return; g+='<text x="'+x(i).toFixed(1)+'" y="'+(B+15)+'" text-anchor="middle" font-size="9.5" fill="#5d6860">'+formatDateFR(p.d).slice(0,yr?8:5)+'</text>'; });
     if(!np.length) g+='<text x="'+(W/2)+'" y="'+(B+32)+'" text-anchor="middle" font-size="9.5" fill="#8a8f88">Aucune NEC renseignée</text>';
     return '<svg class="v8-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Évolution du poids, de la NEC et objectif de poids"><defs><linearGradient id="pgw-c" x1="0" x2="1"><stop offset="0" stop-color="#b89a68"/><stop offset=".3" stop-color="#e6d5b3"/><stop offset="1" stop-color="#c2a675"/></linearGradient><filter id="pgw-sh" x="-30%" y="-10%" width="160%" height="130%"><feDropShadow dx="2" dy="3" stdDeviation="2" flood-color="#5a4528" flood-opacity=".28"/></filter></defs>'+g+'</svg>'
-      +'<div class="v8-legend"><span><i style="background:#d8c39a;height:10px;width:10px;border-radius:2px"></i>Poids estimé (kg)</span><span><i style="background:#d97706"></i>NEC</span>'+(target?'<span><i style="background:#1f4d36"></i>Objectif poids</span>':'')+(necT?'<span><i style="background:repeating-linear-gradient(90deg,#d97706 0 3px,transparent 3px 6px)"></i>Objectif NEC</span>':'')+'</div>';
+      +'<div class="v8-legend"><span><i style="background:#d8c39a;height:10px;width:10px;border-radius:2px"></i>Poids estimé (kg)</span><span><i style="background:#d97706"></i>NEC</span>'+((target||tp.length)?'<span><i style="background:repeating-linear-gradient(90deg,#1f4d36 0 5px,transparent 5px 8px)"></i>Objectif poids</span>':'')+(necT?'<span><i style="background:repeating-linear-gradient(90deg,#d97706 0 3px,transparent 3px 6px)"></i>Objectif NEC</span>':'')+'</div>';
   }
   function draw(){
     var host=document.getElementById("weight-content"), wrap=host&&host.querySelector(".v8-chartwrap"), h=hid(); if(!wrap||!h) return;
-    var t=Number(prof(h).weightTarget)||0, nt=Number(prof(h).necTarget)||0, key=h+"|"+t+"|"+nt+"|"+(state.weightRecords[h]||[]).length;
+    var t=Number(prof(h).weightTarget)||0, nt=Number(prof(h).necTarget)||0, key=h+"|"+t+"|"+nt+"|"+(state.weightRecords[h]||[]).map(function(r){ return r.id+":"+(r.kgTarget||"")+":"+(r.girth||"")+":"+(r.bodyConditionScore||""); }).join(",");
     if(wrap.dataset.pgtgt===key) return;
     var html=chart([...(state.weightRecords[h]||[])],t||null,nt||null); if(html) wrap.innerHTML=html; /* V177 : toujours ce graphique (poids en haut des barres) */
     wrap.dataset.pgtgt=key;
@@ -18010,6 +18015,61 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
     kids.forEach(function(k){ k.querySelectorAll("details[open]").forEach(function(x){ x.open=false; }); k.open=false; });
     requestAnimationFrame(function(){ var r=sm.getBoundingClientRect(); var hd=document.querySelector("header"); var off=hd?hd.getBoundingClientRect().bottom:0; window.scrollTo({top:Math.max(0,window.scrollY+r.top-off-6)}); });
   },true);
+})();
+</script>
+<style id="pg-v227-wnec">
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) .pg-wnec{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 10px;padding:10px 12px;border:1px solid #e6dcc8;border-radius:12px;background:#fffdf9}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) .pg-wnec label{font-weight:600;color:#1f4d36;font-size:14px;margin:0}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) .pg-wnec input{width:68px!important;min-width:0;text-align:center;padding:6px 4px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) .pg-wnec .pg-wneck{margin-left:auto;font-weight:700;color:#1f4d36;font-size:15px;white-space:nowrap}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) .pg-wnec .pg-wneck small{font-weight:500;color:#7a6a4e;font-size:11.5px;margin-left:4px}
+</style>
+<script id="pg-v227-wnec-js">
+/* V227 : objectif de NEC dans chaque pesée (3 par défaut) + conversion en kg, historisé (r.necTarget / r.kgTarget) */
+(function(){
+  function hid(){ try{ return activeWeightHorse; }catch(e){ return null; } }
+  function recs(){ var h=hid(); return h?((state.weightRecords&&state.weightRecords[h])||[]):[]; }
+  function sorted(){ return recs().slice().sort(function(a,b){ return (a.date||"").localeCompare(b.date||""); }); }
+  function num(v){ var n=parseFloat(String(v==null?"":v).replace(",",".")); return isFinite(n)?n:null; }
+  function editId(){ var t=document.getElementById("v8-form-title"); if(!t||!/^Modifier/.test(t.textContent)) return null; var d=t.textContent.replace(/^Modifier la pesée du\s*/,""); var r=recs().find(function(x){ try{ return formatDateFR(x.date)===d; }catch(e){ return false; } }); return r||null; }
+  function defNec(){ var e=editId(); if(e&&num(e.necTarget)!=null) return num(e.necTarget); var l=sorted().filter(function(r){ return num(r.necTarget)!=null; }).pop(); if(l) return num(l.necTarget); var p=(state.horseProfiles||{})[hid()]||{}; if(num(p.necTarget)!=null) return num(p.necTarget); return 3; }
+  function calc(){
+    var row=document.querySelector(".pg-wnec"); if(!row) return null; var nt=num(row.querySelector("input").value);
+    var g=num((document.getElementById("weight-girth")||{}).value), hgt=num((document.getElementById("weight-height")||{}).value);
+    var kg=null; try{ if(g&&hgt) kg=estimateHorseWeight(g,hgt); }catch(e){}
+    var last=sorted().pop(); if(!(kg>0)&&last){ try{ kg=getEstimatedWeightRecord(last); }catch(e){} }
+    var nec=num((document.getElementById("weight-nec")||{}).value); if(nec==null&&last) nec=num(last.bodyConditionScore);
+    var kt=null; if(kg>0&&nt!=null) kt=Math.round(kg*(1+0.1*(nt-(nec==null?nt:nec)))/5)*5;
+    var out=row.querySelector(".pg-wneck"), txt=kt?("≈ "+kt.toLocaleString("fr-FR")+" kg"):"≈ — kg";
+    if(out.firstChild&&out.firstChild.nodeValue!==txt) out.firstChild.nodeValue=txt;
+    return {nt:nt,kt:kt};
+  }
+  function pass(){
+    var card=document.querySelector("#weight-add-section .item-card"); if(!card||!document.getElementById("v8-save-btn")) return;
+    if(card.querySelector(".pg-wnec")) return;
+    var note=document.getElementById("weight-note"); var anchor=note&&note.closest(".info-field");
+    var row=document.createElement("div"); row.className="pg-wnec";
+    row.innerHTML='<label for="pg-wnec-in">🎯 Objectif NEC</label><input id="pg-wnec-in" type="number" min="0" max="5" step=".25"><span class="pg-wneck">≈ — kg<small>(1 pt ≈ 10 % du poids)</small></span>';
+    if(anchor) anchor.insertAdjacentElement("afterend",row); else card.appendChild(row);
+    row.querySelector("input").value=String(defNec()).replace(".",","); row.querySelector("input").type="text"; row.querySelector("input").inputMode="decimal";
+    calc();
+  }
+  document.addEventListener("input",function(e){ if(e.target&&/^(weight-girth|weight-nec|pg-wnec-in)$/.test(e.target.id)) calc(); },true);
+  document.addEventListener("click",function(e){ if(e.target.closest&&e.target.closest("[data-edit],#v8-new-btn")) setTimeout(function(){ var i=document.getElementById("pg-wnec-in"); if(i){ i.value=String(defNec()).replace(".",","); calc(); } },200); });
+  var orig=window.addWeightRecord;
+  if(typeof orig==="function") window.addWeightRecord=async function(){
+    var h=hid(), before=recs().map(function(r){ return r.id; }), ed=editId(), v=calc();
+    var out=await orig.apply(this,arguments);
+    var list=(state.weightRecords&&state.weightRecords[h])||[];
+    var r=ed?list.find(function(x){ return x.id===ed.id; }):list.find(function(x){ return before.indexOf(x.id)<0; });
+    if(r&&v&&v.nt!=null){ r.necTarget=v.nt; if(v.kt) r.kgTarget=v.kt; else delete r.kgTarget;
+      var lastR=list.slice().sort(function(a,b){ return (a.date||"").localeCompare(b.date||""); }).pop();
+      if(lastR===r){ var p=state.horseProfiles[h]=state.horseProfiles[h]||{}; p.necTarget=v.nt; if(v.kt) p.weightTarget=v.kt; }
+      saveState(); try{ renderWeight(); }catch(e){} try{ window.PG_goalDraw&&PG_goalDraw(); }catch(e){} }
+    return out;
+  };
+  var t=0; new MutationObserver(function(){ if(!t) t=requestAnimationFrame(function(){ t=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true});
+  pass();
 })();
 </script>
 </body>
