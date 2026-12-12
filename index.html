@@ -19666,5 +19666,35 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
   document.addEventListener("DOMContentLoaded",find); setTimeout(find,0);
 })();
 </script>
+<style id="pg-v233-disk">
+/* V233 : toutes les disquettes d'enregistrement = la disquette simple de l'en-tête de la fiche cheval (trait vert, sans pastille) */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16) button.pg-svharm{background:transparent!important;border:0!important;box-shadow:none!important;color:#1f7a45!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;font-size:0!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16) button.pg-svharm svg{width:26px!important;height:26px!important;stroke:#1f7a45!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16) button.pg-svharm:active{transform:scale(.92)}
+</style>
+<script id="pg-v233-disk-js">
+(function(){
+  const SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h9V3"/><rect x="7" y="13" width="10" height="8" rx="1"/></svg>';
+  const lab=b=>((b.getAttribute("aria-label")||b.title||"")+"").trim();
+  function isSave(b){ if(b.closest(".pg-headacts")) return false; const t=(b.textContent||"").trim();
+    if(t==="💾") return true; if(b.classList.contains("pg-svbtn")) return true;
+    if(t===""&&b.querySelector("svg")&&/^Enregistrer/i.test(lab(b))) return true; return false; }
+  function pass(){ document.querySelectorAll("button").forEach(b=>{ const on=isSave(b);
+    if(on){ if(!b.classList.contains("pg-svharm")) b.classList.add("pg-svharm"); if(b.dataset.pgsv!=="1"||!b.querySelector("svg")||(b.textContent||"").trim()){ b.innerHTML=SVG; b.dataset.pgsv="1"; } if(!lab(b)) b.setAttribute("aria-label","Enregistrer"); }
+    else if(b.classList.contains("pg-svharm")){ b.classList.remove("pg-svharm"); delete b.dataset.pgsv; } }); }
+  /* les boutons qui changent eux-mêmes leur icône (croix ↔ disquette) : on repasse après eux */
+  let t=0; new MutationObserver(()=>{ if(t) return; t=requestAnimationFrame(()=>{ t=0; pass(); }); }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-label","class"]});
+  setTimeout(pass,500);
+})();
+</script>
+<style id="pg-v233-ivdot">
+/* V233 : tuiles Intervenants : pas de coin avec cloche, la pastille des jours prend sa place */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29):not(#q30):not(#q31):not(#q32):not(#q33):not(#q34):not(#q35) details[data-sec^="carnet-iv-"]:not([open]) > summary > .pg-x{display:none!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29):not(#q30):not(#q31):not(#q32):not(#q33):not(#q34):not(#q35) .pg-ivdot.dot-ok{background:linear-gradient(180deg,#a3b99c 0%,#7f9a79 55%,#66815f 100%)!important;border-color:#66815f!important;color:#fff!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29):not(#q30):not(#q31):not(#q32):not(#q33):not(#q34):not(#q35) #horse-profile-content details[data-sec^="carnet-iv-"][open] > .pg-sec-body{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29):not(#q30):not(#q31):not(#q32):not(#q33):not(#q34):not(#q35) details[data-sec^="carnet-iv-"]:not([open]){background-image:linear-gradient(160deg,#fff 0%,#fbf8f2 60%,#f4eee2 100%)!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29):not(#q30):not(#q31):not(#q32):not(#q33):not(#q34):not(#q35) details[data-sec^="carnet-iv-"]:not([open])::before{display:none!important;content:none!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29):not(#q30):not(#q31):not(#q32):not(#q33):not(#q34):not(#q35) details[data-sec^="carnet-iv-"]:not([open]) > summary > .pg-ivdot{position:absolute!important;top:8px!important;left:8px!important;right:auto!important;margin:0!important;transform:none!important;z-index:3}
+</style>
 </body>
 </html>
