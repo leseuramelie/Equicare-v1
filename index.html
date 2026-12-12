@@ -9151,7 +9151,7 @@ safe("25/31",()=>{ renderBudget=function(){ try{ drawBudget(); }catch(e){ consol
 const $=id=>document.getElementById(id), qa=(x,r)=>Array.from((r||document).querySelectorAll(x));
 const safe=(n,f)=>{try{f()}catch(e){console.error("[v8 "+n+"]",e)}};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const V8={paramsOpen:false,suiviOpen:false,hist:false,edit:null,cache:null};
+const V8={paramsOpen:false,suiviOpen:false,hist:false,edit:null,cache:null}; window.PG_V8=V8;
 const toast=m=>{ try{ if(typeof equicareToast==="function") equicareToast(m); }catch(e){} };
 
 /* [1/15] Synchronisation, import-export et sauvegardes → vue « Compte » */
@@ -18266,7 +18266,7 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) .pg-wfh #v8-form-title{flex:1 1 auto!important;min-width:0!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:14px!important;line-height:15px!important;max-height:30px;overflow:hidden!important;display:block}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) .pg-wfh > :not(#v8-form-title){width:30px!important;height:30px!important;min-width:30px!important;flex:0 0 30px!important;font-size:14px!important;padding:0!important;margin:0!important;align-self:center!important}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) details.pg-nquiz,body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) details.pg-nquiz>summary{background:#fff!important}
-body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) details.pg-nquiz>summary{padding:8px 12px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) details.pg-nquiz>summary{padding:10px 12px!important;min-height:0!important;height:auto!important;line-height:1.2!important}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) #weight-estimate-preview{background:#faf8f4!important}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) .pg-wnec .pg-wneck{font-size:12.5px!important}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) .pg-wnec .pg-wneck small{font-size:10.5px!important}
@@ -18322,6 +18322,41 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".pg-wfh > .pg-wclose.pg-wdirty"); if(!b) return; e.preventDefault(); e.stopImmediatePropagation(); const sv=b.closest(".item-card").querySelector("#v8-save-btn"); if(sv) sv.click(); setTimeout(()=>{ base=null; check(); },400); },true);
   ["input","change"].forEach(ev=>document.addEventListener(ev,()=>setTimeout(check,0),true));
   let t=0; new MutationObserver(()=>{ if(!t) t=setTimeout(()=>{ t=0; const c=cardOf(); if(c!==card) rebase(); },200); }).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<style id="pg-v228-wfloat">
+/* V228 : « Modifier la pesée » = fenêtre flottante au-dessus de la page */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card.pg-wfloat{position:fixed!important;left:12px!important;right:12px!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important;max-height:calc(100dvh - 120px)!important;overflow:auto!important;z-index:10220!important;box-shadow:0 18px 40px rgba(30,25,10,.35),0 4px 10px rgba(30,25,10,.18)!important;overscroll-behavior:contain}
+#pg-wfloat-bg{position:fixed;inset:0;background:rgba(31,36,33,.42);z-index:10219;display:none}
+body.pg-wfloat-on #pg-wfloat-bg{display:block}
+body.pg-wfloat-on{overflow:hidden}
+</style>
+<script id="pg-v228-wfloat-js">
+(function(){
+  let bg=null;
+  function pass(){ const t=document.getElementById("v8-form-title"), c=t&&t.closest(".item-card");
+    const on=!!(c&&/^Modifier/.test(t.textContent)&&c.closest("#weight-add-section")&&c.closest("#weight-add-section").classList.contains("is-open")&&c.closest("#weight-content").getClientRects().length);
+    document.querySelectorAll("#weight-content .item-card.pg-wfloat").forEach(x=>{ if(!on||x!==c) x.classList.remove("pg-wfloat"); });
+    if(on&&!c.classList.contains("pg-wfloat")){ c.classList.add("pg-wfloat"); c.scrollTop=0; }
+    if(!bg){ bg=document.createElement("div"); bg.id="pg-wfloat-bg"; document.body.appendChild(bg);
+      bg.addEventListener("click",()=>{ const x=document.querySelector(".item-card.pg-wfloat .pg-wfh > .pg-wclose"); if(x&&!x.classList.contains("pg-wdirty")) x.click(); }); }
+    if(document.body.classList.contains("pg-wfloat-on")!==on) document.body.classList.toggle("pg-wfloat-on",on); }
+  let t=0; new MutationObserver(()=>{ if(!t) t=requestAnimationFrame(()=>{ t=0; pass(); }); }).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["class"]});
+  pass();
+})();
+</script>
+<script id="pg-v228-wnewreset">
+/* V228 : après avoir fermé une modification, « Nouvelle pesée » repart d'un formulaire vierge (avant : il gardait la pesée modifiée) */
+(function(){
+  document.addEventListener("click",function(e){
+    if(!e.isTrusted) return; var nb=e.target.closest&&e.target.closest("#v8-new-btn"); if(!nb) return;
+    var blk=document.getElementById("weight-add-section"), t=document.getElementById("v8-form-title"); if(!blk||!t||blk.classList.contains("is-open")||!/^Modifier/.test(t.textContent)) return;
+    if(window.PG_V8) PG_V8.edit=null;
+    t.textContent="Nouvelle pesée"; var sv=document.getElementById("v8-save-btn"); if(sv){ sv.dataset.pgLabel="Enregistrer la pesée"; sv.title="Enregistrer la pesée"; }
+    var d=new Date(), iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    var set=function(id,v){ var el=document.getElementById(id); if(el){ el.value=v; } }; set("weight-date",iso); set("weight-girth",""); set("weight-nec",""); set("weight-note","");
+    try{ updateWeightEstimatePreview(); }catch(x){}
+  },true);
 })();
 </script>
 </body>
