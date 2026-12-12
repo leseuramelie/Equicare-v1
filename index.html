@@ -18602,5 +18602,32 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 <style id="pg-v230-budalign">
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29) #tab-budget .pg-cmp{margin-left:0!important;margin-right:0!important;max-width:none!important;box-sizing:border-box}
 </style>
+<script id="pg-v230-fittitles">
+/* V230 : tout titre (summary) trop large pour l'écran = police réduite (jusqu'à 13 px) puis retour à la ligne si besoin */
+(function(){
+  const MIN=13;
+  function over(e){ return e.scrollWidth>e.clientWidth+1; }
+  function fit(){
+    document.querySelectorAll("summary").forEach(s=>{
+      if(!s.getClientRects().length) return;
+      const d=s.parentElement; const tile=d&&d.tagName==="DETAILS"&&!d.open&&((d.parentElement&&(d.parentElement.id==="horse-profile-content"||d.parentElement.classList.contains("pg-tbody")))||!!d.closest(".pg-tbody")||(typeof window.PG_isTile==="function"&&window.PG_isTile(d)));
+      if(tile){ if(s.dataset.pgfs||s.dataset.pgfw){ s.style.removeProperty("font-size"); s.style.removeProperty("white-space"); delete s.dataset.pgfs; delete s.dataset.pgfw; } return; }
+      const w=String(s.clientWidth);
+      if(s.dataset.pgfw&&s.dataset.pgfw!==w){ s.style.removeProperty("font-size"); s.style.removeProperty("white-space"); delete s.dataset.pgfs; }
+      if(s.dataset.pgfw!==w) s.dataset.pgfw=w;
+      if(!over(s)) return;
+      let fs=parseFloat(getComputedStyle(s).fontSize), n=0;
+      while(over(s)&&fs>MIN&&n<16){ fs=Math.max(MIN,fs-1); n++; s.style.setProperty("font-size",fs+"px","important"); }
+      if(String(fs)!==s.dataset.pgfs) s.dataset.pgfs=String(fs);
+      if(over(s)) s.style.setProperty("white-space","normal","important");
+    });
+  }
+  window.PG_fitTitles=fit;
+  let t=0; const mo=new MutationObserver(()=>{ if(t) return; t=setTimeout(()=>{ t=0; fit(); mo.takeRecords(); },180); });
+  mo.observe(document.body,{childList:true,subtree:true});
+  document.addEventListener("toggle",()=>setTimeout(fit,60),true);
+  addEventListener("resize",()=>setTimeout(fit,120)); setTimeout(fit,1000);
+})();
+</script>
 </body>
 </html>
