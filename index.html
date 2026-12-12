@@ -19237,7 +19237,30 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
 .pg-wtr .tot{font-weight:700;color:#1f4d36}
 .pg-wtr .hint{font-size:12px;color:#6b7280;margin-top:6px;line-height:1.35}
 .pg-wtr .lk{color:#1f4d36;text-decoration:underline;cursor:pointer;font-weight:600}
-#pg-water-nav .food-nav-btn{display:flex!important;width:100%;box-sizing:border-box;margin:6px 0 0}
+#foods-quick-nav > .food-nav-btn[data-food="pg-water"],#food-card-pg-water,#foods-quick-nav > [id="food-card-pg-water"]{display:none!important}
+.pg-wst .pg-wsb{background:#fff;border:1px solid #e6dcc8;border-radius:14px;padding:10px 14px;margin:6px 0}
+.pg-wst .pg-wsb>b{display:block;font-size:15px;color:#3b2f1a;margin-bottom:4px}
+.pg-wst .row{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0}
+.pg-wst .row span{color:#5d6860}
+.pg-wst .pg-wmiss{color:#8b1a2b;font-weight:500;text-decoration:underline dashed}
+.pg-wst .pg-wbad{color:#b45309}.pg-wst .pg-wok{color:#1f7a45}
+.pg-wst .pg-wadd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0;padding:10px;border:1px solid #cdb98f;border-radius:12px;background:linear-gradient(#fffdf8,#efe4cc);font:inherit;font-weight:700;color:#1f4d36;box-shadow:0 3px 6px -3px rgba(60,40,10,.45)}
+.pg-wst .pg-wadd img{width:22px;height:22px}
+.pg-wst .pg-wrow{display:flex;align-items:center;gap:6px;border:1px solid #e6dcc8;border-radius:10px;padding:6px 8px;margin:5px 0;font-size:13px;white-space:nowrap}
+.pg-wst .pg-wrow .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pg-wst .pg-wrow button{width:30px;height:30px;border:1px solid #e2d5b8;border-radius:50%;background:#fff;font:inherit;flex:none}
+.pg-wst .pg-wempty{font-size:13px;color:#6b7280;line-height:1.4}
+.pg-wov{position:fixed;inset:0;z-index:10200;background:rgba(40,30,15,.28);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:flex-end}
+.pg-wfm{background:#fbf8f1;width:100%;border-radius:20px 20px 0 0;padding:14px 16px 22px;box-shadow:0 -8px 24px rgba(0,0,0,.18)}
+.pg-wfm .h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.pg-wfm .h b{font-size:17px;color:#1f4d36}
+.pg-wfm .x{width:36px;height:36px;border-radius:50%;border:0;background:#efe6d3;font-size:16px}
+.pg-wfm label{display:block;font-size:13px;color:#5d6860;margin:8px 0 2px}
+.pg-wfm input{display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:10px 12px;border:1px solid #d8c9a8;border-radius:10px;background:#fff;font:inherit;font-size:16px}
+.pg-wfm .seg{display:flex;gap:6px;margin:10px 0 2px}
+.pg-wfm .seg button{flex:1;padding:9px 6px;border:1.5px solid #cdb98f;border-radius:12px;background:linear-gradient(#fffdf8,#efe4cc);font:inherit;font-size:14px;font-weight:600;color:#3b2f1a}
+.pg-wfm .seg button.on{background:#d9c9a5;border-color:#b49a68;box-shadow:inset 0 3px 7px rgba(60,40,10,.35)}
+.pg-wfm .ft{display:flex;justify-content:flex-end;margin-top:12px}
+.pg-wfm .sv{width:52px;height:52px;border-radius:50%;border:0;background:#1f7a45;color:#fff;font-size:22px;box-shadow:0 3px 8px rgba(31,122,69,.4)}
 </style>
 <script id="pg-v232-water-js">
 (function(){
@@ -19247,19 +19270,60 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
     if(!f&&!(state.archivedFoods||[]).some(x=>x&&x.id===WID)&&!(state.config&&state.config.pgWaterDeleted)){ f={id:WID,name:"Eau",unit:"L",bagKg:1000,estimatedDailyKg:0,purchases:[],openedBags:[],productDocs:[],consumers:[],kind:"autre",pgWater:1,nutrition:{msPercent:0.0001}}; state.foods.push(f); try{ saveState(); }catch(e){} try{ renderFoods(); }catch(e){} }
     if(f){ f.nutrition=f.nutrition||{}; if(!(Number(f.nutrition.msPercent)>0)) f.nutrition.msPercent=0.0001; } return f; }
   const img=c=>'<img class="pg-gearimg pg-waterimg'+(c?" "+c:"")+'" alt="" src="'+window.PG_WATER_IMG+'">';
-  /* ---- Stock : encart Eau ---- */
+  /* ---- Stock : encart Eau = relevés de consommation (pas d'achats ni de stock) ---- */
+  const E=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const RD=()=>{ state.waterReadings=Array.isArray(state.waterReadings)?state.waterReadings:[]; return state.waterReadings; };
+  const dFR=d=>d?d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(2,4):"";
+  const days=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
+  const f1=v=>(Math.round(v*10)/10).toLocaleString("fr-FR");
+  function ref(){ try{ return Number(getFoodDailyRationTotal(WID))||0; }catch(e){ return 0; } }
+  /* consommation de chaque relevé : index compteur (m³) → écart avec l'index précédent ; litres = saisis directement */
+  function calc(){ const L=RD().slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))); let prevIdx=null, prevDate=null; const out=[];
+    L.forEach(r=>{ let lit=null, per=null;
+      if(r.kind==="index"){ const v=Number(r.value); if(prevIdx!=null&&isFinite(v)&&v>=prevIdx){ lit=(v-prevIdx)*1000; per=days(prevDate,r.date); } if(isFinite(v)){ prevIdx=v; } }
+      else { lit=Number(r.value)||0; per=prevDate?days(prevDate,r.date):null; }
+      out.push({r,lit,per,lpd:(lit!=null&&per>0)?lit/per:null}); prevDate=r.date; });
+    return out; }
+  function stats(){ const C=calc(), ok=C.filter(x=>x.lpd!=null); const last=C[C.length-1]||null;
+    const T=new Date(); const cut=new Date(T.getFullYear(),T.getMonth()-1,T.getDate()).toISOString().slice(0,10);
+    const rec=ok.filter(x=>x.r.date>=cut); const tot=rec.reduce((a,x)=>a+x.lit,0), per=rec.reduce((a,x)=>a+x.per,0);
+    return {C,last,real:per>0?tot/per:(ok.length?ok[ok.length-1].lpd:null)}; }
+  function stockHtml(){ const S=stats(), R=ref(); const nH=((food()||{}).consumers||[]).length;
+    let h='<div class="pg-wst"><div class="pg-wsb"><b>Consommations</b>'
+      +'<div class="row"><span>Référence (rations'+(nH?" de "+nH+" cheva"+(nH>1?"ux":"l"):"")+')</span><b>'+(R?f1(R)+" L / j":'<span class="pg-wmiss">à renseigner dans les fiches</span>')+'</b></div>'
+      +'<div class="row"><span>Réelle (relevés, 30 derniers jours)</span><b>'+(S.real!=null?f1(S.real)+" L / j":"—")+'</b></div>'
+      +(S.real!=null&&R?'<div class="row"><span>Écart</span><b class="'+(Math.abs(S.real-R)/R>0.2?"pg-wbad":"pg-wok")+'">'+(S.real>=R?"+":"")+Math.round((S.real-R)/R*100)+' %</b></div>':"")
+      +'<div class="row"><span>Dernier relevé</span><b>'+(S.last?dFR(S.last.r.date)+(S.last.r.kind==="index"?" · index "+f1(Number(S.last.r.value))+" m³":" · "+f1(Number(S.last.r.value))+" L"):"—")+'</b></div></div>'
+      +'<button type="button" class="pg-wadd" data-wadd="1"><img class="pg-plusimg" alt="" src="'+((window.PG_ICONS&&PG_ICONS.PLUS)||"")+'">Nouveau relevé</button>';
+    const C=S.C.slice().reverse();
+    h+='<div class="pg-wsb"><b>Historique des relevés'+(C.length?" ("+C.length+")":"")+'</b>'+(C.length?C.map(x=>'<div class="pg-wrow"><span class="t">'+dFR(x.r.date)+' • '+(x.r.kind==="index"?"index "+f1(Number(x.r.value))+" m³":f1(Number(x.r.value))+" L")+(x.lpd!=null?' • <b>'+f1(x.lpd)+' L/j</b>':(x.r.kind==="index"&&x===C[C.length-1]?' • <i>départ</i>':""))+(x.r.note?' • <i>'+E(x.r.note)+'</i>':"")+'</span><button type="button" data-wed="'+E(x.r.id)+'" aria-label="Modifier">✎</button><button type="button" data-wdel="'+E(x.r.id)+'" aria-label="Supprimer">×</button></div>').join(""):'<div class="pg-wempty">Aucun relevé. Touche « Nouveau relevé » et note l’index de ton compteur d’eau (ou les litres consommés).</div>')+'</div></div>';
+    return h; }
   function stock(){
-    const tab=document.getElementById("tab-foods"); if(!tab) return; const nav=document.getElementById("foods-quick-nav"); if(!nav) return;
+    const nav=document.getElementById("foods-quick-nav"); if(!nav) return;
     const alim=nav.closest("details.pg-nested"); if(!alim||!alim.parentElement||!alim.parentElement.classList.contains("pg-tbody")) return;
     let d=alim.parentElement.querySelector(':scope > details[data-sec="stk-water"]');
     if(!d){ d=document.createElement("details"); d.className="pg-sec wx3-sec pg-nested"; d.dataset.sec="stk-water";
-      d.innerHTML='<summary>'+img()+'<span class="pg-ttl">Eau</span></summary><div class="pg-sec-body"><div id="pg-water-nav"></div></div>';
-      alim.after(d); }
-    const wn=d.querySelector("#pg-water-nav"); const b=nav.querySelector(':scope > .food-nav-btn[data-food="'+WID+'"]');
-    if(b){ const c=b.nextElementSibling&&b.nextElementSibling.id==="food-card-"+WID?b.nextElementSibling:document.getElementById("food-card-"+WID);
-      wn.querySelectorAll(":scope > *").forEach(x=>{ if(x!==b&&x!==c) x.remove(); }); wn.appendChild(b); if(c) wn.appendChild(c); }
-    if(!wn.children.length&&!wn.dataset.e){ wn.dataset.e="1"; }
+      d.innerHTML='<summary>'+img()+'<span class="pg-ttl">Eau</span></summary><div class="pg-sec-body"><div id="pg-water-box"></div></div>'; alim.after(d); }
+    const box=d.querySelector("#pg-water-box"); if(!box) return; const h=stockHtml(); if(box.dataset.k!==h){ box.dataset.k=h; box.innerHTML=h; }
   }
+  function form(id){ const r=id?RD().find(x=>x.id===id):null; const last=stats().last; const ov=document.createElement("div"); ov.className="pg-wov";
+    const kind=r?r.kind:(last?last.r.kind:"index");
+    ov.innerHTML='<div class="pg-wfm" role="dialog" aria-label="Relevé d’eau"><div class="h"><b>'+(r?"Modifier le relevé":"Nouveau relevé d’eau")+'</b><button type="button" class="x" aria-label="Fermer">✕</button></div>'
+      +'<label>Date<input type="date" data-f="date" value="'+(r?r.date:new Date().toISOString().slice(0,10))+'"></label>'
+      +'<div class="seg"><button type="button" data-kind="index"'+(kind==="index"?' class="on"':'')+'>Index du compteur</button><button type="button" data-kind="L"'+(kind==="L"?' class="on"':'')+'>Litres consommés</button></div>'
+      +'<label><span class="lb">'+(kind==="index"?"Index du compteur (m³)":"Litres consommés depuis le dernier relevé")+'</span><input type="number" inputmode="decimal" step="0.001" min="0" data-f="value" value="'+(r?E(r.value):"")+'" placeholder="'+(kind==="index"?(last&&last.r.kind==="index"?"dernier : "+f1(Number(last.r.value)):"ex. 1234,567"):"ex. 850")+'"></label>'
+      +'<label>Remarque<input type="text" data-f="note" value="'+(r?E(r.note||""):"")+'" placeholder="facultatif"></label>'
+      +'<div class="ft"><button type="button" class="sv" aria-label="Enregistrer">💾</button></div></div>';
+    document.body.appendChild(ov); let k=kind;
+    const close=()=>ov.remove();
+    ov.addEventListener("click",e=>{ if(e.target===ov||e.target.closest(".x")) return close();
+      const sg=e.target.closest("[data-kind]"); if(sg){ k=sg.dataset.kind; ov.querySelectorAll("[data-kind]").forEach(b=>b.classList.toggle("on",b===sg)); ov.querySelector(".lb").textContent=k==="index"?"Index du compteur (m³)":"Litres consommés depuis le dernier relevé"; return; }
+      if(e.target.closest(".sv")){ const g=f=>ov.querySelector('[data-f="'+f+'"]').value.trim(); const v=Number(g("value").replace(",",".")); if(!g("date")||!isFinite(v)||g("value")===""){ ov.querySelector('[data-f="value"]').focus(); return; }
+        const o=r||{id:"wr_"+Date.now().toString(36)}; o.date=g("date"); o.kind=k; o.value=v; o.note=g("note"); if(!r) RD().push(o); try{ saveState(); }catch(_){} close(); stock(); } });
+  }
+  document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-wadd],[data-wed],[data-wdel]"); if(!t||!t.closest("#pg-water-box")) return; e.preventDefault();
+    if(t.dataset.wadd) return form(null); if(t.dataset.wed) return form(t.dataset.wed);
+    if(t.dataset.wdel){ if(!confirm("Supprimer ce relevé d’eau ?")) return; state.waterReadings=RD().filter(x=>x.id!==t.dataset.wdel); try{ saveState(); }catch(_){} stock(); } });
   /* ---- Fiche cheval : encart Eau dans Alimentation ---- */
   function hidNow(){ try{ return (typeof activeInfoHorse!=="undefined"&&activeInfoHorse)||window.activeInfoHorse||""; }catch(e){ return window.activeInfoHorse||""; } }
   function lineOf(hid,create){ const P=state.horseProfiles=state.horseProfiles||{}; const d=P[hid]=P[hid]||{}; if(!Array.isArray(d.ration)) d.ration=[]; let l=d.ration.find(x=>x.foodId===WID);
@@ -19269,7 +19333,7 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
   function body(hid){ const l=lineOf(hid,false)||{}; const v=k=>Number(l[k])||0; const tot=v("qtyAm")+v("qtyNoon")+v("qtyPm");
     return '<div class="pg-wtr" data-hid="'+hid+'"><table><tr><th>Matin</th><th>Midi</th><th>Soir</th><th>Total / jour</th></tr><tr>'
       +["qtyAm","qtyNoon","qtyPm"].map(k=>'<td><input type="number" inputmode="decimal" min="0" step="0.5" data-k="'+k+'" value="'+(v(k)||"")+'" placeholder="0"></td>').join("")
-      +'<td class="tot">'+fmt(tot)+' L</td></tr></table><div class="hint">Litres d’eau par repas. Repère courant : 25 à 55 L par jour pour un cheval de 500 kg, davantage par forte chaleur ou travail. Le stock et les achats d’eau se gèrent dans <span class="lk" data-gowater="1">Stock › Eau</span>.</div></div>'; }
+      +'<td class="tot">'+fmt(tot)+' L</td></tr></table><div class="hint">Litres d’eau par repas. Repère courant : 25 à 55 L par jour pour un cheval de 500 kg, davantage par forte chaleur ou travail. Les relevés de consommation se saisissent dans <span class="lk" data-gowater="1">Stock › Eau</span>.</div></div>'; }
   function sheet(){
     const r=document.querySelector('#horse-sheet details[data-sec="alim-ration"], details[data-sec="alim-ration"]'); if(!r||!r.parentElement) return;
     const hid=hidNow(); if(!hid) return; let d=r.parentElement.querySelector(':scope > details[data-sec="alim-water"]');
