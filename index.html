@@ -19058,7 +19058,7 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
     /* 1. Repas du créneau */
     const meals=[];
     horses().forEach(hr=>{ const d=(state.horseProfiles||{})[hr.id]||{}; const L=[];
-      (Array.isArray(d.ration)?d.ration:[]).forEach(l=>{ const f=(state.foods||[]).find(x=>x.id===l.foodId); if(!f) return; const sl=window.pgSlotsOf?pgSlotsOf(l):{am:Number(l.qtyAm??l.qty)||0,pm:Number(l.qtyPm)||0}; const q=Number(sl[slot])||0; if(q<=0) return;
+      (Array.isArray(d.ration)?d.ration:[]).forEach(l=>{ const f=(state.foods||[]).find(x=>x.id===l.foodId); if(!f||f.id==="pg-water") return; const sl=window.pgSlotsOf?pgSlotsOf(l):{am:Number(l.qtyAm??l.qty)||0,pm:Number(l.qtyPm)||0}; const q=Number(sl[slot])||0; if(q<=0) return;
         const oil=(typeof isOil==="function")?isOil(f):/huile/i.test(f.name||""); L.push(E(f.name)+" "+fq(q,oil)); });
       if(L.length) meals.push('<li><b>'+E(hname(hr))+'</b> : '+L.join(", ")+'</li>'); });
     h+='<h5>🥣 Repas de '+(P.am?"ce matin":"ce soir")+'</h5>'+(meals.length?'<ul>'+meals.join("")+'</ul>':'<div><small>Aucune ration renseignée pour '+lab+'.</small></div>');
@@ -19239,6 +19239,10 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
 .pg-wtr .pg-wseg{display:flex;gap:5px;margin:0 0 8px}
 .pg-wtr .pg-wseg button{flex:1;padding:8px 4px;border:1.5px solid #cdb98f;border-radius:12px;background:linear-gradient(#fffdf8,#efe4cc);font:inherit;font-size:13px;font-weight:600;color:#3b2f1a;box-shadow:0 3px 6px -3px rgba(60,40,10,.45)}
 .pg-wtr .pg-wseg button.on{background:#d9c9a5;border-color:#b49a68;box-shadow:inset 0 3px 7px rgba(60,40,10,.35)}
+.pg-wtr .pg-wday{display:flex;align-items:center;gap:8px;margin:4px 0}
+.pg-wtr .pg-wday label{flex:1;font-size:14px;font-weight:600;color:#3b2f1a}
+.pg-wtr .pg-wday input{width:84px}
+.pg-wtr .pg-wday span{font-weight:700;color:#1f4d36}
 .pg-wtr .pg-winfo{font-size:13px;line-height:1.4;color:#3b2f1a;background:#faf6ec;border-radius:10px;padding:7px 10px;margin:0 0 8px}
 .pg-wtr .pg-wmiss{color:#8b1a2b;font-weight:600}
 .pg-wtr input:disabled{background:#f2ede2;color:#5d6860}
@@ -19345,7 +19349,7 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
   function auto(hid){ const m=modeOf(hid); if(m==="month"){ const kg=kgOf(hid)||500; return {v:Math.round(MONTH[new Date().getMonth()]*kg/500),kg}; }
     if(m==="real"){ const S=stats(); if(S.real==null) return {v:null}; const hs=(state.horses||[]).filter(h=>!((state.horseProfiles||{})[h.id]||{}).archived); const w=hs.filter(h=>modeOf(h.id)==="real"||((((state.horseProfiles||{})[h.id]||{}).ration)||[]).some(x=>x.foodId===WID)); const n=Math.max(1,w.length||hs.length); return {v:Math.round(S.real/n*10)/10,n}; }
     return null; }
-  function apply(hid){ const a=auto(hid); if(!a||a.v==null) return false; const l=lineOf(hid,true); const am=Math.round(a.v/2*10)/10, pm=Math.round((a.v-am)*10)/10;
+  function apply(hid){ const a=auto(hid); if(!a||a.v==null) return false; const l=lineOf(hid,true); const am=a.v, pm=0;
     if(l.qty===a.v&&l.qtyAm===am&&l.qtyPm===pm&&!l.qtyNoon) return false; l.qtyAm=am; l.qtyNoon=0; l.qtyPm=pm; l.qty=a.v; const f=food(); if(f){ f.consumers=Array.isArray(f.consumers)?f.consumers:[]; if(!f.consumers.includes(hid)) f.consumers.push(hid); } return true; }
   window.PG_waterSync=function(){ let ch=false; (state.horses||[]).forEach(h=>{ if(modeOf(h.id)!=="manual"&&apply(h.id)) ch=true; }); if(ch){ try{ saveState(); }catch(e){} } return ch; };
   function body(hid){ const m=modeOf(hid), l=lineOf(hid,false)||{}; const v=k=>Number(l[k])||0; const tot=v("qtyAm")+v("qtyNoon")+v("qtyPm"); const a=auto(hid);
@@ -19355,9 +19359,7 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
     else if(m==="real") info=a.v!=null?'Moyenne de tes relevés des 30 derniers jours, répartie sur '+a.n+' cheva'+(a.n>1?"ux":"l")+' : <b>'+String(a.v).replace(".",",")+' L / j</b>. Mise à jour à chaque relevé.':'<span class="pg-wmiss">Aucun relevé exploitable</span> : saisis au moins 2 relevés dans <span class="lk" data-gowater="1">Stock › Eau</span>.';
     return '<div class="pg-wtr" data-hid="'+hid+'" data-m="'+m+'"><div class="pg-wseg">'+seg("manual","Manuel")+seg("month","Mois type")+seg("real","Mes relevés")+'</div>'
       +(info?'<div class="pg-winfo">'+info+'</div>':'')
-      +'<table><tr><th>Matin</th><th>Midi</th><th>Soir</th><th>Total / jour</th></tr><tr>'
-      +["qtyAm","qtyNoon","qtyPm"].map(k=>'<td><input type="number" inputmode="decimal" min="0" step="0.5" data-k="'+k+'" value="'+(v(k)||"")+'" placeholder="0"'+(m!=="manual"?" disabled":"")+'></td>').join("")
-      +'<td class="tot">'+fmt(tot)+' L</td></tr></table><div class="hint">Repères : 20 à 60 L par jour selon la météo, l’alimentation (foin sec ou herbe) et le travail (IFCE). Les relevés se saisissent dans <span class="lk" data-gowater="1">Stock › Eau</span>.</div></div>'; }
+      +'<div class="pg-wday"><label for="pg-wday-'+hid+'">Consommation par jour</label><input id="pg-wday-'+hid+'" type="number" inputmode="decimal" min="0" step="0.5" data-k="day" value="'+(tot?Math.round(tot*10)/10:"")+'" placeholder="0"'+(m!=="manual"?" disabled":"")+'><span>L</span></div><div class="hint">Repères : 20 à 60 L par jour selon la météo, l’alimentation (foin sec ou herbe) et le travail (IFCE). Les relevés se saisissent dans <span class="lk" data-gowater="1">Stock › Eau</span>.</div></div>'; }
   document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".pg-wtr [data-wm]"); if(!b) return; e.preventDefault(); const box=b.closest(".pg-wtr"), hid=box.dataset.hid;
     const P=state.horseProfiles=state.horseProfiles||{}; const d=P[hid]=P[hid]||{}; d.waterMode=b.dataset.wm; if(d.waterMode!=="manual") apply(hid); try{ saveState(); }catch(_){} box.outerHTML=body(hid); try{ renderFoods(); }catch(_){} });
   function sheet(){
@@ -19370,10 +19372,10 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
     const h=body(hid); if(!cur||cur.dataset.hid!==hid||(bd.dataset.k!==h&&!bd.contains(document.activeElement))){ bd.dataset.k=h; bd.innerHTML=h; }
   }
   document.addEventListener("change",e=>{ const i=e.target.closest&&e.target.closest(".pg-wtr input[data-k]"); if(!i) return; const box=i.closest(".pg-wtr"), hid=box.dataset.hid, f=food(); if(!f) return;
-    const l=lineOf(hid,true); l[i.dataset.k]=n(i.value); l.qty=Math.round(((Number(l.qtyAm)||0)+(Number(l.qtyNoon)||0)+(Number(l.qtyPm)||0))*10)/10;
+    const l=lineOf(hid,true); const v=n(i.value); l.qtyAm=v; l.qtyNoon=0; l.qtyPm=0; l.qty=v;
     f.consumers=Array.isArray(f.consumers)?f.consumers:[]; if(l.qty>0&&!f.consumers.includes(hid)) f.consumers.push(hid);
     if(!(l.qty>0)){ f.consumers=f.consumers.filter(x=>x!==hid); const P=state.horseProfiles[hid]; P.ration=P.ration.filter(x=>x!==l); }
-    try{ saveState(); }catch(_){} box.querySelector(".tot").textContent=fmt(l.qty||0)+" L"; try{ renderFoods(); }catch(_){} });
+    try{ saveState(); }catch(_){} try{ renderFoods(); }catch(_){} });
   document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("[data-gowater]"); if(!a) return; e.preventDefault();
     const nb=document.querySelector('.bottom-nav [data-tab="tab-foods"]'); if(nb) nb.click();
     setTimeout(()=>{ const d=document.querySelector('#tab-foods details[data-sec="stk-water"]'); if(d&&!d.open){ d.querySelector("summary").click(); } },400); });
