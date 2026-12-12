@@ -19236,6 +19236,12 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
 .pg-wtr input{width:64px;text-align:center;font:inherit;font-size:16px;padding:7px 4px;border:1px solid #d8c9a8;border-radius:10px;background:#fbf7ef}
 .pg-wtr .tot{font-weight:700;color:#1f4d36}
 .pg-wtr .hint{font-size:12px;color:#6b7280;margin-top:6px;line-height:1.35}
+.pg-wtr .pg-wseg{display:flex;gap:5px;margin:0 0 8px}
+.pg-wtr .pg-wseg button{flex:1;padding:8px 4px;border:1.5px solid #cdb98f;border-radius:12px;background:linear-gradient(#fffdf8,#efe4cc);font:inherit;font-size:13px;font-weight:600;color:#3b2f1a;box-shadow:0 3px 6px -3px rgba(60,40,10,.45)}
+.pg-wtr .pg-wseg button.on{background:#d9c9a5;border-color:#b49a68;box-shadow:inset 0 3px 7px rgba(60,40,10,.35)}
+.pg-wtr .pg-winfo{font-size:13px;line-height:1.4;color:#3b2f1a;background:#faf6ec;border-radius:10px;padding:7px 10px;margin:0 0 8px}
+.pg-wtr .pg-wmiss{color:#8b1a2b;font-weight:600}
+.pg-wtr input:disabled{background:#f2ede2;color:#5d6860}
 .pg-wtr .lk{color:#1f4d36;text-decoration:underline;cursor:pointer;font-weight:600}
 #foods-quick-nav > .food-nav-btn[data-food="pg-water"],#food-card-pg-water,#foods-quick-nav > [id="food-card-pg-water"]{display:none!important}
 .pg-wst .pg-wsb{background:#fff;border:1px solid #e6dcc8;border-radius:14px;padding:10px 14px;margin:6px 0}
@@ -19319,28 +19325,49 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
     ov.addEventListener("click",e=>{ if(e.target===ov||e.target.closest(".x")) return close();
       const sg=e.target.closest("[data-kind]"); if(sg){ k=sg.dataset.kind; ov.querySelectorAll("[data-kind]").forEach(b=>b.classList.toggle("on",b===sg)); ov.querySelector(".lb").textContent=k==="index"?"Index du compteur (m³)":"Litres consommés depuis le dernier relevé"; return; }
       if(e.target.closest(".sv")){ const g=f=>ov.querySelector('[data-f="'+f+'"]').value.trim(); const v=Number(g("value").replace(",",".")); if(!g("date")||!isFinite(v)||g("value")===""){ ov.querySelector('[data-f="value"]').focus(); return; }
-        const o=r||{id:"wr_"+Date.now().toString(36)}; o.date=g("date"); o.kind=k; o.value=v; o.note=g("note"); if(!r) RD().push(o); try{ saveState(); }catch(_){} close(); stock(); } });
+        const o=r||{id:"wr_"+Date.now().toString(36)}; o.date=g("date"); o.kind=k; o.value=v; o.note=g("note"); if(!r) RD().push(o); try{ saveState(); }catch(_){} try{ window.PG_waterSync(); }catch(_){} close(); stock(); } });
   }
   document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-wadd],[data-wed],[data-wdel]"); if(!t||!t.closest("#pg-water-box")) return; e.preventDefault();
     if(t.dataset.wadd) return form(null); if(t.dataset.wed) return form(t.dataset.wed);
-    if(t.dataset.wdel){ if(!confirm("Supprimer ce relevé d’eau ?")) return; state.waterReadings=RD().filter(x=>x.id!==t.dataset.wdel); try{ saveState(); }catch(_){} stock(); } });
+    if(t.dataset.wdel){ if(!confirm("Supprimer ce relevé d’eau ?")) return; state.waterReadings=RD().filter(x=>x.id!==t.dataset.wdel); try{ saveState(); }catch(_){} try{ window.PG_waterSync(); }catch(_){} stock(); } });
   /* ---- Fiche cheval : encart Eau dans Alimentation ---- */
   function hidNow(){ try{ return (typeof activeInfoHorse!=="undefined"&&activeInfoHorse)||window.activeInfoHorse||""; }catch(e){ return window.activeInfoHorse||""; } }
   function lineOf(hid,create){ const P=state.horseProfiles=state.horseProfiles||{}; const d=P[hid]=P[hid]||{}; if(!Array.isArray(d.ration)) d.ration=[]; let l=d.ration.find(x=>x.foodId===WID);
     if(!l&&create){ l={foodId:WID,qty:0,qtyAm:0,qtyNoon:0,qtyPm:0}; d.ration.push(l); } return l; }
   const n=v=>{ const x=Number(String(v).replace(",",".")); return isFinite(x)&&x>0?Math.round(x*10)/10:0; };
   const fmt=v=>String(Math.round(v*10)/10).replace(".",",");
-  function body(hid){ const l=lineOf(hid,false)||{}; const v=k=>Number(l[k])||0; const tot=v("qtyAm")+v("qtyNoon")+v("qtyPm");
-    return '<div class="pg-wtr" data-hid="'+hid+'"><table><tr><th>Matin</th><th>Midi</th><th>Soir</th><th>Total / jour</th></tr><tr>'
-      +["qtyAm","qtyNoon","qtyPm"].map(k=>'<td><input type="number" inputmode="decimal" min="0" step="0.5" data-k="'+k+'" value="'+(v(k)||"")+'" placeholder="0"></td>').join("")
-      +'<td class="tot">'+fmt(tot)+' L</td></tr></table><div class="hint">Litres d’eau par repas. Repère courant : 25 à 55 L par jour pour un cheval de 500 kg, davantage par forte chaleur ou travail. Les relevés de consommation se saisissent dans <span class="lk" data-gowater="1">Stock › Eau</span>.</div></div>'; }
+  /* Repères : 20 à 60 L/j (IFCE Équ'idée « Gestion de l'eau », 2023) ; moyenne 32,5 L/j pour un cheval de ~450 kg (OMAFRA Ontario).
+     Mois type = ESTIMATION pour un cheval de 500 kg en climat français, ajustée au poids (plus en été, moins en hiver). */
+  const MONTH=[28,28,30,32,35,42,48,47,38,33,30,28];
+  const MN=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  function kgOf(hid){ try{ const r=[...((state.weightRecords||{})[hid]||[])].sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")))[0]; const k=r&&typeof getEstimatedWeightRecord==="function"?Number(getEstimatedWeightRecord(r)):0; return k>0?k:0; }catch(e){ return 0; } }
+  function modeOf(hid){ const d=(state.horseProfiles||{})[hid]||{}; return d.waterMode||"manual"; }
+  function auto(hid){ const m=modeOf(hid); if(m==="month"){ const kg=kgOf(hid)||500; return {v:Math.round(MONTH[new Date().getMonth()]*kg/500),kg}; }
+    if(m==="real"){ const S=stats(); if(S.real==null) return {v:null}; const hs=(state.horses||[]).filter(h=>!((state.horseProfiles||{})[h.id]||{}).archived); const w=hs.filter(h=>modeOf(h.id)==="real"||((((state.horseProfiles||{})[h.id]||{}).ration)||[]).some(x=>x.foodId===WID)); const n=Math.max(1,w.length||hs.length); return {v:Math.round(S.real/n*10)/10,n}; }
+    return null; }
+  function apply(hid){ const a=auto(hid); if(!a||a.v==null) return false; const l=lineOf(hid,true); const am=Math.round(a.v/2*10)/10, pm=Math.round((a.v-am)*10)/10;
+    if(l.qty===a.v&&l.qtyAm===am&&l.qtyPm===pm&&!l.qtyNoon) return false; l.qtyAm=am; l.qtyNoon=0; l.qtyPm=pm; l.qty=a.v; const f=food(); if(f){ f.consumers=Array.isArray(f.consumers)?f.consumers:[]; if(!f.consumers.includes(hid)) f.consumers.push(hid); } return true; }
+  window.PG_waterSync=function(){ let ch=false; (state.horses||[]).forEach(h=>{ if(modeOf(h.id)!=="manual"&&apply(h.id)) ch=true; }); if(ch){ try{ saveState(); }catch(e){} } return ch; };
+  function body(hid){ const m=modeOf(hid), l=lineOf(hid,false)||{}; const v=k=>Number(l[k])||0; const tot=v("qtyAm")+v("qtyNoon")+v("qtyPm"); const a=auto(hid);
+    const seg=(k,t)=>'<button type="button" data-wm="'+k+'"'+(m===k?' class="on"':'')+'>'+t+'</button>';
+    let info="";
+    if(m==="month") info='Moyenne estimée pour un cheval en '+MN[new Date().getMonth()]+' : <b>'+a.v+' L / j</b>'+(a.kg?' (ajustée à son poids de '+Math.round(a.kg)+' kg)':' (base 500 kg : aucune pesée)')+'. Recalculée chaque mois.';
+    else if(m==="real") info=a.v!=null?'Moyenne de tes relevés des 30 derniers jours, répartie sur '+a.n+' cheva'+(a.n>1?"ux":"l")+' : <b>'+String(a.v).replace(".",",")+' L / j</b>. Mise à jour à chaque relevé.':'<span class="pg-wmiss">Aucun relevé exploitable</span> : saisis au moins 2 relevés dans <span class="lk" data-gowater="1">Stock › Eau</span>.';
+    return '<div class="pg-wtr" data-hid="'+hid+'" data-m="'+m+'"><div class="pg-wseg">'+seg("manual","Manuel")+seg("month","Mois type")+seg("real","Mes relevés")+'</div>'
+      +(info?'<div class="pg-winfo">'+info+'</div>':'')
+      +'<table><tr><th>Matin</th><th>Midi</th><th>Soir</th><th>Total / jour</th></tr><tr>'
+      +["qtyAm","qtyNoon","qtyPm"].map(k=>'<td><input type="number" inputmode="decimal" min="0" step="0.5" data-k="'+k+'" value="'+(v(k)||"")+'" placeholder="0"'+(m!=="manual"?" disabled":"")+'></td>').join("")
+      +'<td class="tot">'+fmt(tot)+' L</td></tr></table><div class="hint">Repères : 20 à 60 L par jour selon la météo, l’alimentation (foin sec ou herbe) et le travail (IFCE). Les relevés se saisissent dans <span class="lk" data-gowater="1">Stock › Eau</span>.</div></div>'; }
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".pg-wtr [data-wm]"); if(!b) return; e.preventDefault(); const box=b.closest(".pg-wtr"), hid=box.dataset.hid;
+    const P=state.horseProfiles=state.horseProfiles||{}; const d=P[hid]=P[hid]||{}; d.waterMode=b.dataset.wm; if(d.waterMode!=="manual") apply(hid); try{ saveState(); }catch(_){} box.outerHTML=body(hid); try{ renderFoods(); }catch(_){} });
   function sheet(){
     const r=document.querySelector('#horse-sheet details[data-sec="alim-ration"], details[data-sec="alim-ration"]'); if(!r||!r.parentElement) return;
     const hid=hidNow(); if(!hid) return; let d=r.parentElement.querySelector(':scope > details[data-sec="alim-water"]');
     if(!d){ d=document.createElement("details"); d.className="pg-sec pg-nested"; d.dataset.sec="alim-water"; d.dataset.grp="alim";
       d.innerHTML='<summary>'+img()+'<span class="pg-ttl">Eau</span></summary><div class="pg-sec-body"></div>'; r.parentElement.appendChild(d); }
     const bd=d.querySelector(":scope > .pg-sec-body"); const cur=bd.querySelector(".pg-wtr");
-    if(!cur||cur.dataset.hid!==hid){ bd.innerHTML=body(hid); }
+    if(modeOf(hid)!=="manual") window.PG_waterSync();
+    const h=body(hid); if(!cur||cur.dataset.hid!==hid||(bd.dataset.k!==h&&!bd.contains(document.activeElement))){ bd.dataset.k=h; bd.innerHTML=h; }
   }
   document.addEventListener("change",e=>{ const i=e.target.closest&&e.target.closest(".pg-wtr input[data-k]"); if(!i) return; const box=i.closest(".pg-wtr"), hid=box.dataset.hid, f=food(); if(!f) return;
     const l=lineOf(hid,true); l[i.dataset.k]=n(i.value); l.qty=Math.round(((Number(l.qtyAm)||0)+(Number(l.qtyNoon)||0)+(Number(l.qtyPm)||0))*10)/10;
