@@ -19727,6 +19727,58 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   setTimeout(pass,500);
 })();
 </script>
+<style id="pg-v234-subs">
+.pg-subs{display:flex;flex-direction:column;gap:6px}
+.pg-subs .tot{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;color:#3b2f1a;padding:2px 2px 6px;border-bottom:1px solid #eee4d2}
+.pg-subs .tot b{font-size:22px;color:#1f7a45}
+.pg-subs .row{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;padding:6px 8px;border:1px solid #eee4d2;border-radius:10px;background:#fffdf8}
+.pg-subs .row .n{font-size:18px;font-weight:700;color:#1f7a45;text-align:right}
+.pg-subs .row .bar{grid-column:1/-1;height:6px;border-radius:3px;background:#f1ebdf;overflow:hidden}
+.pg-subs .row .bar i{display:block;height:100%;background:linear-gradient(90deg,#a3b99c,#66815f);border-radius:3px}
+.pg-subs .row .sub{grid-column:1/-1;font-size:12px;color:#7a6c55}
+.pg-subs .ft{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#7a6c55;margin-top:2px}
+.pg-subs .err{color:#a33}
+</style>
+<script id="pg-v234-subs-js">
+/* V234 : Administration › Abonnements = nombre de comptes par type d'abonnement (dont testeurs actifs / expirés). */
+(function(){
+  var E=function(t){ return String(t==null?"":t).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  function cli(){ try{ return (typeof supabaseClient!=="undefined"&&supabaseClient)||null; }catch(e){ return null; } }
+  async function load(box){
+    var c=cli(); if(!c){ box.innerHTML='<div class="err">Connexion au compte nécessaire.</div>'; return; }
+    box.innerHTML='<div class="muted">Chargement…</div>';
+    try{
+      var r=await c.rpc("admin_list_accounts"); if(r.error) throw r.error;
+      var pl=await c.from("plans").select("code,label,sort_order").order("sort_order");
+      var plans=(pl.data||[]).map(function(p){ return {code:p.code,label:(p.code==="stable_pro"?"Écurie (pro)":p.label)}; });
+      var acc=r.data||[], now=Date.now(), cnt={}, beta={act:0,exp:0};
+      acc.forEach(function(a){ var k=a.plan_code||"?"; cnt[k]=(cnt[k]||0)+1;
+        if(a.is_beta_tester||k==="beta_tester"){ var ex=a.beta_expires_at?new Date(a.beta_expires_at).getTime():0; if(ex&&ex<now) beta.exp++; else beta.act++; } });
+      Object.keys(cnt).forEach(function(k){ if(!plans.some(function(p){ return p.code===k; })) plans.push({code:k,label:k}); });
+      var tot=acc.length, adm=acc.filter(function(a){ return a.is_admin; }).length;
+      var h='<div class="tot"><span>Comptes inscrits</span><b>'+tot+'</b></div>';
+      plans.forEach(function(p){ var n=cnt[p.code]||0, pc=tot?Math.round(n*100/tot):0;
+        var sub=p.code==="beta_tester"?('<div class="sub">'+beta.act+' actif(s) · '+beta.exp+' expiré(s)</div>'):"";
+        h+='<div class="row"><span>'+E(p.label)+'</span><span class="n">'+n+'</span><div class="bar"><i style="width:'+pc+'%"></i></div>'+sub+'</div>'; });
+      h+='<div class="ft"><span>'+(adm?adm+' compte(s) administrateur inclus':'')+'</span><button type="button" class="btn btn-outline btn-sm pg-subs-re">↻ Actualiser</button></div>';
+      box.innerHTML=h;
+    }catch(e){ box.innerHTML='<div class="err">Erreur : '+E(e.message||e)+'</div>'; }
+  }
+  function pass(){
+    document.querySelectorAll('.pg-admwrap').forEach(function(w){
+      var s=w.querySelector(':scope > details[data-adm="subs"]');
+      if(!s){ s=document.createElement('details'); s.className='pg-admsub'; s.dataset.adm='subs';
+        s.innerHTML='<summary>Abonnements</summary><div class="v7-pbody"><div class="pg-subs"></div></div>';
+        var first=w.querySelector(':scope > details.pg-admsub'); w.insertBefore(s,first||null);
+        s.addEventListener('toggle',function(){ if(s.open) load(s.querySelector('.pg-subs')); }); }
+    });
+  }
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.pg-subs-re'); if(b){ e.preventDefault(); load(b.closest('.pg-subs')); } });
+  var t=null; new MutationObserver(function(){ if(t) return; t=setTimeout(function(){ t=null; pass(); },120); }).observe(document.body,{childList:true,subtree:true});
+  pass();
+})();
+</script>
+
 <style id="pg-v233-ivdot">
 /* V233 : tuiles Intervenants : pas de coin avec cloche, la pastille des jours prend sa place */
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29):not(#q30):not(#q31):not(#q32):not(#q33):not(#q34):not(#q35) details[data-sec^="carnet-iv-"]:not([open]) > summary > .pg-x{display:none!important}
