@@ -18881,13 +18881,13 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
     const s=sups().find(x=>x.id===id); if(!s) return; close();
     const v=k=>E(s[k]||"");
     const lnk=(k)=>k==="phone"?(s.phone?'<a href="tel:'+E(String(s.phone).replace(/[^\d+]/g,""))+'" aria-label="Appeler">📞</a>':""):k==="email"?(s.email?'<a href="mailto:'+v("email")+'" aria-label="Écrire">✉️</a>':""):k==="site"?(s.site?'<a href="'+E(/^https?:/.test(s.site)?s.site:"https://"+s.site)+'" target="_blank" rel="noopener" aria-label="Ouvrir le site">🌐</a>':""):"";
-    const fld=k=>{ const f=F.find(x=>x[0]===k); return '<div><label for="pg-sup-'+k+'">'+f[1]+'</label><div class="fw"><input id="pg-sup-'+k+'" data-k="'+k+'" value="'+v(k)+'" placeholder="'+E(f[2])+'"'+(k==="phone"?' inputmode="tel"':k==="email"?' inputmode="email"':"")+'>'+lnk(k)+'</div></div>'; };
+    const fld=k=>{ const f=F.find(x=>x[0]===k); return '<div><label for="pg-sup-'+k+'">'+f[1]+'</label><div class="fw"><input id="pg-sup-'+k+'" data-k="'+k+'" value="'+v(k)+'" placeholder="'+E(f[2])+'"'+(k==="phone"?' type="tel" inputmode="tel"':k==="email"?' type="email" inputmode="email"':"")+'>'+(k==="phone"||k==="email"?"":lnk(k))+'</div></div>'; }; /* V233 : téléphone / e-mail = mêmes boutons Appeler, SMS, E-mail que les intervenants (ajoutés automatiquement aux champs tel/email) */
     const acc=s.account||(domain(s)?"https://www."+domain(s).replace(/^www\./,""):"");
     const q=encodeURIComponent(s.name+(s.city?" "+s.city:"")); const g=geo();
     const maps=g?"https://www.google.com/maps/search/"+q+"/@"+g.lat+","+g.lon+",12z":"https://www.google.com/maps/search/"+q;
     ov=document.createElement("div"); ov.className="pg-sup-ov";
     ov.innerHTML='<div class="pg-sup" role="dialog" aria-label="Fiche du magasin"><div class="pg-sup-h">'+logo(s,"big")+'<h3>'+E(s.name)+'<small>Fournisseur</small></h3><button type="button" class="pg-shs-x" aria-label="Fermer">'+XS+'</button></div>'
-      +fld("name")+fld("address")+'<div class="two">'+fld("phone")+fld("email")+'</div>'+fld("site")+fld("hours")+fld("account")
+      +fld("name")+fld("address")+fld("phone")+fld("email")+fld("site")+fld("hours")+fld("account")
       +'<div class="acts"><button type="button" data-a="near">📍 Trouver le magasin le plus proche de mon écurie</button><div class="row2"><a href="'+E(maps)+'" target="_blank" rel="noopener">🗺️ Voir sur la carte</a>'+(acc?'<a href="'+E(acc)+'" target="_blank" rel="noopener">🔗 Ouvrir mon compte</a>':"")+'</div></div><div class="pg-sup-res"></div></div>';
     document.body.appendChild(ov);
     const $=x=>ov.querySelector(x), xb=$(".pg-shs-x");
