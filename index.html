@@ -19206,5 +19206,23 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
 /* V232 : bouton actif de la fiche aliment = B beige enfoncé (en attente du choix A/B/C/D) */
 html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29):not(#q30):not(#q31) .food-nav-btn.active + .item-card.food-compact > .pg-ftabs > button{background:linear-gradient(#fffdf8,#efe4cc)!important;box-shadow:0 3px 6px -3px rgba(60,40,10,.45)!important;opacity:1!important} html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28):not(#q29):not(#q30):not(#q31) .food-nav-btn.active + .item-card.food-compact > .pg-ftabs > button.on{background:#d9c9a5!important;border:1.5px solid #b49a68!important;box-shadow:inset 0 3px 7px rgba(60,40,10,.35)!important}
 </style>
+<script id="pg-v232-wxcenter">
+/* V232 : bouton de rechargement météo centré au croisement des 4 encarts */
+(function(){
+  function place(){ const f=document.getElementById("pg-wxrefab"), g=document.querySelector("#pg-wxpanel:not([hidden]) .pg-wxgrid"); if(!f) return;
+    if(!g||!g.getClientRects().length){ if(f.style.left){ f.style.removeProperty("left"); f.style.removeProperty("top"); f.style.removeProperty("right"); f.style.removeProperty("bottom"); } return; }
+    const bs=g.querySelectorAll(":scope>.pg-wxb"); let cx,cy;
+    if(bs.length>=4){ const a=bs[0].getBoundingClientRect(), d=bs[3].getBoundingClientRect(); cx=(a.right+d.left)/2; cy=(a.bottom+d.top)/2; }
+    else { const r=g.getBoundingClientRect(); cx=r.left+r.width/2; cy=r.top+r.height/2; }
+    const L=Math.round(cx-27)+"px", T=Math.round(cy-27)+"px";
+    if(f.style.left!==L) f.style.setProperty("left",L,"important"); if(f.style.top!==T) f.style.setProperty("top",T,"important");
+    if(f.style.right!=="auto") f.style.setProperty("right","auto","important"); if(f.style.bottom!=="auto") f.style.setProperty("bottom","auto","important"); }
+  let raf=0; const go=()=>{ if(!raf) raf=requestAnimationFrame(()=>{ raf=0; place(); }); };
+  window.addEventListener("resize",go); window.addEventListener("scroll",go,true);
+  document.addEventListener("click",()=>{ setTimeout(place,50); setTimeout(place,400); },true);
+  new MutationObserver(go).observe(document.body,{childList:true,subtree:false,attributes:true,attributeFilter:["class"]});
+  setInterval(place,1500);
+})();
+</script>
 </body>
 </html>
