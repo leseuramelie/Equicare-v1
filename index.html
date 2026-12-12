@@ -18088,6 +18088,7 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) .pg-cons li.pg-conslink{list-style:none;margin:0 0 6px -18px;padding:9px 12px;border:1px solid #e6dcc8;border-radius:10px;background:#fffdf9;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;color:#1f2a24}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) .pg-cons li.pg-conslink:active{background:#f4ead6}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) .pg-cons li.pg-conslink .pg-clgo{margin-left:auto;font-size:12.5px;font-weight:600;color:#1f7a45}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #tab-foods .item-card.food-compact > :not(.hidden):not(.pg-hide){margin-left:10px!important;margin-right:10px!important;max-width:none!important;width:auto!important}
 </style>
 <script id="pg-v227-food-js">
 (function(){
@@ -18099,6 +18100,32 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   }); }
   document.addEventListener("click",function(e){ var li=e.target.closest&&e.target.closest(".pg-conslink[data-hid]"); if(!li) return; e.preventDefault(); e.stopPropagation(); if(window.pgGoSection) pgGoSection(li.dataset.hid,"alim","alim-ration"); },true);
   var t=0; new MutationObserver(function(){ if(!t) t=requestAnimationFrame(function(){ t=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+  pass();
+})();
+</script>
+<style id="pg-v227-cartbtn">
+/* V227 : caddie (liste de courses) dans les boutons du bandeau ; titre Stock de la fiche aliment plus petit */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) header #pg-cartbtn{position:relative;width:32px;height:32px;padding:0;border:0;background:transparent center/28px 28px no-repeat;box-shadow:none;cursor:pointer;flex:none}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) header #pg-cartbtn .pg-cartn{position:absolute;top:-3px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#1f7a45;color:#fff;font:700 10px/16px Poppins,system-ui,sans-serif;text-align:center}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) header #pg-cartbtn img.pg-cartimg2{width:28px;height:28px;object-fit:contain;display:block;margin:auto}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) header #pg-cartbtn .pg-cartn:empty{display:none}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #tab-foods details.pg-stockhd > summary{font-size:16px!important;min-height:0!important;height:auto!important;padding-top:6px!important;padding-bottom:6px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #tab-foods details.pg-stockhd > summary .pg-x{width:26px!important;height:26px!important}
+</style>
+<script id="pg-v227-cartbtn-js">
+(function(){
+  function n(){ try{ return (state.shoppingList||[]).filter(function(x){ return !x.done; }).length; }catch(e){ return 0; } }
+  function pass(){
+    var ref=document.getElementById("pg-srchbtn")||document.getElementById("pg-sunbtn"); if(!ref||!ref.parentElement) return;
+    var b=document.getElementById("pg-cartbtn");
+    if(!b){ b=document.createElement("button"); b.type="button"; b.id="pg-cartbtn"; b.className="icon-btn"; b.title="Liste de courses"; b.setAttribute("aria-label","Liste de courses"); b.innerHTML='<span class="pg-cartn"></span>';
+      b.addEventListener("click",function(e){ e.preventDefault(); e.stopPropagation(); var p=document.getElementById("v7-shopping-panel"); if(p&&!p.classList.contains("hidden")) return; try{ switchTab("tab-foods"); }catch(_){ var t=document.querySelector('.bottom-nav [data-tab="tab-foods"]'); t&&t.click(); } setTimeout(function(){ var bt=document.getElementById("btn-shopping-list"); bt&&bt.click(); },250); });
+      ref.parentElement.insertBefore(b,ref); }
+    else if(b.nextElementSibling!==ref&&ref.parentElement===b.parentElement&&b.previousElementSibling!==ref){}
+    var src=(window.PG_ICONS&&PG_ICONS.CART)||""; if(src&&!b.querySelector("img.pg-cartimg2")){ var im=document.createElement("img"); im.className="pg-cartimg2"; im.alt=""; im.src=src; b.insertBefore(im,b.firstChild); }
+    var c=String(n()||""); var sp=b.querySelector(".pg-cartn"); if(sp&&sp.textContent!==c) sp.textContent=c;
+  }
+  var t=0; new MutationObserver(function(){ if(!t) t=requestAnimationFrame(function(){ t=0; pass(); }); }).observe(document.documentElement,{childList:true,subtree:true});
   pass();
 })();
 </script>
