@@ -18359,5 +18359,31 @@ body.pg-wfloat-on{overflow:hidden}
   },true);
 })();
 </script>
+<style id="pg-v228-editdirty">
+/* V228 : modifications d'historique = croix tant que rien n'est changé, disquette dès qu'une modification est enregistrable */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) .pg-edc:not(.pg-edd) :is(.pg-svbtn,.pg-bbsave){display:none!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) .pg-edc.pg-edd :is(.pg-xbtn,.pg-bbcancel){display:none!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) .pg-edc .pg-bbcancel{width:46px;height:46px;border-radius:50%!important;border:1px solid #d1d5db!important;background:#fff!important;color:#374151!important;font-size:0!important;text-decoration:none!important;display:grid;place-items:center;padding:0!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) .pg-edc .pg-bbcancel::before{content:"✕";font-size:18px;line-height:1}
+</style>
+<script id="pg-v228-editdirty-js">
+(function(){
+  const TITLE="h2,h3,h4,.pg-bbtt,.item-name,strong,[id$='-title']";
+  const base=new WeakMap();
+  function snap(c){ return [...c.querySelectorAll("input,select,textarea")].filter(i=>i.type!=="file").map(i=>(i.type==="checkbox"||i.type==="radio")?(i.checked?1:0):i.value).join("\u0001"); }
+  function ctxOf(sv){ let a=sv.parentElement; for(let n=0;a&&n<7;n++,a=a.parentElement){ if(a.matches("body,main,.tab-panel")) return null; const x=a.querySelector(".pg-xbtn,.pg-bbcancel"); if(!x) continue; const t=[...a.querySelectorAll(TITLE)].find(e=>/^[^\p{L}]*Modifier\b/u.test((e.textContent||"").trim())); if(t) return {a,t}; } return null; }
+  function pass(){
+    const seen=new Set();
+    document.querySelectorAll(".pg-svbtn,.pg-bbsave").forEach(sv=>{ if(sv.closest("#weight-add-section")) return; const c=ctxOf(sv); if(!c) return; const a=c.a; if(!a.getClientRects().length) return; seen.add(a);
+      const key=c.t.textContent; let b=base.get(a); if(!b||b.key!==key||!a.classList.contains("pg-edc")){ b={key,v:snap(a)}; base.set(a,b); a.classList.add("pg-edc"); a.classList.remove("pg-edd"); return; }
+      const d=snap(a)!==b.v; if(a.classList.contains("pg-edd")!==d) a.classList.toggle("pg-edd",d); });
+    document.querySelectorAll(".pg-edc").forEach(a=>{ if(!seen.has(a)){ a.classList.remove("pg-edc","pg-edd"); base.delete(a); } });
+  }
+  ["input","change"].forEach(ev=>document.addEventListener(ev,()=>setTimeout(pass,0),true));
+  let t=0; new MutationObserver(()=>{ if(!t) t=setTimeout(()=>{ t=0; pass(); },120); }).observe(document.body,{childList:true,subtree:true,characterData:true});
+  document.addEventListener("click",()=>setTimeout(pass,150),true);
+  pass();
+})();
+</script>
 </body>
 </html>
