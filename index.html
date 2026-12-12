@@ -19461,14 +19461,28 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
 .pg-pre .pg-psb{background:#fff;border:1px solid #e6dcc8;border-radius:14px;padding:10px 12px}
 .pg-pre .pg-psb>b{display:flex;align-items:center;gap:6px;font-size:15px;color:#3b2f1a;margin-bottom:6px}
 .pg-pre .pg-psb>b img{width:22px;height:22px}
-.pg-pre label.f{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px;font-weight:600;color:#3b2f1a}
-.pg-pre label.f>span{flex:1}
+.pg-pre .f{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px;font-weight:600;color:#3b2f1a}
+.pg-pre .f>span{flex:1}
 .pg-pre select,.pg-pre input[type=number]{font:inherit;font-size:15px;padding:7px 8px;border:1px solid #d8c9a8;border-radius:10px;background:#fbf7ef;color:#3b2f1a}
 .pg-pre select{max-width:62%}
 .pg-pre input[type=number]{width:74px;text-align:center}
 .pg-pre .seg{display:flex;gap:5px;margin:6px 0}
 .pg-pre .seg button{flex:1;padding:7px 4px;border:1.5px solid #cdb98f;border-radius:12px;background:linear-gradient(#fffdf8,#efe4cc);font:inherit;font-size:12.5px;font-weight:600;color:#3b2f1a;box-shadow:0 3px 6px -3px rgba(60,40,10,.45)}
 .pg-pre .seg button.on{background:#d9c9a5;border-color:#b49a68;box-shadow:inset 0 3px 7px rgba(60,40,10,.35)}
+.pg-pre .pg-gi{width:20px;height:20px;min-width:20px;font-size:.7rem;margin-left:4px;vertical-align:middle}
+.pg-pre .pg-gnote{font-size:12.5px;line-height:1.4;color:#3b2f1a;background:#eef5ea;border:1px solid #cfe3c7;border-radius:10px;padding:6px 10px;margin:0 0 6px}
+.pg-pre ul.defs{list-style:none;margin:4px 0 8px;padding:0;font-size:12.5px;line-height:1.4;color:#5d6860}
+.pg-pre ul.defs li{padding:3px 0}.pg-pre ul.defs li.on{color:#1f4d36}.pg-pre ul.defs b{color:#3b2f1a}
+.pg-pre .calc{background:#faf6ec;border-radius:12px;padding:4px 10px;margin:6px 0}
+.pg-pre .calc .r{display:grid;grid-template-columns:1fr auto;column-gap:8px;padding:7px 0;border-top:1px solid #efe6d3}
+.pg-pre .calc .r:first-child{border-top:0}
+.pg-pre .calc .r span{font-size:13px;color:#5d6860}.pg-pre .calc .r b{font-size:13.5px;color:#3b2f1a;text-align:right}
+.pg-pre .calc .r small{grid-column:1/-1;font-size:11.5px;color:#6b7280;margin-top:1px}
+.pg-pre .calc .r.tot b{color:#1f7a45}
+.pg-pre .read{margin-top:10px;font-size:12.5px;color:#3b2f1a}.pg-pre .read>b{display:block;font-size:13px;margin-bottom:3px}
+.pg-pre .read ul,.pg-pre .src ul{margin:0;padding-left:18px;line-height:1.45}.pg-pre .read li,.pg-pre .src li{margin:2px 0}
+.pg-pre .src{margin-top:8px;font-size:12px;color:#6b7280}.pg-pre .src .srcb{border:0;background:none;padding:2px 0;font:inherit;font-weight:600;color:#1f4d36;text-decoration:underline;cursor:pointer}
+.pg-pre .src ul{margin-top:4px}
 .pg-pre .info{font-size:13px;line-height:1.45;color:#3b2f1a;background:#faf6ec;border-radius:10px;padding:7px 10px;margin:6px 0 0}
 .pg-pre .hint{font-size:11.5px;color:#6b7280;margin-top:6px;line-height:1.35}
 .pg-pre .months{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;align-items:end;height:46px;margin:8px 0 2px}
@@ -19541,15 +19555,19 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
   function grassHtml(hid){ const g=P(hid).grass||{}; const opt='<option value="">Pas d’accès à l’herbe</option>'+Object.entries(TYPES).map(([k,T])=>'<option value="'+k+'"'+(g.type===k?" selected":"")+'>'+E(T.s)+'</option>').join("");
     let h='<div class="pg-psb" data-grass="'+E(hid)+'"><b>🌱 Accès à l’herbe</b><label class="f"><span>Type d’herbe</span><select data-g="type">'+opt+'</select></label>';
     if(g.type&&TYPES[g.type]){ const m=new Date().getMonth();
-      h+='<label class="f"><span>Heures d’accès par jour</span><input type="number" inputmode="decimal" min="0" max="24" step="0.5" data-g="hours" value="'+(g.hours!=null?E(g.hours):"")+'" placeholder="0"> h</label>'
-        +'<div class="seg">'+Object.entries(HGT).map(([k,v])=>'<button type="button" data-gh="'+k+'"'+((g.height||"norm")===k?' class="on"':'')+'>'+v[1]+'</button>').join("")+'</div>';
+      h+='<div class="f"><span>Heures d’accès par jour <button type="button" class="info-i pg-gi" data-gi="1" aria-label="Aide">i</button></span><input type="number" inputmode="decimal" min="0" max="24" step="0.5" data-g="hours" value="'+(g.hours!=null?E(g.hours):"")+'" placeholder="0"> h</div>'
+        +'<div class="pg-gnote" hidden>Indique combien d’heures par jour il a accès à l’herbe pour calculer l’apport.</div>'
+        +'<div class="seg">'+Object.entries(HGT).map(([k,v])=>'<button type="button" data-gh="'+k+'"'+((g.height||"norm")===k?' class="on"':'')+'>'+v[1]+'</button>').join("")+'</div>'
+        +'<ul class="defs">'+[["rase","Herbe rase","moins de 5 cm, le sol se voit entre les touffes (pré très pâturé, hiver, sécheresse)."],["norm","Normale","5 à 15 cm, herbe feuillue qui couvre bien le sol."],["abond","Abondante","plus de 15 cm, herbe haute et dense."]].map(x=>'<li'+((g.height||"norm")===x[0]?' class="on"':'')+'><b>'+x[1]+'</b> : '+x[2]+'</li>').join("")+'</ul>';
       const T=TYPES[g.type], r=T.m[m];
       if(Number(g.hours)>0){ const I=intake(hid,g);
-        h+='<div class="info">En '+MN[m]+', '+E(T.n.charAt(0).toLowerCase()+T.n.slice(1))+' vaut environ <b>'+f2(r[0])+' UFC</b> et <b>'+Math.round(r[1])+' g de MADC</b> par kg de matière sèche ('+Math.round(r[2])+' % de MS).<br>Avec '+f1(Number(g.hours))+' h par jour, '+(I.pkg?"un cheval de 500 kg (aucune pesée)":"ton cheval de "+Math.round(I.kg)+" kg")+' en mange environ <b>'+f1(I.ms)+' kg de MS</b> (≈ '+Math.round(I.fresh)+' kg d’herbe fraîche) : <b>+'+f2(I.ufc)+' UFC</b> et <b>+'+Math.round(I.madc)+' g de MADC</b> par jour, ajoutés au bilan de la ration. Recalculé chaque mois.</div>'; }
-      else h+='<div class="info">Indique combien d’heures par jour il a accès à l’herbe pour calculer l’apport.</div>';
+        h+='<div class="calc"><div class="r"><span>Valeur de l’herbe en '+MN[m]+'</span><b>'+f2(r[0])+' UFC · '+Math.round(r[1])+' g MADC</b><small>par kg de matière sèche ('+Math.round(r[2])+' % de MS)</small></div>'
+          +'<div class="r"><span>Herbe mangée par jour</span><b>'+f1(I.ms)+' kg de MS</b><small>≈ '+Math.round(I.fresh)+' kg d’herbe fraîche en '+f1(Number(g.hours))+' h, '+(I.pkg?"base 500 kg (aucune pesée)":"pour "+Math.round(I.kg)+" kg")+'</small></div>'
+          +'<div class="r tot"><span>Ajouté au bilan de la ration</span><b>+'+f2(I.ufc)+' UFC · +'+Math.round(I.madc)+' g MADC</b><small>par jour, recalculé chaque mois</small></div></div>'; }
       const mx=Math.max(...T.m.map(x=>x[0]*Math.min(1.1,x[3])));
       h+='<div class="months" title="Apport énergétique de l’herbe selon le mois">'+T.m.map((x,i)=>'<i'+(i===m?' class="on"':'')+' style="height:'+Math.max(6,Math.round(x[0]*Math.min(1.1,x[3])/mx*100))+'%"></i>').join("")+'</div><div class="mlab">'+ML.map(x=>'<span>'+x+'</span>').join("")+'</div>'
-        +'<div class="hint">Barres : énergie apportée par heure de pâturage selon le mois (valeur de l’herbe × quantité disponible). Repères : IFCE (herbe feuillue 0,70–0,80 UFC et 100–150 g MADC/kg MS, herbe épiée 0,5–0,6 UFC et 45–60 g) et études sur l’ingestion au pâturage (0,8–0,9 % du poids en MS en 3 h). Le détail mois par mois est une estimation.</div>'; }
+        +'<div class="read"><b>Comment lire ce graphique</b><ul><li>Chaque barre montre l’énergie apportée par une heure au pré, selon le mois.</li><li>Elle tient compte de la valeur de l’herbe et de la quantité disponible.</li><li>Le mois en cours est en vert foncé.</li></ul></div>'
+        +'<div class="src"><button type="button" class="srcb" data-gsrc="1">Sources et repères ▾</button><ul hidden><li>Herbe feuillue : 0,70 à 0,80 UFC et 100 à 150 g de MADC par kg de MS (IFCE).</li><li>Herbe épiée : 0,5 à 0,6 UFC et 45 à 60 g de MADC (IFCE).</li><li>Herbe mangée : 0,8 à 0,9 % du poids en matière sèche pour 3 h d’accès (études au pâturage).</li><li>Le détail mois par mois est une estimation calée sur ces repères.</li></ul></div>'; }
     return h+'</div>'; }
   /* ---------- Pierres à sel ---------- */
   const ST=()=>{ state.saltStones=Array.isArray(state.saltStones)?state.saltStones:[]; return state.saltStones; };
@@ -19612,6 +19630,7 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
     const h=bodyHtml(hid); if(force||!cur||cur.dataset.hid!==hid||(bd.dataset.k!==h&&!bd.contains(document.activeElement))){ bd.dataset.k=h; bd.innerHTML=h; }
   }
   function changed(hid){ sync(hid); try{ saveState(); }catch(_){} pass(true); try{ renderFoods(); }catch(_){} try{ if(typeof renderHorseRationSummary==="function") renderHorseRationSummary(hid); }catch(_){} }
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".pg-pre [data-gi],.pg-pre [data-gsrc]"); if(!b) return; e.preventDefault(); e.stopPropagation(); const n=b.dataset.gsrc?b.parentElement.querySelector("ul"):b.closest(".pg-psb").querySelector(".pg-gnote"); if(n) n.hidden=!n.hidden; if(b.dataset.gsrc) b.textContent="Sources et repères "+(n&&n.hidden?"▾":"▴"); },true);
   document.addEventListener("change",e=>{ const i=e.target.closest&&e.target.closest(".pg-pre [data-g]"); if(!i) return; const hid=i.closest(".pg-pre").dataset.hid; const g=P(hid).grass=P(hid).grass||{};
     if(i.dataset.g==="type") g.type=i.value; else { const v=Number(String(i.value).replace(",",".")); g.hours=isFinite(v)?Math.max(0,Math.min(24,v)):0; }
     changed(hid); });
