@@ -2807,7 +2807,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       // Somme des rations quotidiennes de tous les chevaux, en kg/j ou L/j.
       const referenceRateInBaseUnit = getFoodDailyRationTotal(food.id);
       const hasEffectiveHistory = purchaseHistoryRate !== null;
-      const avgRateInBaseUnit = Math.max(hasEffectiveHistory ? purchaseHistoryRate : 0, referenceRateInBaseUnit || 0); /* V168 : par prudence, la plus élevée des consommations réelle et de référence */
+      const pgSR=(((typeof state!=="undefined"&&state.profile)||{}).stockRate)||"max"; const avgRateInBaseUnit = pgSR==="ref"?(referenceRateInBaseUnit||(hasEffectiveHistory?purchaseHistoryRate:0)||0):pgSR==="real"?(hasEffectiveHistory&&purchaseHistoryRate>0?purchaseHistoryRate:(referenceRateInBaseUnit||0)):Math.max(hasEffectiveHistory ? purchaseHistoryRate : 0, referenceRateInBaseUnit || 0); /* V168 : par prudence, la plus élevée des consommations réelle et de référence */
       const avgDaysPerContainer = avgRateInBaseUnit > 0 ? defaultQty / avgRateInBaseUnit : null;
       const daysSinceOpen = lastOpenDate ? Math.max(0, daysBetween(lastOpenDate, todayISO(0)) - 1) : 0;
       const usedInCurrentQty = openedCount > 0 ? Math.min(openBagQty, daysSinceOpen * avgRateInBaseUnit) : 0;
@@ -8463,6 +8463,7 @@ registerProfileSection({id:"prefs",title:"Préférences",
   html:()=>'<label>Langue<select data-pk="lang"><option value="fr">Français</option><option value="en">English</option></select></label>'+
     '<label>Unités<select data-pk="units"><option value="metric">Système métrique (kg, L, °C)</option></select></label>'+
     '<label>Format de date<select data-pk="dateFormat"><option value="dmy">JJ/MM/AAAA</option><option value="ymd">AAAA-MM-JJ</option></select></label>'+
+    '<label>Calcul du stock restant<select data-pk="stockRate"><option value="max">Le plus prudent</option><option value="ref">Conso de référence</option><option value="real">Conso réelle du mois</option></select></label>'+
     '<label class="v7-chk"><input type="checkbox" data-pk="notifAlerts"> Recevoir les alertes (stock, soins, météo)</label>'+
     '<label class="v7-chk"><input type="checkbox" data-pk="compactView"> Affichage compact</label>'});
 
@@ -8493,7 +8494,7 @@ function saveProfile(){
   const p=P(), host=$("v7-psecs");
   qa("[data-pk]",host).forEach(el=>{ p[el.dataset.pk]=el.type==="checkbox"?el.checked:el.value.trim(); });
   PROFILE_SECTIONS.forEach(s=>{ if(s.save) s.save(host.querySelector('[data-sec="'+s.id+'"] .v7-pbody'),p); });
-  saveState(); window.pgBrandSub(); $("profile-modal").classList.remove("open");
+  saveState(); window.pgBrandSub(); try{ renderFoods(); }catch(e){} $("profile-modal").classList.remove("open");
   if(window.equicareToast) equicareToast("Compte enregistré."); else if(typeof equicareToast==="function") equicareToast("Compte enregistré.");
 }
 window.pgOpenProfile=openProfile;
