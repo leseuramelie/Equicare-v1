@@ -19622,5 +19622,28 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
   setTimeout(()=>{ try{ window.PG_grassSync(); }catch(e){} run(); },1300);
 })();
 </script>
+<style id="pg-v232-mcstab">
+#my-horses-list{transition:opacity .18s ease}
+#my-horses-list.pg-mcwait{opacity:0!important;pointer-events:none}
+</style>
+<script id="pg-v232-mcstab-js">
+/* V232 : Mes chevaux — la liste est reconstruite puis décorée par plusieurs passes successives (badges d'alerte, couleurs, « Chevaux partis »).
+   On la masque dès qu'elle est reconstruite et on ne l'affiche qu'une fois stabilisée (220 ms sans changement, 2,5 s maximum),
+   pour ne plus voir l'état provisoire (encarts orange, cheval parti affiché parmi les présents). */
+(function(){
+  let host=null, mo=null, quiet=0, cap=0;
+  function show(){ clearTimeout(quiet); clearTimeout(cap); quiet=cap=0; if(host) host.classList.remove("pg-mcwait"); }
+  function bump(start){ if(!host) return; if(start&&!host.classList.contains("pg-mcwait")){ host.classList.add("pg-mcwait"); cap=setTimeout(show,2500); }
+    if(!host.classList.contains("pg-mcwait")) return; clearTimeout(quiet); quiet=setTimeout(show,220); }
+  function rebuilt(L){ return L.some(m=>m.type==="childList"&&[...m.addedNodes].some(n=>n.nodeType===1&&(n.classList.contains("mc-grid")||n.classList.contains("mc-card")&&!n.closest(".pg-oldh")&&m.target===host))); }
+  function attach(h){ if(mo) mo.disconnect(); host=h;
+    mo=new MutationObserver(L=>{ L=L.filter(m=>!(m.type==="attributes"&&m.target===host)); if(!L.length) return; bump(rebuilt(L)); });
+    mo.observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style"],characterData:true});
+    if(host.querySelector(".mc-card")) bump(true); }
+  function find(){ const h=document.getElementById("my-horses-list"); if(h&&h!==host) attach(h); }
+  find(); let rq=0; new MutationObserver(()=>{ if(rq) return; rq=requestAnimationFrame(()=>{ rq=0; find(); }); }).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener("DOMContentLoaded",find); setTimeout(find,0);
+})();
+</script>
 </body>
 </html>
