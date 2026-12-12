@@ -9340,12 +9340,15 @@ const _prevAdd=addWeightRecord;
 addWeightRecord=async function(){
   if(!V8.edit) return _prevAdd.apply(this,arguments);
   const hid=activeWeightHorse, r=((state.weightRecords||{})[hid]||[]).find(x=>x.id===V8.edit); if(!r){ V8.edit=null; return _prevAdd.apply(this,arguments); }
-  const date=$("weight-date").value, hgt=Number($("weight-height").value)||null, girth=Number($("weight-girth").value)||null, note=($("weight-note").value||"").trim();
-  const necRaw=$("weight-nec").value, nec=necRaw===""||necRaw==null?null:Number(necRaw), est=estimateHorseWeight(girth,hgt);
-  if(!date||!hgt||!girth||est===null){ alert("Vérifie la hauteur au garrot dans la fiche du cheval et saisis un périmètre thoracique valide."); return; }
+  const date=$("weight-date").value, girth=Number($("weight-girth").value)||null, note=($("weight-note").value||"").trim(); let hgt=Number($("weight-height").value)||null;
+  const necRaw=$("weight-nec").value, nec=necRaw===""||necRaw==null?null:Number(String(necRaw).replace(",",".")); let est=estimateHorseWeight(girth,hgt);
+  /* V228 : une pesée sans périmètre thoracique (poids saisi autrement) reste modifiable : on garde son poids */
+  if(!hgt&&Number(r.heightAtWithers)>0){ hgt=Number(r.heightAtWithers); est=estimateHorseWeight(girth,hgt); }
+  const keepKg=(est===null&&!girth&&(Number(r.kg)>0||Number(r.estimatedKg)>0));
+  if(!date||(!keepKg&&(!hgt||!girth||est===null))){ alert(!date?"Saisis la date de la pesée.":"Vérifie la hauteur au garrot dans la fiche du cheval et saisis un périmètre thoracique valide."); return; }
   const f=$("weight-photo-input")&&$("weight-photo-input").files&&$("weight-photo-input").files[0];
   if(f){ try{ r.photoData=await resizeImageFile(f,900,.72); }catch(e){ alert("Photo illisible : l’ancienne photo est conservée."); } }
-  Object.assign(r,{date,girth,heightAtWithers:hgt,note,bodyConditionScore:nec,kg:est,estimatedKg:est});
+  if(keepKg) Object.assign(r,{date,note,bodyConditionScore:nec}); else Object.assign(r,{date,girth,heightAtWithers:hgt,note,bodyConditionScore:nec,kg:est,estimatedKg:est});
   V8.edit=null; saveState(); renderWeight(); try{ renderMyHorses(); }catch(e){}
 };
 
@@ -14473,12 +14476,12 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
   function hid(){ try{ return activeWeightHorse; }catch(e){ return null; } }
   function prof(h){ return (state.horseProfiles[h]=state.horseProfiles[h]||{}); }
   function fKg(v){ return Math.round(v).toLocaleString("fr-FR")+" kg"; } function fN(v){ return String(v).replace(".",","); }
-  function chart(recs,target,necT){
-    var pts=recs.map(function(r){ return {d:r.date,kgT:Number(r.kgTarget)||null,kg:getEstimatedWeightRecord(r),nec:(r.bodyConditionScore===undefined||r.bodyConditionScore===null||r.bodyConditionScore==="")?null:Number(r.bodyConditionScore)}; })
+  function chart(recs,target,necT,noKgT){
+    var pts=recs.map(function(r){ var _kg=getEstimatedWeightRecord(r), _nc=(r.bodyConditionScore===undefined||r.bodyConditionScore===null||r.bodyConditionScore==="")?null:Number(r.bodyConditionScore), _nt=(r.necTarget===undefined||r.necTarget===null||r.necTarget==="")?null:Number(r.necTarget); /* V228 : objectif kg recalculé depuis l'objectif NEC de la pesée s'il manque */ return {d:r.date,kgT:Number(r.kgTarget)||((_nt!=null&&_nc!=null&&_kg)?Math.round(_kg*(1+0.1*(_nt-_nc))/5)*5:null),kg:_kg,nec:(r.bodyConditionScore===undefined||r.bodyConditionScore===null||r.bodyConditionScore==="")?null:Number(r.bodyConditionScore)}; })
       .filter(function(p){ return p.kg!==null&&Number.isFinite(p.kg); }).sort(function(a,b){ return a.d.localeCompare(b.d); });
     if(!pts.length) return null;
     var W=360,H=270,L=50,R=30,T=16,B=226,n=pts.length,pw=W-L-R,slot=Math.min(pw/n,34),x=function(i){ return L+slot*(i+.5); },bw=slot;
-    var tp=pts.map(function(p,i){ return {i:i,v:p.kgT}; }).filter(function(o){ return o.v>0; }); if(tp.length) target=null;
+    var tp=noKgT?[]:pts.map(function(p,i){ return {i:i,v:p.kgT}; }).filter(function(o){ return o.v>0; }); if(tp.length) target=null;
     var kmax=Math.max.apply(null,pts.map(function(p){ return p.kg; }).concat(target?[target]:[]).concat(tp.map(function(o){ return o.v; }))); var stepK=kmax>600?200:100; var hi=Math.max(stepK,Math.ceil(kmax*1.08/stepK)*stepK);
     var yW=function(v){ return B-v/hi*(B-T); }, yN=function(v){ return B-v/5*(B-T); }, g="", v, y;
     for(v=0;v<=hi+1e-9;v+=stepK){ y=yW(v); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="'+(v?"#e4ddd0":"#bdb3a1")+'"'+(v?' stroke-dasharray="3 3"':'')+'/><text x="'+(L-5)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" font-size="10" fill="#2f6b4a">'+v.toLocaleString("fr-FR")+'</text>'; }
@@ -14509,9 +14512,9 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
   }
   function draw(){
     var host=document.getElementById("weight-content"), wrap=host&&host.querySelector(".v8-chartwrap"), h=hid(); if(!wrap||!h) return;
-    var t=Number(prof(h).weightTarget)||0, nt=Number(prof(h).necTarget)||0, key=h+"|"+t+"|"+nt+"|"+(state.weightRecords[h]||[]).map(function(r){ return r.id+":"+(r.kgTarget||"")+":"+(r.girth||"")+":"+(r.bodyConditionScore||""); }).join(",");
+    var t=Number(prof(h).weightTarget)||0, nt=Number(prof(h).necTarget)||0, key=h+"|"+t+"|"+nt+"|"+(prof(h).goalMode||"kg")+"|"+(state.weightRecords[h]||[]).map(function(r){ return r.id+":"+(r.kgTarget||"")+":"+(r.girth||"")+":"+(r.bodyConditionScore||""); }).join(",");
     if(wrap.dataset.pgtgt===key) return;
-    var html=chart([...(state.weightRecords[h]||[])],t||null,nt||null); if(html) wrap.innerHTML=html; /* V177 : toujours ce graphique (poids en haut des barres) */
+    if(!t&&nt){ try{ t=Number(window.pgNecToKg&&pgNecToKg(h,nt))||0; }catch(e){} } /* V228 : objectif kg déduit de l'objectif NEC si absent */ var gm=prof(h).goalMode==="nec"?"nec":"kg"; /* V228 : seul l'objectif choisi (kg ou NEC) est tracé */ var html=gm==="nec"?chart([...(state.weightRecords[h]||[])],null,nt||null,true):chart([...(state.weightRecords[h]||[])],t||null,null); if(html) wrap.innerHTML=html; /* V177 : toujours ce graphique (poids en haut des barres) */
     wrap.dataset.pgtgt=key;
   }
   function pass(){
@@ -14673,7 +14676,7 @@ details.pg-quiz[open]>summary::after{content:"▴"}
     {k:"e",w:.25,t:"L’arrière de l’épaule",h:"main à plat au-dessus du coude, rouler les doigts",o:["En creux","Légèrement creux (concave)","Plat","Légèrement arrondi, la graisse rebondit sous les doigts","Bien arrondi, bourrelet de graisse"]},
     {k:"g",w:.15,t:"Le garrot",h:"regarder et toucher",o:["Très saillant, os bien visibles","Marqué, sec","Légèrement saillant","Noyé dans les tissus","Pris dans la masse, on ne le distingue plus"]}
   ];
-  function quizHtml(){ return '<summary>📝 Questionnaire NEC au toucher</summary><div class="b"><div class="muted" style="font-size:.78rem">Répondez à 3 questions : la note est calculée selon la méthode IFCE (côtes 60 %, épaule 25 %, garrot 15 %).</div>'
+  function quizHtml(){ return '<summary>❓ Questionnaire NEC au toucher</summary><div class="b"><div class="muted" style="font-size:.78rem">Répondez à 3 questions : la note est calculée selon la méthode IFCE (côtes 60 %, épaule 25 %, garrot 15 %).</div>'
     +Q.map(function(q){ return '<div class="q">'+q.t+' <small>('+q.h+')</small></div><div class="o">'+q.o.map(function(o,i){ return '<label><input type="radio" name="pgq-'+q.k+'" value="'+(i+1)+'">'+o+'</label>'; }).join("")+'</div>'; }).join("")
     +'<div class="res"></div></div>'; }
   function quizVals(){ var v={}; Q.forEach(function(q){ var c=document.querySelector('input[name="pgq-'+q.k+'"]:checked'); if(c) v[q.k]=+c.value; }); return v; }
@@ -14813,7 +14816,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
     let rk=row.querySelector(".pg-gmode"), rn=r2.querySelector(".pg-gmode");
     if(!rk){ rk=document.createElement("input"); rk.type="radio"; rk.name="pg-gmode"; rk.className="pg-gmode"; rk.value="kg"; rk.setAttribute("aria-label","Piloter l’objectif en kg"); row.prepend(rk); }
     if(!rn){ rn=document.createElement("input"); rn.type="radio"; rn.name="pg-gmode"; rn.className="pg-gmode"; rn.value="nec"; rn.setAttribute("aria-label","Piloter l’objectif en NEC"); r2.prepend(rn); }
-    [rk,rn].forEach(r=>{ if(!r.dataset.b){ r.dataset.b=1; r.addEventListener("change",()=>{ if(!r.checked) return; prof(hid()).goalMode=r.value; try{ saveState(); }catch(e){} pass(); }); } });
+    [rk,rn].forEach(r=>{ if(!r.dataset.b){ r.dataset.b=1; r.addEventListener("change",()=>{ if(!r.checked) return; prof(hid()).goalMode=r.value; try{ saveState(); }catch(e){} pass(); try{ window.PG_goalDraw&&PG_goalDraw(); }catch(e){} }); } });
     let ar=r2.previousElementSibling&&r2.previousElementSibling.classList.contains("pg-garrow")?r2.previousElementSibling:null;
     if(!ar){ ar=document.createElement("div"); ar.className="pg-garrow"; ar.innerHTML=ARW; r2.insertAdjacentElement("beforebegin",ar); }
     const mode=prof(h).goalMode==="nec"?"nec":"kg";
@@ -18236,5 +18239,90 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #horse-profile-content #horse-ration-editor{margin-left:0!important;margin-right:0!important;padding:0!important}
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #horse-profile-content #horse-ration-section > *{margin-left:0!important;margin-right:0!important}
 </style>
+<style id="pg-v228-gwrapbd">
+/* V228 : bordure neutre (beige) pour les encarts seuls dans leur carte (Paramètres du Poids…) */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) .pg-tbody > .pg-gwrap > details.pg-nested:not([open]):not([data-pgtc="o"]):not([data-pgtc="r"]){--pgc:#d8c9a8}
+</style>
+<style id="pg-v228-goalrows">
+/* V228 : objectifs kg / NEC rapprochés, champs moins hauts, flèche centrée entre les deux */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .pg-goal,body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .pg-goal2{gap:8px!important;min-height:0!important;height:28px!important;align-items:center!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .pg-goal{margin-bottom:0!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .pg-goal2{margin-top:0!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .pg-goal input.pg-gmode,body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .pg-goal2 input.pg-gmode{margin:0!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content #pg-goal-in,body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content #pg-goal-nec{height:28px!important;min-height:0!important;padding-top:2px!important;padding-bottom:2px!important;box-sizing:border-box!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .pg-garrow{margin-top:3px!important;margin-bottom:3px!important;height:14px!important}
+</style>
+<style id="pg-v228-wform">
+/* V228 : formulaire Nouvelle pesée = encart arrondi aligné sur le graphique ; questionnaire NEC sur une ligne ; objectif NEC aligné */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title){margin:10px 10px 0!important;width:auto!important;max-width:none!important;border:1px solid #e6dcc8!important;border-radius:14px!important;padding:0!important;box-sizing:border-box!important;overflow:visible!important;background:#fff!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) details.pg-nquiz{margin:6px 10px 10px!important;width:auto!important;max-width:none!important;border-radius:12px!important;box-sizing:border-box!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) details.pg-nquiz>summary{font-size:14px!important;font-weight:700!important;white-space:nowrap!important;padding:10px 12px!important;min-height:0!important;gap:6px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) .pg-wnec{display:grid!important;grid-template-columns:auto 68px 1fr;align-items:center;column-gap:10px;row-gap:4px;margin:0 10px 10px!important;width:auto!important;max-width:none!important;box-sizing:border-box}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) .pg-wnec label{grid-column:1;grid-row:1}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) .pg-wnec input{grid-column:2;grid-row:1;height:32px!important;min-height:0!important;box-sizing:border-box}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) .pg-wnec .pg-wneck{grid-column:1/-1;grid-row:2;margin:0!important;text-align:left;white-space:normal}
+
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) .pg-wfh{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:4px!important;min-height:30px}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) .pg-wfh #v8-form-title{flex:1 1 auto!important;min-width:0!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:14px!important;line-height:15px!important;max-height:30px;overflow:hidden!important;display:block}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) .pg-wfh > :not(#v8-form-title){width:30px!important;height:30px!important;min-width:30px!important;flex:0 0 30px!important;font-size:14px!important;padding:0!important;margin:0!important;align-self:center!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) details.pg-nquiz,body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) details.pg-nquiz>summary{background:#fff!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) details.pg-nquiz>summary{padding:8px 12px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) #weight-estimate-preview{background:#faf8f4!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) .pg-wnec .pg-wneck{font-size:12.5px!important}
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) #weight-content .item-card:has(#v8-form-title) .pg-wnec .pg-wneck small{font-size:10.5px!important}
+</style>
+<script id="pg-v228-keepview">
+/* V228 : à l'actualisation (↻ ou rechargement), on rouvre aussi les rubriques / encarts ouverts (fiche cheval, Stock, Budget…) et on revient au même défilement */
+(function(){
+  const K="pg_lastView2", MAXAGE=6*3600e3; let ready=false;
+  function panel(){ const hp=document.querySelector("#horse-sheet .horse-profile"); if(hp&&hp.getClientRects().length) return document.getElementById("horse-sheet"); return [...document.querySelectorAll(".tab-panel")].find(p=>!p.classList.contains("hidden")); }
+  function keyOf(d,root){ if(d.dataset.sec) return "s:"+d.dataset.sec; const c=[...d.classList].filter(x=>!/^pg-(nested|gtile|single|sec)$/.test(x))[0]; if(c){ const same=[...root.querySelectorAll("details."+CSS.escape(c))]; return "c:"+c+":"+same.indexOf(d); } return "i:"+[...root.querySelectorAll("details")].indexOf(d); }
+  function find(k,root){ const m=k.split(":"); if(m[0]==="s") return root.querySelector('details[data-sec="'+CSS.escape(m[1])+'"]'); if(m[0]==="c") return root.querySelectorAll("details."+CSS.escape(m[1]))[+m[2]]; return root.querySelectorAll("details")[+m[1]]; }
+  function save(){ if(!ready) return; const r=panel(); if(!r) return; const open=[...r.querySelectorAll("details[open]")].filter(d=>d.getClientRects().length).map(d=>keyOf(d,r));
+    try{ localStorage.setItem(K,JSON.stringify({t:Date.now(),id:r.id||r.className,open:open,y:Math.round(scrollY)})); }catch(e){} }
+  async function restore(){ let v=null; try{ v=JSON.parse(localStorage.getItem(K)||"null"); }catch(e){}
+    if(!v||Date.now()-v.t>MAXAGE||!v.open||!v.open.length){ ready=true; return; }
+    const r=panel(); if(!r||(r.id||r.className)!==v.id){ ready=true; return; }
+    for(let n=0;n<4;n++){ let todo=0; for(const k of v.open){ const d=find(k,r); if(!d){ todo++; continue; } if(!d.open){ todo++; const sm=d.querySelector(":scope>summary"); if(sm) sm.click(); else d.open=true; await new Promise(x=>setTimeout(x,350)); } } if(!todo) break; await new Promise(x=>setTimeout(x,400)); }
+    setTimeout(()=>{ if(v.y) window.scrollTo(0,v.y); ready=true; },350);
+  }
+  document.addEventListener("click",()=>setTimeout(save,350),true);
+  document.addEventListener("toggle",()=>{ clearTimeout(save.t2); save.t2=setTimeout(save,350); },true);
+  addEventListener("scroll",()=>{ clearTimeout(save.t); save.t=setTimeout(save,450); },{passive:true});
+  addEventListener("pagehide",save); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") save(); });
+  const go=()=>setTimeout(restore,1500); if(document.readyState==="complete") go(); else addEventListener("load",go);
+})();
+</script>
+<script id="pg-v228-wnecenter">
+/* V228 : en modification d'une pesée, la touche Entrée / flèche « OK » du clavier dans l'objectif NEC enregistre directement */
+(function(){
+  document.addEventListener("keydown",function(e){
+    if(e.key!=="Enter"||!e.target||e.target.id!=="pg-wnec-in") return;
+    var t=document.getElementById("v8-form-title"), b=document.getElementById("v8-save-btn"); if(!t||!b||!/^Modifier/.test(t.textContent)) return;
+    e.preventDefault(); try{ e.target.dispatchEvent(new Event("input",{bubbles:true})); e.target.dispatchEvent(new Event("change",{bubbles:true})); }catch(x){} e.target.blur(); setTimeout(function(){ b.click(); },30);
+  },true);
+  new MutationObserver(function(){ var i=document.getElementById("pg-wnec-in"); if(i&&i.getAttribute("enterkeyhint")!=="done") i.setAttribute("enterkeyhint","done"); }).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<style id="pg-v228-wdirty">
+/* V228 : croix → disquette dès qu'une modification enregistrable est faite */
+body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13):not(#q14):not(#q15):not(#q16):not(#q17):not(#q18):not(#q19):not(#q20):not(#q21):not(#q22):not(#q23):not(#q24):not(#q25):not(#q26):not(#q27):not(#q28) .pg-wfh > .pg-wclose.pg-wdirty{background:#1f7a45!important;color:#fff!important;border:1px solid #1f7a45!important}
+</style>
+<script id="pg-v228-wdirty-js">
+(function(){
+  const XS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const DS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h9V3"/><rect x="7" y="13" width="10" height="8" rx="1"/></svg>';
+  function snap(c){ return [...c.querySelectorAll("input,select,textarea")].filter(i=>!i.closest(".pg-asv-ov")&&i.type!=="file").map(i=>(i.type==="checkbox"||i.type==="radio")?(i.checked?1:0):i.value).join("\u0001"); }
+  let base=null, card=null;
+  function cardOf(){ const b=document.querySelector(".pg-wfh > .pg-wclose"); const c=b&&b.closest(".item-card"); return c&&c.getClientRects().length?c:null; }
+  function set(d){ const b=document.querySelector(".pg-wfh > .pg-wclose"); if(!b) return; if(b.classList.contains("pg-wdirty")===d) return; b.classList.toggle("pg-wdirty",d); b.innerHTML=d?DS:XS; const l=d?"Enregistrer":"Fermer"; b.title=l; b.setAttribute("aria-label",l); }
+  function check(){ const c=cardOf(); if(!c){ base=null; card=null; return; } if(c!==card||base===null){ card=c; base=snap(c); set(false); return; } set(snap(c)!==base); }
+  function rebase(){ setTimeout(()=>{ const c=cardOf(); card=c; base=c?snap(c):null; set(false); },450); }
+  document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("#v8-new-btn,[data-edit]"); if(t) rebase(); },true);
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".pg-wfh > .pg-wclose.pg-wdirty"); if(!b) return; e.preventDefault(); e.stopImmediatePropagation(); const sv=b.closest(".item-card").querySelector("#v8-save-btn"); if(sv) sv.click(); setTimeout(()=>{ base=null; check(); },400); },true);
+  ["input","change"].forEach(ev=>document.addEventListener(ev,()=>setTimeout(check,0),true));
+  let t=0; new MutationObserver(()=>{ if(!t) t=setTimeout(()=>{ t=0; const c=cardOf(); if(c!==card) rebase(); },200); }).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
