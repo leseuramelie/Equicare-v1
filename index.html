@@ -10405,7 +10405,20 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) #info-alert-settings .cfg-group{margin:
   const _gur=getUpcomingPractitionerReminders; getUpcomingPractitionerReminders=function(){ return fixMeta(_gur.apply(this,arguments)); };
   const _vs=window.pgVisitSub; if(_vs) window.pgVisitSub=(hid,prac)=>{ const k=keyOfProv(prac), r=k&&rules()[k]; if(!r||!(prac.intervalWeeks>0)) return _vs(hid,prac); const h=(state.horses||[]).find(x=>x.id===hid); return (h?hn(h)+" • ":"")+"Fréquence : "+label(eff(prac,r)).toLowerCase()+"."; };
 
-  function apply(hid,key,r){ const p=pgProv(hid,key); if(!p) return;
+  /* V233 : après un réglage de récurrence, proposer de l'appliquer au même intervenant des autres chevaux */
+  function apply(hid,key,r){ apply0(hid,key,r); try{ askAll(hid,key,r); }catch(e){ console.warn("V233 rec",e); } }
+  function askAll(hid,key,r){
+    const others=(state.horses||[]).filter(h=>h&&h.id!==hid&&!((state.horseProfiles||{})[h.id]||{}).archived&&!((state.horseProfiles||{})[h.id]||{}).departed&&pgProv(h.id,key)); if(!others.length) return;
+    const p=pgProv(hid,key)||{}; const lab=String(p.label||key).replace(/^[^\p{L}]+/u,"").trim(); const what=r?label(eff(p,r)).toLowerCase():"non récurrent";
+    const ov=document.createElement("div"); ov.className="pg-rc-ov";
+    ov.innerHTML='<div class="pg-rc" role="dialog" aria-label="Appliquer aux autres chevaux"><h3>Appliquer à toute l’écurie ?</h3><div class="pg-rc-b"><p style="margin:0 0 8px">Tu as réglé <b>'+escapeHtml(lab)+'</b> : <b>'+escapeHtml(what)+'</b>.</p><p style="margin:0">Faut-il appliquer ce réglage au même intervenant '+(others.length>1?'de tes '+others.length+' autres chevaux':'de ton autre cheval')+' ('+escapeHtml(others.map(h=>hn(h)).join(", "))+') ?</p></div><div class="act"><button type="button" class="cancel">Non, seulement ce cheval</button><button type="button" class="ok">Oui, à tous</button></div></div>';
+    document.body.appendChild(ov);
+    ov.querySelector(".cancel").onclick=()=>close(ov); ov.addEventListener("click",e=>{ if(e.target===ov) close(ov); });
+    ov.querySelector(".ok").onclick=()=>{ close(ov);
+      others.forEach(h=>{ let r2=null; if(r){ r2=JSON.parse(JSON.stringify(r)); const st=refDate(h.id,key); r2.start=st; if(r2.freq==="week"&&Array.isArray(r2.byDay)&&r2.byDay.length===1) r2.byDay=[pd(st).getDay()]; } apply0(h.id,key,r2); });
+      try{ saveState(); }catch(e){} rerender(); try{ if(window.equicareToast) equicareToast("Appliqué à "+others.length+" autre"+(others.length>1?"s":"")+" cheva"+(others.length>1?"ux":"l")+"."); }catch(e){} };
+  }
+  function apply0(hid,key,r){ const p=pgProv(hid,key); if(!p) return;
     if(!r){ delete rules()[rk(hid,key)]; if(p.intervalWeeks>0) state.config.lastIntervalWeeks_=p.intervalWeeks; updatePractitionerInterval(hid,key,0); return; }
     rules()[rk(hid,key)]=r; updatePractitionerInterval(hid,key,Math.max(1,Math.round(approxDays(r)/7))); }
 
