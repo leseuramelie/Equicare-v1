@@ -19940,11 +19940,15 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
     if(!l.length&&cat==="vaccines") l=[{label:"Grippe équine & Tétanos",intervalDays:365,pgRec:{n:1,u:"a"}},{label:"Rhinopneumonie (EHV-1 / EHV-4)",intervalDays:182,pgRec:{n:6,u:"m"}}];
     return l; }
   const SPEC=[["marechal","Maréchal-ferrant","🔨",8],["veterinaire","Vétérinaire","🩺",52],["dentiste","Dentiste équin","🦷",52],["osteopathe","Ostéopathe","🦴",26]];
-  function provTpl(){ const map=new Map(); others().forEach(h=>{ const hv=(state.healthVisits||{})[h.id]||{}; Object.entries(hv).forEach(([k,p])=>{ if(!p||typeof p!=="object"||!p.label) return; if(!map.has(k)) map.set(k,{key:k,label:p.label,icon:p.icon||"",intervalWeeks:p.intervalWeeks||0,from:h.id}); }); });
+  function provTpl(){ const map=new Map(); others().forEach(h=>{ const hv=(state.healthVisits||{})[h.id]||{}; Object.entries(hv).forEach(([k,p])=>{ if(!p||typeof p!=="object"||!p.label) return; if(!map.has(k)&&![...map.values()].some(x=>fw(x.label)===fw(p.label))) map.set(k,{key:k,label:p.label,icon:p.icon||"",intervalWeeks:p.intervalWeeks||0,from:h.id}); }); }); /* V237 n°115 : une seule ligne par spécialité */
     if(!map.size) SPEC.forEach(([k,l,i,w])=>map.set(k,{key:k,label:l,icon:i,intervalWeeks:w,from:null}));
     return [...map.values()]; }
   const fw=t=>N(t).split(/[^a-z0-9]+/)[0]||"";
-  function contactsOf(label){ const seen=new Set(), out=[]; Object.values(state.practitionerContacts||{}).filter(Array.isArray).flat().forEach(c=>{ if(!c||seen.has(c.id)) return; if(fw(c.type)!==fw(label)) return; seen.add(c.id); out.push(c); }); return out; }
+  function contactsOf(label){ const seen=new Set(), byName=new Map(), out=[]; /* V237 n°115 : un même intervenant (même nom) n'apparaît qu'une fois */
+    const nk=c=>String(cName(c)||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    const score=c=>["phone","email","address","company","firstName","name"].filter(k=>c[k]&&String(c[k]).trim()).length;
+    Object.values(state.practitionerContacts||{}).filter(Array.isArray).flat().forEach(c=>{ if(!c||seen.has(c.id)) return; if(fw(c.type)!==fw(label)) return; seen.add(c.id);
+      const k=nk(c); if(k&&byName.has(k)){ const i=byName.get(k); if(score(c)>score(out[i])) out[i]=c; return; } if(k) byName.set(k,out.length); out.push(c); }); return out; }
   const cName=c=>[c.firstName,c.name].filter(Boolean).join(" ").trim()||c.company||c.type||"Intervenant";
   function owners(){ const m=new Map(); others().forEach(h=>{ const o=((state.horseProfiles||{})[h.id]||{}).owner; if(o&&(o.lastName||o.firstName)){ const k=N((o.firstName||"")+" "+(o.lastName||"")); if(!m.has(k)) m.set(k,o); } }); return [...m.values()]; }
   const BREEDS=["Selle Français","Pur-sang","Trotteur Français","Anglo-Arabe","Pur-sang arabe","Connemara","Welsh","Shetland","Haflinger","Frison","Quarter Horse","Appaloosa","Paint Horse","Mérens","Camargue","Lusitanien","Pure Race Espagnole (PRE)","KWPN","Hanovrien","Holsteiner","Comtois","Percheron","Trait Breton","Poney Français de Selle","Barbe","Fjord","Irish Cob","Henson","Landais","Origine non constatée (ONC)"];
