@@ -5225,7 +5225,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         box.innerHTML='<div class="form-row">'+f("owner-lastname","Nom",o.lastName)+f("owner-firstname","Prénom",o.firstName)+'</div>'
           +f("owner-address","Adresse",o.address)
           +'<div class="form-row">'+f("owner-postal","Code postal",o.postalCode)+f("owner-city","Ville",o.city)+'</div>'
-          +'<div class="form-row">'+f("owner-phone","Téléphone",o.phone,"tel","06…")+f("owner-email","E-mail",o.email,"email","nom@exemple.fr")+'</div>'
+          +'<div class="form-row">'+f("owner-phone","Téléphone",o.phone,"tel","06…")+f("owner-email","E-mail",o.email,"email","nom@exemple.fr")+'</div>'+f("owner-birth","Date de naissance",o.birthDate,"date","")
           +'<label class="info-field">Commentaire<textarea id="owner-comment" rows="2">'+escapeHtml(o.comment||"")+'</textarea></label>'
           +'<div class="muted">Ces informations sont propres à ce cheval et distinctes des coordonnées de la structure.</div>';
         return box;
@@ -5306,7 +5306,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const h=state.horses.find(x=>x.id===activeInfoHorse);
         if(h&&$("owner-lastname")){
           const v=id=>($(id)&&$(id).value||"").trim();
-          state.horseProfiles[h.id]={...(state.horseProfiles[h.id]||{}),owner:{lastName:v("owner-lastname"),firstName:v("owner-firstname"),address:v("owner-address"),postalCode:v("owner-postal"),city:v("owner-city"),phone:v("owner-phone"),email:v("owner-email"),comment:($("owner-comment")&&$("owner-comment").value)||""}};
+          state.horseProfiles[h.id]={...(state.horseProfiles[h.id]||{}),owner:{lastName:v("owner-lastname"),firstName:v("owner-firstname"),address:v("owner-address"),postalCode:v("owner-postal"),city:v("owner-city"),phone:v("owner-phone"),email:v("owner-email"),birthDate:v("owner-birth"),comment:($("owner-comment")&&$("owner-comment").value)||""}};
         }
         _saveHorseProfile(); pgClearDirty();
       };
@@ -5985,11 +5985,11 @@ const SUPABASE_TABLE = "equicare_user_data";
         box.innerHTML=(owners.length?'<div class="form-row" style="align-items:end"><label class="info-field" style="flex:1">Réutiliser un propriétaire déjà enregistré<select id="owner-reuse"><option value="">Choisir…</option>'+owners.map((ow,i)=>'<option value="'+i+'">'+escapeHtml([ow.lastName,ow.firstName].filter(Boolean).join(" "))+'</option>').join("")+'</select></label><button type="button" class="btn btn-secondary btn-sm" id="owner-reuse-btn">Utiliser</button></div>':"")
           +'<div class="form-row">'+f("owner-lastname","Nom",o.lastName)+f("owner-firstname","Prénom",o.firstName)+'</div>'+f("owner-address","Adresse",o.address)
           +'<div class="form-row">'+f("owner-postal","Code postal",o.postalCode)+f("owner-city","Ville",o.city)+'</div>'
-          +'<div class="form-row">'+f("owner-phone","Téléphone",o.phone,"tel","06…")+f("owner-email","E-mail",o.email,"email","nom@exemple.fr")+'</div>'
+          +'<div class="form-row">'+f("owner-phone","Téléphone",o.phone,"tel","06…")+f("owner-email","E-mail",o.email,"email","nom@exemple.fr")+'</div>'+f("owner-birth","Date de naissance",o.birthDate,"date","")
           +'<label class="info-field">Commentaire<textarea id="owner-comment" rows="2">'+escapeHtml(o.comment||"")+'</textarea></label><div class="muted">Ces informations sont propres à ce cheval et distinctes des coordonnées de la structure.</div>';
         const btn=box.querySelector("#owner-reuse-btn");
         if(btn) btn.addEventListener("click",()=>{ const i=box.querySelector("#owner-reuse").value; if(i==="") return; const ow=owners[Number(i)];
-          [["owner-lastname","lastName"],["owner-firstname","firstName"],["owner-address","address"],["owner-postal","postalCode"],["owner-city","city"],["owner-phone","phone"],["owner-email","email"],["owner-comment","comment"]].forEach(([id,k])=>{ const el=box.querySelector("#"+id); if(el){ el.value=ow[k]||""; el.dispatchEvent(new Event("input",{bubbles:true})); } }); });
+          [["owner-lastname","lastName"],["owner-firstname","firstName"],["owner-address","address"],["owner-postal","postalCode"],["owner-city","city"],["owner-phone","phone"],["owner-email","email"],["owner-birth","birthDate"],["owner-comment","comment"]].forEach(([id,k])=>{ const el=box.querySelector("#"+id); if(el){ el.value=ow[k]||""; el.dispatchEvent(new Event("input",{bubbles:true})); } }); });
         return box;
       }
 
@@ -7734,7 +7734,7 @@ const SUPABASE_TABLE = "equicare_user_data";
   });
 
   /* ---------- §3.1 Propriétaire existant : sélection directe + confirmation ---------- */
-  const OWNER_FIELDS=[["owner-lastname","lastName"],["owner-firstname","firstName"],["owner-address","address"],["owner-postal","postalCode"],["owner-city","city"],["owner-phone","phone"],["owner-email","email"],["owner-comment","comment"]];
+  const OWNER_FIELDS=[["owner-lastname","lastName"],["owner-firstname","firstName"],["owner-address","address"],["owner-postal","postalCode"],["owner-city","city"],["owner-phone","phone"],["owner-email","email"],["owner-birth","birthDate"],["owner-comment","comment"]];
   function otherOwners(){
     const h=A.sheetHorse(), seen=new Map();
     state.horses.filter(x=>!h||x.id!==h.id).forEach(x=>{ const ow=((state.horseProfiles[x.id]||{}).owner)||{}; if(!(ow.lastName||ow.firstName)) return; const k=((ow.lastName||"")+"|"+(ow.firstName||"")).toLowerCase(); if(!seen.has(k)) seen.set(k,ow); });
@@ -8685,7 +8685,7 @@ function ownerPicker(){
   const old=body.querySelector(".v7-owner-pick"); if(old) old.remove();                 // [5/15] ancien affichage « Propriétaire : … » supprimé
   const reuse=$("owner-reuse"); if(reuse){ const row=reuse.closest(".form-row"); if(row) row.style.display="none"; }   // [5/15] ancien champ de reprise masqué
   if(nom.closest(".v8-combo")) return;
-  const FIELDS=[["owner-lastname","lastName"],["owner-firstname","firstName"],["owner-address","address"],["owner-postal","postalCode"],["owner-city","city"],["owner-phone","phone"],["owner-email","email"],["owner-comment","comment"]];
+  const FIELDS=[["owner-lastname","lastName"],["owner-firstname","firstName"],["owner-address","address"],["owner-postal","postalCode"],["owner-city","city"],["owner-phone","phone"],["owner-email","email"],["owner-birth","birthDate"],["owner-comment","comment"]];
   const wrap=document.createElement("span"); wrap.className="v8-combo";
   nom.parentNode.insertBefore(wrap,nom); wrap.appendChild(nom);
   const chev=document.createElement("span"); chev.className="v8-chev"; chev.setAttribute("aria-hidden","true"); chev.textContent="▾";
@@ -13627,7 +13627,7 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
   const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
   const JS=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
-  const ST={rdv:"RDV pris",todo:"À prévoir",late:"En retard",proj:"À prévoir",done:"Fait"};
+  const ST={rdv:"RDV pris",todo:"À prévoir",late:"En retard",proj:"À prévoir",done:"Fait",bday:"Anniversaire"};
   const UI=window.PG_cal=window.PG_cal||{filter:"all",horse:"",sel:null};
   const HORIZON=365;
   function horses(){ return (state.horses||[]).filter(h=>!((state.horseProfiles||{})[h.id]||{}).archived); }
@@ -13661,12 +13661,20 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
     /* stock : rupture estimée */
     (state.foods||[]).forEach(f=>{ try{ const m=computeFoodMetrics(f); if(!(m.totalPurchasedBags>0&&m.avgRateInBaseUnit>0)) return; const d=add(T,m.estimatedDaysLeft); if(d>end) return;
       push({d,s:m.belowSafety?"late":"todo",ic:"📦",t:"Rupture "+(f.name||""),h:"Stock",go:{food:f.id},c:"stock",cl:"Stock",ci:"📦"}); }catch(e){} });
+    /* V238 n°107 : anniversaires des chevaux et des propriétaires (catégorie à part, bougie) */
+    { const m0=T.slice(0,7)+"-01", seenO=new Set(); const bd=(birth,who,go,isH)=>{ const b=String(birth||"").slice(0,10); if(!/^\d{4}-\d{2}-\d{2}$/.test(b)) return; const by=+b.slice(0,4);
+        for(let y=+T.slice(0,4);y<=+end.slice(0,4);y++){ let d=y+b.slice(4); if(d.slice(5)==="02-29"&&!(y%4===0&&(y%100!==0||y%400===0))) d=y+"-02-28"; if(d<m0||d>end||y<=by) continue; const age=y-by;
+          push0({d,s:"bday",ic:"🕯️",t:"Anniversaire "+who+" ("+age+" an"+(age>1?"s":"")+")",h:isH?who:"Propriétaires",go,c:"bday",cl:"Anniversaires",ci:"🕯️"}); } };
+      horses().forEach(h=>{ const p=(state.horseProfiles||{})[h.id]||{}; const nm=(window.hn?hn(h):h.name)||""; bd(p.birthDate,nm,{hid:h.id,a:"general"},true);
+        const o=p.owner||{}; const on=[o.firstName,o.lastName].filter(Boolean).join(" ").trim(); if(on&&o.birthDate&&!seenO.has(on.toLowerCase())){ seenO.add(on.toLowerCase()); bd(o.birthDate,on,{hid:h.id,a:"general"},false); } }); }
+    /* V238 n°106 : événements ajoutés à la main */
+    (state.calEvents||[]).forEach(x=>{ if(!x||!x.d||x.d>end) return; const h=x.hid&&(state.horses||[]).find(y=>y.id===x.hid); push0({d:x.d,s:x.d<T?"done":"rdv",ic:"📌",t:x.t+(x.tm?" · "+(window.PG_fmtTime?PG_fmtTime(x.tm):x.tm):""),h:h?((window.hn?hn(h):h.name)||""):"Écurie",go:{man:x.id},c:"man",cl:"Ajoutés à la main",ci:"📌"}); });
     /* V214 : liste de courses = date « à commander le » */
     (state.shoppingList||[]).concat(window.PG_shopAutoItems?PG_shopAutoItems():[]).forEach(x=>{ const ob=(x&&x.pgFixed)?x.orderBy:(x&&!x.done&&window.PG_shopOrderBy)?window.PG_shopOrderBy(x):(x&&x.orderBy); if(!x||x.done||!ob) return; const d=String(ob).slice(0,10); if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>end) return; push({d,s:(d<T||x.late)?"late":"todo",ic:"🛒",t:"Commander "+(x.name||"")+(x.qty?" ("+x.qty+")":""),h:"Stock",go:{shop:1},c:"stock",cl:"Stock",ci:"📦"}); });
     return out;
   }
   window.PG_calEvents=events; /* V230 : utilisé par les questions préconfigurées de Pony Assist */
-  function filt(list){ const HS=UI.horses||[]; return list.filter(e=>(!HS.length||HS.includes(e.h)||e.c==="stock")&&(!UI.cat||e.c===UI.cat)); }
+  function filt(list){ const HS=UI.horses||[]; return list.filter(e=>(!HS.length||HS.includes(e.h)||e.c==="stock"||e.h==="Écurie"||e.h==="Propriétaires")&&(!UI.cat||e.c===UI.cat)); }
   /* V214 : boutons de filtre par rubrique du carnet de santé + Stock, tout en haut du calendrier */
   function cats(all){ const m=new Map(); all.forEach(e=>{ if(e.c&&e.c!=="stock"&&!m.has(e.c)) m.set(e.c,[e.cl,e.ci]); }); const L=[...m.entries()].sort((a,b)=>(a[0]==="vd"?-1:b[0]==="vd"?1:a[0]==="weight"?1:b[0]==="weight"?-1:a[1][0].localeCompare(b[1][0]))); L.push(["stock",["Stock","📦"]]);
     const nm=l=>esc((x=>x.charAt(0).toUpperCase()+x.slice(1))(String(l).trim().replace(/^(mon|ma|mes)\s+/i,"").replace(/^dentiste\s+[ée]quin$/i,"Dentiste").replace(/^mar[ée]chal[\s-]+ferrant$/i,"Maréchal")));
@@ -13679,7 +13687,7 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
       +'<button type="button" class="pc-dd'+(oh?" open":"")+'" data-dd="hz" aria-expanded="'+oh+'" aria-label="Filtrer par cheval"><span>'+esc(hl)+'</span><b>▾</b></button></div>'
       +(op?'<div class="pc-ddl pc-catl">'+o("","Tous les postes")+L.map(([k,[l,ic]])=>o(k,'<span class="pc-ci">'+ic+'</span>'+nm(l))).join("")+'</div>':"")
       +(oh?'<div class="pc-ddl pc-catl pc-hzl">'+ho("","Tous les chevaux",!HS.length)+HN.map(n=>ho(n,n,HS.includes(n))).join("")+'<button type="button" class="pc-opt pc-hzok" data-hzok="1">OK</button></div>':""); }
-  const ORD={late:0,rdv:1,todo:2,proj:3,done:4};
+  const ORD={late:0,rdv:1,bday:1.5,todo:2,proj:3,done:4};
   const sortE=(a,b)=>a.d.localeCompare(b.d)||ORD[a.s]-ORD[b.s]||a.t.localeCompare(b.t);
   let IDX=[];
   function evHtml(e,showDate){ IDX.push(e); const sub=esc(e.h)+(showDate?" • "+(typeof formatDateFR==="function"?formatDateFR(e.d):e.d):"");
@@ -13688,12 +13696,13 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
   function week(all){ const T=today(), E=add(T,6);
     const late=all.filter(e=>e.s==="late"&&e.d<T).sort(sortE);
     const wk=all.filter(e=>e.s!=="done"&&e.d>=T&&e.d<=E).sort(sortE);
-    let h=legend()+'<div class="pc-card pc-wk'+(late.length?" warn":"")+(window.PG_wkClosed?" pc-wkoff":"")+'"><div class="pc-h pc-wkh" role="button" tabindex="0">🗓️ Les 7 prochains jours<span class="pc-n">'+(wk.length+late.length)+' échéance'+(wk.length+late.length>1?"s":"")+'</span></div>'; /* V221 : légende sortie de l'encart, entre les filtres et les 7 jours */
+    const lateAny=late.length||wk.some(e=>e.s==="late"), todoAny=wk.some(e=>e.s==="todo"||e.s==="proj"); /* V238 n°79 : couleur de l'alerte la plus grave */
+    let h='<div class="pc-card pc-wk'+(lateAny?" pc-late":(todoAny?" warn":(wk.length?" pc-ok":"")))+(window.PG_wkClosed?" pc-wkoff":"")+'"><div class="pc-h pc-wkh" role="button" tabindex="0">🗓️ Les 7 prochains jours<span class="pc-n">'+(wk.length+late.length)+' échéance'+(wk.length+late.length>1?"s":"")+'</span></div>'; /* V221 : légende sortie de l'encart, entre les filtres et les 7 jours */
     if(late.length) h+='<div class="pc-day"><div class="pc-dt late"><small>retard</small><b>!</b></div><div class="pc-evs">'+late.map(e=>evHtml(e,true)).join("")+'</div></div>';
     if(!wk.length&&!late.length) h+='<div class="pc-empty">Rien de prévu cette semaine.</div>';
     const by={}; wk.forEach(e=>(by[e.d]=by[e.d]||[]).push(e)); Object.keys(by).sort().forEach(d=>{ h+=dayBlock(d,by[d],d===T?"today":""); });
     return h+'</div>'; }
-  function legend(){ return '<div class="pc-leg"><span><i class="d-rdv"></i>RDV pris</span><span><i class="d-todo"></i>À prévoir</span><span><i class="d-late"></i>En retard</span><span><i class="d-done"></i>Fait</span></div>'; }
+  function legend(){ return '<div class="pc-leg"><span><i class="d-rdv"></i>RDV pris</span><span><i class="d-todo"></i>À prévoir</span><span><i class="d-late"></i>En retard</span><span><i class="d-done"></i>Fait</span><span><i class="d-bday"></i>Anniversaire</span></div>'; }
   function controls(){ const H=[...new Set(horses().map(h=>(window.hn?hn(h):h.name)))];
     const FL=[["all","Tout"],["rdv","RDV pris"],["todo","À prévoir"]], fl=(FL.find(x=>x[0]===UI.filter)||FL[0])[1], hl=UI.horse||"Tous les chevaux";
     const opt=(attr,v,l,on)=>'<button type="button" class="pc-opt pc-chip'+(on?" on":"")+'" '+attr+'="'+esc(v)+'">'+esc(l)+'</button>';
@@ -13708,28 +13717,38 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
       h+='<button type="button" class="pc-c'+(inM?"":" out")+(s===T?" today":"")+(s===UI.sel?" sel":"")+'"'+(inM?' data-d="'+s+'"':' disabled')+'><span class="n">'+d.getDate()+'</span><span class="pc-dots">'+ev.slice(0,4).map(e=>'<i class="d-'+e.s+'"></i>').join("")+'</span></button>'; }
     return h+'</div>'; }
   function months(all){ const T=today(); const by={}; all.forEach(e=>(by[e.d]=by[e.d]||[]).push(e)); const t0=pd(T); let h="";
-    if(UI.open===undefined) UI.open=T.slice(0,7);
-    for(let k=0;k<=12;k++){ const d=new Date(t0.getFullYear(),t0.getMonth()+k,1,12), ym=iso(d).slice(0,7), open=UI.open===ym;
+    if(UI.open===undefined) UI.open=null;
+    for(let k=1;k<=12;k++){ const d=new Date(t0.getFullYear(),t0.getMonth()+k,1,12), ym=iso(d).slice(0,7), open=UI.open===ym;
       const ev=all.filter(e=>e.d.slice(0,7)===ym&&e.s!=="done"&&(e.d>=T||e.s==="late"||e.s==="rdv"));
-      const n=s=>ev.filter(e=>e.s===s).length; const cnt=[["rdv",n("rdv")],["todo",n("todo")+n("late")+n("proj")]].filter(x=>x[1]).map(([c,v])=>'<span class="pc-cnt"><i class="d-'+c+'"></i>'+v+'</span>').join("");
+      const n=s=>ev.filter(e=>e.s===s).length; const cnt=[["rdv",n("rdv")],["todo",n("todo")+n("late")+n("proj")],["bday",n("bday")]].filter(x=>x[1]).map(([c,v])=>'<span class="pc-cnt"><i class="d-'+c+'"></i>'+v+'</span>').join("");
       h+='<div class="pc-ms'+(open?" open":"")+'"><button type="button" class="pc-msh" data-ym="'+ym+'"><span class="nm">'+MOIS[d.getMonth()]+' '+d.getFullYear()+'</span><span class="pc-cnts">'+cnt+'</span><span class="ar">'+(open?"▲":"▼")+'</span></button>';
-      if(open){ const sel=UI.sel&&UI.sel.slice(0,7)===ym?UI.sel:null; h+='<div class="pc-msb">'+grid(ym,by);
+      if(open){ h+='<div class="pc-msb">'+monthBody(ym,all,by,T,true)+'</div>'; }
+      h+='</div>'; }
+    return h; }
+  function monthBody(ym,all,by,T,closeBtn){ let h=grid(ym,by); const sel=UI.sel&&UI.sel.slice(0,7)===ym?UI.sel:null;
         const L=(sel?(by[sel]||[]):all.filter(e=>e.d.slice(0,7)===ym)).filter(e=>e.s!=="done"||sel).slice().sort(sortE);
-        const D=sel&&pd(sel); h+='<div class="pc-mon">'+(sel?JS[D.getDay()]+' '+D.getDate()+' '+MOIS[D.getMonth()]+' <button type="button" class="pc-all">Tout le mois</button>':'<span>Événements du mois</span>')+'<button type="button" class="pc-mx" data-ym="'+ym+'" title="Replier le mois" aria-label="Replier le mois"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>';
+        const D=sel&&pd(sel); h+='<div class="pc-mon">'+(sel?JS[D.getDay()]+' '+D.getDate()+' '+MOIS[D.getMonth()]+' <button type="button" class="pc-all">Tout le mois</button>':'<span>Événements du mois</span>')+''+(closeBtn?'<button type="button" class="pc-mx" data-ym="'+ym+'" title="Replier le mois" aria-label="Replier le mois"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>':'')+'</div>';
         if(!L.length) h+='<div class="pc-empty">'+(sel?"Aucun événement ce jour.":"Aucune échéance ce mois-ci.")+'</div>';
         else if(sel) h+='<div class="pc-day" style="border:0"><div></div><div class="pc-evs">'+L.map(e=>evHtml(e)).join("")+'</div></div>';
         else { const g={}; L.forEach(e=>(g[e.d]=g[e.d]||[]).push(e)); Object.keys(g).sort().forEach(x=>{ h+=dayBlock(x,g[x],x===T?"today":""); }); }
-        h+='</div>'; }
-      h+='</div>'; }
     return h; }
+  function curMonth(all){ const T=today(), cur=T.slice(0,7), ym=UI.month||cur; const by={}; all.forEach(e=>(by[e.d]=by[e.d]||[]).push(e)); const d=pd(ym+"-01");
+    return '<div class="pc-card pc-cur'+(UI.curOff?' pc-wkoff':'')+'"><div class="pc-h pc-curh" role="button" tabindex="0">📅 '+(ym===cur?'Mois en cours':'<span style="text-transform:capitalize">'+MOIS[d.getMonth()]+' '+d.getFullYear()+'</span>')+'</div>'+legend()+'<div class="pc-msb">'+monthBody(ym,all,by,T,false)+'</div></div>'; }
+  function monthBar(){ const T=today(), t0=pd(T), cur=T.slice(0,7), ym=UI.month||cur, op=UI.dd==="mo"; const lab=ym2=>{ const d=pd(ym2+"-01"); return (ym2===cur?"Mois en cours ("+MOIS[d.getMonth()]+" "+d.getFullYear()+")":MOIS[d.getMonth()].charAt(0).toUpperCase()+MOIS[d.getMonth()].slice(1)+" "+d.getFullYear()); };
+    let L=[]; for(let k=0;k<=12;k++) L.push(iso(new Date(t0.getFullYear(),t0.getMonth()+k,1,12)).slice(0,7));
+    return '<div class="pc-bar pc-ddbar pc-mobar"><button type="button" class="pc-dd'+(op?' open':'')+'" data-dd="mo" aria-expanded="'+op+'" aria-label="Choisir le mois"><span>🗓️ '+esc(lab(ym))+'</span><b>▾</b></button></div>'+(op?'<div class="pc-ddl">'+L.map(x=>'<button type="button" class="pc-opt pc-moopt'+(x===ym?' on':'')+'" data-mo="'+x+'">'+esc(lab(x))+'</button>').join('')+'</div>':''); }
+
   let SIG="";
   function render(force){ const tab=document.getElementById("tab-home"); if(!tab||tab.classList.contains("hidden")) return;
     let all; try{ all=events(); }catch(e){ console.error("v149",e); return; }
     const sig=JSON.stringify([all.length,UI,all.map(e=>e.d+e.s+e.t).join("|").length,today()]); let box=tab.querySelector("#pg-cal");
     if(box&&!force&&sig===SIG) return; SIG=sig; IDX=[];
-    const F=filt(all); const html=cats(all)+week(F)+'<div class="pc-card"><div class="pc-h">📅 Les 12 prochains mois</div><div class="pc-mss">'+months(F)+'</div></div>';
+    const F=filt(all); const html=monthBar()+cats(all)+week(F)+curMonth(F)+'<div class="pc-card pc-12'+(UI.y12?'':' pc-wkoff')+'"><div class="pc-h pc-12h" role="button" tabindex="0">📆 Les 12 prochains mois</div>'+legend()+'<div class="pc-mss">'+months(F)+'</div></div>'; /* V238 n°80 */
     if(!box){ box=document.createElement("div"); box.id="pg-cal"; tab.appendChild(box); } box.innerHTML=html; }
-  document.addEventListener("click",e=>{ const box=e.target.closest&&e.target.closest("#pg-cal"); if(!box) return; const b=e.target.closest("button"); if(!b) return;
+  document.addEventListener("click",e=>{ const box=e.target.closest&&e.target.closest("#pg-cal"); if(!box) return;
+    if(e.target.closest(".pc-curh")){ UI.curOff=!UI.curOff; return render(true); } if(e.target.closest(".pc-12h")){ UI.y12=!UI.y12; return render(true); }
+    const b=e.target.closest("button"); if(!b) return;
+    if(b.dataset.mo){ UI.month=b.dataset.mo===today().slice(0,7)?"":b.dataset.mo; UI.dd=null; UI.sel=null; UI.curOff=false; render(true); const c=document.querySelector("#pg-cal .pc-cur"); if(c) c.scrollIntoView({block:"start",behavior:"smooth"}); return; }
     if(b.dataset.ym){ UI.open=UI.open===b.dataset.ym?null:b.dataset.ym; UI.sel=null; render(true); const t=document.querySelector('#pg-cal .pc-msh[data-ym="'+b.dataset.ym+'"]'); if(t&&UI.open) t.scrollIntoView({block:"start",behavior:"smooth"}); return; }
     if(b.classList.contains("pc-all")){ UI.sel=null; return render(true); }
     if(b.dataset.cat!==undefined&&(b.classList.contains("pc-cat")||b.classList.contains("pc-catopt"))){ UI.cat=b.dataset.cat||""; UI.sel=null; UI.dd=null; return render(true); }
@@ -13740,6 +13759,7 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
     if(b.dataset.h!==undefined&&b.classList.contains("pc-chip")){ UI.horse=b.dataset.h; UI.dd=null; return render(true); }
     if(b.dataset.d){ UI.sel=UI.sel===b.dataset.d?null:b.dataset.d; return render(true); }
     if(b.dataset.i){ const ev=IDX[+b.dataset.i]; if(!ev) return; const g=ev.go||{};
+      if(g.man){ if(window.PG_calManEdit) PG_calManEdit(g.man); return; }
       if(g.shop){ try{ switchTab("tab-foods"); }catch(_){} setTimeout(()=>{ const p=document.getElementById("v7-shopping-panel"), bt=document.getElementById("btn-shopping-list"); if(bt&&p&&p.classList.contains("hidden")) bt.click(); },200); return; }
       if(g.food){ try{ switchTab("tab-foods"); }catch(_){} setTimeout(()=>{ const c=document.getElementById("food-card-"+g.food)||document.querySelector('[data-food-id="'+g.food+'"]'); if(c) c.scrollIntoView({block:"start"}); },200); return; }
       if(g.hid&&window.pgGoSection){ pgGoSection(g.hid,g.a,g.b,g.f); if(ev.s==="done"&&window.PG_calJump) PG_calJump(ev); } }
@@ -20976,6 +20996,26 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
 .pg-v238vstep .n{font-size:.78rem;font-weight:700;color:#1f4d36}
 .pg-v238vstep input{width:100%;box-sizing:border-box}
 .visit-entry .pg-v238aff,.visit-entry .pg-v238vp{font-size:.88rem;margin:2px 0}
+
+/* ===== Calendrier (V238) ===== */
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #pg-cal .pc-card.pc-wk.pc-late{border-left-color:#8b1a2b!important;box-shadow:0 0 0 1.5px #8b1a2b,0 2px 6px rgba(0,0,0,.05)!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #pg-cal .pc-card.pc-wk.warn{border-left-color:#d97706!important;box-shadow:0 0 0 1.5px #d97706,0 2px 6px rgba(0,0,0,.05)!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #pg-cal .pc-card.pc-wk.pc-ok{border-left-color:#1f7a45!important;box-shadow:0 0 0 1.5px #1f7a45,0 2px 6px rgba(0,0,0,.05)!important}
+#pg-cal .pc-cur>.pc-curh,#pg-cal .pc-12>.pc-12h{cursor:pointer;user-select:none;display:flex;align-items:center}
+#pg-cal .pc-cur>.pc-curh::after,#pg-cal .pc-12>.pc-12h::after{content:"▲";font-size:.8rem;color:#1f4d36;margin-left:auto}
+#pg-cal .pc-cur.pc-wkoff>.pc-curh::after,#pg-cal .pc-12.pc-wkoff>.pc-12h::after{content:"▼"}
+#pg-cal .pc-cur.pc-wkoff>:not(.pc-curh),#pg-cal .pc-12.pc-wkoff>:not(.pc-12h){display:none!important}
+#pg-cal .pc-cur>.pc-msb{background:transparent}
+#pg-cal .pc-mobar{padding:2px 2px 0}
+#pg-cal .pc-mobar>.pc-dd{flex:1 1 auto;min-width:0}
+#pg-cal .d-bday{background:#c2417a}
+#pg-cal .pc-ev.bday{background:#fdf0f6;color:#8e2457;box-shadow:inset 0 0 0 1.5px #c2417a}
+#pg-cal .pc-ev.bday .s{background:#c2417a;color:#fff}
+.pg-v238cal{display:flex;flex-direction:column;gap:8px;text-align:left}
+.pg-v238cal label{display:flex;flex-direction:column;gap:3px;font-size:.82rem;color:#4b4335;font-weight:600}
+.pg-v238cal input,.pg-v238cal select,.pg-v238cal textarea{width:100%;box-sizing:border-box;border:1px solid #d8c9a8;border-radius:10px;padding:8px 10px;font:inherit;font-size:.92rem;font-weight:400;background:#fff}
+.pg-v238cal .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pg-v238cal .bt .del{margin-right:auto;background:#fff;border:1px solid #8b1a2b;color:#8b1a2b}
 </style>
 <script id="pg-v238-js">
 /* Ponygest V238 : autres points du Niveau 2 du cahier des charges. Passes idempotentes, interrupteurs window.PG_V238off={nom:true}. */
@@ -21255,6 +21295,30 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
         PG_v237ask("Protocole enregistré avec la venue du "+esc(typeof formatDateFR==="function"?formatDateFR(v.date):v.date)+".<br>Veux-tu l’archiver dans le carnet de santé ? Il apparaîtra dans l’encart <b>Protocoles</b>.","Oui, archiver",()=>{
           state.protocols=state.protocols||[]; const id="protocol-"+Date.now(); state.protocols.push({id,problem:aff||("Venue "+label+" du "+v.date),horseId:hid,steps,updatedAt:new Date().toISOString(),visitId:v.id}); v.protocol.archivedId=id; save(); try{ renderProtocolList(); }catch(_){} },{title:"Protocole de soins",no:"Non"}); } };
     setTimeout(tick,150); },true);
+
+  /* =================== CALENDRIER =================== */
+  /* n°106 : bouton (icône fournie) au-dessus de Pony Assist = ajouter un événement à la main */
+  window.PG_ICONS=window.PG_ICONS||{}; window.PG_ICONS.ADDCAL="data:image/webp;base64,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";
+  function calDlg(ev){ ev=ev||{}; $$(".pg-v237ov").forEach(o=>o.remove()); const T=new Date(); const td=T.getFullYear()+"-"+String(T.getMonth()+1).padStart(2,"0")+"-"+String(T.getDate()).padStart(2,"0");
+    const H=(state.horses||[]).filter(h=>{ const p=(state.horseProfiles||{})[h.id]||{}; return !p.archived; });
+    const ov=document.createElement("div"); ov.className="pg-v237ov";
+    ov.innerHTML='<div class="pg-v237dlg pg-v238cal" role="dialog"><b class="t">'+(ev.id?"Modifier l’événement":"Nouvel événement")+'</b>'
+      +'<label>Quoi ?<input type="text" data-k="t" maxlength="80" placeholder="Ex. concours, livraison de foin, stage…" value="'+esc(ev.t||"")+'"></label>'
+      +'<div class="r2"><label>Date<input type="date" data-k="d" value="'+esc(ev.d||td)+'"></label><label>Heure (facultatif)<input type="time" data-k="tm" value="'+esc(ev.tm||"")+'"></label></div>'
+      +'<label>Concerne<select data-k="hid"><option value="">Toute l’écurie</option>'+H.map(h=>'<option value="'+esc(h.id)+'"'+(ev.hid===h.id?" selected":"")+'>'+esc((window.hn?hn(h):h.name)||"Cheval")+'</option>').join("")+'</select></label>'
+      +'<label>Remarque<textarea data-k="note" rows="2">'+esc(ev.note||"")+'</textarea></label>'
+      +'<div class="bt">'+(ev.id?'<button type="button" class="del">Supprimer</button>':'')+'<button type="button" class="no">Annuler</button><button type="button" class="ok">Enregistrer</button></div></div>';
+    const v=k=>(ov.querySelector('[data-k="'+k+'"]').value||"").trim();
+    ov.addEventListener("click",e=>{ if(e.target===ov) ov.remove(); });
+    ov.querySelector(".no").onclick=()=>ov.remove();
+    const done=()=>{ save(); if(window.PG_cal) window.PG_cal.sel=null; const c=document.createComment("cal"); document.body.appendChild(c); setTimeout(()=>c.parentNode&&c.parentNode.removeChild(c),60); };
+    ov.querySelector(".ok").onclick=()=>{ const t=v("t"), d=v("d"); if(!t){ ov.querySelector('[data-k="t"]').style.borderColor="#b91c1c"; return; } if(!d){ ov.querySelector('[data-k="d"]').style.borderColor="#b91c1c"; return; }
+      const L=state.calEvents=Array.isArray(state.calEvents)?state.calEvents:[]; const rec={id:ev.id||("ce-"+Date.now()),t,d,tm:v("tm"),hid:v("hid"),note:v("note")};
+      const i=L.findIndex(x=>x.id===rec.id); if(i>=0) L[i]=rec; else L.push(rec); ov.remove(); done(); };
+    const del=ov.querySelector(".del"); if(del) del.onclick=()=>{ ov.remove(); PG_v237ask("Supprimer l’événement <b>"+esc(ev.t)+"</b> ?","Supprimer",()=>{ state.calEvents=(state.calEvents||[]).filter(x=>x.id!==ev.id); done(); },{title:"Supprimer"}); };
+    document.body.appendChild(ov); setTimeout(()=>{ const i=ov.querySelector('[data-k="t"]'); if(i&&!ev.id) i.focus(); },50); }
+  window.PG_calManEdit=function(id){ const ev=(state.calEvents||[]).find(x=>x.id===id); if(ev) calDlg(ev); };
+  (window.PG_fabExtra=window.PG_fabExtra||[]).push(()=>{ const t=$("#tab-home"); if(!t||!t.offsetParent||!$("#pg-cal",t)) return null; return {k:"cal",lbl:"Ajouter un événement",fn:()=>calDlg(),img:window.PG_ICONS.ADDCAL}; });
 
   let k=0, busy=false;
   function run(){ k=0; if(busy) return; busy=true; try{ Object.keys(FN).forEach(n=>{ if(OFF(n)) return; try{ FN[n](); }catch(e){ console.warn("V238 "+n,e); } }); } finally{ busy=false; } }
