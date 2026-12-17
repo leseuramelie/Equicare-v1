@@ -2763,12 +2763,45 @@ const SUPABASE_TABLE = "equicare_user_data";
       }, 0);
     }
 
+    /* V238 (n°111, n°113) : conso réelle par ouvertures de contenants, stock de sécurité par aliment */
+    function pgOpenRates(food){
+      const hay=food.unit==="round"||food.id==="foin", oil=isOilFood(food), def=Number(food.bagKg||(oil?5:20)); const by={};
+      (food.openedBags||[]).forEach(o=>{ if(!o||!o.date) return; const d=String(o.date).slice(0,10); let q=Number(o.kgPerBag)||0;
+        if(!q){ try{ q=hay?pgRoundKg(food,d)*(Number(o.rounds)||1):def; }catch(e){ q=def; } } by[d]=(by[d]||0)+q; });
+      const ds=Object.keys(by).sort(), iv=[];
+      for(let i=0;i<ds.length-1;i++){ const a=new Date(ds[i]+"T12:00:00"), b=new Date(ds[i+1]+"T12:00:00"), n=Math.round((b-a)/86400000); if(n>0) iv.push({start:ds[i],end:ds[i+1],qty:by[ds[i]],days:n,rate:by[ds[i]]/n}); }
+      const last=ds.length?{start:ds[ds.length-1],qty:by[ds[ds.length-1]]}:null, rate=iv.length?iv[iv.length-1].rate:null;
+      return {dates:ds,by,iv,last,rate};
+    }
+    window.pgOpenRates=pgOpenRates;
+    /* jour par jour : chaque contenant réparti entre son ouverture et l'ouverture suivante ; le contenant en cours au rythme du précédent */
+    window.PG_realDaily=function(food){
+      const R=pgOpenRates(food), out={}; const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+      const spread=(start,n,per)=>{ const d=new Date(start+"T12:00:00"); for(let k=0;k<n;k++){ const x=iso(d); out[x]=(out[x]||0)+per; d.setDate(d.getDate()+1); } };
+      R.iv.forEach(v=>spread(v.start,v.days,v.rate));
+      if(R.last&&R.rate>0){ const t=new Date(); t.setHours(12,0,0,0); const a=new Date(R.last.start+"T12:00:00"); const n=Math.round((t-a)/86400000)+1;
+        if(n>0){ const cap=Math.min(n,Math.floor(R.last.qty/R.rate)); spread(R.last.start,cap,R.rate); const rest=R.last.qty-cap*R.rate; if(cap<n&&rest>0){ const d=new Date(a); d.setDate(d.getDate()+cap); const x=iso(d); out[x]=(out[x]||0)+rest; } } }
+      return out;
+    };
+    window.PG_realByMonth=function(food){ const D=PG_realDaily(food), by={}, cov={}; Object.keys(D).forEach(d=>{ const k=d.slice(0,7); by[k]=(by[k]||0)+D[d]; cov[k]=(cov[k]||0)+1; }); by.__days=cov; return by; };
+    function pgSafety(food,rate){
+      const oil=isOilFood(food), hay=food.unit==="round"||food.id==="foin";
+      const P=[...(food.purchases||[])].filter(p=>Number(p.kgPerBag)>0).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+      const cq=(P.length?Number(P[P.length-1].kgPerBag):0)||Number(food.bagKg)||(oil?5:20);
+      const s=food.safetyStock&&isFinite(Number(food.safetyStock.v))?food.safetyStock:{mode:"u",v:1};
+      const v=Math.max(0,Number(s.v)||0); let units,qty,days;
+      if(s.mode==="d"){ days=v; qty=rate>0?v*rate:0; units=cq>0?qty/cq:null; } else { units=v; qty=v*cq; days=rate>0?qty/rate:null; }
+      const one=food.unitName||(oil?"bidon":(hay?"round":"sac")), many=food.unitName?(food.unitName+(/[sx]$/.test(food.unitName)?"":"s")):(oil?"bidons":(hay?"rounds":"sacs"));
+      return {mode:s.mode==="d"?"d":"u",v,units,qty,days,cq,one,many,isDefault:!food.safetyStock};
+    }
+    window.PG_safety=function(food){ let r=0; try{ r=computeFoodMetrics(food).avgRateInBaseUnit; }catch(e){} return pgSafety(food,r); };
+
     function computeFoodMetrics(food) {
       const oil = isOilFood(food);
       const hay = food.unit === "round" || food.id === "foin";
       const unitLabel = oil ? "L" : "kg";
-      const containerWord = oil ? "bidon" : (hay ? "round" : "sac");
-      const containersWord = oil ? "bidons" : (hay ? "rounds" : "sacs");
+      const containerWord = food.unitName || (oil ? "bidon" : (hay ? "round" : "sac")); /* V238 n°114 : unité choisie */
+      const containersWord = food.unitName ? (food.unitName + (/[sx]$/.test(food.unitName) ? "" : "s")) : (oil ? "bidons" : (hay ? "rounds" : "sacs"));
       const purchases = [...(food.purchases || [])].sort((a, b) => a.date.localeCompare(b.date));
       const openedBags = [...(food.openedBags || [])].sort((a, b) => a.date.localeCompare(b.date));
       const defaultQty = Number(food.bagKg || (oil ? 5 : 20));
@@ -2791,19 +2824,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       // jusqu'à l'achat suivant. La moyenne est pondérée par le nombre de jours.
       let purchaseHistoryRate = null;
       let intervalsCount = 0;
-      if (purchases.length >= 2) {
-        let elapsedDays = 0;
-        let consumedQty = 0;
-        for (let i = 0; i < purchases.length - 1; i++) {
-          const days = daysBetween(purchases[i].date, purchases[i + 1].date);
-          if (days > 0) {
-            elapsedDays += days;
-            consumedQty += Number(purchases[i].bags || 1) * Number(purchases[i].kgPerBag || defaultQty);
-            intervalsCount++;
-          }
-        }
-        if (elapsedDays > 0 && consumedQty > 0) purchaseHistoryRate = consumedQty / elapsedDays;
-      }
+      { const R0=pgOpenRates(food); purchaseHistoryRate=R0.rate; intervalsCount=R0.iv.length; } /* V238 n°111 : rythme du dernier contenant terminé (ouverture → ouverture suivante) */
 
       // Somme des rations quotidiennes de tous les chevaux, en kg/j ou L/j.
       const referenceRateInBaseUnit = getFoodDailyRationTotal(food.id);
@@ -2819,10 +2840,14 @@ const SUPABASE_TABLE = "equicare_user_data";
       const estimatedDaysLeft = avgRateInBaseUnit > 0 ? Math.max(0, Math.round(totalRemainingQty / avgRateInBaseUnit)) : 0;
       const avgDisplay = hasEffectiveHistory
         ? (oil ? `${Math.round(purchaseHistoryRate * 1000)} mL / j` : `${purchaseHistoryRate.toFixed(2)} kg / j`)
-        : "Historique insuffisant (2 achats minimum)";
+        : "Historique insuffisant (2 ouvertures minimum)";
       const referenceDisplay = oil ? `${Math.round(referenceRateInBaseUnit * 1000)} mL / j` : `${referenceRateInBaseUnit.toFixed(2)} kg / j`;
       const consumptionConfigured = Array.isArray(food.consumers) && food.consumers.length > 0;
-      const needsReorder = (hasEffectiveHistory || consumptionConfigured) && (estimatedDaysLeft <= Number(state.config.stockAlertDays || 5) || remainingPct <= 20);
+      const pgSaf = pgSafety(food, avgRateInBaseUnit); /* V238 n°113 : stock de sécurité par aliment */
+      const belowSafety = totalPurchasedBags > 0 && totalRemainingQty <= pgSaf.qty + 1e-9;
+      const needsReorder = (hasEffectiveHistory || consumptionConfigured) && belowSafety;
+      const safetyQty = pgSaf.qty, safetyDays = avgRateInBaseUnit > 0 ? pgSaf.qty / avgRateInBaseUnit : null;
+      const orderInDays = avgRateInBaseUnit > 0 ? Math.floor((totalRemainingQty - pgSaf.qty) / avgRateInBaseUnit) : null;
       return {
         oil, unitLabel, containerWord, containersWord, purchases, openedBags,
         totalPurchasedBags, totalPurchasedQty, openedCount, openedUnitsTotal,
@@ -2830,7 +2855,8 @@ const SUPABASE_TABLE = "equicare_user_data";
         currentOpenRemainingQty, avgRateInBaseUnit, purchaseHistoryRate,
         hasEffectiveHistory, referenceRateInBaseUnit, referenceDisplay,
         avgDisplay, avgDaysPerContainer, intervalsCount, totalRemainingQty,
-        remainingPct, estimatedDaysLeft, needsReorder, consumptionConfigured
+        remainingPct, estimatedDaysLeft, needsReorder, consumptionConfigured,
+        belowSafety, safetyQty, safetyDays, orderInDays, safety: pgSaf
       };
     }
 
@@ -5384,9 +5410,9 @@ const SUPABASE_TABLE = "equicare_user_data";
       /* ---------- Seuils de stock (rouge / orange / vert) ---------- */
       const cfgRed=()=>Number(state.config.stockAlertDays||5);
       const cfgGreen=()=>Number(state.config.stockGreenDays||15);
-      function stockTone(days){ return days<cfgRed()?"danger":(days<=cfgGreen()?"warn":"ok"); }
+      function stockTone(days,m){ return (m?m.belowSafety:days<cfgRed())?"danger":(days<=cfgGreen()?"warn":"ok"); } /* V238 n°113 : rouge = sous le stock de sécurité */
       window.pgStockTone=stockTone;
-      function foodTone(m){ return (!m.consumptionConfigured&&!m.hasEffectiveHistory)?"none":stockTone(m.estimatedDaysLeft); }
+      function foodTone(m){ return (!m.consumptionConfigured&&!m.hasEffectiveHistory)?"none":stockTone(m.estimatedDaysLeft,m); }
       const isHay=f=>f.unit==="round"||f.id==="foin";
 
       /* ---------- Consommation : uniquement les chevaux consommateurs ---------- */
@@ -5468,7 +5494,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       function chartNode(f,m){
         const box=document.createElement("div"); const s=consumptionSeries(f); const unit=m.unitLabel; const mode=PG.chartMode[f.id]||"month";
         const note='<div class="muted" style="margin:6px 0">Basé sur les ouvertures de sacs enregistrées (quantité mise en service). Aucune estimation à partir de la ration. Un mois sans ouverture enregistrée est signalé « pas de donnée » et n’est pas compté comme zéro.</div>';
-        let html='<div class="form-row"><button type="button" class="btn btn-sm '+(mode==="month"?"btn-primary":"btn-outline")+'" data-mode="month">Par mois</button><button type="button" class="btn btn-sm '+(mode==="year"?"btn-primary":"btn-outline")+'" data-mode="year">Par année</button></div>'+note;
+        let html='<div class="form-row"><button type="button" class="btn btn-sm '+(mode==="cumul"?"btn-primary":"btn-outline")+'" data-mode="cumul">Cumulé</button><button type="button" class="btn btn-sm '+(mode==="month"?"btn-primary":"btn-outline")+'" data-mode="month">Par mois</button><button type="button" class="btn btn-sm '+(mode==="year"?"btn-primary":"btn-outline")+'" data-mode="year">Par année</button></div>'+note;
         if(!s.months.length) html+='<div class="muted">Aucune ouverture enregistrée pour le moment.</div>';
         else if(mode==="month"){
           const max=Math.max(...s.months.map(x=>x.v||0),1);
@@ -6579,7 +6605,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const used=(state.horses||[]).some(h=>{ const p=(state.horseProfiles&&state.horseProfiles[h.id])||{}; return (Array.isArray(p.ration)?p.ration:[]).some(l=>l.foodId===f.id&&Number(l.qty)>0); });
         const n=f.nutrition||{}, miss=false; /* V103 */
         const configured=m.consumptionConfigured||m.hasEffectiveHistory;
-        return {a:(configured&&m.estimatedDaysLeft<Number(state.config.stockAlertDays||5)&&m.hasStock!==false)?1:0, m:(!m.consumptionConfigured?1:0)+((miss&&used)?1:0)+(!(f.purchases||[]).length?1:0), tone:configured?pgStockTone(m.estimatedDaysLeft):"none"};
+        return {a:(configured&&m.belowSafety&&m.hasStock!==false)?1:0, m:(!m.consumptionConfigured?1:0)+((miss&&used)?1:0)+(!(f.purchases||[]).length?1:0), tone:configured?pgStockTone(m.estimatedDaysLeft,m):"none"};
       }
       const dot=(tone,m)=>'<span class="stock-dot dot-'+tone+'" title="'+(tone==="none"?"Consommation non configurée":m.estimatedDaysLeft+" jour(s) de stock")+'">'+(tone==="none"?"?":Math.min(99,m.estimatedDaysLeft))+'</span>';
 
@@ -6756,13 +6782,13 @@ const SUPABASE_TABLE = "equicare_user_data";
       };
 
       /* ---------- Éléments nutritionnels : champs, recommandations IFCE, bilan ---------- */
-      const NUT=[["madc","MADC","g/kg MS","g"],["starch","Amidon","g/kg MS","g"],["sugar","Sucres solubles","% de la MS","%"],["fat","Matières grasses brutes","% de la MS","%"],["pb","Protéine brute","g/kg MS","g"],["cb","Cellulose brute","% de la MS","%"],["om3","Oméga 3","g/kg MS","g"],["om6","Oméga 6","g/kg MS","g"],
-        ["vitA","Vitamine A","UI/kg MS","UI"],["vitD3","Vitamine D3","UI/kg MS","UI"],["vitE","Vitamine E","UI/kg MS","UI"],
+      const NUT=[["madc","MADC","g/kg MS","g"],["starch","Amidon","g/kg MS","g"],["sugar","Sucres solubles","% de la MS","%"],["fat","Matières grasses brutes","% de la MS","%"],["pb","Protéine brute","g/kg MS","g"],["lys","Lysine","g/kg MS","g"],["met","Méthionine","g/kg MS","g"],["thr","Thréonine","g/kg MS","g"],["cb","Cellulose brute","% de la MS","%"],["ash","Cendres brutes","% de la MS","%"],["om3","Oméga 3","g/kg MS","g"],["om6","Oméga 6","g/kg MS","g"],
+        ["vitA","Vitamine A","UI/kg MS","UI"],["vitD3","Vitamine D3","UI/kg MS","UI"],["vitE","Vitamine E","UI/kg MS","UI"],["vitC","Vitamine C","mg/kg MS","mg"],["biot","Biotine","mg/kg MS","mg"],
         ["ca","Calcium (Ca)","g/kg MS","g"],["p","Phosphore (P)","g/kg MS","g"],["k","Potassium (K)","g/kg MS","g"],["mg","Magnésium (Mg)","g/kg MS","g"],["na","Sodium (Na)","g/kg MS","g"],
         ["zn","Zinc (Zn)","mg/kg MS","mg"],["fe","Fer (Fe)","mg/kg MS","mg"],["cu","Cuivre (Cu)","mg/kg MS","mg"],["mn","Manganèse (Mn)","mg/kg MS","mg"],["se","Sélénium (Se)","mg/kg MS","mg"],["i","Iode (I)","mg/kg MS","mg"],["co","Cobalt (Co)","mg/kg MS","mg"]];
       window.PG_NUT=NUT;
-      const KINDS=[["fourrage","Fourrage"],["concentre","Concentré"],["complement","Complément"],["huile","Huile"],["autre","Autre"]]; window.PG_KINDS=KINDS;
-      window.pgFoodKind=function(f){ if(f.kind) return f.kind; if(f.unit==="round"||/foin|luzerne|fourrage|herbe|haylage|ensilage|paille|hartog/i.test(f.name||"")) return "fourrage"; if(f.unit==="L"||/huile/i.test(f.name||"")) return "huile"; if(/complément|mineral|minéral|sel/i.test(f.name||"")) return "complement"; return "concentre"; };
+      const KINDS=[["fourrage","Fourrage"],["fibre","Fibre"],["concentre","Concentré"],["complement","Complément / équilibreur"],["cmv","Minéraux et vitamines (CMV)"],["huile","Huile"],["autre","Autre"]]; window.PG_KINDS=KINDS; /* V238 n°102 */
+      window.pgFoodKind=function(f){ if(f.kind) return f.kind; if(f.unit==="round"||/foin|luzerne|fourrage|herbe|haylage|ensilage|paille|hartog/i.test(f.name||"")) return "fourrage"; if(f.unit==="L"||/huile/i.test(f.name||"")) return "huile"; if(/\bcmv\b|minéraux et vitamines|vitamin/i.test(f.name||"")) return "cmv"; if(/pulpe|fibre|son de|enrubann|cubes de luzerne|bouchons de luzerne/i.test(f.name||"")) return "fibre"; if(/complément|equilibreur|équilibreur|mineral|minéral|sel/i.test(f.name||"")) return "complement"; return "concentre"; };
       const isOil=f=>isOilFood(f);
       function slotsOf(l){ if(l.qtyAm===undefined&&l.qtyNoon===undefined&&l.qtyPm===undefined) return {am:num(l.qty),noon:0,pm:0}; return {am:num(l.qtyAm),noon:num(l.qtyNoon),pm:num(l.qtyPm)}; }
       window.pgSlotsOf=slotsOf;
@@ -9505,7 +9531,7 @@ details.wx3-nut:not([open]){display:none!important}
   const eur=v=>(Math.round(v*100)/100).toFixed(2).replace(".",",")+" €";
   const nf=(v,d)=>Number(v).toLocaleString("fr-FR",{maximumFractionDigits:d==null?1:d});
   const isHay=f=>f.unit==="round"||f.id==="foin";
-  const word=(f,pl)=>isHay(f)?(pl?"rounds":"round"):(isOilFood(f)?(pl?"bidons":"bidon"):(pl?"sacs":"sac"));
+  const word=(f,pl)=>f.unitName?(f.unitName+(pl&&!/[sx]$/.test(f.unitName)?"s":"")):isHay(f)?(pl?"rounds":"round"):(isOilFood(f)?(pl?"bidons":"bidon"):(pl?"sacs":"sac"));
 
   /* ---------- Point 14 : table des fournisseurs ---------- */
   const DEFAULT_SUP=["Coopérative Kramer","Équitation","Agradi","Decathlon"];
@@ -11074,9 +11100,9 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) details[data-sec="alim-ration"] #horse-
 (function(){
   const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
   function real(f){ const n=new Date(), d=new Date(n.getFullYear(),n.getMonth()-1,1), key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"), days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
-    const kg=(f.openedBags||[]).filter(o=>o&&String(o.date||"").slice(0,7)===key).reduce((a,o)=>a+Number(o.kgPerBag||f.bagKg||0),0);
+    const R=window.PG_realByMonth?PG_realByMonth(f):{}; const kg=R[key]||0, cov=(R.__days||{})[key]||days; /* V238 n°111 : contenants répartis jour par jour */
     const u=(f.unit==="L"||/huile\s*de\s*lin/i.test(f.name||""))?"L":"kg";
-    return {lbl:"Moy. conso réelle "+MOIS[d.getMonth()]+" "+String(d.getFullYear()).slice(2), val:kg>0?(kg/days).toFixed(2).replace(".",",")+" "+u+" / j":"—"}; }
+    return {lbl:"Moy. conso réelle "+MOIS[d.getMonth()]+" "+String(d.getFullYear()).slice(2), val:kg>0?(kg/cov).toFixed(2).replace(".",",")+" "+u+" / j":"—"}; }
   function pass(){
     document.querySelectorAll('[id^="food-card-"]').forEach(card=>{
       const f=(state.foods||[]).find(x=>"food-card-"+x.id===card.id); if(!f) return;
@@ -11087,7 +11113,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) details[data-sec="alim-ration"] #horse-
       const r=box.querySelector(":scope > .ref-row"); if(r&&!r.querySelector(".pg-reflbl")){ const l=document.createElement("b"); l.className="pg-reflbl"; l.style.fontWeight="400"; l.textContent="Conso de référence :"; r.prepend(l); }
       const dz=card.querySelector(":scope > .pg-stockhd")||card.querySelector(":scope > .docs-zone"); if(dz&&dz.nextElementSibling!==box) dz.after(box);
       const m=real(f); let ln=box.querySelector(":scope > .pg-realm"); if(!ln){ ln=document.createElement("div"); ln.className="pg-realm"; box.appendChild(ln); }
-      const h='<span>'+escapeHtml(m.lbl)+' :</span><strong>'+escapeHtml(m.val)+'</strong>'; if(ln.innerHTML!==h) ln.innerHTML=h;
+      const h='<span>'+escapeHtml(m.lbl)+' :</span><button type="button" class="info-i pg-v238ri" aria-label="Comment est calculée la conso réelle ?">i</button><strong>'+escapeHtml(m.val)+'</strong>'; if(ln.innerHTML!==h) ln.innerHTML=h; /* V238 n°112 : i = méthode de calcul */
     });
   }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
@@ -12637,7 +12663,7 @@ details[data-sec^="carnet-iv-"]>summary>.pg-badges{margin-left:10px!important;or
   function dailyRef(f){ try{ return Number(getFoodDailyRationTotal(f.id))||0; }catch(e){ return 0; } }
   function bought(f){ const by={}; const def=Number(f.bagKg)||(oilOf(f)?5:20);
     (f.purchases||[]).forEach(p=>{ if(!p||!p.date) return; const k=String(p.date).slice(0,7); by[k]=(by[k]||0)+(Number(p.bags)||1)*(Number(p.kgPerBag)||def); }); return by; }
-  function realBy(f){ const by={}; (f.openedBags||[]).forEach(o=>{ if(!o||!o.date) return; const k=String(o.date).slice(0,7); by[k]=(by[k]||0)+(Number(o.kgPerBag)||Number(f.bagKg)||0); }); return by; }
+  function realBy(f){ const by=window.PG_realByMonth?PG_realByMonth(f):{}; delete by.__days; return by; } /* V238 n°111 : contenant réparti jusqu'à l'ouverture suivante */
   function firstKey(f){ const ds=[...(f.purchases||[]),...(f.openedBags||[])].map(x=>x&&x.date).filter(Boolean).sort(); return ds.length?String(ds[0]).slice(0,7):null; }
   /* Fin de mois : enregistre conso de référence (ration du moment, figée) et réelle de chaque mois écoulé */
   function snapshot(){
@@ -12652,51 +12678,68 @@ details[data-sec^="carnet-iv-"]>summary>.pg-badges{margin-left:10px!important;or
     });
     if(ch){ try{ saveState(); }catch(e){} }
   }
-  function series(f,monthly){
-    const M=(state.foodMonthly&&state.foodMonthly[f.id])||{}, B=bought(f), R=realBy(f), d=dailyRef(f), now=new Date(), cur=ym(now);
-    const mon=k=>{ if(k===cur) return {buy:B[k]||0,ref:d*now.getDate(),real:R[k]||0,part:true};
-      const s=M[k]; return {buy:B[k]||0,ref:s?s.ref:null,real:s?s.real:(R[k]||null)}; };
+  /* V238 n°93 : prix unitaire (€ par contenant acheté) */
+  function priceBy(f){ const by={}; (f.purchases||[]).forEach(p=>{ if(!p||!p.date) return; const e=Number(p.totalPrice)||0, n=Number(p.bags)||1; if(!(e>0)) return; const k=String(p.date).slice(0,7), o=by[k]=by[k]||{e:0,n:0}; o.e+=e; o.n+=n; }); return by; }
+  function series(f,mode){ const monthly=mode==="m";
+    const M=(state.foodMonthly&&state.foodMonthly[f.id])||{}, B=bought(f), R=realBy(f), PR=priceBy(f), d=dailyRef(f), now=new Date(), cur=ym(now);
+    const mon=k=>{ const pr=PR[k]?PR[k].e/PR[k].n:null; if(k===cur) return {buy:B[k]||0,ref:d*now.getDate(),real:R[k]||0,part:true,cur:true,pr};
+      const s=M[k]; return {buy:B[k]||0,ref:s?s.ref:null,real:s?s.real:(R[k]||null),pr}; };
     const out=[];
+    if(mode==="c"){ /* V238 n°94 : cumul depuis la première saisie */
+      const fk=firstKey(f)||cur; let [y,m]=fk.split("-").map(Number); const keys=[]; for(let k=fk;k<=cur&&keys.length<240;){ keys.push(k); m++; if(m>12){ m=1; y++; } k=y+"-"+String(m).padStart(2,"0"); }
+      const n=keys.length, ev=Math.max(1,Math.ceil(n/6)); let cb=0,cr=0,cl=0,hr=false,hl=false;
+      keys.forEach((k,i)=>{ const x=mon(k); cb+=x.buy; if(x.ref!=null){ cr+=x.ref; hr=true; } if(x.real!=null){ cl+=x.real; hl=true; } const [yy,mm]=k.split("-").map(Number);
+        out.push({buy:cb,ref:hr?cr:null,real:hl?cl:null,pr:x.pr,cur:k===cur,lbl:((n-1-i)%ev===0)?MSH[mm-1]+((mm===1||i===0||n<=8)?" "+String(yy).slice(2):""):"",key:MSH[mm-1]+" "+yy}); });
+      return out; }
     if(monthly){ for(let i=11;i>=0;i--){ const dt=new Date(now.getFullYear(),now.getMonth()-i,1), k=ym(dt); const v=mon(k); v.lbl=(i%2)?"":MSH[dt.getMonth()]+(dt.getMonth()===0||i===11?" "+String(dt.getFullYear()).slice(2):""); v.key=MSH[dt.getMonth()]+" "+dt.getFullYear(); out.push(v); } }
     else { const fk=firstKey(f), cy=now.getFullYear(), y0=Math.max(fk?Number(fk.slice(0,4)):cy,cy-5);
       for(let y=y0;y<=cy;y++){ const v={buy:0,ref:null,real:null,lbl:String(y).slice(2)+(y===cy?"*":""),key:String(y)};
-        for(let m=1;m<=12;m++){ const k=y+"-"+String(m).padStart(2,"0"); if(k>cur) break; const x=mon(k); v.buy+=x.buy; if(x.ref!=null) v.ref=(v.ref||0)+x.ref; if(x.real!=null) v.real=(v.real||0)+x.real; }
-        out.push(v); } }
+        for(let m=1;m<=12;m++){ const k=y+"-"+String(m).padStart(2,"0"); if(k>cur) break; const x=mon(k); if(PR[k]){ v.pe=(v.pe||0)+PR[k].e; v.pn=(v.pn||0)+PR[k].n; } if(k===cur) v.cur=true; v.buy+=x.buy; if(x.ref!=null) v.ref=(v.ref||0)+x.ref; if(x.real!=null) v.real=(v.real||0)+x.real; }
+        v.pr=v.pn?v.pe/v.pn:null; out.push(v); } }
     return out;
   }
-  function chart(f,monthly){   /* V127 : même charte que le graphique Poids / NEC */
-    const S=series(f,monthly), u=oilOf(f)?"L":"kg";
-    const W=360,H=250,L=46,R=12,T=16,B=214, n=S.length, pw=W-L-R, slot=Math.min(pw/n,34), x0=L, X=i=>x0+slot*(i+.5);
+  function chart(f,mode){   /* V127 : même charte que le graphique Poids / NEC ; V238 : mode m | y | c (cumulé), prix unitaire à droite */
+    if(mode===true) mode="m"; else if(mode===false) mode="y"; const monthly=mode==="m", cum=mode==="c";
+    const S=series(f,mode), u=oilOf(f)?"L":"kg", PRS=S.map(x=>x.pr).filter(v=>v!=null&&v>0), hasPr=PRS.length>0;
+    const cw=(()=>{ try{ const m=computeFoodMetrics(f); return f.unitName||m.containerWord||"sac"; }catch(e){ return "sac"; } })();
+    const W=360,H=250,L=46,R=hasPr?36:12,T=16,B=214, n=S.length, pw=W-L-R, slot=Math.min(pw/n,34), x0=L, X=i=>x0+slot*(i+.5);
     const vals=S.flatMap(x=>[x.buy,x.ref,x.real]).filter(v=>v!=null), mx=Math.max(...vals,1);
     let step=5; while(mx/step>12) step*= (String(step)[0]==="5"?2:2.5); step=Math.round(step);
     const hi=Math.max(step,Math.ceil(mx*1.05/step)*step), Y=v=>B-v/hi*(B-T), f0=v=>Math.round(v).toLocaleString("fr-FR");
     const lblEvery=(hi/step)>8?2:1; let g="", k=0;
     for(let v=0;v<=hi+1e-9;v+=step,k++){ const y=Y(v); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="'+(v?"#e4ddd0":"#bdb3a1")+'"'+(v?' stroke-dasharray="3 3"':'')+'/>'+(k%lblEvery===0?'<text x="'+(L-5)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" font-size="10" fill="#2f6b4a">'+v.toLocaleString("fr-FR")+'</text>':''); }
+    if(hasPr){ const pm=Math.max(...PRS)*1.15, nt=Math.max(1,Math.round(hi/step)); let ps=Math.pow(10,Math.floor(Math.log10(pm/nt))); [1,2,2.5,5,10].some(z=>{ if(ps*z*nt>=pm){ ps=ps*z; return true; } return false; }); const pHi=ps*nt; S.__pHi=pHi;
+      const PC="#8b1a2b", fp=v=>(pHi<20?(Math.round(v*10)/10).toLocaleString("fr-FR"):Math.round(v).toLocaleString("fr-FR"));
+      for(let j=0;j<=nt;j++){ if(j%lblEvery) continue; const y=Y(hi*j/nt); g+='<text x="'+(W-R+4)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="start" font-size="9.5" fill="'+PC+'">'+fp(pHi*j/nt)+'</text>'; }
+      g+='<line x1="'+(W-R)+'" x2="'+(W-R)+'" y1="'+T+'" y2="'+B+'" stroke="#d9b8bd"/><text x="'+(W-R+4)+'" y="10" text-anchor="start" font-size="9.5" font-weight="700" fill="'+PC+'">€</text>'; }
     g+='<line x1="'+L+'" x2="'+L+'" y1="'+T+'" y2="'+B+'" stroke="#bdb3a1"/><text x="'+(L-5)+'" y="10" text-anchor="end" font-size="9.5" font-weight="700" fill="#2f6b4a">'+u+'</text>';
     const lblOn=n<=13, fs=slot<22?8.5:10;
     S.forEach((x,i)=>{ if(x.buy>0){ const y=Y(x.buy), px=X(i)-slot/2+2, pw2=Math.max(4,slot-6), ph=B-y, prx=Math.min(7,pw2/2,ph/2);
-      g+='<g filter="url(#pgf-sh)"><rect data-pg3d="1" x="'+px.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+pw2.toFixed(1)+'" height="'+ph.toFixed(1)+'" rx="'+prx.toFixed(1)+'" fill="url(#pgf-c)"><title>'+x.key+' : '+f0(x.buy)+' '+u+' achetés</title></rect>'+(ph>10?'<rect data-pg3d="1" x="'+(px+3).toFixed(1)+'" y="'+(y+3).toFixed(1)+'" width="'+(pw2*0.28).toFixed(1)+'" height="'+Math.max(0,ph-8).toFixed(1)+'" rx="3" fill="#fff" opacity=".45" pointer-events="none"/>':'')+'</g>';
-      if(lblOn) g+='<text x="'+X(i).toFixed(1)+'" y="'+(ph>18?y+12:y-4).toFixed(1)+'" text-anchor="middle" font-size="'+fs+'" font-weight="700" fill="#1f4d36">'+f0(x.buy)+'</text>'; } });
+      g+='<g filter="url(#pgf-sh)"><rect data-pg3d="1" x="'+px.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+pw2.toFixed(1)+'" height="'+ph.toFixed(1)+'" rx="'+prx.toFixed(1)+'" fill="url(#pgf-c)"'+(x.cur?' opacity=".45"':'')+'><title>'+x.key+' : '+f0(x.buy)+' '+u+(cum?' achetés (cumul)':' achetés')+(x.cur?' (mois en cours)':'')+'</title></rect>'+(ph>10?'<rect data-pg3d="1" x="'+(px+3).toFixed(1)+'" y="'+(y+3).toFixed(1)+'" width="'+(pw2*0.28).toFixed(1)+'" height="'+Math.max(0,ph-8).toFixed(1)+'" rx="3" fill="#fff" opacity=".45" pointer-events="none"/>':'')+'</g>';
+      if(lblOn) g+='<text x="'+X(i).toFixed(1)+'" y="'+(y-4).toFixed(1)+'" text-anchor="middle" font-size="'+fs+'" font-weight="700" fill="#5e8f54"'+(x.cur?' opacity=".6"':'')+' paint-order="stroke" stroke="#fff" stroke-width="2.5">'+f0(x.buy)+'</text>'; } });
     const line=(key,col,dash)=>{ const P=[]; let d="",pen=false; S.forEach((x,i)=>{ const v=x[key]; if(v==null){ pen=false; return; } d+=(pen?"L":"M")+X(i).toFixed(1)+","+Y(v).toFixed(1)+" "; pen=true; P.push([i,v]); });
       g+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"'+(dash?' stroke-dasharray="6 4"':'')+'/>';
       P.forEach(([i,v])=>{ g+='<circle data-pg3d="1" cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="7" fill="transparent"><title>'+S[i].key+' : '+f0(v)+' '+u+(key==="ref"?" (référence)":" (réelle)")+'</title></circle>'+(key==="real"&&lblOn&&v>0?'<text x="'+X(i).toFixed(1)+'" y="'+(Y(v)-6).toFixed(1)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="#d97706" paint-order="stroke" stroke="#fff" stroke-width="3">'+f0(v)+'</text>':''); }); };
     line("ref","#1f4d36",true); line("real","#d97706",false);
+    if(hasPr){ const pHi=S.__pHi, PC="#8b1a2b", YP=v=>B-v/pHi*(B-T); let d="",pen=false; S.forEach((x,i)=>{ if(!(x.pr>0)) return; d+=(pen?"L":"M")+X(i).toFixed(1)+","+YP(x.pr).toFixed(1)+" "; pen=true; });
+      g+='<path d="'+d+'" fill="none" stroke="'+PC+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 3"/>';
+      S.forEach((x,i)=>{ if(!(x.pr>0)) return; g+='<circle cx="'+X(i).toFixed(1)+'" cy="'+YP(x.pr).toFixed(1)+'" r="3.2" fill="#fff" stroke="'+PC+'" stroke-width="2"'+(x.cur?' opacity=".55"':'')+'><title>'+x.key+' : '+(Math.round(x.pr*100)/100).toLocaleString("fr-FR")+' € / '+cw+(cum?' (moyenne du mois)':'')+'</title></circle>'; }); }
     S.forEach((x,i)=>{ if(x.lbl) g+='<text x="'+X(i).toFixed(1)+'" y="'+(B+15)+'" text-anchor="middle" font-size="9.5" fill="#5d6860">'+x.lbl+'</text>'; });
-    const box=document.createElement("div"); box.className="wx3-combo pg-v120"; box.dataset.v120=monthly?"m":"y"; box.dataset.v227="1";
+    const box=document.createElement("div"); box.className="wx3-combo pg-v120"; box.dataset.v120=mode; box.dataset.v227="1";
     box.innerHTML='<svg class="v8-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Achats, consommation de référence et consommation réelle"><defs><linearGradient id="pgf-c" x1="0" x2="1"><stop offset="0" stop-color="#76a06c"/><stop offset=".3" stop-color="#b3d0a9"/><stop offset="1" stop-color="#86ad7b"/></linearGradient><filter id="pgf-sh" x="-30%" y="-10%" width="160%" height="130%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#2f4a2a" flood-opacity=".28"/></filter></defs>'+g+'</svg>'
-      +'<div class="v8-legend"><span><i style="background:#91b287;height:10px;width:10px;border-radius:2px"></i>Achats ('+u+')</span><span><i style="background:repeating-linear-gradient(90deg,#1f4d36 0 6px,transparent 6px 10px)"></i>Conso de référence</span><span><i style="background:#d97706"></i>Conso réelle</span></div>'
-      +'<div class="muted" style="font-size:.75rem;margin-top:2px">'+(monthly?'12 derniers mois, en '+u+' / mois (mois en cours : jusqu’à aujourd’hui)':'en '+u+' / an ; * année en cours')+'</div>';
+      +'<div class="v8-legend"><span><i style="background:#91b287;height:10px;width:10px;border-radius:2px"></i>Achats'+(cum?' cumulés':'')+' ('+u+')</span><span><i style="background:repeating-linear-gradient(90deg,#1f4d36 0 6px,transparent 6px 10px)"></i>Conso de référence'+(cum?' cumulée':'')+'</span><span><i style="background:#d97706"></i>Conso réelle'+(cum?' cumulée':'')+'</span>'+(hasPr?'<span><i style="background:repeating-linear-gradient(90deg,#8b1a2b 0 3px,transparent 3px 6px)"></i>Prix unitaire'+(cum?' moyen du mois':'')+' (€ / '+cw+', échelle de droite)</span>':'')+'</div>'
+      +'<div class="muted" style="font-size:.75rem;margin-top:2px">'+(cum?'Cumul depuis la première saisie, en '+u+' ; mois en cours plus clair':monthly?'12 derniers mois, en '+u+' / mois (mois en cours : jusqu’à aujourd’hui, plus clair)':'en '+u+' / an ; * année en cours')+'</div>';
     { const sf="-"+(window.__pgfN=(window.__pgfN||0)+1); box.querySelectorAll("[id^=pgf-]").forEach(e=>e.id+=sf); box.querySelectorAll("[fill^='url(#pgf-'],[filter^='url(#pgf-']").forEach(e=>{ ["fill","filter"].forEach(a=>{ const v=e.getAttribute(a); if(v&&v.indexOf("url(#pgf-")===0) e.setAttribute(a,v.replace(/\)$/,sf+")")); }); }); } /* V232 : ids uniques (2 graphiques = barres invisibles) */
     return box;
   }
-  const NOTE='Barres : quantités achetées sur la période. Courbe verte en pointillés : consommation de <b>référence</b> (rations des chevaux × nombre de jours). Courbe orange : consommation <b>réelle</b> (sacs ouverts dans le mois). À la fin de chaque mois, les deux valeurs du mois écoulé sont enregistrées : la référence est figée avec la ration du moment.';
+  const NOTE='Barres : quantités achetées sur la période. Courbe verte en pointillés : consommation de <b>référence</b> (rations des chevaux × nombre de jours). Courbe orange : consommation <b>réelle</b> (chaque contenant ouvert est réparti jour par jour jusqu’à l’ouverture suivante ; le contenant en cours suit le rythme du précédent). Pointillés bordeaux : prix unitaire (échelle de droite). À la fin de chaque mois, les deux valeurs du mois écoulé sont enregistrées : la référence est figée avec la ration du moment.';
   function pass(){
     snapshot();
     document.querySelectorAll('[id^="food-card-"] .wx3-combo').forEach(c=>{
       const card=c.closest('[id^="food-card-"]'), f=(state.foods||[]).find(x=>"food-card-"+x.id===card.id); if(!f) return;
-      const body=c.closest(".pg-sec-body")||c.parentElement; const monthly=!body.querySelector('[data-mode="year"].btn-primary');
-      if(c.dataset.v120===(monthly?"m":"y")&&c.dataset.v227) return;
-      c.replaceWith(chart(f,monthly));
+      const body=c.closest(".pg-sec-body")||c.parentElement; const mode=body.querySelector('[data-mode="cumul"].btn-primary')?"c":(body.querySelector('[data-mode="year"].btn-primary')?"y":"m");
+      if(c.dataset.v120===mode&&c.dataset.v227) return;
+      c.replaceWith(chart(f,mode));
       const nt=body.querySelector(".pg-suivi-note"); if(nt&&!nt.dataset.v120){ nt.dataset.v120="1"; nt.innerHTML=NOTE; }
     });
   }
@@ -12736,6 +12779,7 @@ details.pg-oldfood .pg-afre{display:block;width:100%;margin-top:10px}
   function archiveFood(id){ const i=(state.foods||[]).findIndex(f=>f.id===id); if(i<0) return; const f=state.foods.splice(i,1)[0];
     f.pgArchivedAt=new Date().toISOString().slice(0,10); f.pgRation=stripRations(id); arch().push(f); refresh();
     if((f.pgRation||[]).length) setTimeout(()=>askReplace(f),250); }
+  window.PG_archiveFood=archiveFood; /* V238 n°105 */
   /* V129 : remplacer l'aliment archivé dans les rations */
   function askReplace(f){
     const unit=(f.unit==="L"||/huile/i.test(f.name||""))?"L":"kg", hname=id=>{ const h=(state.horses||[]).find(x=>x.id===id); return h?(window.hn?hn(h):h.name):"?"; };
@@ -13063,7 +13107,7 @@ details.pg-oldfood>summary .pg-oldfico svg{position:absolute;inset:0;width:100%;
   function paint(tr){
     const fid=tr.dataset.food, f=(state.foods||[]).find(x=>x.id===fid), l=line(fid); if(!f||!l) return;
     const kd=window.pgFoodKind?pgFoodKind(f):"concentre";
-    if(kd!=="concentre"&&kd!=="complement"){ /* V138 : pas de litres pour fourrage / huile / autre */
+    if(kd!=="concentre"&&kd!=="complement"&&kd!=="fibre"&&kd!=="cmv"){ /* V138 : pas de litres pour fourrage / huile / autre */
       const r0=tr.querySelector(".pg-urow"); if(r0){ r0.remove(); const o=tr.querySelector(".rt-unit"); if(o) o.style.display=""; }
       if(tr.classList.contains("pg-inL")) tr.classList.remove("pg-inL");
       tr.querySelectorAll(".pg-eq").forEach(x=>x.remove());
@@ -13155,7 +13199,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) .food-nav-btn .pg-bad
   const fd=id=>(state.foods||[]).find(f=>f.id===id);
   function issues(f){ const out=[]; let m; try{ m=computeFoodMetrics(f); }catch(e){ return out; }
     const th=Number((state.config||{}).stockAlertDays||5), conf=m.consumptionConfigured||m.hasEffectiveHistory;
-    if(conf&&m.estimatedDaysLeft<th&&m.hasStock!==false) out.push({k:"low",t:"Stock bas : "+m.estimatedDaysLeft+" jour(s) restant(s)",d:"Il reste moins de "+th+" jours de stock. Enregistre ton prochain achat pour remettre le stock à jour."});
+    if(conf&&m.belowSafety&&m.hasStock!==false) out.push({k:"low",t:"Stock de sécurité atteint : "+m.estimatedDaysLeft+" jour(s) restant(s)",d:"Le stock restant est passé sous le stock de sécurité réglé pour cet aliment (Seuils d’alerte › Aliments). Enregistre ton prochain achat pour remettre le stock à jour."});
     if(!m.consumptionConfigured) out.push({k:"cons",t:"Consommation non configurée",d:"Aucun cheval n’a cet aliment dans sa ration : la conso de référence et les jours de stock ne peuvent pas être calculés. Ajoute-le à la ration d’un cheval (fiche du cheval › Alimentation › Ration)."});
     if(!(f.purchases||[]).length) out.push({k:"buy",t:"Aucun achat enregistré",d:"Saisis ton dernier achat (date, nombre de sacs, poids, prix) pour suivre le stock et le budget."});
     return out; }
@@ -13616,7 +13660,7 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
     });
     /* stock : rupture estimée */
     (state.foods||[]).forEach(f=>{ try{ const m=computeFoodMetrics(f); if(!(m.totalPurchasedBags>0&&m.avgRateInBaseUnit>0)) return; const d=add(T,m.estimatedDaysLeft); if(d>end) return;
-      push({d,s:m.estimatedDaysLeft<=Number((state.config||{}).stockAlertDays||5)?"late":"todo",ic:"📦",t:"Rupture "+(f.name||""),h:"Stock",go:{food:f.id},c:"stock",cl:"Stock",ci:"📦"}); }catch(e){} });
+      push({d,s:m.belowSafety?"late":"todo",ic:"📦",t:"Rupture "+(f.name||""),h:"Stock",go:{food:f.id},c:"stock",cl:"Stock",ci:"📦"}); }catch(e){} });
     /* V214 : liste de courses = date « à commander le » */
     (state.shoppingList||[]).concat(window.PG_shopAutoItems?PG_shopAutoItems():[]).forEach(x=>{ const ob=(x&&x.pgFixed)?x.orderBy:(x&&!x.done&&window.PG_shopOrderBy)?window.PG_shopOrderBy(x):(x&&x.orderBy); if(!x||x.done||!ob) return; const d=String(ob).slice(0,10); if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>end) return; push({d,s:(d<T||x.late)?"late":"todo",ic:"🛒",t:"Commander "+(x.name||"")+(x.qty?" ("+x.qty+")":""),h:"Stock",go:{shop:1},c:"stock",cl:"Stock",ci:"📦"}); });
     return out;
@@ -15329,7 +15373,8 @@ main:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
     setTimeout(()=>{ const f=(state.foods||[]).find(z=>!before.has(z.id)); if(!f) return; const n=f.nutrition=f.nutrition||{};
       Object.entries(x.nutrition_ms||{}).forEach(([k,v])=>{ if(v!==null&&v!==""&&(n[k]===undefined||n[k]===null||n[k]==="")) n[k]=v; });
       f.pgCatalogId=x.id; f.pgShare="catalog"; f.nutritionSource="Base PONY GEST"+(x.brand&&!/^g[ée]n[ée]rique/i.test(x.brand)?" — "+x.brand:" — tables INRAE");
-      if(/huile/i.test(x.name)) f.kind=f.kind||"huile"; else if(/fourrage|fibre/i.test(x.category||"")) f.kind=f.kind||"fourrage"; else f.kind=f.kind||"concentre";
+      if(/huile/i.test(x.name)) f.kind=f.kind||"huile"; else if(/fibre/i.test(x.category||"")) f.kind=f.kind||"fibre"; else if(/fourrage/i.test(x.category||"")) f.kind=f.kind||"fourrage"; else if(/cmv/i.test(x.category||"")) f.kind=f.kind||"cmv"; else f.kind=f.kind||"concentre";
+      try{ if(window.PG_rawExtra) PG_rawExtra(f,x); }catch(_){} /* V238 n°98/104 : cendres, acides aminés, vit. C, biotine */
       try{ saveState(); renderFoods(); }catch(_){} },0); },true);
 
   // 2) partage communautaire après l'enregistrement des valeurs nutritionnelles d'un aliment hors base
@@ -15439,7 +15484,7 @@ main:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   /* V190 : champs de l'achat pré-remplis d'après la base (unité, type, poids du sac si connu) */
   function prefill(x){ if(!x) return; const oil=/huile/i.test(x.name)||/huile/i.test(x.category||"");
     const u=document.getElementById("new-food-unit"); if(u){ const want=oil?"L":"kg"; if(u.value!==want&&[...u.options].some(o=>o.value===want)){ u.value=want; u.dispatchEvent(new Event("change",{bubbles:true})); } }
-    const c=String(x.category||""), k=oil?"huile":/fourrage|fibre/i.test(c)?"fourrage":/cmv|compl/i.test(c)?"complement":"concentre";
+    const c=String(x.category||""), k=oil?"huile":/fibre/i.test(c)?"fibre":/fourrage/i.test(c)?"fourrage":/cmv/i.test(c)?"cmv":/compl/i.test(c)?"complement":"concentre";
     const ks=document.getElementById("pg-newfood-kind"); if(ks&&[...ks.options].some(o=>o.value===k)) ks.value=k;
     const q=document.getElementById("new-food-bag-qty"); if(q&&Number(x.pack_kg)>0){ q.value=String(Number(x.pack_kg)); q.dispatchEvent(new Event("input",{bubbles:true})); } }
   function reset(){ const row=build(); if(!row) return; const sb=row.querySelector("#pg-bp-b"), sp=row.querySelector("#pg-bp-p"); row._fillB(); sb.value=""; row._fillP(); sp.value="";
@@ -18870,7 +18915,7 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
   function subline(s){ const g=geo(); const city=s.city||((s.address||"").split(",").pop()||"").replace(/\d{5}/,"").trim(); const d=(g&&isFinite(+s.lat)&&isFinite(+s.lon))?Math.round(km(g,{lat:+s.lat,lon:+s.lon})):null;
     if(city||d!=null) return "📍 "+[city,d!=null?d+" km":""].filter(Boolean).join(" · "); if(domain(s)) return "🌐 "+domain(s); return "Touche le logo pour ses coordonnées"; }
   function when(x){ if(!x||x.done) return ""; const fid=x.foodId||(String(x.ref||"").indexOf("food:")===0?String(x.ref).slice(5):"");
-    const lead=(x.leadDays!=null&&x.leadDays!=="")?Number(x.leadDays):Number((state.config||{}).shopLeadDays!=null?state.config.shopLeadDays:15);
+    const lead=(()=>{ try{ const f=(state.foods||[]).find(y=>y.id===fid), m=f&&computeFoodMetrics(f); return m&&m.safetyDays!=null?m.safetyDays:0; }catch(e){ return 0; } })(); /* V238 n°113 : commande = jour où il ne reste que le stock de sécurité */
     if(fid&&isFinite(lead)){ try{ const f=(state.foods||[]).find(y=>y.id===fid), dl=f?Number(computeFoodMetrics(f).estimatedDaysLeft):NaN; if(f&&isFinite(dl)){ const w=new Date(); w.setHours(12,0,0,0); w.setDate(w.getDate()+Math.max(0,Math.floor(dl-lead))); const z=n=>String(n).padStart(2,"0"); return w.getFullYear()+"-"+z(w.getMonth()+1)+"-"+z(w.getDate()); } }catch(e){} } return x.orderBy||""; }
   window.PG_shopOrderBy=when;
   function icon(x){ const r=String(x.ref||""); if(x.foodId||r.indexOf("food:")===0) return window.PG_ALIM_IMG||IC("STK"); if(r.indexOf("pharma")===0||r.indexOf("ph")===0) return IC("PHARMA")||IC("CART"); return IC("CART"); }
@@ -19293,7 +19338,7 @@ html body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8
     const lp=lastP(f); if(!lp) return null;
     const bags=Math.max(1,Number(lp.bags)||1), per=Number(lp.kgPerBag)||Number(f.bagKg)||0;
     const d=new Date(); d.setHours(12,0,0,0); const end=new Date(d); end.setDate(end.getDate()+Math.max(0,Math.floor(dl)));
-    const raw=Math.floor(dl-lead()); const ob=new Date(d); ob.setDate(ob.getDate()+Math.max(0,raw));
+    const raw=Math.floor(dl-(m.safetyDays||0)); const ob=new Date(d); /* V238 n°113 */ ob.setDate(ob.getDate()+Math.max(0,raw));
     const sup=(f.purchases||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).find(p=>p.supplierId);
     const qty=bags+" "+(bags>1?m.containersWord:m.containerWord)+(per>0?" de "+fmt(per)+" "+m.unitLabel:"");
     return {id:"pga_"+f.id,name:f.name||"Aliment",qty,bags,per,supplierId:sup?sup.supplierId:"",store:"",done:false,foodId:f.id,ref:"food:"+f.id,pgFixed:1,orderBy:iso(ob),end:iso(end),late:raw<0,lp};
@@ -20863,6 +20908,53 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) table.v7-bilan tr.pg-ba .pg-bab.pg-v238b.ap > i > span{color:#fffaf0!important}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) table.v7-bilan tr.pg-ba .pg-bab.pg-v238b.rc > i > span{color:#4a3b22!important;font-weight:700}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) table.v7-bilan tr.pg-ba .pg-bab.pg-v238b.pg-v238o > i > span{position:absolute;left:calc(100% + 6px);color:#2b2416!important}
+
+/* ===== Stock et fiche aliment (V238) ===== */
+.wx3-combo.pg-v120 .v8-legend{flex-wrap:wrap!important;white-space:normal!important;row-gap:2px}
+.wx3-combo.pg-v120 .v8-legend span{white-space:nowrap}
+.pg-v238saf{margin-top:4px;font-size:.92em}
+.pg-v238saf .pg-v238sl{border:0;background:none;padding:0;font:inherit;font-weight:700;color:#1f4d36;cursor:pointer;text-decoration:underline dashed;text-underline-offset:3px;text-decoration-thickness:1.5px}
+.pg-v238saf .pg-v238late{color:#b91c1c}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .pg-lvwrap.pg-v238lv>.pg-lvrow.r:not(.pg-v238r){display:none!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .pg-lvwrap.pg-v238lv>.pg-lvrow.y:not(.pg-v238r){display:none!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .pg-lvwrap.pg-v238lv>.pg-orderblk{display:none!important}
+.pg-v238safe .rows{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px}
+.pg-v238sr{display:grid;grid-template-columns:minmax(0,1fr) 64px 82px;grid-template-areas:"n i s" "e e e";align-items:center;gap:2px 6px;border:1px solid var(--border,#e6dcc8);border-radius:10px;padding:6px 8px;background:#fff;font-size:.85rem}
+.pg-v238sr .n{grid-area:n;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg-v238sr input{grid-area:i;width:100%!important;padding:4px 6px!important;box-sizing:border-box}
+.pg-v238sr select{grid-area:s;width:100%!important;padding:4px 4px!important;font-size:.82rem;box-sizing:border-box}
+.pg-v238sr .eq{grid-area:e;font-size:.78rem;color:#6b7280;text-align:right}
+.pg-consos .pg-realm .pg-v238ri{margin:0 4px}
+.pg-v238hf{display:block;margin:0 0 8px}
+.pg-v238hf select{width:100%;box-sizing:border-box;border-radius:12px;padding:8px 10px;font:inherit;font-size:.92rem;border:1px solid #d8c9a8;background:#fff}
+.food-nav-btn.pg-v238fh{display:none!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) details.wx3-nut label.pg-v238kind{order:-1}
+.pg-v238bn{font-size:.78rem;color:#4b5563;background:#f6f1e6;border-radius:8px;padding:6px 8px;margin:6px 0}
+input.pg-v238hid{display:none!important}
+.pg-v238cv{display:block;font-size:.72rem;color:#6b7280;text-align:right;min-height:0;margin-top:1px}
+.pg-v238cv:empty{display:none}
+.pg-v238ms88{display:block;margin:3px 0 0 auto;border:1px dashed #1f7a45;background:#eef6f0;color:#1f4d36;border-radius:999px;padding:3px 9px;font:inherit;font-size:.74rem;font-weight:600;cursor:pointer}
+.pg-v238ms88[hidden]{display:none!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #add-food-form.pg-v238af>.form-row{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important;align-items:center}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #add-food-form.pg-v238af>.form-row>*{min-width:0!important;width:100%!important;max-width:none!important;box-sizing:border-box;margin:0!important;flex:none!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #add-food-form.pg-v238af>.form-row>:is(#pg-foodref-sel,.pg-bp,#new-food-name,.pg-kindrow,#foin-kg-conversion,#pg-v238hint){grid-column:1/-1}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #add-food-form.pg-v238af>.form-row>#foin-kg-conversion:empty{display:none!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #add-food-form.pg-v238af .pg-bp .hint{display:none!important}
+#pg-v238cu{display:flex;gap:6px}
+#pg-v238cu select,#pg-v238cu input{flex:1 1 0;min-width:0;width:100%;box-sizing:border-box}
+#pg-v238hint{font-size:.75rem;color:#1f7a45;font-weight:600}
+#pg-v238hint[hidden]{display:none!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #add-food-form.pg-v238af .pg-unitf{display:flex!important;align-items:center}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #add-food-form.pg-v238af .pg-unitf input{flex:1 1 auto;min-width:0;width:100%!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #add-food-form.pg-v238af .pg-unitf .u{flex:none;white-space:nowrap}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #add-food-form.pg-v238af .pg-kindrow{display:flex!important;align-items:center;gap:8px}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #add-food-form.pg-v238af .pg-kindrow select{flex:1 1 auto;min-width:0}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) details.wx3-nut label.info-field input.pg-v238hid{display:none!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) details.wx3-nut label.info-field.pg-nrow>.pg-fl{grid-column:1!important;grid-row:1!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) details.wx3-nut label.info-field.pg-nrow>input.pg-v238br{grid-column:2!important;grid-row:1!important;width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) details.wx3-nut label.info-field.pg-nrow>.pg-v238cv{grid-column:1/-1!important;grid-row:2!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) details.wx3-nut label.info-field.pg-nrow>.pg-v238ms88{grid-column:1/-1!important;grid-row:2!important;justify-self:end}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) details.wx3-nut label.pg-v238kind select{min-width:58%!important;width:auto!important}
 </style>
 <script id="pg-v238-js">
 /* Ponygest V238 : autres points du Niveau 2 du cahier des charges. Passes idempotentes, interrupteurs window.PG_V238off={nom:true}. */
@@ -20949,6 +21041,138 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
   /* ---------- n°64 : données brutes, valeur dans la barre à droite, barres de même hauteur ---------- */
   FN.rawBars=function(){ $$("table.v7-bilan tr.pg-ba .pg-bab").forEach(b=>{ const i=b.querySelector(":scope > i"); if(!i) return; const sp=b.querySelector(":scope > span"); if(sp){ i.appendChild(sp); addC(b,"pg-v238b"); }
       const s=i.querySelector(":scope > span"); if(!s||!b.offsetParent) return; const out=s.offsetWidth+12>i.clientWidth; if(b.classList.contains("pg-v238o")!==out) b.classList.toggle("pg-v238o",out); }); };
+
+  /* =================== STOCK ET FICHE ALIMENT =================== */
+  const isoD=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const fdate=d=>{ try{ return formatDateFR(d); }catch(e){ return d; } };
+  const nfr=(v,dec)=>{ const r=Math.round(Number(v)*Math.pow(10,dec==null?1:dec))/Math.pow(10,dec==null?1:dec); return String(r).replace(".",","); };
+  const foodOf=card=>(state.foods||[]).find(x=>"food-card-"+x.id===card.id);
+  const stockFoods=()=>(state.foods||[]).filter(f=>f&&f.id!=="pg-water"&&!/^pg-herbe-/.test(f.id)&&!f.archived);
+  const hActive=h=>{ const p=(state.horseProfiles||{})[h.id]||{}; return !p.archived&&!p.departed; };
+  const eats=(f,hid)=>(Array.isArray(f.consumers)&&f.consumers.includes(hid))||(((state.horseProfiles||{})[hid]||{}).ration||[]).some(l=>l&&l.foodId===f.id&&Number(l.qty)>0);
+
+  /* ---------- n°113 : stock de sécurité sur la fiche aliment (lien vers Seuils › Aliments) ---------- */
+  FN.safety=function(){ $$('[id^="food-card-"]').forEach(card=>{ const f=foodOf(card); if(!f) return;
+    const k=$$(".stats-grid .stat-mini > .k",card).find(x=>/^Stock restant/.test(x.textContent.trim())); const v=k&&k.nextElementSibling; if(!v) return;
+    let m; try{ m=computeFoodMetrics(f); }catch(e){ return; } const S=m.safety||PG_safety(f);
+    const u=S.units!=null?S.units:null, w=(u!=null&&u>1)?S.many:S.one, dd=S.days!=null?Math.round(S.days):null;
+    let od=""; if(m.orderInDays!=null&&m.totalPurchasedBags>0){ const d=new Date(); d.setDate(d.getDate()+Math.max(0,m.orderInDays)); od=m.orderInDays<=0?"dès maintenant":fdate(isoD(d)); }
+    const html='<div>Stock de sécurité : <button type="button" class="pg-v238sl" data-fid="'+esc(f.id)+'">'+(u!=null?nfr(u):"—")+' '+esc(w)+'</button>'+(dd!=null?' (≈ '+dd+' jour'+(dd>1?'s':'')+')':'')+'</div>'+(od?'<div>Prochaine commande : <strong class="'+(m.orderInDays<=0?"pg-v238late":"")+'">'+esc(od)+'</strong></div>':'');
+    let el=v.querySelector(":scope > .pg-v238saf"); if(!el){ el=document.createElement("div"); el.className="pg-v238saf"; v.appendChild(el); } if(el.dataset.h!==html){ el.innerHTML=html; el.dataset.h=html; } }); };
+  function goSafety(fid){ const g=$("#pg-gear"); if(g) g.click();
+    [250,700].forEach(t=>setTimeout(()=>{ try{ PG_v237openSettings("info-alert-settings"); }catch(e){} },t));
+    setTimeout(()=>{ const grp=$$("#info-alert-settings .cfg-group").find(x=>{ const h=x.querySelector("h4"); return h&&/Aliments/.test(h.textContent); });
+      if(grp){ let d=grp.parentElement; while(d&&d.id!=="info-alert-settings"){ if(d.tagName==="DETAILS"&&!d.open) d.open=true; d=d.parentElement; } addC(grp,"open"); }
+      setTimeout(()=>{ const r=$('.pg-v238sr[data-fid="'+fid+'"]')||$(".pg-v238safe"); if(r){ r.scrollIntoView({behavior:"smooth",block:"center"}); r.classList.add("pg-flash"); setTimeout(()=>r.classList.remove("pg-flash"),1600); const i=r.querySelector("input"); if(i) setTimeout(()=>i.focus(),500); } },350); },1100); }
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".pg-v238sl"); if(!b||OFF("safety")) return; e.preventDefault(); e.stopPropagation(); goSafety(b.dataset.fid); },true);
+
+  /* Seuils › Aliments : rouge = sous le stock de sécurité ; stock de sécurité par aliment (en contenants OU en jours) */
+  FN.safeCfg=function(){ const g=$("#cfg-stock-green"); const wrap=g&&g.closest(".pg-lvwrap"); if(!wrap) return; addC(wrap,"pg-v238lv");
+    const rr=wrap.querySelector(":scope > .pg-lvrow.r:not(.pg-v238r)"), yy=wrap.querySelector(":scope > .pg-lvrow.y:not(.pg-v238r)");
+    if(rr&&!wrap.querySelector(".pg-v238r.r")){ rr.insertAdjacentHTML("beforebegin",'<div class="pg-lvrow r pg-v238r"><span class="pg-sq r" aria-hidden="true"></span>Critique, à racheter : le stock restant est passé sous le <b>stock de sécurité</b> de l’aliment (réglé ci-dessous)</div>'); }
+    if(yy&&!wrap.querySelector(".pg-v238r.y")){ yy.insertAdjacentHTML("beforebegin",'<div class="pg-lvrow y pg-v238r"><span class="pg-sq y" aria-hidden="true"></span>Vigilance, prévoir le réassort : <b class="pg-v238gm"></b> jours de stock ou moins</div>'); }
+    const gm=wrap.querySelector(".pg-v238gm"); if(gm&&gm.textContent!==(g.value||"…")) gm.textContent=g.value||"…";
+    const cr=wrap.querySelector(":scope > .pg-lvcrit"); if(cr&&!cr.dataset.v238){ cr.dataset.v238="1"; cr.textContent="Critère : stock restant comparé au stock de sécurité de chaque aliment, puis nombre de jours de stock estimés (stock restant ÷ consommation)."; }
+    let blk=wrap.querySelector(":scope > .pg-v238safe"); if(!blk){ blk=document.createElement("div"); blk.className="pg-v238safe"; blk.innerHTML='<div class="pg-lvh">🛡️ Stock de sécurité par aliment</div><div class="pg-lvcrit">Quand il ne reste plus que ce stock, l’aliment passe en rouge et la date « à commander le » de la liste de courses tombe ce jour-là. Règle-le en contenants ou en jours : l’autre valeur est calculée à côté.</div><div class="rows"></div>'; wrap.appendChild(blk); }
+    const rows=blk.querySelector(".rows"), F=stockFoods().slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"fr")); const sig=F.map(f=>f.id).join(",");
+    if(rows.dataset.sig!==sig){ rows.dataset.sig=sig; rows.innerHTML=F.length?F.map(f=>'<div class="pg-v238sr" data-fid="'+esc(f.id)+'"><span class="n">'+esc(f.name||"Aliment")+'</span><input type="number" min="0" step="0.5" inputmode="decimal"><select><option value="u"></option><option value="d">jours</option></select><span class="eq"></span></div>').join(""):'<div class="muted">Aucun aliment au stock.</div>'; }
+    $$(".pg-v238sr",rows).forEach(r=>{ const f=(state.foods||[]).find(x=>x.id===r.dataset.fid); if(!f) return; const S=PG_safety(f); const i=r.querySelector("input"), s=r.querySelector("select");
+      const ou=s.options[0], lu=(S.v>1&&S.mode==="u")?S.many:S.many; if(ou.textContent!==lu) ou.textContent=lu;
+      if(document.activeElement!==i){ const want=String(S.v).replace(".",","), cur=String(i.value).replace(".",","); if(cur!==want) i.value=S.v; }
+      if(document.activeElement!==s&&s.value!==S.mode) s.value=S.mode;
+      const eq=S.mode==="u"?(S.days!=null?"≈ "+Math.round(S.days)+" jour"+(Math.round(S.days)>1?"s":""):"≈ ? jours (conso inconnue)"):(S.units!=null?"≈ "+nfr(S.units)+" "+(S.units>1?S.many:S.one):"");
+      const e2=r.querySelector(".eq"); if(e2.textContent!==eq) e2.textContent=eq; }); };
+  function safeSet(r,mode,v){ const f=(state.foods||[]).find(x=>x.id===r.dataset.fid); if(!f) return; f.safetyStock={mode,v:Math.max(0,Number(String(v).replace(",","."))||0)}; save();
+    try{ if(typeof renderFoods==="function") renderFoods(); }catch(e){} try{ if(typeof renderShoppingList==="function") renderShoppingList(); }catch(e){} run(); }
+  document.addEventListener("change",e=>{ const r=e.target.closest&&e.target.closest(".pg-v238sr"); if(!r||OFF("safeCfg")) return; const f=(state.foods||[]).find(x=>x.id===r.dataset.fid); if(!f) return;
+    const i=r.querySelector("input"), s=r.querySelector("select");
+    if(e.target===s){ const S=PG_safety(f); /* changement d'unité : même quantité, exprimée autrement */ const nv=s.value==="d"?(S.days!=null?Math.round(S.days):S.v):(S.units!=null?Math.round(S.units*2)/2:S.v); safeSet(r,s.value,nv); }
+    else safeSet(r,s.value,i.value); });
+
+  /* ---------- n°112 : infobulles sur les moyennes de consommation ---------- */
+  const TIP_REF="<b>Conso de référence</b> : somme des quantités par jour inscrites dans les rations de tous les chevaux qui mangent cet aliment (fiche du cheval › Alimentation › Ration). Elle change dès qu’une ration est modifiée.";
+  const TIP_REAL="<b>Conso réelle</b> : calculée avec les contenants ouverts. Chaque sac, round ou bidon ouvert est réparti jour par jour entre sa date d’ouverture et l’ouverture suivante. Exemple : un round de 180 kg ouvert le 20/11, le suivant le 05/12, donne 180 ÷ 15 jours = 12 kg/j, dont 11 jours comptés en novembre et 4 en décembre. Le contenant en cours suit le rythme du précédent. La moyenne du mois = quantité du mois ÷ nombre de jours comptés.";
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".pg-consos .info-i"); if(!b||OFF("consTips")) return; e.preventDefault(); e.stopImmediatePropagation();
+    PG_v237ask(b.classList.contains("pg-v238ri")?TIP_REAL:TIP_REF,"OK",()=>{},{title:"Méthode de calcul",no:"Fermer"}); },true);
+
+  /* ---------- n°92 : filtre par cheval dans Stock › Alimentation ---------- */
+  let stkHorse="";
+  FN.stockFilter=function(){ const nav=$("#foods-quick-nav"); if(!nav) return; let box=nav.parentElement.querySelector(":scope > .pg-v238hf");
+    const H=(state.horses||[]).filter(hActive).slice().sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"fr")); const sig=H.map(h=>h.id+":"+h.name).join("|");
+    if(!box){ box=document.createElement("label"); box.className="pg-v238hf"; box.innerHTML='<select aria-label="Filtrer par cheval"></select>'; nav.before(box); }
+    const s=box.querySelector("select"); if(s.dataset.sig!==sig){ s.dataset.sig=sig; s.innerHTML='<option value="">🐴 Tous les chevaux</option>'+H.map(h=>'<option value="'+esc(h.id)+'">'+esc(h.name||"Cheval")+'</option>').join(""); }
+    if(stkHorse&&!H.some(h=>h.id===stkHorse)) stkHorse=""; if(s.value!==stkHorse) s.value=stkHorse;
+    $$(".food-nav-btn",nav).forEach(b=>{ const f=(state.foods||[]).find(x=>x.id===b.dataset.food); const hide=!!(stkHorse&&f&&!eats(f,stkHorse)); if(b.classList.contains("pg-v238fh")!==hide) b.classList.toggle("pg-v238fh",hide); }); };
+  document.addEventListener("change",e=>{ const s=e.target.closest&&e.target.closest(".pg-v238hf select"); if(!s) return; stkHorse=s.value; run(); });
+
+  /* ---------- n°102 : type d'aliment en haut des informations nutritionnelles ---------- */
+  FN.kindTop=function(){ $$('select[id^="food-kind-"]').forEach(sel=>{ const lab=sel.closest("label"); const fid=sel.id.slice(10); const ms=document.getElementById("food-ms-"+fid); if(!lab||!ms) return;
+    const row=ms.closest(".form-row")||ms.closest("label"); if(!row||!row.parentElement) return; if(row.previousElementSibling!==lab){ row.before(lab); } addC(lab,"pg-v238kind"); }); };
+
+  /* ---------- n°103 : valeurs saisies par kg brut (étiquette), conversion en MS affichée dessous ---------- */
+  const brutLbl=t=>t.replace(/kg MS/g,"kg brut").replace(/% de la MS|% MS/g,"% brut");
+  function msOf(fid){ const i=document.getElementById("food-ms-"+fid); const v=Number(String(i&&i.value||"").replace(",",".")); return v>0&&v<=100?v:null; }
+  const r3=v=>Math.round(v*1000)/1000;
+  FN.nutBrut=function(){ $$('input[id^="food-nut-"],input[id^="food-ufc-"]').forEach(o=>{ const fid=o.id.indexOf("food-ufc-")===0?o.id.slice(9):(/^food-nut-[^-]+-(.+)$/.exec(o.id)||[])[1]; if(!fid) return;
+      const lab=o.closest("label"); if(!lab||!lab.classList.contains("pg-nrow")) return; $$(":scope > .pg-fl > .pg-v238br,:scope > .pg-fl > .pg-v238cv",lab).forEach(x=>lab.appendChild(x)); /* attendre la mise en grille V67 (sinon elle avale le champ) */ let p=lab.querySelector(":scope > .pg-v238br");
+      if(!p){ p=document.createElement("input"); p.type="number"; p.step="any"; p.min="0"; p.className="pg-v238br"; p.placeholder=o.placeholder||"—"; p.setAttribute("inputmode","decimal"); o.after(p); addC(o,"pg-v238hid");
+        const c=document.createElement("span"); c.className="pg-v238cv"; p.after(c);
+        { const w=document.createTreeWalker(lab,NodeFilter.SHOW_TEXT); const L=[]; while(w.nextNode()) L.push(w.currentNode); L.forEach(n=>{ if(n.parentElement.closest(".pg-v238cv,.nut-reco,.fld-ico")) return; const t=brutLbl(n.nodeValue); if(t!==n.nodeValue) n.nodeValue=t; }); } }
+      const ms=msOf(fid), src=o.value, unit=(lab.textContent.match(/\(([^)]*brut)\)|(UFC) \/ kg brut/)||[]);
+      if(p._src!==src||p._ms!==ms){ if(document.activeElement!==p){ const v=src===""?"":(ms?String(r3(Number(src)*ms/100)):src); if(p.value!==v) p.value=v; } p._src=src; p._ms=ms; }
+      const c=lab.querySelector(":scope > .pg-v238cv"); const u=unit[1]?unit[1].replace("brut","MS"):(unit[2]?"UFC / kg MS":"");
+      const ct=(src!==""&&ms)?"= "+nfr(Number(src),Number(src)<10?2:1)+" "+u:""; if(c&&c.textContent.replace(/\s/g,"")!==ct.replace(/\s/g,"")) c.textContent=ct; }); /* un autre script ajoute les espaces des milliers */
+    $$('input[id^="food-ms-"]').forEach(i=>{ const fid=i.id.slice(8), f=(state.foods||[]).find(x=>x.id===fid); if(!f) return; const lab=i.closest("label"); if(!lab) return;
+      const need=!(f.nutrition&&Number(f.nutrition.msPercent)>0)||i.value===""; let b=lab.querySelector(":scope > .pg-v238ms88");
+      if(need&&!b){ b=document.createElement("button"); b.type="button"; b.className="pg-v238ms88"; b.textContent="Non indiquée ? Mettre 88 % (standard)"; lab.appendChild(b); }
+      if(b&&b.hidden!==!need) b.hidden=!need; });
+    $$("details.wx3-nut").forEach(d=>{ const x=d.querySelector('input[id^="food-ms-"]'); const row=x&&(x.closest(".form-row")||x.closest("label")); if(!row||d.querySelector(".pg-v238bn")) return;
+      const n=document.createElement("div"); n.className="pg-v238bn"; n.textContent="Valeurs à saisir par kg brut, comme sur l’étiquette du sac : la conversion en matière sèche (MS) s’affiche sous chaque champ."; (d.querySelector(".pg-v238kind")||row).before(n); }); };
+  document.addEventListener("input",e=>{ const t=e.target; if(!t||OFF("nutBrut")) return;
+    if(t.classList&&t.classList.contains("pg-v238br")){ const o=t.previousElementSibling; if(!o) return; const fid=o.id.indexOf("food-ufc-")===0?o.id.slice(9):(/^food-nut-[^-]+-(.+)$/.exec(o.id)||[])[1]; const ms=msOf(fid);
+      const nv=t.value===""?"":String(r3(Number(t.value)/((ms||100)/100))); if(o.value!==nv){ o.value=nv; t._src=nv; o.dispatchEvent(new Event("input",{bubbles:true})); } run(); return; }
+    if(t.id&&t.id.indexOf("food-ms-")===0){ const fid=t.id.slice(8), ms=msOf(fid); if(!ms) return; /* l'étiquette ne change pas : on recalcule les valeurs MS */
+      $$('.pg-v238br').forEach(p=>{ const o=p.previousElementSibling; if(!o||!(o.id==="food-ufc-"+fid||o.id.slice(-fid.length-1)==="-"+fid)) return; if(p.value===""){ return; } const nv=String(r3(Number(p.value)/(ms/100))); o.value=nv; p._src=nv; p._ms=ms; }); run(); } },true);
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".pg-v238ms88"); if(!b) return; e.preventDefault(); const i=b.closest("label").querySelector('input[id^="food-ms-"]'); if(!i) return; i.value="88"; i.dispatchEvent(new Event("input",{bubbles:true})); i.dispatchEvent(new Event("change",{bubbles:true})); b.hidden=true; });
+
+  /* ---------- n°98/104 : cendres, lysine, méthionine, thréonine, vit. C, biotine depuis la base PONY GEST (valeurs brutes → par kg MS) ---------- */
+  const RAWX=[["ash","cendres_brutes_pct"],["lys","lysine_g_kg"],["met","methionine_g_kg"],["thr","threonine_g_kg"],["vitC","vitamine_c_mg_kg"],["biot","biotine_mg_kg"]];
+  window.PG_rawExtra=function(f,x){ const raw=x&&x.values_raw; if(!raw) return false; let r=raw; if(typeof r==="string"){ try{ r=JSON.parse(r); }catch(e){ return false; } }
+    const n=f.nutrition=f.nutrition||{}; const ms=Number(r.matiere_seche_pct)||Number((x.nutrition_ms||{}).msPercent)||Number(n.msPercent)||88; let ch=false;
+    RAWX.forEach(([k,rk])=>{ const v=r[rk]; if(v==null||v===""||!isFinite(Number(v))) return; if(n[k]!==undefined&&n[k]!==null&&n[k]!=="") return; n[k]=r3(Number(v)/(ms/100)); ch=true; }); return ch; };
+  const catDone=new Set();
+  FN.catFill=function(){ const CAT=window.PG_catalog?PG_catalog():[]; if(!CAT||!CAT.length) return; const norm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim(); let ch=false;
+    (state.foods||[]).forEach(f=>{ if(!f||catDone.has(f.id)) return; catDone.add(f.id); const x=CAT.find(y=>(f.pgCatalogId&&y.id===f.pgCatalogId)||norm((/^g[ée]n[ée]rique/i.test(y.brand||"")||!y.brand)?y.name:(y.brand+" "+y.name))===norm(f.name)); if(x&&PG_rawExtra(f,x)) ch=true; });
+    if(ch) save(); };
+
+  /* ---------- n°105 : plus aucun cheval ne mange l'aliment (cheval parti, archivé ou supprimé) → proposer de l'archiver ---------- */
+  let lastAct=null, lastEat=null;
+  FN.lastEater=function(){ if(typeof state==="undefined"||!state.horses) return; const act=new Set((state.horses||[]).filter(hActive).map(h=>h.id));
+    const eatMap={}; stockFoods().forEach(f=>{ eatMap[f.id]=[...act].filter(hid=>eats(f,hid)); });
+    if(lastAct){ const gone=[...lastAct].filter(h=>!act.has(h)); if(gone.length){ const lost=stockFoods().filter(f=>(lastEat[f.id]||[]).length&&!(eatMap[f.id]||[]).length&&(lastEat[f.id]||[]).every(h=>gone.includes(h)));
+        if(lost.length) setTimeout(()=>{ const L=lost.filter(f=>(state.foods||[]).some(x=>x.id===f.id)); if(!L.length) return; const nm=L.map(f=>"<b>"+esc(f.name||"Aliment")+"</b>").join(", ");
+          PG_v237ask("Plus aucun cheval ne mange "+nm+". Veux-tu "+(L.length>1?"les ":"l’")+"archiver ?<br><span style=\"font-size:.82rem;color:#6b7280\">Tout l’historique (achats, budget) est gardé et "+(L.length>1?"ils peuvent être réactivés":"l’aliment peut être réactivé")+".</span>","Oui, archiver",()=>{ L.forEach(f=>{ try{ PG_archiveFood(f.id); }catch(e){ console.warn(e); } }); },{title:L.length>1?"Aliments sans consommateur":"Aliment sans consommateur",no:"Non, garder"}); },900); } }
+    lastAct=act; lastEat=eatMap; };
+
+  /* ---------- n°114 : formulaire « Ajouter un aliment » : unité du contenant, champs répartis, 1 unité par défaut ---------- */
+  const CONT=["sac","round","bidon","seau","boîte","ballot","botte","bloc"];
+  const defCont=u=>u==="round"?"round":(u==="L"?"bidon":"sac");
+  const plur=w=>w+(/[sx]$/.test(w)?"":"s");
+  function contVal(){ const s=$("#pg-v238cu select"), t=$("#pg-v238cu input"); if(!s) return ""; return s.value==="__free"?String(t&&t.value||"").trim().toLowerCase():s.value; }
+  function contLabels(){ const w=contVal()||defCont(($("#new-food-unit")||{}).value); const u=($("#new-food-unit")||{}).value; const ub=$("#new-food-bags"), uq=$("#new-food-bag-qty");
+    const a=ub&&ub.parentElement.querySelector(".u"), b=uq&&uq.parentElement.querySelector(".u"); const ta=plur(w), tb=(u==="L"?"L":"kg")+" / "+w; if(a&&a.textContent!==ta) a.textContent=ta; if(b&&b.textContent!==tb) b.textContent=tb; }
+  FN.addForm=function(){ const form=$("#add-food-form"); const unit=$("#new-food-unit"); if(!form||!unit) return; addC(form,"pg-v238af");
+    let cu=$("#pg-v238cu"); if(!cu){ cu=document.createElement("span"); cu.id="pg-v238cu"; cu.innerHTML='<select aria-label="Unité du contenant">'+CONT.map(c=>'<option value="'+c+'">'+c.charAt(0).toUpperCase()+c.slice(1)+'</option>').join("")+'<option value="__free">Autre…</option></select><input type="text" placeholder="Autre unité" hidden>'; unit.after(cu); cu.querySelector("select").value=defCont(unit.value); }
+    const used=new Set((state.foods||[]).map(f=>f&&f.unitName).filter(Boolean)); const s=cu.querySelector("select"); used.forEach(w=>{ if(![...s.options].some(o=>o.value===w)){ const o=document.createElement("option"); o.value=w; o.textContent=w.charAt(0).toUpperCase()+w.slice(1); s.insertBefore(o,s.querySelector('option[value="__free"]')); } });
+    const hint=form.querySelector(".pg-bp .hint"); let h2=$("#pg-v238hint"); if(!h2){ h2=document.createElement("div"); h2.id="pg-v238hint"; cu.after(h2); }
+    const hid=!hint||hint.hidden||!hint.textContent; if(h2.hidden!==hid) h2.hidden=hid; if(hint&&h2.textContent!==hint.textContent) h2.textContent=hint.textContent; };
+  document.addEventListener("change",e=>{ const t=e.target; if(!t) return;
+    if(t.id==="new-food-unit"){ const s=$("#pg-v238cu select"); if(s&&!s.dataset.touched) s.value=defCont(t.value); setTimeout(contLabels,0); }
+    if(t.closest&&t.closest("#pg-v238cu")){ const s=$("#pg-v238cu select"), i=$("#pg-v238cu input"); if(t===s){ s.dataset.touched="1"; i.hidden=s.value!=="__free"; if(!i.hidden) i.focus(); } contLabels(); } });
+  document.addEventListener("input",e=>{ if(e.target&&e.target.closest&&e.target.closest("#pg-v238cu")) contLabels(); });
+  document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("#btn-toggle-add-food")){ setTimeout(()=>{ const b=$("#new-food-bags"); if(b) b.value="1"; const s=$("#pg-v238cu select"), u=$("#new-food-unit"); if(s&&u){ delete s.dataset.touched; s.value=defCont(u.value); const i=$("#pg-v238cu input"); if(i){ i.hidden=true; i.value=""; } } contLabels(); },60); }
+    const c=e.target.closest&&e.target.closest("#btn-create-food"); if(c){ const w=contVal(), u=($("#new-food-unit")||{}).value, before=new Set((state.foods||[]).map(f=>f.id));
+      setTimeout(()=>{ const f=(state.foods||[]).find(x=>!before.has(x.id)); if(f&&w&&w!==defCont(u)){ f.unitName=w; save(); try{ renderFoods(); }catch(_){} } },60); } },true);
 
   let k=0, busy=false;
   function run(){ k=0; if(busy) return; busy=true; try{ Object.keys(FN).forEach(n=>{ if(OFF(n)) return; try{ FN[n](); }catch(e){ console.warn("V238 "+n,e); } }); } finally{ busy=false; } }
