@@ -8831,12 +8831,14 @@ function buildBilan(h,B,res){
     const toggle=(key,kind)=>{ const row=wrap.querySelector('tr.v7-info[data-for="'+key+'"]'); if(!row) return; const td=row.firstElementChild; const same=!row.classList.contains("hidden")&&row.dataset.kind===kind;
       qa("tr.v7-info",wrap).forEach(x=>x.classList.add("hidden")); if(same) return; row.dataset.kind=kind;
       const r=allRows[key];
-      if(kind==="i") td.innerHTML='<b>Repères IFCE :</b> '+esc(IFCE_V7[key].r)+'<br><b>Sources alimentaires :</b> '+esc(IFCE_V7[key].s);
-      else if(r&&r.ratio) td.innerHTML='<b>Calcul</b><br>'+esc(r.def.numL)+' ('+fnum(r.n)+' '+({ca:"g",madc:"g",om6:"g"}[r.def.num]||"mg")+') ÷ '+esc(r.def.denL)+' ('+fnum(r.m)+' '+({p:"g",ufc:"UFC",om3:"g"}[r.def.den]||"mg")+') = <b>'+nfmt(r.ap,true)+'</b>'+(r.m===0?'<br>Dénominateur nul ou non renseigné : rapport compté comme 0.':"");
-      else td.innerHTML='<b>Contribution par aliment</b><br>'+contribHtml(h,byKey[key]||r);
+      /* V239 n°127 : le « ? » regroupe repères IFCE, sources alimentaires PUIS contribution par aliment (ou calcul du rapport) ; la barre ouvre la même fiche */
+      const info=IFCE_V7[key]?'<b>Repères IFCE :</b> '+esc(IFCE_V7[key].r)+'<br><b>Sources alimentaires :</b> '+esc(IFCE_V7[key].s):"";
+      const more=(r&&r.ratio)?'<b>Calcul</b><br>'+esc(r.def.numL)+' ('+fnum(r.n)+' '+({ca:"g",madc:"g",om6:"g"}[r.def.num]||"mg")+') ÷ '+esc(r.def.denL)+' ('+fnum(r.m)+' '+({p:"g",ufc:"UFC",om3:"g"}[r.def.den]||"mg")+') = <b>'+nfmt(r.ap,true)+'</b>'+(r.m===0?'<br>Dénominateur nul ou non renseigné : rapport compté comme 0.':"")
+        :'<b>Contribution par aliment</b><br>'+contribHtml(h,byKey[key]||r);
+      td.innerHTML=info?info+'<div class="pg-v239ctr" style="margin-top:8px;padding-top:6px;border-top:1px dashed #d8c9a8">'+more+'</div>':more;
       row.classList.remove("hidden"); };
     qa(".v7-q",wrap).forEach(b=>b.addEventListener("click",()=>toggle(b.dataset.i,"i")));
-    qa(".c2.click",wrap).forEach(td=>td.addEventListener("click",()=>toggle(td.closest("tr").dataset.k,"c")));
+    qa(".c2.click",wrap).forEach(td=>td.addEventListener("click",()=>toggle(td.closest("tr").dataset.k,"i")));
     return wrap; };
   const acc=(id,title,rows)=>{ const d=document.createElement("details"); d.className="v8-acc"; d.dataset.acc=id; d.open=!!V8ACC[id];
     const bad=rows.filter(r=>devOf(r)>0).length;
