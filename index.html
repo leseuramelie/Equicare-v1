@@ -1997,7 +1997,7 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
         <label class="muted">Date de venue :
           <input type="date" id="visit-date-input" />
         </label>
-        <label class="muted" style="flex:1;min-width:160px;">Nom / cabinet (optionnel) :
+        <label class="muted" style="flex:1;min-width:160px;">Intervenant :
           <input type="text" id="visit-provider-input" placeholder="Ex. Dr Dupont / Maréchal Martin" style="width:100%;" />
         </label>
       </div>
@@ -6402,7 +6402,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         return box;
       }
       function visitHtml(key,v){
-        return '<div class="visit-entry"><div class="visit-entry-top"><div><strong>'+formatDateFR(v.date)+'</strong>'+(v.provider?'<span class="muted"> • '+escapeHtml(v.provider)+'</span>':"")+'</div><div style="display:flex;gap:6px"><button type="button" class="btn btn-outline btn-sm" onclick="openVisitModal(\'shared\',\''+escapeAttr(key)+'\',\''+escapeAttr(v.id)+'\')">Modifier</button><button type="button" class="btn btn-outline btn-sm" onclick="deleteHealthVisit(\'shared\',\''+escapeAttr(key)+'\',\''+escapeAttr(v.id)+'\')">Supprimer</button></div></div><div>'+escapeHtml(v.details||"Aucun détail renseigné.")+'</div><div class="muted">Coût : '+Number(v.price||0).toFixed(2)+' €</div></div>';
+        return '<div class="visit-entry"><div class="visit-entry-top"><div><strong>'+formatDateFR(v.date)+'</strong>'+(v.provider?'<span class="muted"> • '+escapeHtml(v.provider)+'</span>':"")+'</div><div style="display:flex;gap:6px"><button type="button" class="btn btn-outline btn-sm" onclick="openVisitModal(\'shared\',\''+escapeAttr(key)+'\',\''+escapeAttr(v.id)+'\')">Modifier</button><button type="button" class="btn btn-outline btn-sm" onclick="deleteHealthVisit(\'shared\',\''+escapeAttr(key)+'\',\''+escapeAttr(v.id)+'\')">Supprimer</button></div></div>'+(v.affection?'<div class="pg-v238aff"><b>Affection :</b> '+escapeHtml(v.affection)+'</div>':'')+'<div>'+escapeHtml(v.details||"Aucun détail renseigné.")+'</div>'+(v.protocol&&v.protocol.steps&&v.protocol.steps.length?'<div class="pg-v238vp"><b>Protocole :</b> '+v.protocol.steps.map(st=>escapeHtml(st.product||"")+(st.comments?" ("+escapeHtml(st.comments)+")":"")).join(" ; ")+'</div>':'')+'<div class="muted">Coût : '+Number(v.price||0).toFixed(2)+' €</div></div>';
       }
       function suiviNode(key,p){
         const box=document.createElement("div"); const th=Number(state.config.visitAlertDays??15);
@@ -7024,7 +7024,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       }
       function visitHtml(hid,key,v){
         const docs=(v.documents||[]).map((d,i)=>'<button type="button" class="document-chip" onclick="openVisitDocument(\''+escapeAttr(hid)+'\',\''+escapeAttr(v.id)+'\','+i+')">📎 Document '+(i+1)+'</button>').join("");
-        return '<div class="visit-entry"><div class="visit-entry-top"><div><strong>'+formatDateFR(v.date)+'</strong>'+(v.provider?'<span class="muted"> • '+escapeHtml(v.provider)+'</span>':"")+'</div></div><div>'+escapeHtml(v.details||"Aucun détail renseigné.")+'</div><div class="muted">Coût : '+Number(v.price||0).toFixed(2)+' €</div>'+(docs?'<div class="iv-docs">'+docs+'</div>':"")
+        return '<div class="visit-entry"><div class="visit-entry-top"><div><strong>'+formatDateFR(v.date)+'</strong>'+(v.provider?'<span class="muted"> • '+escapeHtml(v.provider)+'</span>':"")+'</div></div>'+(v.affection?'<div class="pg-v238aff"><b>Affection :</b> '+escapeHtml(v.affection)+'</div>':'')+'<div>'+escapeHtml(v.details||"Aucun détail renseigné.")+'</div>'+(v.protocol&&v.protocol.steps&&v.protocol.steps.length?'<div class="pg-v238vp"><b>Protocole :</b> '+v.protocol.steps.map(st=>escapeHtml(st.product||"")+(st.comments?" ("+escapeHtml(st.comments)+")":"")).join(" ; ")+'</div>':'')+'<div class="muted">Coût : '+Number(v.price||0).toFixed(2)+' €</div>'+(docs?'<div class="iv-docs">'+docs+'</div>':"")
           +'<div class="visit-actions"><button type="button" class="btn btn-outline btn-sm" onclick="openVisitModal(\''+escapeAttr(hid)+'\',\''+escapeAttr(key)+'\',\''+escapeAttr(v.id)+'\')">Modifier</button><button type="button" class="btn btn-outline btn-sm" onclick="deleteHealthVisit(\''+escapeAttr(hid)+'\',\''+escapeAttr(key)+'\',\''+escapeAttr(v.id)+'\')">Supprimer</button><button type="button" class="btn btn-outline btn-sm" onclick="pgAddVisitDoc(\''+escapeAttr(hid)+'\',\''+escapeAttr(key)+'\',\''+escapeAttr(v.id)+'\')">+ Ajouter un document</button></div></div>';
       }
       window.pgAddVisitDoc=function(hid,key,vid){ openVisitModal(hid,key,vid); setTimeout(()=>{ const i=$("visit-files-input"); if(i) i.click(); },120); };
@@ -13430,7 +13430,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8) det
 </style>
 <script>/* Ponygest V145 */
 (function(){
-  document.addEventListener("click",e=>{ const d=document.querySelector("details.iv-addc[open]"); if(!d) return; if(d.contains(e.target)) return; if(document.querySelector(".pg-pk-ov")||e.target===document.body||e.target===document.documentElement) return; if(e.target.closest&&e.target.closest(".pg-dlg,.pg-kdlg,.pg-badtip2,.pg-pk-ov,.pg-wzoom,.modal-backdrop,[class*=picker]")) return;
+  document.addEventListener("click",e=>{ const d=document.querySelector("details.iv-addc[open]"); if(!d) return; if(d.contains(e.target)) return; if(document.querySelector(".pg-pk-ov")||e.target===document.body||e.target===document.documentElement) return; if(e.target.closest&&e.target.closest(".pg-dlg,.pg-kdlg,.pg-v237ov,.pg-badtip2,.pg-pk-ov,.pg-wzoom,.modal-backdrop,[class*=picker]")) return;
     e.preventDefault(); e.stopPropagation(); d.open=false; },true);
   document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ const d=document.querySelector("details.iv-addc[open]"); if(d) d.open=false; } });
 })();
@@ -13933,7 +13933,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not
     if(cd.dataset.pgt!==t) cd.dataset.pgt=t;
     if(on){ ["margin-left","margin-right","margin-bottom","margin-top","width","max-width"].forEach(k=>{ if(cd.style.getPropertyValue(k)) cd.style.removeProperty(k); }); } }); }
   document.addEventListener("click",e=>{ const w=document.querySelector("details.pg-ivc-on details.pg-ivwin"); if(!w) return; const t=e.target;
-    if(w.contains(t)||!t.closest||t.closest(".pg-ivcard,details.iv-addc,.pg-dlg,.pg-kdlg,.pg-pk-ov,.modal-backdrop,.pg-badtip2,.pg-wzoom,[class*=picker]")) return;
+    if(w.contains(t)||!t.closest||t.closest(".pg-ivcard,details.iv-addc,.pg-dlg,.pg-kdlg,.pg-v237ov,.pg-pk-ov,.modal-backdrop,.pg-badtip2,.pg-wzoom,[class*=picker]")) return;
     if(document.querySelector("details.iv-addc[open]")||document.querySelector(".pg-pk-ov")) return;
     e.preventDefault(); e.stopPropagation(); const c=w.closest('details[data-sec^="carnet-iv-"]').querySelector(":scope > summary .pg-ivcard"); if(c) c.click(); },true);
   document.addEventListener("keydown",e=>{ if(e.key!=="Escape"||document.querySelector("details.iv-addc[open]")) return; const w=document.querySelector("details.pg-ivc-on details.pg-ivwin"); if(!w) return; const c=w.closest('details[data-sec^="carnet-iv-"]').querySelector(":scope > summary .pg-ivcard"); if(c) c.click(); });
@@ -20955,6 +20955,27 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) details.wx3-nut label.info-field.pg-nrow>.pg-v238cv{grid-column:1/-1!important;grid-row:2!important}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) details.wx3-nut label.info-field.pg-nrow>.pg-v238ms88{grid-column:1/-1!important;grid-row:2!important;justify-self:end}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) details.wx3-nut label.pg-v238kind select{min-width:58%!important;width:auto!important}
+
+/* ===== Carnet et intervenants (V238) ===== */
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) details.pg-ivc-on details.pg-ivwin{background:#f7f4ee!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) details.pg-ivwin details.iv-addc[open]{position:static!important;transform:none!important;box-shadow:none!important;max-height:none!important;background:#fff!important;margin:8px 0 0!important;left:auto!important;right:auto!important;top:auto!important;border-radius:14px!important;padding:6px 10px 10px!important;border:1px solid #e6dcc8!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) details.pg-ivwin details.iv-addc[open]>summary{display:none!important}
+body:has(details.pg-ivwin details.iv-addc[open]) details.pg-ivwin{overflow:auto!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #v7-confirm-contact{z-index:10300!important}
+body:has(details.pg-ivwin) .modal-backdrop.open{z-index:10300!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) details.iv-addc [data-rep-ok]{display:none!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) details.iv-addc .pg-svrow>.pg-svbtn[data-ok]{display:none!important}
+.pg-v238addc{border:0;border-radius:12px;background:#1f7a45;color:#fff;font:inherit;font-weight:800;font-size:.92rem;padding:10px 16px;cursor:pointer;margin-right:auto}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #pg-addspec{display:none!important}
+#pg-v238vsel{width:100%;margin-top:4px;box-sizing:border-box}
+#pg-v238vsel[hidden],#visit-provider-input[hidden],#pg-v238vproto [hidden]{display:none!important}
+#visit-provider-input.pg-v238vnew{margin-top:6px}
+#pg-v238vproto{margin:2px 0 8px}
+#pg-v238vproto .pg-v238vpbox{border:1px solid #e6dcc8;border-radius:12px;padding:8px 10px;background:#fbf8f2;display:flex;flex-direction:column;gap:6px}
+.pg-v238vstep{display:grid;grid-template-columns:1fr;gap:4px;border-top:1px dashed #e6dcc8;padding-top:6px}
+.pg-v238vstep .n{font-size:.78rem;font-weight:700;color:#1f4d36}
+.pg-v238vstep input{width:100%;box-sizing:border-box}
+.visit-entry .pg-v238aff,.visit-entry .pg-v238vp{font-size:.88rem;margin:2px 0}
 </style>
 <script id="pg-v238-js">
 /* Ponygest V238 : autres points du Niveau 2 du cahier des charges. Passes idempotentes, interrupteurs window.PG_V238off={nom:true}. */
@@ -21173,6 +21194,67 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
   document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("#btn-toggle-add-food")){ setTimeout(()=>{ const b=$("#new-food-bags"); if(b) b.value="1"; const s=$("#pg-v238cu select"), u=$("#new-food-unit"); if(s&&u){ delete s.dataset.touched; s.value=defCont(u.value); const i=$("#pg-v238cu input"); if(i){ i.hidden=true; i.value=""; } } contLabels(); },60); }
     const c=e.target.closest&&e.target.closest("#btn-create-food"); if(c){ const w=contVal(), u=($("#new-food-unit")||{}).value, before=new Set((state.foods||[]).map(f=>f.id));
       setTimeout(()=>{ const f=(state.foods||[]).find(x=>!before.has(x.id)); if(f&&w&&w!==defCont(u)){ f.unitName=w; save(); try{ renderFoods(); }catch(_){} } },60); } },true);
+
+  /* =================== CARNET ET INTERVENANTS =================== */
+  /* n°78 : « Ajouter ce contact » remplace la disquette ; intervenant connu choisi → proposer de remplir ses coordonnées */
+  FN.addContactBtn=function(){ $$("details.iv-addc .pg-svrow").forEach(r=>{ if(r.querySelector(".pg-v238addc")) return; const b=document.createElement("button"); b.type="button"; b.className="pg-v238addc"; b.textContent="Ajouter ce contact"; r.prepend(b); }); };
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".pg-v238addc"); if(!b) return; e.preventDefault(); e.stopPropagation(); const ok=b.parentElement.querySelector("[data-ok]"); if(ok) ok.click(); },true);
+  document.addEventListener("change",e=>{ const s=e.target; if(!s||!s.matches||!s.matches("details.iv-addc select[data-rep]")||OFF("addContactBtn")) return; const form=s.closest(".iv-form"); if(!form||s.value==="") return;
+    const hid=(typeof activeInfoHorse!=="undefined"&&activeInfoHorse)||""; const nm=s.options[s.selectedIndex].textContent.trim();
+    let src=null; (state.horses||[]).filter(h=>h.id!==hid).some(h=>((state.practitionerContacts||{})[h.id]||[]).some(c=>{ const n=[c.firstName,c.name].filter(Boolean).join(" ")||c.type; if(n===nm){ src=c; return true; } return false; }));
+    PG_v237ask("Veux-tu remplir les coordonnées de <b>"+esc(nm)+"</b> ?<br><span style=\"font-size:.82rem;color:#6b7280\">Tu pourras les vérifier avant de toucher « Ajouter ce contact ».</span>","Oui, remplir",()=>{
+      const set=(f,v)=>{ const i=form.querySelector('[data-f="'+f+'"]'); if(i){ i.value=v||""; i.dispatchEvent(new Event("input",{bubbles:true})); } };
+      if(src){ set("name",src.name); set("firstName",src.firstName); set("phone",src.phone); set("email",src.email); set("comments",src.comments); } else { const p=nm.split(" "); set("firstName",p.shift()); set("name",p.join(" ")); }
+      const b=form.querySelector(".pg-v238addc"); if(b) b.scrollIntoView({block:"nearest",behavior:"smooth"}); },{title:"Intervenant déjà connu",no:"Non",onNo:()=>{ s.value=""; }}); });
+
+  /* n°74 : « Ajouter une spécialité » = bouton « + » au-dessus de Pony Assist */
+  (window.PG_fabExtra=window.PG_fabExtra||[]).push(()=>{ const b=$("#pg-addspec button"); if(!b) return null; const c=$('#horse-profile-content details[data-sec="carnet"]'); if(!c||!c.open||!c.offsetParent) return null;
+    if($('#horse-profile-content details[data-sec^="carnet-"][open]')) return null; return {k:"spec",lbl:"Ajouter une spécialité",fn:()=>b.click()}; });
+
+  /* n°75 : nouvelle venue = intervenant favori par défaut (liste + nouvel intervenant), champ Affection, coût avant l'IA, « Ajouter un protocole » */
+  const vnorm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const vfw=t=>vnorm(t).split(/[^a-z]+/).filter(Boolean)[0]||"";
+  function vCtx(){ try{ return (typeof visitModalCtx!=="undefined")?visitModalCtx:null; }catch(e){ return null; } }
+  function vContacts(hid,prac){ const hs=hid==="shared"?(state.horses||[]).map(h=>h.id):[hid]; const out=[], seen=new Set();
+    hs.forEach(h=>((state.practitionerContacts||{})[h]||[]).forEach(c=>{ if(vfw(c.type)!==vfw(prac.label)) return; const n=[c.firstName,c.name].filter(Boolean).join(" ").trim(); if(!n||seen.has(vnorm(n))) return; seen.add(vnorm(n)); out.push({n,ref:!!c.pgRef}); }));
+    out.sort((a,b)=>(b.ref-a.ref)||a.n.localeCompare(b.n,"fr")); return out; }
+  FN.visitForm=function(){ const m=$("#visit-modal"); if(!m) return; const box=m.querySelector(".modal-box"); if(!box) return; addC(m,"pg-v238vm");
+    const prov=$("#visit-provider-input"), notes=$("#visit-notes-input"), price=$("#visit-price-input"), ai=$("#btn-ai-visit-analysis"); if(!prov||!notes||!price||!ai) return;
+    /* intervenant : liste déroulante */
+    let sel=$("#pg-v238vsel"); if(!sel){ sel=document.createElement("select"); sel.id="pg-v238vsel"; prov.before(sel); addC(prov,"pg-v238vnew"); }
+    /* affection avant le détail */
+    const nrow=notes.closest(".form-row"); let aff=$("#pg-v238vaff"); if(!aff&&nrow){ const r=document.createElement("div"); r.className="form-row pg-v238vaffr"; r.innerHTML='<label class="muted" style="width:100%">Affection :<input type="text" id="pg-v238vaff" maxlength="120" placeholder="Ex. boiterie antérieur gauche, plaie, coliques…" style="width:100%;margin-top:4px"></label>'; nrow.before(r); aff=$("#pg-v238vaff"); }
+    /* protocole sous le détail */
+    let pb=$("#pg-v238vproto"); if(!pb&&nrow){ pb=document.createElement("div"); pb.id="pg-v238vproto"; pb.innerHTML='<button type="button" class="btn btn-outline btn-sm pg-v238vpadd">＋ Ajouter un protocole</button><div class="pg-v238vpbox" hidden><b>Protocole de soins</b><div class="steps"></div><button type="button" class="btn btn-secondary btn-sm pg-v238vpstep">+ Ajouter une étape</button></div>'; nrow.after(pb); }
+    /* coût juste avant l'IA */
+    const prow=price.closest(".form-row"), arow=ai.closest(".form-row"); if(prow&&arow&&prow.nextElementSibling!==arow) arow.before(prow);
+    /* initialisation à chaque ouverture */
+    const ctx=vCtx(); const on=m.classList.contains("open"); const key=on&&ctx?[ctx.horseId,ctx.pracKey,ctx.visitId||""].join("|"):"";
+    if(m.dataset.v238k===key) return; m.dataset.v238k=key; if(!key) return;
+    let prac=null; try{ prac=pgProv(ctx.horseId,ctx.pracKey); }catch(e){} if(!prac) return;
+    const ex=ctx.visitId?(prac.visits||[]).find(v=>v.id===ctx.visitId):null; const L=vContacts(ctx.horseId,prac);
+    sel.innerHTML=L.map(c=>'<option value="'+esc(c.n)+'">'+(c.ref?"★ ":"")+esc(c.n)+'</option>').join("")+'<option value="">— Aucun —</option><option value="__new">＋ Nouvel intervenant…</option>';
+    const cur=ex?(ex.provider||""):(L.length?L[0].n:""); if(L.some(c=>c.n===cur)) sel.value=cur; else if(cur){ sel.value="__new"; } else sel.value=L.length?L[0].n:"";
+    prov.value=sel.value==="__new"?cur:(sel.value||""); prov.hidden=sel.value!=="__new"; sel.hidden=!L.length&&!cur; if(sel.hidden){ prov.hidden=false; }
+    aff.value=ex?(ex.affection||""):""; const P=ex&&ex.protocol; const bx=pb.querySelector(".pg-v238vpbox"), st=bx.querySelector(".steps"); st.innerHTML="";
+    if(P&&P.steps&&P.steps.length){ P.steps.forEach(s=>addStep(st,s)); bx.hidden=false; pb.querySelector(".pg-v238vpadd").hidden=true; } else { bx.hidden=true; pb.querySelector(".pg-v238vpadd").hidden=false; } };
+  function addStep(host,s){ s=s||{}; const i=host.children.length; const d=document.createElement("div"); d.className="pg-v238vstep"; d.innerHTML='<span class="n">Étape '+(i+1)+'</span><input type="text" class="p" placeholder="Produit / médicament" value="'+esc(s.product||"")+'"><input type="text" class="c" placeholder="Posologie, durée, remarques" value="'+esc(s.comments||"")+'">'; host.appendChild(d); }
+  document.addEventListener("change",e=>{ if(e.target&&e.target.id==="pg-v238vsel"){ const s=e.target, p=$("#visit-provider-input"); if(s.value==="__new"){ p.value=""; p.hidden=false; p.focus(); } else { p.value=s.value; p.hidden=true; } } });
+  document.addEventListener("click",e=>{ const t=e.target; if(!t.closest) return;
+    if(t.closest(".pg-v238vpadd")){ const pb=$("#pg-v238vproto"), bx=pb.querySelector(".pg-v238vpbox"), st=bx.querySelector(".steps"); if(!st.children.length) addStep(st); bx.hidden=false; t.closest(".pg-v238vpadd").hidden=true; const i=st.querySelector("input"); if(i) i.focus(); }
+    if(t.closest(".pg-v238vpstep")){ addStep($("#pg-v238vproto .steps")); } });
+  /* enregistrement : affection et protocole ajoutés à la venue, puis proposition d'archiver le protocole */
+  document.addEventListener("click",e=>{ if(!e.target.closest||!e.target.closest("#btn-confirm-visit")||OFF("visitForm")) return; const ctx=vCtx(); if(!ctx) return; const c={...ctx};
+    const s=$("#pg-v238vsel"), p=$("#visit-provider-input"); if(s&&!s.hidden&&s.value!=="__new") p.value=s.value;
+    const aff=(($("#pg-v238vaff")||{}).value||"").trim(); const steps=$$("#pg-v238vproto .pg-v238vstep").map(d=>({product:d.querySelector(".p").value.trim(),stock:false,comments:d.querySelector(".c").value.trim()})).filter(x=>x.product||x.comments);
+    const t0=Date.now()-5; let n=0;
+    const tick=()=>{ let prac=null; try{ prac=pgProv(c.horseId,c.pracKey); }catch(_){} const v=prac&&(c.visitId?(prac.visits||[]).find(x=>x.id===c.visitId):(prac.visits||[]).find(x=>/^hv-\d+$/.test(x.id)&&Number(x.id.slice(3))>=t0));
+      if(!v){ if(++n<40) setTimeout(tick,100); return; }
+      v.affection=aff; const had=v.protocol&&v.protocol.archivedId; v.protocol=steps.length?Object.assign({},v.protocol||{},{steps}):null; save(); try{ renderHealthVisits(); }catch(_){} try{ if(typeof renderHorseProfile==="function") renderHorseProfile(); }catch(_){}
+      if(steps.length&&!had){ const hid=c.horseId==="shared"?((typeof activeInfoHorse!=="undefined"&&activeInfoHorse)||((state.horses||[])[0]||{}).id):c.horseId; const label=(prac.label||"Intervenant");
+        PG_v237ask("Protocole enregistré avec la venue du "+esc(typeof formatDateFR==="function"?formatDateFR(v.date):v.date)+".<br>Veux-tu l’archiver dans le carnet de santé ? Il apparaîtra dans l’encart <b>Protocoles</b>.","Oui, archiver",()=>{
+          state.protocols=state.protocols||[]; const id="protocol-"+Date.now(); state.protocols.push({id,problem:aff||("Venue "+label+" du "+v.date),horseId:hid,steps,updatedAt:new Date().toISOString(),visitId:v.id}); v.protocol.archivedId=id; save(); try{ renderProtocolList(); }catch(_){} },{title:"Protocole de soins",no:"Non"}); } };
+    setTimeout(tick,150); },true);
 
   let k=0, busy=false;
   function run(){ k=0; if(busy) return; busy=true; try{ Object.keys(FN).forEach(n=>{ if(OFF(n)) return; try{ FN[n](); }catch(e){ console.warn("V238 "+n,e); } }); } finally{ busy=false; } }
