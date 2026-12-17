@@ -14366,6 +14366,21 @@ window.PG_stOpen=window.PG_stOpen||{}; if(PG_stOpen.s0===undefined){ PG_stOpen.s
     b.className="pg-planbdg"+(ACC.is_admin?" adm":""); b.textContent=txt;
     b.title=ACC.is_beta_tester?("Compte testeur jusqu'au "+d(ACC.beta_expires_at)):"Compte administrateur";
   }
+  /* V238 n°86 : espace de stockage = documents envoyés (dossier du compte dans Supabase Storage) + données gardées sur cet appareil */
+  var STO={used:null,at:0,busy:false,err:false};
+  function mo(b){ if(b<1048576) return Math.max(1,Math.round(b/1024))+" Ko"; var v=b/1048576; return (v<10?String(Math.round(v*10)/10):String(Math.round(v))).replace(".",",")+" Mo"; }
+  async function stoScan(){ var c=cli(), u=user(); if(!c||!u||STO.busy) return; STO.busy=true; var tot=0, calls=0, err=false;
+    async function walk(pre,depth){ if(calls>150||depth>4) return; calls++; var r=await c.storage.from(SUPABASE_STORAGE_BUCKET).list(pre,{limit:1000});
+      if(r.error){ err=true; return; } for(var i=0;i<(r.data||[]).length;i++){ var it=r.data[i]; if(it.id&&it.metadata){ tot+=Number(it.metadata.size)||0; } else if(it.name){ await walk(pre+"/"+it.name,depth+1); } } }
+    try{ await walk(u.id,0); }catch(e){ err=true; }
+    STO={used:err?null:tot,at:Date.now(),busy:false,err:err}; paintPlan(); }
+  function localBytes(){ var n=0; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); n+=k.length+String(localStorage.getItem(k)||"").length; } }catch(e){} return n; }
+  function stoHtml(){ var lim=(Number(ACC.storage_limit_mb)||0)*1048576, h='';
+    if(!STO.busy&&Date.now()-STO.at>600000) setTimeout(stoScan,0);
+    if(STO.used==null){ h+='<div class="pg-plan-grid"><span>Stockage des fichiers</span><span>'+(STO.busy||!STO.at?"calcul…":"— / "+mb(ACC.storage_limit_mb))+'</span></div>'; }
+    else { var pc=lim?Math.min(100,Math.round(STO.used/lim*100)):0; h+='<div class="pg-plan-grid"><span>Stockage des fichiers</span><span>'+mo(STO.used)+' / '+mb(ACC.storage_limit_mb)+'</span><span>Espace restant</span><span><b>'+(lim?mo(Math.max(0,lim-STO.used)):"—")+'</b></span></div>'+(lim?'<div class="pg-plan-bar"><i style="width:'+pc+'%"></i></div>':''); }
+    var lb=localBytes(), LL=5*1048576; h+='<div class="pg-plan-grid"><span>Données sur cet appareil</span><span>'+mo(lb)+' / ≈ 5 Mo</span></div><div class="pg-plan-bar"><i style="width:'+Math.min(100,Math.round(lb/LL*100))+'%"></i></div>';
+    return h; }
   function planHtml(){
     if(!user()) return '<div class="muted">Connectez-vous (section Synchronisation) pour voir votre abonnement.</div>';
     if(!ACC) return '<div class="muted">'+(LOADING?"Chargement…":"Abonnement indisponible pour le moment.")+'</div>';
@@ -14375,7 +14390,7 @@ window.PG_stOpen=window.PG_stOpen||{}; if(PG_stOpen.s0===undefined){ PG_stOpen.s
     h+='<span>Chevaux</span><span>'+n+' / '+(ACC.max_horses>=999?"illimité":ACC.max_horses)+'</span>';
     h+='<span>Analyses IA (mois)</span><span>'+(aiL?Math.max(0,aiL-aiU)+" / "+aiL:"non incluses")+'</span>';
     h+='</div>'+(aiL?'<div class="pg-plan-bar"><i style="width:'+pct+'%"></i></div>':'');
-    h+='<div class="pg-plan-grid"><span>Stockage des fichiers</span><span>'+mb(ACC.storage_limit_mb)+'</span></div>';
+    h+=stoHtml(); /* V238 n°86 : espace de stockage restant */
     if(!ACC.is_admin&&["owner_pro","owner_ai_plus","stable_pro"].indexOf(ACC.plan_code)<0){
       h+='<label style="display:block;margin-top:6px">Code testeur</label><div class="pg-plan-row"><input type="text" class="pg-beta-code" placeholder="PONY-XXXX-XXXX" autocomplete="off"><button type="button" class="btn btn-primary btn-sm pg-beta-go">Activer</button></div><div class="pg-plan-msg"></div>';
     }
