@@ -20459,10 +20459,21 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
     let ch=false; state.horses.forEach(h=>{ const m=/^horse-(\d{10,})$/.exec(h&&h.id||""); if(!m||Number(m[1])<c.pgV236t) return; const P=state.horseProfiles=state.horseProfiles||{}; const p=P[h.id]=P[h.id]||{}; if(p.pgV236nec) return;
       p.pgV236nec=1; if(p.necTarget==null||p.necTarget===""){ p.necTarget=3; p.goalMode="nec"; } ch=true; });
     if(ch){ try{ saveState(); }catch(e){} } }
+  /* V236 : prochaine date = date du dernier vaccin/vermifuge + récurrence, au calendrier (1er déc. + 1 an = 1er déc.), jamais une date prévue saisie avant */
+  function nextOf(row,inp){ const card=row.closest(".pg-plan")||row.parentElement; const lb=card&&card.querySelector(".pg-plast b"); const m=lb&&/(\d{2})\/(\d{2})\/(\d{2,4})/.exec(lb.textContent);
+    const ck=card&&card.querySelector(".pg-rck"), rn=card&&card.querySelector(".pg-rn"), ru=card&&card.querySelector(".pg-ru");
+    if(!m||!rn||!ru) return inp.value; if(ck&&!ck.checked) return "";
+    const y=m[3].length===2?2000+Number(m[3]):Number(m[3]); const d=new Date(y,Number(m[2])-1,Number(m[1])); const n=Math.max(1,parseInt(rn.value,10)||1), u=ru.value;
+    if(u==="j") d.setDate(d.getDate()+n); else if(u==="s") d.setDate(d.getDate()+7*n); else if(u==="m") d.setMonth(d.getMonth()+n); else d.setFullYear(d.getFullYear()+n);
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  /* V236 : la date prévue saisie à la main (pgNext) n'est plus modifiable → retirée une fois, partout on suit la récurrence */
+  function dropNext(){ if(typeof state==="undefined"||!state) return; const c=state.config=state.config||{}; if(c.pgV236nx) return; let ch=false;
+    ["vaccines","dewormings"].forEach(k=>Object.values(state[k]||{}).forEach(arr=>(Array.isArray(arr)?arr:[]).forEach(e=>{ if(e&&e.pgNext){ delete e.pgNext; ch=true; } })));
+    c.pgV236nx=1; try{ saveState(); if(ch&&typeof renderAllCare==="function") renderAllCare(); }catch(e){} }
   /* n°72-73 : « Prochain vaccin : date » en texte fixe, « Fait » dessous */
   function vacc(){ $$(".pg-pnext").forEach(row=>{ const inp=row.querySelector(".pg-pin input.pg-nx"); if(!inp) return; if(!row.classList.contains("pg-v236nx")) row.classList.add("pg-v236nx");
       let t=row.querySelector(":scope > .pg-v236nt"); if(!t){ t=document.createElement("span"); t.className="pg-v236nt"; row.insertBefore(t,row.firstChild); }
-      const lab=(inp.getAttribute("aria-label")||"Prochain").replace(/\s*\(.*$/,""); const html=lab+" : <b>"+fmtD(inp.value)+"</b>"; if(t.innerHTML!==html) t.innerHTML=html; }); }
+      const lab=(inp.getAttribute("aria-label")||"Prochain").replace(/\s*\(.*$/,""); const html=lab+" : <b>"+fmtD(nextOf(row,inp))+"</b>"; if(t.innerHTML!==html) t.innerHTML=html; }); }
   /* n°52 : poids estimé à droite des photos, « Poids estimé » petit gris puis « X kg » en gros */
   function est(){ const e=document.getElementById("weight-estimate-preview"); if(!e) return; const raw=(e.textContent||"").replace(/\s+/g," ").trim();
     const m=/^Poids estimé\s*:?\s*(.+)$/i.exec(raw);
@@ -20486,7 +20497,7 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
     const onHorses=!!(lv&&lv.offsetParent)&&!document.querySelector("#horse-profile-content:not(.hidden) details");
     if(onHorses){ if(im.getAttribute("src")!==ADDH){ if(!im.dataset.pgV236o) im.dataset.pgV236o=im.getAttribute("src")||""; im.setAttribute("src",ADDH); } if(!f.classList.contains("pg-v236horse")) f.classList.add("pg-v236horse"); }
     else if(im.dataset.pgV236o!=null&&im.getAttribute("src")===ADDH){ im.setAttribute("src",im.dataset.pgV236o); f.classList.remove("pg-v236horse"); } }
-  const FN={icons,lvrows,wiz,nec3,vacc,est:()=>{ estWrap(); est(); },supp,d7,oldh,fab};
+  const FN={dropNext,icons,lvrows,wiz,nec3,vacc,est:()=>{ estWrap(); est(); },supp,d7,oldh,fab};
   function run(){ const off=window.PG_V236off||{}; Object.keys(FN).forEach(k=>{ if(off[k]) return; try{ FN[k](); }catch(e){} }); }
   let raf=0; const go=()=>{ if(!raf) raf=requestAnimationFrame(()=>{ raf=0; run(); }); };
   new MutationObserver(go).observe(document.documentElement,{childList:true,subtree:true});
