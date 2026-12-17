@@ -20603,10 +20603,8 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
   function oldh(){ $$("details.pg-oldh > summary").forEach(s=>{ const n=s.querySelector(".pg-oldn"); const k=n?parseInt(n.textContent,10):NaN; if(!isFinite(k)) return;
       const tn=[...s.childNodes].find(x=>x.nodeType===3&&/chevaux?\s+partis?/i.test(x.textContent)); if(!tn) return; const want=k+" "+(k>1?"chevaux partis":"cheval parti"); if(tn.textContent!==want) tn.textContent=want; }); }
   /* n°108 : icône « ajouter un cheval » sur le + de Mes chevaux */
-  function fab(){ const f=document.getElementById("pg-fab"); if(!f) return; const im=f.querySelector("img"); if(!im) return; const lv=document.getElementById("horses-list-view");
-    const onHorses=!!(lv&&lv.offsetParent)&&!document.querySelector("#horse-profile-content:not(.hidden) details");
-    if(onHorses){ if(im.getAttribute("src")!==ADDH){ if(!im.dataset.pgV236o) im.dataset.pgV236o=im.getAttribute("src")||""; im.setAttribute("src",ADDH); } if(!f.classList.contains("pg-v236horse")) f.classList.add("pg-v236horse"); }
-    else { if(im.dataset.pgV236o!=null&&im.getAttribute("src")===ADDH) im.setAttribute("src",im.dataset.pgV236o); if(f.classList.contains("pg-v236horse")) f.classList.remove("pg-v236horse"); } }
+  function fab(){ const f=document.getElementById("pg-fab"); if(!f) return; const im=f.querySelector("img"); if(!im) return; /* V238 : l'image est gérée par le « + » V228 (ctx horse → ADDHORSE) ; ici seulement la classe, sinon clignotement */
+    const onHorses=im.getAttribute("src")===ADDH; if(f.classList.contains("pg-v236horse")!==onHorses) f.classList.toggle("pg-v236horse",onHorses); }
   const FN={dropNext,icons,lvrows,wiz,nec3,vacc,est:()=>{ estWrap(); est(); },supp,d7,oldh,fab};
   function run(){ const off=window.PG_V236off||{}; Object.keys(FN).forEach(k=>{ if(off[k]) return; try{ FN[k](); }catch(e){} }); }
   let raf=0; const go=()=>{ if(!raf) raf=requestAnimationFrame(()=>{ raf=0; run(); }); };
