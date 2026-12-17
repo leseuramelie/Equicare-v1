@@ -11859,6 +11859,7 @@ main:not(#q1):not(#q2):not(#q3) #my-horses-list details.pg-oldh>summary{height:a
   const X='<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 5L25 25M25 5L5 25" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/></svg>';
   /* V148 : demande d'archivage dans une fenêtre de l'appli dès que le cheval est déclaré parti */
   function askArchive(hid,date,force){
+    if(window.PG_depAuto){ PG_depAuto(); return; } /* V239 : plus de question, archivage automatique à la date de départ */
     const p=prof(hid); if(p.archived||document.querySelector(".pg-kdlg.pg-arch")) return; if(!force&&(!date||date>today())) return;
     const h=(state.horses||[]).find(x=>x.id===hid); const nm=h&&h.name?escapeHtml(h.name):"Ce cheval";
     const dt=date?" le "+(typeof formatDateFR==="function"?formatDateFR(date):date):"";
@@ -20825,8 +20826,8 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
     if(p.departed||p.departureDate){
       PG_v237ask("Annuler le départ de <b>"+nm+"</b> ? La date de départ sera effacée"+(p.archived?" et la fiche sortira des chevaux partis":"")+".","Oui, effacer",()=>{ p.departed=false; p.departureDate=""; if(p.archived) p.archived=false; save(); syncIdent(hid,p); dep(); try{ if(typeof renderMyHorses==="function") renderMyHorses(); }catch(err){} },{title:"Annuler le départ"});
       return; }
-    PG_v237ask("Quelle est la date de départ de <b>"+nm+"</b> ?","Valider",d=>{ p.departed=true; p.departureDate=d; save(); syncIdent(hid,p); dep();
-      setTimeout(()=>{ if(p.archived) return; PG_v237ask("Départ de <b>"+nm+"</b> enregistré au "+esc(typeof formatDateFR==="function"?formatDateFR(d):d)+".<br>Veux-tu archiver sa fiche ? Elle sera rangée dans « Chevaux partis ».","Oui, archiver",()=>{ p.archived=true; save(); try{ if(typeof renderMyHorses==="function") renderMyHorses(); }catch(err){} },{no:"Non",title:"Archiver le cheval ?"}); },120);
+    PG_v237ask("Quelle est la date de départ de <b>"+nm+"</b> ?<br><span style=\"font-size:.8rem;color:#8a8170\">Le cheval sera archivé dans « Chevaux partis » à cette date.</span>","Valider",d=>{ p.departed=true; p.departureDate=d; save(); syncIdent(hid,p); dep();
+      setTimeout(()=>{ if(window.PG_depAuto) PG_depAuto(); },60); /* V239 : plus de question, le cheval passe tout seul dans « Chevaux partis » à sa date de départ */
     },{date:today(),title:"Départ du cheval"});
   },true);
 
@@ -21029,6 +21030,8 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
 .pg-v238cal .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pg-v238cal .bt .del{margin-right:auto;background:#fff;border:1px solid #8b1a2b;color:#8b1a2b}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .pg-consos>.pg-realm{white-space:normal!important;flex-wrap:wrap;row-gap:0}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #horse-profile-content .horse-profile > .pg-v237dep > .pg-v239dn{position:absolute;left:0;top:100%;margin-top:2px;white-space:nowrap;font-style:normal;font-size:11px;font-weight:400;color:#8a8170}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #horse-profile-content .horse-profile:has(> .pg-v237dep > .pg-v239dn){margin-bottom:56px!important}
 </style>
 <script id="pg-v238-js">
 /* Ponygest V238 : autres points du Niveau 2 du cahier des charges. Passes idempotentes, interrupteurs window.PG_V238off={nom:true}. */
@@ -21333,6 +21336,16 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
     document.body.appendChild(ov); setTimeout(()=>{ const i=ov.querySelector('[data-k="t"]'); if(i&&!ev.id) i.focus(); },50); }
   window.PG_calManEdit=function(id){ const ev=(state.calEvents||[]).find(x=>x.id===id); if(ev) calDlg(ev); };
   (window.PG_fabExtra=window.PG_fabExtra||[]).push(()=>{ const t=$("#tab-home"); if(!t||!t.offsetParent||!$("#pg-cal",t)) return null; return {k:"cal",lbl:"Ajouter un événement",fn:()=>calDlg(),img:window.PG_ICONS.ADDCAL}; });
+
+  /* ---------- V239 : cheval « Parti » = passe tout seul dans « Chevaux partis » à sa date de départ (choix du 17/12) ---------- */
+  window.PG_depAuto=function(){ const P=state.horseProfiles||{}, T=isoD(new Date()); let ch=false;
+    (state.horses||[]).forEach(h=>{ const p=P[h.id]; if(p&&p.departed&&p.departureDate&&p.departureDate<=T&&!p.archived){ p.archived=true; ch=true; } });
+    if(ch){ save(); try{ if(typeof renderMyHorses==="function") renderMyHorses(); }catch(e){} } return ch; };
+  FN.depAuto=function(){ if(typeof state!=="undefined") PG_depAuto(); };
+  /* note grisée sous « Parti » : date d'archivage à venir */
+  FN.depNote=function(){ $$("#horse-profile-content .horse-profile > .pg-v237dep").forEach(el=>{ let hid=null; try{ hid=activeInfoHorse; }catch(e){} const p=hid&&(state.horseProfiles||{})[hid]; const T=isoD(new Date());
+      const txt=(p&&p.departed&&p.departureDate&&!p.archived&&p.departureDate>T)?"Sera archivé dans « Chevaux partis » le "+fdate(p.departureDate)+".":"";
+      let n=el.querySelector(":scope > .pg-v239dn"); if(!txt){ if(n) n.remove(); return; } if(!n){ n=document.createElement("em"); n.className="pg-v239dn"; el.appendChild(n); } if(n.textContent!==txt) n.textContent=txt; }); };
 
   let k=0, busy=false;
   function run(){ k=0; if(busy) return; busy=true; try{ Object.keys(FN).forEach(n=>{ if(OFF(n)) return; try{ FN[n](); }catch(e){ console.warn("V238 "+n,e); } }); } finally{ busy=false; } }
