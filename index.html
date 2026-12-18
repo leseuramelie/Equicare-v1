@@ -2319,6 +2319,7 @@ const SUPABASE_TABLE = "equicare_user_data";
             ? [...custom.visits].sort((a, b) => b.date.localeCompare(a.date))
             : [...base.visits].sort((a, b) => b.date.localeCompare(a.date));
           result[h.id][key] = {
+            ...custom, /* V239 n°141 : garder les champs ajoutés (heure du RDV, intervenant choisi, règle de récurrence…) */
             label: custom.label || base.label,
             icon: custom.icon || base.icon,
             intervalWeeks: (custom.intervalWeeks === 0 || custom.intervalWeeks === null || custom.intervalWeeks === "") ? 0 : Math.max(1, parseInt(custom.intervalWeeks ?? base.intervalWeeks ?? 10, 10)),
@@ -13695,15 +13696,17 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
   const ORD={late:0,rdv:1,bday:1.5,todo:2,proj:3,done:4};
   const sortE=(a,b)=>a.d.localeCompare(b.d)||ORD[a.s]-ORD[b.s]||a.t.localeCompare(b.t);
   let IDX=[];
-  function evHtml(e,showDate){ IDX.push(e); const sub=esc(e.h)+(showDate?" • "+(typeof formatDateFR==="function"?formatDateFR(e.d):e.d):"");
-    return '<button type="button" class="pc-ev '+e.s+'" data-i="'+(IDX.length-1)+'"><span>'+e.ic+'</span><span class="t">'+esc(e.t)+'<small>'+sub+'</small></span><span class="s">'+ST[e.s]+'</span></button>'; }
-  function dayBlock(d,evs,cls){ const D=pd(d); return '<div class="pc-day"><div class="pc-dt '+(cls||"")+'"><small>'+JS[D.getDay()]+'</small><b>'+D.getDate()+'</b></div><div class="pc-evs">'+evs.map(e=>evHtml(e,cls==="late")).join("")+'</div></div>'; }
+  /* V239 n°141 : même intervenant, même jour, même heure → un seul encart avec les chevaux côte à côte */
+  function mergeEv(evs){ const out=[], m={}; evs.forEach(e=>{ if(!e.c||!/^iv:/.test(e.c)){ out.push(e); return; } const k=e.d+"|"+e.s+"|"+e.c+"|"+e.t; if(m[k]){ if(!m[k].hs.includes(e.h)) m[k].hs.push(e.h); m[k].h=m[k].hs.join(", "); } else { m[k]=Object.assign({},e,{hs:[e.h]}); out.push(m[k]); } }); return out; }
+  function evHtml(e,showDate){ IDX.push(e); const sub=(e.hs&&e.hs.length>1?e.hs.map(n=>'<span class="pc-hn">'+esc(n)+'</span>').join(", "):esc(e.h))+(showDate?" • "+(typeof formatDateFR==="function"?formatDateFR(e.d):e.d):"");
+    return '<button type="button" class="pc-ev '+e.s+(e.hs&&e.hs.length>1?" pc-multi":"")+'" data-i="'+(IDX.length-1)+'"><span>'+e.ic+'</span><span class="t">'+esc(e.t)+'<small>'+sub+'</small></span><span class="s">'+ST[e.s]+'</span></button>'; }
+  function dayBlock(d,evs,cls){ const D=pd(d); return '<div class="pc-day"><div class="pc-dt '+(cls||"")+'"><small>'+JS[D.getDay()]+'</small><b>'+D.getDate()+'</b></div><div class="pc-evs">'+mergeEv(evs).map(e=>evHtml(e,cls==="late")).join("")+'</div></div>'; }
   function week(all){ const T=today(), E=add(T,6);
     const late=all.filter(e=>e.s==="late"&&e.d<T).sort(sortE);
     const wk=all.filter(e=>e.s!=="done"&&e.d>=T&&e.d<=E).sort(sortE);
     const lateAny=late.length||wk.some(e=>e.s==="late"), todoAny=wk.some(e=>e.s==="todo"||e.s==="proj"); /* V238 n°79 : couleur de l'alerte la plus grave */
-    let h='<div class="pc-card pc-wk'+(lateAny?" pc-late":(todoAny?" warn":(wk.length?" pc-ok":"")))+(window.PG_wkClosed?" pc-wkoff":"")+'"><div class="pc-h pc-wkh" role="button" tabindex="0">🗓️ Les 7 prochains jours<span class="pc-n">'+(wk.length+late.length)+' échéance'+(wk.length+late.length>1?"s":"")+'</span></div>'; /* V221 : légende sortie de l'encart, entre les filtres et les 7 jours */
-    if(late.length) h+='<div class="pc-day"><div class="pc-dt late"><small>retard</small><b>!</b></div><div class="pc-evs">'+late.map(e=>evHtml(e,true)).join("")+'</div></div>';
+    let h='<div class="pc-card pc-wk'+(lateAny?" pc-late":(todoAny?" warn":(wk.length?" pc-ok":"")))+(window.PG_wkClosed?" pc-wkoff":"")+'"><div class="pc-h pc-wkh" role="button" tabindex="0">🗓️ Les 7 prochains jours</div>'; /* V221 : légende sortie de l'encart, entre les filtres et les 7 jours */
+    if(late.length) h+='<div class="pc-day"><div class="pc-dt late"><small>retard</small><b>!</b></div><div class="pc-evs">'+mergeEv(late).map(e=>evHtml(e,true)).join("")+'</div></div>';
     if(!wk.length&&!late.length) h+='<div class="pc-empty">Rien de prévu cette semaine.</div>';
     const by={}; wk.forEach(e=>(by[e.d]=by[e.d]||[]).push(e)); Object.keys(by).sort().forEach(d=>{ h+=dayBlock(d,by[d],d===T?"today":""); });
     return h+'</div>'; }
@@ -13734,7 +13737,7 @@ main:not(#c1):not(#c2) #tab-home.pg-alert-v4>#pg-cal{display:flex!important;padd
         const L=(sel?(by[sel]||[]):all.filter(e=>e.d.slice(0,7)===ym)).filter(e=>e.s!=="done"||sel).slice().sort(sortE);
         const D=sel&&pd(sel); h+='<div class="pc-mon">'+(sel?JS[D.getDay()]+' '+D.getDate()+' '+MOIS[D.getMonth()]+' <button type="button" class="pc-all">Tout le mois</button>':'<span>Événements du mois</span>')+''+(closeBtn?'<button type="button" class="pc-mx" data-ym="'+ym+'" title="Replier le mois" aria-label="Replier le mois"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>':'')+'</div>';
         if(!L.length) h+='<div class="pc-empty">'+(sel?"Aucun événement ce jour.":"Aucune échéance ce mois-ci.")+'</div>';
-        else if(sel) h+='<div class="pc-day" style="border:0"><div></div><div class="pc-evs">'+L.map(e=>evHtml(e)).join("")+'</div></div>';
+        else if(sel) h+='<div class="pc-day" style="border:0"><div></div><div class="pc-evs">'+mergeEv(L).map(e=>evHtml(e)).join("")+'</div></div>';
         else { const g={}; L.forEach(e=>(g[e.d]=g[e.d]||[]).push(e)); Object.keys(g).sort().forEach(x=>{ h+=dayBlock(x,g[x],x===T?"today":""); }); }
     return h; }
   function curMonth(all){ const T=today(), cur=T.slice(0,7), ym=UI.month||cur; const by={}; all.forEach(e=>(by[e.d]=by[e.d]||[]).push(e)); const d=pd(ym+"-01");
@@ -21125,6 +21128,12 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
 /* n°140 */
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .contact-card .iv-trash.pg-v239trb{color:#8b1a2b!important;font-size:1rem;line-height:1;padding:2px 4px!important;display:inline-flex;align-items:center;margin:0!important}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .contact-card .iv-trash.pg-v239trb>svg{width:1.05em;height:1.05em;display:block}
+/* n°141 : calendrier, 7 prochains jours sur une ligne, RDV regroupés */
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #pg-cal .pc-wkh{display:flex!important;align-items:center;white-space:nowrap}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #pg-cal .pc-wkh::after{margin-left:auto!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #pg-cal .pc-ev.pc-multi .t{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #pg-cal .pc-ev.pc-multi .t small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #pg-cal .pc-ev.pc-multi .pc-hn{white-space:nowrap}
 </style>
 <script id="pg-v238-js">
 /* Ponygest V238 : autres points du Niveau 2 du cahier des charges. Passes idempotentes, interrupteurs window.PG_V238off={nom:true}. */
