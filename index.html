@@ -21402,6 +21402,25 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
       const ax=ox+46*sc, rr=row.getBoundingClientRect(); const cur=parseFloat(row.style.paddingLeft)||0; const want=Math.max(0,Math.round(ax-(rr.left)));
       if(Math.abs(cur-want)>1){ row.style.setProperty("padding-left",want+"px","important"); } }); };
 
+  /* ---------- V239 n°131 : graphiques en barres, aucune étiquette ne chevauche une autre (ni un point) ---------- */
+  function deOverlap(svg){ const vb=svg.viewBox&&svg.viewBox.baseVal; if(!vb||!vb.width) return;
+    const T=[...svg.querySelectorAll("text")].filter(t=>t.getAttribute("text-anchor")==="middle"&&!/^#(5d6860|8a8f88)$/i.test(t.getAttribute("fill")||""));
+    if(!T.length) return; const pad=1.2, placed=[];
+    svg.querySelectorAll("circle").forEach(c=>{ const r=Math.min(3.5,+c.getAttribute("r")||3), cx=+c.getAttribute("cx"), cy=+c.getAttribute("cy"); if(isFinite(cx)&&isFinite(cy)) placed.push({x:cx-r,y:cy-r,w:2*r,h:2*r}); });
+    /* les courbes (M/L) comptent aussi comme obstacles : points tous les 2 unités */
+    svg.querySelectorAll('path[fill="none"]').forEach(pa=>{ const nums=(pa.getAttribute("d")||"").match(/-?\d+(\.\d+)?/g); if(!nums||nums.length<4) return; const P=[]; for(let i=0;i+1<nums.length;i+=2) P.push([+nums[i],+nums[i+1]]);
+      for(let i=1;i<P.length;i++){ const [x1,y1]=P[i-1],[x2,y2]=P[i], n=Math.max(1,Math.ceil(Math.hypot(x2-x1,y2-y1)/2)); for(let j=0;j<=n;j++){ const x=x1+(x2-x1)*j/n, y=y1+(y2-y1)*j/n; placed.push({x:x-.8,y:y-.8,w:1.6,h:1.6}); } } });
+    const hit=b=>placed.some(p=>b.x<p.x+p.w+pad&&b.x+b.w+pad>p.x&&b.y<p.y+p.h+pad&&b.y+b.h+pad>p.y);
+    /* barres d'abord (étiquettes kg), puis les autres, de gauche à droite */
+    const prio=t=>{ const f=(t.getAttribute("fill")||"").toLowerCase(); return (f==="#5a4528"||f==="#5e8f54")?0:1; };
+    T.sort((a,b)=>prio(a)-prio(b)||(+a.getAttribute("x"))-(+b.getAttribute("x")));
+    const steps=[0]; for(let d=3;d<=36;d+=3){ steps.push(-d,d); }
+    T.forEach(t=>{ t.removeAttribute("transform"); let bb; try{ bb=t.getBBox(); }catch(e){ return; } if(!bb.width) return;
+      let dy=0; for(const s of steps){ const b={x:bb.x,y:bb.y+s,w:bb.width,h:bb.height}; if(b.y<1||b.y+b.h>vb.height-1) continue; if(!hit(b)){ dy=s; break; } }
+      placed.push({x:bb.x,y:bb.y+dy,w:bb.width,h:bb.height}); if(dy) t.setAttribute("transform","translate(0,"+dy+")");
+      if(!t.getAttribute("paint-order")){ t.setAttribute("paint-order","stroke"); t.setAttribute("stroke","#fffdf9"); t.setAttribute("stroke-width","3"); t.setAttribute("stroke-linejoin","round"); } }); }
+  FN.chartLabels=function(){ $$("svg.v8-chart:not([data-pgdeov])").forEach(svg=>{ if(!svg.getClientRects().length) return; svg.setAttribute("data-pgdeov","1"); deOverlap(svg); }); };
+
   let k=0, busy=false;
   function run(){ k=0; if(busy) return; busy=true; try{ Object.keys(FN).forEach(n=>{ if(OFF(n)) return; try{ FN[n](); }catch(e){ console.warn("V238 "+n,e); } }); } finally{ busy=false; } }
   window.PG_V238run=run;
