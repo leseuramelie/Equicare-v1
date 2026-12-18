@@ -2831,7 +2831,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       const hasEffectiveHistory = purchaseHistoryRate !== null;
       const pgSR=(((typeof state!=="undefined"&&state.profile)||{}).stockRate)||"max"; const avgRateInBaseUnit = pgSR==="ref"?(referenceRateInBaseUnit||(hasEffectiveHistory?purchaseHistoryRate:0)||0):pgSR==="real"?(hasEffectiveHistory&&purchaseHistoryRate>0?purchaseHistoryRate:(referenceRateInBaseUnit||0)):Math.max(hasEffectiveHistory ? purchaseHistoryRate : 0, referenceRateInBaseUnit || 0); /* V168 : par prudence, la plus élevée des consommations réelle et de référence */
       const avgDaysPerContainer = avgRateInBaseUnit > 0 ? defaultQty / avgRateInBaseUnit : null;
-      const daysSinceOpen = lastOpenDate ? Math.max(0, daysBetween(lastOpenDate, todayISO(0)) - 1) : 0;
+      const daysSinceOpen = lastOpenDate ? Math.max(0, daysBetween(lastOpenDate, todayISO(0))) : 0; /* V239 n°135 : le jour d'ouverture compte (même calcul que « estimés dans le sac en cours ») */
       const usedInCurrentQty = openedCount > 0 ? Math.min(openBagQty, daysSinceOpen * avgRateInBaseUnit) : 0;
       const currentOpenRemainingQty = openedCount > 0 ? Math.max(0, openBagQty - usedInCurrentQty) : 0;
       const closedStockQty = closedBagsRemaining * defaultQty;
@@ -12620,6 +12620,8 @@ details[data-sec^="carnet-iv-"]>summary>.pg-badges{margin-left:10px!important;or
   function est(f){
     const O=[...(f.openedBags||[])].filter(o=>o&&o.date).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
     if(!O.length) return null; const last=O[O.length-1];
+    /* V239 n°135 : même calcul que « Quantité restante » (computeFoodMetrics) pour que sac en cours + sacs pleins = stock restant */
+    try{ const m=computeFoodMetrics(f); if(m&&m.hasStock!==false&&isFinite(m.currentOpenRemainingQty)&&m.avgRateInBaseUnit>0) return Math.max(0,Number(m.currentOpenRemainingQty)); }catch(e){}
     const hay=f.unit==="round"||f.id==="foin";
     let qty=Number(last.kgPerBag)||0;
     if(!qty){ const P=[...(f.purchases||[])].filter(p=>Number(p.kgPerBag)>0).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
