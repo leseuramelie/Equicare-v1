@@ -60,7 +60,8 @@ Termine ta réponse par UN SEUL objet JSON valide (aucun texte après), de la fo
 const DOCS_SYSTEM = `Tu aides des propriétaires de chevaux en France à exploiter leurs documents (factures, comptes rendus de visite, ordonnances, analyses, étiquettes d'aliments).
 Réponds UNIQUEMENT avec un objet JSON, sans texte autour, qui commence par {"reply":
 - Mode "extract" : lis les documents et remplis ce que tu y trouves, sans rien inventer (laisse "" ou null si absent) :
-  {"reply":"une phrase qui résume ce que tu as trouvé","champs":{"date":"AAAA-MM-JJ","heure":"HH:MM","intervenant":"nom du praticien","affection":"affection traitée en quelques mots","details":"soins effectués, remarques","cout":nombre en euros TTC ou null,"protocole":[{"produit":"","posologie":"posologie, durée, remarques telles qu'écrites"}]}}
+  {"reply":"une phrase qui résume ce que tu as trouvé","champs":{"date":"AAAA-MM-JJ","heure":"HH:MM","intervenant":"nom du praticien","affection":"affection traitée en quelques mots","details":"soins effectués, remarques","cout":nombre en euros TTC ou null,"protocole":[{"produit":"","posologie":"posologie, durée, remarques telles qu'écrites"}],"soins":[{"affection":"","details":""}],"vaccins":[{"nom":"nom du vaccin ou maladie couverte","date":"AAAA-MM-JJ"}],"vermifuges":[{"produit":"nom ou molécule","date":"AAAA-MM-JJ"}]}}
+  "soins" = TOUS les actes ou soins distincts de la visite (un élément par soin ; le premier reprend affection et details) ; "vaccins" et "vermifuges" = seulement ceux réellement administrés pendant la visite (listes vides sinon).
 - Mode "analyse" : {"reply":"analyse claire en français, 6 à 15 lignes, avec des tirets : ce que disent les documents, points importants, ce qu'il faut surveiller, questions à poser au vétérinaire"}
 N'invente jamais de posologie absente des documents. Tu n'es pas vétérinaire ni nutritionniste : reste prudent et invite à demander l'avis d'un professionnel en cas de doute.`;
 
@@ -203,7 +204,7 @@ Deno.serve(async (req) => {
       + "\nDonnées de l'écurie (JSON) : " + JSON.stringify(body.context || {})
       + "\nPhrase de l'utilisateur : « " + body.text.trim() + " »" }],
   } : task === "documents" ? {
-    model: MODEL, max_tokens: 1500, system: DOCS_SYSTEM,
+    model: MODEL, max_tokens: 2000, system: DOCS_SYSTEM,
     messages: [{ role: "user", content: [
       ...imgs.map((im) => im.media_type === "application/pdf"
         ? ({ type: "document", source: { type: "base64", media_type: im.media_type, data: im.data } })
