@@ -21150,6 +21150,9 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .iv-4l .iv-l3 .pg-rdvclr.pg-v242tr{border:0!important;background:none!important;width:auto!important;height:auto!important;color:#8b1a2b!important;font-size:1.05rem;padding:2px!important;display:inline-flex;align-items:center}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .iv-4l .iv-l3 .pg-rdvclr.pg-v242tr>svg{width:1.05em;height:1.05em;display:block}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .iv-4l .iv-l3.pg-rdvline .pg-d2t{grid-area:dt;position:relative!important;left:auto!important;top:auto!important;justify-self:start;align-self:center;z-index:2;width:auto!important;overflow:visible!important;height:auto!important;padding:0 2px!important}
+/* n°82 */
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #foods-quick-nav .food-nav-btn .pg-badges{display:none!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #foods-quick-nav .stock-dot.pg-v240q{background:#ece7dc!important;color:#6b6457!important;border:1px solid #cfc6b4!important;font-size:15px!important;font-weight:800!important}
 </style>
 <script id="pg-v238-js">
 /* Ponygest V238 : autres points du Niveau 2 du cahier des charges. Passes idempotentes, interrupteurs window.PG_V238off={nom:true}. */
@@ -21558,6 +21561,12 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
 
   /* ---------- n°142 : ligne RDV des intervenants : « Rendez-vous le » + date, puis « à » + heure, Google Agenda, poubelle ---------- */
   FN.rdvTrash=function(){ $$("#horse-profile-content .iv-l3 .pg-rdvclr").forEach(b=>{ if(!b.querySelector("svg.pg-v239tr")) b.innerHTML=TRSVG; addC(b,"pg-v242tr"); }); };
+
+  /* ---------- n°82 (maquette B validée, avec « ? ») : aliment pas encore configuré = pastille grise « ? », pas de cloche ni de i dans la liste ---------- */
+  FN.foodQ=function(){ $$("#foods-quick-nav .food-nav-btn[data-food]").forEach(b=>{ const f=(state.foods||[]).find(x=>x&&x.id===b.dataset.food); const d=b.querySelector(".stock-dot"); if(!f||!d) return;
+    const none=!(f.purchases||[]).length; const on=d.classList.contains("pg-v240q");
+    if(none){ if(!on) d.classList.add("pg-v240q"); if(d.textContent!=="?") d.textContent="?"; if(d.title!=="Aliment à configurer") d.title="Aliment à configurer"; }
+    else if(on) d.classList.remove("pg-v240q"); }); };
 
   let k=0, busy=false;
   function run(){ k=0; if(busy) return; busy=true; try{ Object.keys(FN).forEach(n=>{ if(OFF(n)) return; try{ FN[n](); }catch(e){ console.warn("V238 "+n,e); } }); } finally{ busy=false; } }
