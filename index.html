@@ -12933,7 +12933,7 @@ details.pg-oldfood .pg-afre{display:block;width:100%;margin-top:10px}
   document.addEventListener("change",e=>{
     const i=e.target; if(!i||i.tagName!=="INPUT"||i.type!=="date") return;
     const old=i.dataset.pgOld, nv=i.value||""; delete i.dataset.pgOld; if(!old||old===nv) return;
-    const L=cfg(); let cand=L.filter(x=>x.date===old); if(!cand.length) return;
+    if(window.PG_noGcal) return; const L=cfg(); let cand=L.filter(x=>x.date===old); if(!cand.length) return;
     const box=i.closest(".item-card,.pg-plan,details,.modal-box,.card")||document.body;
     const near=[...box.querySelectorAll("a.gcal-btn")].map(a=>parse(a.href)).filter(Boolean).map(x=>x.text);
     let hit=cand.filter(x=>near.includes(x.text)); if(!hit.length&&cand.length===1&&!near.length) hit=cand;
@@ -15229,7 +15229,7 @@ body.pg-vopen #pg-mic{display:none}
   /* V211 : après un RDV validé, proposer à l'oral de l'ajouter à Google Agenda */
   let gcPend=null;
   function gcalRec(url){ try{ const u=new URL(url), t=u.searchParams.get("text")||"", d=(u.searchParams.get("dates")||"").slice(0,8); if(!/^\d{8}$/.test(d)) return; const cf=st(); if(!Array.isArray(cf.pgGcal)) cf.pgGcal=[]; const dt=d.slice(0,4)+"-"+d.slice(4,6)+"-"+d.slice(6,8); if(!cf.pgGcal.some(x=>x.text===t&&x.date===dt)) cf.pgGcal.push({text:t,date:dt,at:today()}); saveState(); }catch(e){} }
-  function gcalAsk(a){ if(!body||!window.PG_rdvGcalUrl) return; const url=PG_rdvGcalUrl(a.horse_id,a.provider_key); if(!url) return;
+  function gcalAsk(a){ if(window.PG_noGcal||!body||!window.PG_rdvGcalUrl) return; const url=PG_rdvGcalUrl(a.horse_id,a.provider_key); if(!url) return;
     const q="Rendez-vous enregistré. Voulez-vous l’ajouter à votre Google Agenda ?";
     const b=bubble("ai",E(q)+'<div class="pg-vgc"><a class="pg-vgcy" href="'+E(url)+'" target="_blank" rel="noopener">📅 Oui, l’ajouter</a><button type="button" class="pg-vgcn">Non</button></div>');
     gcPend={url,b}; say(q);
@@ -21572,6 +21572,10 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #horse-profile-content details[data-sec^="carnet-iv-"][open] > .pg-sec-body .iv-4l > .iv-l3.pg-rdvline:not(#q189):not(#r189).pg-hasrdv > .pg-rdvleft > .pg-rdvlbl::after{color:#1f7a45!important}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #horse-profile-content details[data-sec^="carnet-iv-"][open] > .pg-sec-body .iv-4l > .iv-l3.pg-rdvline:not(#q189):not(#r189) > .pg-rdvgc{display:none!important}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #horse-profile-content details[data-sec^="carnet-iv-"][open] > .pg-sec-body .iv-4l > .iv-l3.pg-rdvline:not(#q189):not(#r189) > .pg-rdvleft > .pg-rdvclr{grid-row:2!important;border:0!important;background:none!important;box-shadow:none!important;width:30px!important;height:30px!important;color:#8b1a2b!important;font-size:18px!important}
+
+/* n°191 : icônes Google Agenda retirées partout */
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) a.gcal-btn,html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .pg-rdvgc,html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) a[href*="calendar.google.com"]{display:none!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .alert-gcal-wrap{display:block!important}
 </style>
 <script id="pg-v238-js">
 /* Ponygest V238 : autres points du Niveau 2 du cahier des charges. Passes idempotentes, interrupteurs window.PG_V238off={nom:true}. */
@@ -22490,6 +22494,9 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
       if(fcOn){ const pi=$("#visit-price-input"); if(pi){ pi.value=String(Math.round(((Number(pi.value)||0)+share)*100)/100); pi.dispatchEvent(new Event("input",{bubbles:true})); } soinAdd(fcLine); }
       save(); close(); done(made,pick); };
     document.body.appendChild(ov); }
+
+  /* n°191 : plus aucune icône Google Agenda dans l'appli (synchro à venir dans le Calendrier) */
+  window.PG_noGcal=true;
 
   let k=0, busy=false;
   function run(){ k=0; if(busy) return; busy=true; try{ Object.keys(FN).forEach(n=>{ if(OFF(n)) return; try{ FN[n](); }catch(e){ console.warn("V238 "+n,e); } }); } finally{ busy=false; } }
