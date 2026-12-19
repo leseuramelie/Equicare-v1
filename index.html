@@ -21576,6 +21576,19 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
 /* n°191 : icônes Google Agenda retirées partout */
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) a.gcal-btn,html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .pg-rdvgc,html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) a[href*="calendar.google.com"]{display:none!important}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .alert-gcal-wrap{display:block!important}
+
+/* n°192 : barre de synchro Google Agenda en haut du Calendrier */
+#pg-gcbar{margin:8px 8px 6px}
+#pg-gcbar .pg-gcgo{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;background:#1f7a45;color:#fff;font:inherit;font-size:14px;font-weight:600;padding:11px 14px;cursor:pointer}
+#pg-gcbar .pg-gcgo:disabled{opacity:.6}
+#pg-gcbar .pg-gcon{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #d8c9a8;border-radius:12px;padding:8px 10px}
+#pg-gcbar .pg-gcon .ic{width:26px;height:26px;border-radius:50%;background:#e6f4ea;color:#1f7a45;display:grid;place-items:center;font-size:14px;flex:none}
+#pg-gcbar .pg-gcon .tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+#pg-gcbar .pg-gcon .tx b{font-size:13.5px;color:#1f4d36}
+#pg-gcbar .pg-gcon .tx small{font-size:12px;color:#7a7364}
+#pg-gcbar .pg-gcon button{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid #eadfcd;background:#fff;color:#1f4d36;font-size:17px;line-height:1;cursor:pointer;padding:0}
+#pg-gcbar .pg-gcon button:disabled{opacity:.5}
+#pg-gcbar .er{margin-top:6px;font-size:12.5px;color:#8b1a2b}
 </style>
 <script id="pg-v238-js">
 /* Ponygest V238 : autres points du Niveau 2 du cahier des charges. Passes idempotentes, interrupteurs window.PG_V238off={nom:true}. */
@@ -22497,6 +22510,56 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
 
   /* n°191 : plus aucune icône Google Agenda dans l'appli (synchro à venir dans le Calendrier) */
   window.PG_noGcal=true;
+
+  /* n°192 : Calendrier = synchronisation Google Agenda dans les deux sens (fonction serveur ponygest-gcal) */
+  const GC={busy:false,last:0,err:"",con:null};
+  const gcCfg=()=>{ if(!state.config) state.config={}; if(!state.config.pgGsync) state.config.pgGsync={}; return state.config.pgGsync; };
+  function gcEvents(){ const out=[]; const T=today(); const lim=(()=>{ const d=new Date(); d.setDate(d.getDate()-60); return d.toISOString().slice(0,10); })();
+    const H=(state.horses||[]).filter(h=>!(((state.horseProfiles||{})[h.id]||{}).archived)); const nm=h=>(window.hn?hn(h):h.name)||"Cheval";
+    H.forEach(h=>{ const hv=(state.healthVisits||{})[h.id]||{}; Object.keys(hv).forEach(k=>{ const p=hv[k]; if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(p.appointmentDate||"")||p.appointmentDate<lim) return;
+        const tm=/^\d{2}:\d{2}$/.test(p.appointmentTime||"")?p.appointmentTime:""; out.push({id:"rdv:"+h.id+":"+k,start:p.appointmentDate+(tm?"T"+tm:""),title:"RDV "+(p.label||"intervenant")+(p.appointmentWith?" ("+p.appointmentWith+")":"")+" – "+nm(h),notes:"Pony Gest"}); });
+      ["vaccines","dewormings"].forEach(cat=>((state[cat]||{})[h.id]||[]).forEach(it=>{ if(!it||it.pgNoRec||!it.lastDate||!(Number(it.intervalDays)>0)) return; let nx=""; try{ nx=addDaysISO(it.lastDate,it.intervalDays); }catch(_){ return; } if(!nx||nx<lim) return;
+        out.push({id:"care:"+cat+":"+h.id+":"+it.id,start:nx,title:(cat==="vaccines"?"Vaccin ":"Vermifuge ")+(it.label||it.name||"")+" – "+nm(h),notes:"Prévu par Pony Gest"}); })); });
+    (state.calEvents||[]).forEach(x=>{ if(!x||!/^\d{4}-\d{2}-\d{2}$/.test(x.d||"")) return; const h=x.hid&&(state.horses||[]).find(y=>y.id===x.hid); out.push({id:"ce:"+x.id,start:x.d+(/^\d{2}:\d{2}$/.test(x.tm||"")?"T"+x.tm:""),title:(x.t||"Événement")+(h?" – "+nm(h):""),notes:x.note||""}); });
+    return out; }
+  function gcApply(ch){ let n=0; (ch||[]).forEach(c=>{ const id=String(c.id||""); const d=String(c.start||"").slice(0,10), tm=/T(\d{2}:\d{2})$/.exec(c.start||""); const tt=tm?tm[1]:"";
+      if(id.startsWith("rdv:")){ const [,hid,k]=id.split(":"); let p=null; try{ p=pgProv(hid,k); }catch(_){} if(!p) return;
+        if(c.deleted){ p.appointmentDate=""; p.appointmentTime=""; p.appointmentWith=""; n++; } else if(d){ p.appointmentDate=d; p.appointmentTime=tt; n++; } return; }
+      if(id.startsWith("ce:")){ const L=state.calEvents=Array.isArray(state.calEvents)?state.calEvents:[]; const cid=id.slice(3); const i=L.findIndex(x=>x.id===cid);
+        if(c.deleted){ if(i>=0){ L.splice(i,1); n++; } return; }
+        if(i<0){ if(c.isNew&&d){ L.push({id:cid,t:String(c.title||"Événement").slice(0,80),d,tm:tt,hid:"",note:String(c.notes||"").slice(0,500)}); n++; } return; }
+        const x=L[i]; if(d){ x.d=d; x.tm=tt; } if(c.title){ const h=x.hid&&(state.horses||[]).find(y=>y.id===x.hid); const suf=h?" – "+((window.hn?hn(h):h.name)||""):""; x.t=String(c.title).replace(suf,"").slice(0,80)||x.t; } n++; return; } });
+    if(n){ save(); try{ renderHealthVisits(); }catch(_){} if(window.PG_cal) window.PG_cal.sel=null; const c=document.createComment("gc"); document.body.appendChild(c); setTimeout(()=>c.parentNode&&c.parentNode.removeChild(c),60); }
+    return n; }
+  async function gcCall(body){ let c=null; try{ c=supabaseClient; }catch(_){} if(!c) return {error:"Connecte-toi à ton compte Pony Gest."};
+    let r; try{ r=await c.functions.invoke("ponygest-gcal",{body}); }catch(e){ r={error:e}; } const d=r&&r.data; if(d&&d.ok) return d;
+    let j=d; if(!j&&r&&r.error&&r.error.context&&typeof r.error.context.json==="function"){ try{ j=await r.error.context.json(); }catch(_){} }
+    return {error:(j&&j.error)||(r&&r.error&&/Failed to send|not found|404/i.test(String(r.error.message||""))?"La synchronisation doit encore être installée sur le serveur.":"Synchronisation impossible pour le moment."),reason:j&&j.reason}; }
+  async function gcSync(manual){ if(GC.busy) return; const cf=gcCfg(); if(!cf.on) return; GC.busy=true; GC.err=""; FN.gcal192();
+    const r=await gcCall({action:"sync",events:gcEvents(),full:true}); GC.busy=false;
+    if(r.error){ GC.err=r.error; if(r.reason==="reconnect"||r.reason==="not_connected"){ cf.on=false; save(); } }
+    else { const n=gcApply(r.changes); cf.last=r.last_sync||new Date().toISOString(); save(); GC.last=Date.now(); if(manual||n) GC.msg=(n?n+" changement(s) reçu(s) de ton agenda. ":"")+"Agenda à jour."; setTimeout(()=>{ GC.msg=""; FN.gcal192(); },6000); }
+    FN.gcal192(); }
+  window.PG_gcSync=gcSync;
+  function ago(iso){ if(!iso) return ""; const m=Math.round((Date.now()-Date.parse(iso))/60000); return m<1?"à l’instant":m<60?"il y a "+m+" min":m<1440?"il y a "+Math.round(m/60)+" h":"le "+new Date(iso).toLocaleDateString("fr-FR"); }
+  FN.gcal192=function(){ const tab=$("#tab-home"); const cal=tab&&$("#pg-cal",tab); if(!cal) return; let b=$("#pg-gcbar");
+    if(!b){ b=document.createElement("div"); b.id="pg-gcbar"; } if(b.parentNode!==cal||cal.firstElementChild!==b) cal.prepend(b);
+    const cf=gcCfg(); const st=GC.busy?"busy":cf.on?"on":"off";
+    const html=st==="off"?'<button type="button" class="pg-gcgo" data-gc="start"><span class="ic">🔄</span>Synchroniser avec Google Agenda</button>'+(GC.err?'<div class="er">'+esc(GC.err)+'</div>':'')
+      :'<div class="pg-gcon"><span class="ic">✔</span><span class="tx"><b>Google Agenda synchronisé</b><small>'+(GC.busy?"Synchronisation…":esc(GC.msg||("Dernière synchro "+ago(cf.last))))+'</small></span><button type="button" data-gc="sync" aria-label="Synchroniser maintenant"'+(GC.busy?" disabled":"")+'>↻</button><button type="button" data-gc="menu" aria-label="Options">⋯</button></div>'+(GC.err?'<div class="er">'+esc(GC.err)+'</div>':'');
+    if(b.dataset.h!==html){ b.dataset.h=html; b.innerHTML=html; }
+    if(cf.on&&!GC.busy&&!GC.err&&Date.now()-GC.last>10*60*1000&&document.visibilityState==="visible"){ GC.last=Date.now(); setTimeout(()=>gcSync(false),800); } };
+  document.addEventListener("click",async e=>{ const t=e.target.closest&&e.target.closest("#pg-gcbar [data-gc]"); if(!t) return; e.preventDefault(); const a=t.dataset.gc, cf=gcCfg();
+    if(a==="sync") return gcSync(true);
+    if(a==="menu") return PG_v237ask("La synchronisation copie dans un calendrier « Ponygest » de ton Google Agenda les RDV des intervenants, les vaccins et vermifuges prévus et tes événements.<br><br>Si tu déplaces ou supprimes un RDV ou un événement dans ton agenda, Pony Gest se met à jour. Un événement ajouté dans le calendrier « Ponygest » arrive aussi dans Pony Gest. Les dates des vaccins et vermifuges restent celles calculées par Pony Gest.","Arrêter la synchronisation",async()=>{ await gcCall({action:"disconnect"}); cf.on=false; cf.last=""; save(); GC.err=""; FN.gcal192(); },{title:"Google Agenda",no:"Fermer"});
+    if(a==="start"){ GC.err=""; t.disabled=true; const r=await gcCall({action:"start",return:location.href.split("#")[0]}); t.disabled=false; if(r.error){ GC.err=r.error; FN.gcal192(); return; } location.href=r.url; } },true);
+  /* retour de Google */
+  (function(){ const m=/#pg-gcal=(\w+)/.exec(location.hash||""); if(!m) return; try{ history.replaceState(null,"",location.href.split("#")[0]); }catch(_){}
+    const go=()=>{ if(typeof state==="undefined"||!state){ return setTimeout(go,500); } const cf=gcCfg();
+      if(m[1]==="ok"){ cf.on=true; cf.last=""; save(); GC.last=0; setTimeout(()=>{ try{ const b=$('.nav-btn[data-tab="tab-home"]'); if(b) b.click(); }catch(_){} gcSync(true); },1200); }
+      else { GC.err=m[1]==="refus"?"Connexion à Google annulée.":"La connexion à Google n’a pas abouti. Réessaie."; } };
+    go(); })();
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&gcCfg&&typeof state!=="undefined"&&gcCfg().on&&Date.now()-GC.last>5*60*1000){ GC.last=Date.now(); gcSync(false); } });
 
   let k=0, busy=false;
   function run(){ k=0; if(busy) return; busy=true; try{ Object.keys(FN).forEach(n=>{ if(OFF(n)) return; try{ FN[n](); }catch(e){ console.warn("V238 "+n,e); } }); } finally{ busy=false; } }
