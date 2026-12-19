@@ -21676,6 +21676,15 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
     let h=0; [...right.children].forEach(c=>{ if(c.offsetParent) h=Math.max(h,c.offsetTop+c.offsetHeight); }); h=Math.round(h-right.offsetTop+ (right.children[0]?0:0)); if(h<70) h=70; if(h>150) h=150;
     const v=h+"px"; if(lab.style.getPropertyValue("--pgph")!==v) lab.style.setProperty("--pgph",v); addC(lab,"pg-v240ph"); };
 
+  /* ---------- n°17 (maquette B validée, à la même hauteur) : icône Propriétaire = avatar du cheval + avatar du compte côte à côte ---------- */
+  function horseImgSrc(){ const e=$("#horse-profile-content .horse-photo"); if(!e) return ""; if(e.tagName==="IMG"&&e.src) return e.src; const m=/url\("?(.*?)"?\)/.exec(getComputedStyle(e).backgroundImage||""); return m?m[1]:""; }
+  FN.ownerIco=function(){ const im=$('#horse-profile-content details[data-sec="gen-owner"] > summary img.pg-hico'); if(!im) return;
+    const U=window.PG_userImg?PG_userImg():null, H=horseImgSrc(); const sig=(U&&H)?(U.length+":"+U.slice(-60)+"|"+H.length+":"+H.slice(-60)):"";
+    if(im.dataset.v240o===sig) return; im.dataset.v240o=sig;
+    if(!sig){ ["background","object-position","width","max-width"].forEach(k=>im.style.removeProperty(k)); return; }
+    im.style.setProperty("background",'url("'+U+'") right 0 center / auto 100% no-repeat, url("'+H+'") left 0 center / auto 100% no-repeat',"important"); im.style.setProperty("width","112px","important"); im.style.setProperty("max-width","112px","important");
+    im.style.setProperty("object-position","-9999px 0","important"); };
+
   let k=0, busy=false;
   function run(){ k=0; if(busy) return; busy=true; try{ Object.keys(FN).forEach(n=>{ if(OFF(n)) return; try{ FN[n](); }catch(e){ console.warn("V238 "+n,e); } }); } finally{ busy=false; } }
   window.PG_V238run=run;
