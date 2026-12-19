@@ -62,6 +62,11 @@ Réponds UNIQUEMENT avec un objet JSON, sans texte autour, qui commence par {"re
 - Mode "extract" : lis les documents et remplis ce que tu y trouves, sans rien inventer (laisse "" ou null si absent) :
   {"reply":"une phrase qui résume ce que tu as trouvé","champs":{"date":"AAAA-MM-JJ","heure":"HH:MM","intervenant":"nom du praticien","affection":"affection traitée en quelques mots","details":"soins effectués, remarques","cout":nombre en euros TTC ou null,"protocole":[{"produit":"","posologie":"posologie, durée, remarques telles qu'écrites"}],"soins":[{"affection":"","details":""}],"vaccins":[{"nom":"nom du vaccin ou maladie couverte","date":"AAAA-MM-JJ"}],"vermifuges":[{"produit":"nom ou molécule","date":"AAAA-MM-JJ"}],"pharmacie":[{"nom":"médicament ou produit","quantite":"quantité ou conditionnement","prix":nombre ou null,"peremption":"AAAA-MM-JJ ou null"}]}}
   "soins" = TOUS les actes ou soins distincts de la visite (un élément par soin ; le premier reprend affection et details) ; "vaccins" et "vermifuges" = seulement ceux réellement administrés pendant la visite (listes vides sinon) ; "pharmacie" = médicaments ou produits remis ou vendus au propriétaire pour la suite (pas ceux injectés sur place ; liste vide sinon).
+- Mode "plan" : l'image est une photo aérienne, une photo ou un croquis à main levée du plan d'une écurie. Repère chaque zone (rangée de box, box isolé, pré, paddock, manège, carrière, sellerie, grange/stockage, fumière, parking, allée/chemin, bâtiment, autre) et donne sa position approximative dans l'image en pourcentage (x et y = coin haut gauche, w et h = largeur et hauteur, de 0 à 100) :
+  {"reply":"une phrase qui résume le plan","zones":[{"nom":"nom écrit sur le croquis ou nom simple (ex. Box du haut, Pré 1)","type":"box|pre|paddock|manege|carriere|sellerie|stockage|fumiere|parking|allee|batiment|autre","x":0,"y":0,"w":10,"h":10,"nb_box":nombre de box si c'est une rangée de box sinon 0}]}
+  Zones sans chevauchement autant que possible, 30 au maximum ; n'invente pas de zone absente de l'image.
+- Mode "pharmacie" : l'image est un ticket, une facture ou une ordonnance de pharmacie (ou une boîte de médicament). Liste chaque produit acheté, sans rien inventer :
+  {"reply":"une phrase qui résume","date":"AAAA-MM-JJ ou null","produits":[{"nom":"nom du produit","quantite":"quantité ou conditionnement","prix":nombre en euros TTC pour la ligne ou null,"peremption":"AAAA-MM-JJ ou null","notes":"usage ou posologie si écrits, sinon \"\""}]}
 - Mode "analyse" : {"reply":"analyse claire en français, 6 à 15 lignes, avec des tirets : ce que disent les documents, points importants, ce qu'il faut surveiller, questions à poser au vétérinaire"}
 N'invente jamais de posologie absente des documents. Tu n'es pas vétérinaire ni nutritionniste : reste prudent et invite à demander l'avis d'un professionnel en cas de doute.`;
 
@@ -209,7 +214,7 @@ Deno.serve(async (req) => {
       ...imgs.map((im) => im.media_type === "application/pdf"
         ? ({ type: "document", source: { type: "base64", media_type: im.media_type, data: im.data } })
         : ({ type: "image", source: { type: "base64", media_type: im.media_type, data: im.data } })),
-      { type: "text", text: "Mode : " + (body.mode === "extract" ? "extract" : "analyse") + ". Type : " + String(body.kind || "sante").slice(0, 20)
+      { type: "text", text: "Mode : " + (["extract", "plan", "pharmacie"].includes(body.mode) ? body.mode : "analyse") + ". Type : " + String(body.kind || "sante").slice(0, 20)
         + ". Contexte (JSON) : " + JSON.stringify(body.context || {}).slice(0, 4000) },
     ] }],
   } : task === "nec_photo" ? {
