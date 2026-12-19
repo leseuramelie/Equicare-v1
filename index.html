@@ -1888,6 +1888,10 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
       <span class="nav-icon">🐴</span>
       <span>Mes chevaux</span>
     </button>
+    <button class="nav-btn" data-tab="tab-foods">
+      <span class="nav-icon">📦</span>
+      <span>Stock</span>
+    </button>
     <button class="nav-btn active" data-tab="tab-home">
       <span class="nav-icon">🌦️</span>
       <span>Météo</span>
@@ -1895,10 +1899,6 @@ table.v7-bilan .v8-formula{display:block;font-weight:400;color:var(--muted,#6b72
     <button class="nav-btn" data-tab="tab-alerts">
       <span class="nav-icon">🔔</span>
       <span>Alertes</span>
-    </button>
-    <button class="nav-btn" data-tab="tab-foods">
-      <span class="nav-icon">📦</span>
-      <span>Stock</span>
     </button>
     <button class="nav-btn" data-tab="tab-budget">
       <span class="nav-icon">💶</span>
@@ -8753,18 +8753,19 @@ function nameOf(r){ const u=(r.unit||"").replace(/\/j$/,""); return {n:r.label,u
 function contribHtml(h,r){
   /* V143 : détail par aliment de chaque élément calculé (formule + total) */
   const d=state.horseProfiles[h.id]||{}, out=[], k=r.key, PCT=/^(sugar|fat|cb)$/.test(k), NU=(window.PG_NUT||[]).find(x=>x[0]===k);
-  let totMS=0, totV=0; const meals={am:0,noon:0,pm:0}, ML={am:"Matin",noon:"Midi",pm:"Soir"};
+  let totMS=0, totV=0; const SV=[]; /* V240 n°143 : classement du plus grand apport au plus petit */ const meals={am:0,noon:0,pm:0}, ML={am:"Matin",noon:"Midi",pm:"Soir"};
   (d.ration||[]).filter(l=>Number(l.qty)>0).forEach(l=>{ const f=state.foods.find(x=>x.id===l.foodId); if(!f) return; const n=f.nutrition||{};
     const dens=isOilFood(f)?(Number(n.densityKgL)||0.92):1, ms=(Number(n.msPercent)||88), kgMS=Number(l.qty)*dens*ms/100; totMS+=kgMS; const nm=esc(f.name);
     if(k==="starchMeal"||k==="conc"){ const sl=(window.pgSlotsOf?pgSlotsOf(l):{am:Number(l.qty),noon:0,pm:0}); const kind=pgFoodKind(f), st=Number(n.starch)||0;
-      const parts=Object.keys(ML).map(s=>{ const kf=(sl[s]||0)*dens; if(!(kf>0)) return null; if(k==="conc"){ if(kind!=="concentre") return null; meals[s]+=kf; return ML[s]+" "+nfmt(kf)+" kg"; } const g=kf*ms/100*st; meals[s]+=g; return ML[s]+" "+nfmt(kf*ms/100)+" kg MS × "+nfmt(st)+" g = "+nfmt(g)+" g"; }).filter(Boolean);
-      if(parts.length) out.push(nm+" : "+parts.join(" · ")); return; }
-    if(k==="ms"){ out.push(nm+" : "+nfmt(Number(l.qty)*dens)+" kg × MS "+nfmt(ms)+" % = <b>"+nfmt(kgMS)+" kg MS</b>"); totV+=kgMS; return; }
-    if(k==="msFour"){ const v=pgFoodKind(f)==="fourrage"?kgMS:0; totV+=v; out.push(nm+" : "+(v?"<b>"+nfmt(v)+" kg MS</b>":"0 (pas un fourrage)")); return; }
-    const val=Number(n[k])||0, v=kgMS*val; totV+=v;
+      let lv=0; const parts=Object.keys(ML).map(s=>{ const kf=(sl[s]||0)*dens; if(!(kf>0)) return null; if(k==="conc"){ if(kind!=="concentre") return null; meals[s]+=kf; lv+=kf; return ML[s]+" "+nfmt(kf)+" kg"; } const g=kf*ms/100*st; meals[s]+=g; lv+=g; return ML[s]+" "+nfmt(kf*ms/100)+" kg MS × "+nfmt(st)+" g = "+nfmt(g)+" g"; }).filter(Boolean);
+      if(parts.length){ out.push(nm+" : "+parts.join(" · ")); SV.push(lv); } return; }
+    if(k==="ms"){ out.push(nm+" : "+nfmt(Number(l.qty)*dens)+" kg × MS "+nfmt(ms)+" % = <b>"+nfmt(kgMS)+" kg MS</b>"); SV.push(kgMS); totV+=kgMS; return; }
+    if(k==="msFour"){ const v=pgFoodKind(f)==="fourrage"?kgMS:0; totV+=v; out.push(nm+" : "+(v?"<b>"+nfmt(v)+" kg MS</b>":"0 (pas un fourrage)")); SV.push(v); return; }
+    const val=Number(n[k])||0, v=kgMS*val; totV+=v; SV.push(v);
     if(PCT) out.push(nm+" : "+nfmt(kgMS)+" kg MS × "+nfmt(val)+" % = <b>"+nfmt(v*10)+" g</b>");
     else out.push(nm+" : "+nfmt(kgMS)+" kg MS × "+nfmt(val)+" "+esc(NU?NU[2]:"")+" = <b>"+nfmt(v)+" "+esc(NU?NU[3]:(r.unit||""))+"</b>");
   });
+  if(out.length===SV.length&&out.length>1){ const ix=out.map((_,q)=>q).sort((a,b)=>SV[b]-SV[a]); const so=ix.map(q=>out[q]); out.length=0; so.forEach(x=>out.push(x)); }
   if(!out.length) return "Aucun détail disponible.";
   let foot="";
   if(PCT&&totMS>0) foot="Total : "+nfmt(totV*10)+" g ÷ "+nfmt(totMS)+" kg MS de ration = <b>"+nfmt(totV/totMS)+" % de la MS</b>";
@@ -21155,10 +21156,11 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #foods-quick-nav .stock-dot.pg-v240q{background:#ece7dc!important;color:#6b6457!important;border:1px solid #cfc6b4!important;font-size:15px!important;font-weight:800!important}
 /* n°36 : bouton urgence = rond 3D rouge, croix blanche, sous le bandeau à droite */
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #pg-sosbtn.pg-sosfab{position:fixed!important;top:53px!important;right:12px!important;bottom:auto!important;left:auto!important;width:46px!important;height:46px!important;min-width:0!important;border-radius:50%!important;background:radial-gradient(circle at 35% 28%,#e0475a,#b3223a 55%,#8b1a2b)!important;border:2px solid #fff!important;box-shadow:0 4px 0 #5e0f1b,0 6px 12px rgba(0,0,0,.28)!important;display:grid!important;place-items:center!important;padding:0!important;color:#fff!important;font-size:0!important;z-index:60!important}
-html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #pg-sosbtn.pg-sosfab::after{content:"✚"!important;display:block!important;font-size:26px!important;line-height:1!important;color:#fff!important;text-shadow:0 1px 1px rgba(0,0,0,.25)}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #pg-sosbtn.pg-sosfab::after{content:""!important;display:block!important;width:24px!important;height:24px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z'/%3E%3C/svg%3E") center/contain no-repeat!important}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #pg-sosbtn.pg-sosfab::before{content:none!important}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #pg-sosbtn.pg-sosfab:active{transform:translateY(3px);box-shadow:0 1px 0 #5e0f1b,0 3px 6px rgba(0,0,0,.25)!important}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #pg-sosbtn.pg-sosfab>svg{display:none!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #pg-sosbtn.pg-sosfab:not(.pg-v240on){display:none!important}
 </style>
 <script id="pg-v238-js">
 /* Ponygest V238 : autres points du Niveau 2 du cahier des charges. Passes idempotentes, interrupteurs window.PG_V238off={nom:true}. */
@@ -21576,6 +21578,9 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
 
   /* ---------- n°36 : bouton urgence en rond 3D rouge à croix blanche (on retire l'image posée par V228) ---------- */
   FN.sos36=function(){ const s=$("#pg-sosbtn"); if(!s||!s.dataset.pgbg||s.dataset.v240==="1") return; s.style.removeProperty("background"); s.dataset.v240="1"; };
+
+  /* ---------- n°145 : bouton urgence seulement sur la page Mes chevaux (liste) ---------- */
+  FN.sosOnly=function(){ const l=$("#my-horses-list"); const on=!!(l&&l.offsetParent&&!$("#horse-profile-content .horse-profile, #horse-profile-content details")?.offsetParent); const b=$("#pg-sosbtn"); if(b&&b.classList.contains("pg-v240on")!==on) b.classList.toggle("pg-v240on",on); };
 
   let k=0, busy=false;
   function run(){ k=0; if(busy) return; busy=true; try{ Object.keys(FN).forEach(n=>{ if(OFF(n)) return; try{ FN[n](); }catch(e){ console.warn("V238 "+n,e); } }); } finally{ busy=false; } }
