@@ -57,6 +57,13 @@ Termine ta réponse par UN SEUL objet JSON valide (aucun texte après), de la fo
 {"objectif_kg": 480, "fourchette_kg": [460, 500], "explication": "3 phrases simples maximum",
  "sources": [{"titre": "…", "url": "https://…"}]}`;
 
+const DOCS_SYSTEM = `Tu aides des propriétaires de chevaux en France à exploiter leurs documents (factures, comptes rendus de visite, ordonnances, analyses, étiquettes d'aliments).
+Réponds UNIQUEMENT avec un objet JSON, sans texte autour, qui commence par {"reply":
+- Mode "extract" : lis les documents et remplis ce que tu y trouves, sans rien inventer (laisse "" ou null si absent) :
+  {"reply":"une phrase qui résume ce que tu as trouvé","champs":{"date":"AAAA-MM-JJ","heure":"HH:MM","intervenant":"nom du praticien","affection":"affection traitée en quelques mots","details":"soins effectués, remarques","cout":nombre en euros TTC ou null,"protocole":[{"produit":"","posologie":"posologie, durée, remarques telles qu'écrites"}]}}
+- Mode "analyse" : {"reply":"analyse claire en français, 6 à 15 lignes, avec des tirets : ce que disent les documents, points importants, ce qu'il faut surveiller, questions à poser au vétérinaire"}
+N'invente jamais de posologie absente des documents. Tu n'es pas vétérinaire ni nutritionniste : reste prudent et invite à demander l'avis d'un professionnel en cas de doute.`;
+
 const ASSIST_SYSTEM = `Tu es l'assistant vocal de PONY GEST, une application de gestion d'écurie (chevaux, aliments, stock, santé).
 L'utilisateur parle en français ; sa phrase a été transcrite automatiquement (il peut y avoir des fautes : « Arthog » peut être écrit « arthogue », etc.).
 Tu reçois les données de son écurie en JSON et la date du jour : un résumé (chevaux avec leur ration, aliments, soins) et "donnees_completes", toutes les données brutes de l'application (rations, pesées, visites, intervenants, pharmacie, achats, fournisseurs, activités…), à utiliser pour répondre à toute question.
@@ -80,8 +87,8 @@ Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour :
 const TRUSTED_DOMAINS = ["ifce.fr", "inrae.fr", "vetagro-sup.fr", "vet-alfort.fr", "oniris-nantes.fr", "envt.fr",
   "avef.fr", "aaep.org", "msdvetmanual.com", "merckvetmanual.com", "vetmed.ucdavis.edu", "thehorse.com"];
 
-function parseDataUrl(u: string) {
-  const m = /^data:(image\/(?:jpeg|png|webp|gif));base64,(.+)$/s.exec(u || "");
+function parseDataUrl(u: string, pdf = false) {
+  const m = (pdf ? /^data:(image\/(?:jpeg|png|webp|gif)|application\/pdf);base64,(.+)$/s : /^data:(image\/(?:jpeg|png|webp|gif));base64,(.+)$/s).exec(u || "");
   if (!m) return null;
   return { media_type: m[1], data: m[2] };
 }
@@ -100,7 +107,7 @@ async function callGemini(key: string, rb: any): Promise<{ text: string; cites: 
     const cs = typeof m.content === "string" ? [{ type: "text", text: m.content }] : m.content;
     for (const c of cs) {
       if (c.type === "text") parts.push({ text: c.text });
-      else if (c.type === "image") parts.push({ inline_data: { mime_type: c.source.media_type, data: c.source.data } });
+      else if (c.type === "image" || c.type === "document") parts.push({ inline_data: { mime_type: c.source.media_type, data: c.source.data } });
     }
   }
   const base = {
@@ -151,7 +158,7 @@ Deno.serve(async (req) => {
   let body: any;
   try { body = await req.json(); } catch { return json({ ok: false, error: "Requête illisible." }, 400); }
   const task = body?.task;
-  if (task !== "nec_photo" && task !== "weight_target" && task !== "assistant") return json({ ok: false, error: "Tâche inconnue." }, 400);
+  if (task !== "nec_photo" && task !== "weight_target" && task !== "assistant" && task !== "documents") return json({ ok: false, error: "Tâche inconnue." }, 400);
   if (task === "assistant") {
     // Fonction premium : abonnements Propriétaire IA+ (owner_ai_plus), Pro Écurie (stable_pro) ou administrateur
     const acc = await sbUser.rpc("get_my_account");
@@ -160,8 +167,9 @@ Deno.serve(async (req) => {
     if (typeof body.text !== "string" || !body.text.trim() || body.text.length > 800) return json({ ok: false, error: "Phrase manquante ou trop longue." }, 400);
     if (JSON.stringify(body.context || {}).length > 80000) return json({ ok: false, error: "Données trop volumineuses." }, 413);
   }
-  const raw: string[] = task === "nec_photo" ? (Array.isArray(body.images) ? body.images : (body.image ? [body.image] : [])) : [];
-  const imgs = raw.slice(0, 5).map(parseDataUrl).filter(Boolean) as { media_type: string; data: string }[];
+  const raw: string[] = task === "nec_photo" || task === "documents" ? (Array.isArray(body.images) ? body.images : (body.image ? [body.image] : [])) : [];
+  const imgs = raw.slice(0, 5).map((u) => parseDataUrl(u, task === "documents")).filter(Boolean) as { media_type: string; data: string }[];
+  if (task === "documents" && !imgs.length) return json({ ok: false, error: "Document manquant ou format non pris en charge (photo ou PDF)." }, 400);
   if (task === "nec_photo" && !imgs.length) return json({ ok: false, error: "Photo manquante ou format non pris en charge." }, 400);
   if (imgs.reduce((t, i) => t + i.data.length * 0.75, 0) > MAX_IMAGE_BYTES * 2) return json({ ok: false, error: "Photos trop lourdes." }, 413);
 
@@ -194,6 +202,15 @@ Deno.serve(async (req) => {
     messages: [{ role: "user", content: "Date du jour : " + String(body.today || "").slice(0, 10)
       + "\nDonnées de l'écurie (JSON) : " + JSON.stringify(body.context || {})
       + "\nPhrase de l'utilisateur : « " + body.text.trim() + " »" }],
+  } : task === "documents" ? {
+    model: MODEL, max_tokens: 1500, system: DOCS_SYSTEM,
+    messages: [{ role: "user", content: [
+      ...imgs.map((im) => im.media_type === "application/pdf"
+        ? ({ type: "document", source: { type: "base64", media_type: im.media_type, data: im.data } })
+        : ({ type: "image", source: { type: "base64", media_type: im.media_type, data: im.data } })),
+      { type: "text", text: "Mode : " + (body.mode === "extract" ? "extract" : "analyse") + ". Type : " + String(body.kind || "sante").slice(0, 20)
+        + ". Contexte (JSON) : " + JSON.stringify(body.context || {}).slice(0, 4000) },
+    ] }],
   } : task === "nec_photo" ? {
     model: MODEL, max_tokens: 1200, system: NEC_SYSTEM,
     messages: [{ role: "user", content: [
