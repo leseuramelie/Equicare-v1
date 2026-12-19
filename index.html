@@ -21681,8 +21681,8 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
   const OWNC={};
   function ownerComp(U,H,cb){ const key=U+"|"+H; if(OWNC[key]!==undefined) return cb(OWNC[key]);
     const a=new Image(), h=new Image(); let n=0; const done=()=>{ if(++n<2) return; try{
-      const c=document.createElement("canvas"); c.width=288; c.height=256; const x=c.getContext("2d");
-      x.drawImage(h,0,0,256,256); x.save(); x.translate(212,158); x.rotate(-20*Math.PI/180); x.drawImage(a,-67,-67,134,134); x.restore();
+      const c=document.createElement("canvas"); c.width=344; c.height=256; const x=c.getContext("2d");
+      x.drawImage(h,0,0,256,256); x.drawImage(a,152,64,192,192);
       OWNC[key]=c.toDataURL("image/png"); }catch(e){ OWNC[key]=""; } cb(OWNC[key]); };
     const fail=()=>{ OWNC[key]=""; n=-9; cb(""); };
     [a,h].forEach(i=>{ i.crossOrigin="anonymous"; i.onload=done; i.onerror=fail; }); a.src=U; h.src=H; }
@@ -21691,7 +21691,7 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
     if(im.dataset.v240o===sig) return; im.dataset.v240o=sig;
     const clear=()=>["background","object-position","width","max-width"].forEach(k=>im.style.removeProperty(k));
     if(!sig){ clear(); return; }
-    ownerComp(U,H,function(d){ if(im.dataset.v240o!==sig) return; const hh=im.offsetHeight||56, w=Math.round(hh*1.125)+"px";
+    ownerComp(U,H,function(d){ if(im.dataset.v240o!==sig) return; const hh=im.offsetHeight||56, w=Math.round(hh*1.344)+"px";
       if(d) im.style.setProperty("background",'url("'+d+'") center / contain no-repeat',"important");
       else im.style.setProperty("background",'url("'+U+'") right 0 bottom / auto 55% no-repeat, url("'+H+'") left 0 center / auto 100% no-repeat',"important");
       im.style.setProperty("width",w,"important"); im.style.setProperty("max-width",w,"important"); im.style.setProperty("object-position","-9999px 0","important"); }); };
