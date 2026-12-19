@@ -22588,6 +22588,34 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
       if(k){ save(); try{ if(typeof renderHorseProfile==="function") renderHorseProfile(); }catch(_){} } done(k); };
     document.body.appendChild(ov); }
 
+  /* n°195 : supprimer une visite propose aussi de supprimer les données liées (visites des autres chevaux de la même facture, vaccins, vermifuges, produits de pharmacie ajoutés avec elle) */
+  (function(){ const ts=id=>{ const m=/-(\d{13})(?:\D|$)/.exec(String(id||"")); return m?Number(m[1]):0; };
+    function linked(hid,key,v){ const T=ts(v.id); const out=[]; const fd=d=>typeof formatDateFR==="function"?formatDateFR(d):d; const nm=h=>{ const x=(state.horses||[]).find(y=>y.id===h); return x?((window.hn?hn(x):x.name)||""):""; };
+      const near=(t,a,b)=>T&&t&&t>=T-a&&t<=T+b;
+      Object.keys(state.healthVisits||{}).forEach(h=>{ const p=(state.healthVisits[h]||{})[key]; ((p&&p.visits)||[]).forEach(x=>{ if(x===v||x.id===v.id) return; const t=ts(x.id); if(near(t,10*60e3,10*60e3)&&x.date===v.date) out.push({k:"visit",h,key,id:x.id,lbl:"Visite "+(p.label||"")+" du "+fd(x.date)+(nm(h)?" de "+nm(h):"")+(x.price?" ("+x.price+" €)":"")}); }); });
+      (state.pharmacy||[]).forEach(x=>{ if(near(ts(x.id),45*60e3,10*60e3)) out.push({k:"pharma",id:x.id,lbl:"Pharmacie : "+(x.name||"produit")+(x.qty?" ("+x.qty+")":"")}); });
+      ["vaccines","dewormings"].forEach(cat=>Object.keys(state[cat]||{}).forEach(h=>((state[cat][h])||[]).forEach(e=>{ const w=cat==="vaccines"?"Vaccin":"Vermifuge";
+        if(near(ts(e.id),45*60e3,10*60e3)) out.push({k:"care",cat,h,id:e.id,lbl:w+" « "+(e.label||"")+" »"+(nm(h)?" de "+nm(h):"")+" (ajouté)"});
+        else if(e.lastDate&&e.lastDate===v.date&&Array.isArray(e.history)&&e.history.length){ const prev=[...e.history].sort().pop(); out.push({k:"undo",cat,h,id:e.id,prev,lbl:w+" « "+(e.label||"")+" »"+(nm(h)?" de "+nm(h):"")+" : remettre le dernier au "+fd(prev)+" (au lieu du "+fd(e.lastDate)+")"}); } })));
+      return out; }
+    function apply(sel){ sel.forEach(x=>{
+        if(x.k==="visit"){ const p=pgProv(x.h,x.key); if(p) p.visits=(p.visits||[]).filter(y=>y.id!==x.id); }
+        else if(x.k==="pharma"){ state.pharmacy=(state.pharmacy||[]).filter(y=>y.id!==x.id); }
+        else if(x.k==="care"){ state[x.cat][x.h]=(state[x.cat][x.h]||[]).filter(y=>y.id!==x.id); }
+        else if(x.k==="undo"){ const e=(state[x.cat][x.h]||[]).find(y=>y.id===x.id); if(e){ e.history=(e.history||[]).filter(d=>d!==x.prev); e.lastDate=x.prev; } } });
+      save(); ["renderHealthVisits","renderPharmacy","renderHorseProfile","renderAlertsAndWeather"].forEach(n=>{ try{ if(typeof window[n]==="function") window[n](); }catch(_){} }); }
+    function ask(items){ const list='<ul style="margin:6px 0 0 18px;padding:0;text-align:left">'+items.map(x=>'<li>'+esc(x.lbl)+'</li>').join("")+'</ul>';
+      PG_v237ask("Cette visite a aussi créé "+(items.length>1?"ces "+items.length+" entrées":"cette entrée")+" :"+list+"<div style=\"margin-top:8px\">Veux-tu les supprimer ? Je te les proposerai une par une.</div>","Oui, une par une",()=>step(items,0,0),{title:"Supprimer les entrées liées ?",no:"Tout garder"}); }
+    function step(items,i,n){ if(i>=items.length){ if(n) toast(n); return; } const x=items[i];
+      PG_v237ask("<b>"+esc(x.lbl)+"</b>"+(x.k==="undo"?"<div style=\"margin-top:6px\">(la date du dernier sera remise à la précédente)</div>":""),x.k==="undo"?"Oui, remettre":"Supprimer",()=>{ apply([x]); step(items,i+1,n+1); },{title:"Entrée "+(i+1)+" sur "+items.length+" : la supprimer ?",no:"Garder",onNo:()=>step(items,i+1,n)}); }
+    function toast(n){ try{ if(typeof showToast==="function") return showToast(n+(n>1?" entrées liées supprimées":" entrée liée supprimée")); }catch(_){} }
+    window.PG_visitLinked=linked;
+    const hook=()=>{ const o=window.deleteHealthVisit; if(typeof o!=="function"||o.__pg195) return; const w=function(hid,key,vid){ let v=null; try{ const p=pgProv(hid,key); v=p&&(p.visits||[]).find(x=>x.id===vid); v=v&&JSON.parse(JSON.stringify(v)); }catch(_){}
+        const r=o.apply(this,arguments);
+        setTimeout(()=>{ try{ const p=pgProv(hid,key); if(!v||(p&&(p.visits||[]).some(x=>x.id===vid))) return; const L=linked(hid,key,v); if(L.length) ask(L); }catch(_){} },400); return r; };
+      w.__pg195=1; Object.keys(o).forEach(k=>{ try{ w[k]=o[k]; }catch(_){} }); w.__pg195=1; try{ window.deleteHealthVisit=w; }catch(_){} };
+    hook(); setTimeout(hook,1500); setTimeout(hook,5000); })();
+
   let k=0, busy=false;
   function run(){ k=0; if(busy) return; busy=true; try{ Object.keys(FN).forEach(n=>{ if(OFF(n)) return; try{ FN[n](); }catch(e){ console.warn("V238 "+n,e); } }); } finally{ busy=false; } }
   window.PG_V238run=run;
