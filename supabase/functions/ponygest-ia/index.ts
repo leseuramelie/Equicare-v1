@@ -18,7 +18,9 @@ const MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5-5";
 // Fournisseur d'IA : "claude" (par défaut) ou "gemini" (offre gratuite Google AI Studio, pour les tests)
 const PROVIDER = (Deno.env.get("AI_PROVIDER") || (Deno.env.get("GEMINI_API_KEY") && !Deno.env.get("ANTHROPIC_API_KEY") ? "gemini" : "claude")).toLowerCase();
 const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-flash-latest";
-const GEMINI_FALLBACKS = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+const GEMINI_FALLBACKS = ["gemini-flash-latest", "gemini-flash-lite-latest"];
+let geminiAvail: string[] | null = null;
+let lastGemini503 = false;
 const MAX_IMAGE_BYTES = 4_500_000;
 
 const NEC_SYSTEM = `Tu es un assistant de suivi équin pour des propriétaires de chevaux en France.
@@ -108,6 +110,7 @@ function extractJson(text: string) {
 let lastGeminiStatus = 0;
 // Appel Gemini : convertit la requête au format Claude (system, messages, images, recherche web) vers generateContent
 async function callGemini(key: string, rb: any): Promise<{ text: string; cites: { titre: string; url: string }[] } | null> {
+  lastGemini503 = false;
   const parts: any[] = [];
   for (const m of rb.messages || []) {
     const cs = typeof m.content === "string" ? [{ type: "text", text: m.content }] : m.content;
@@ -125,19 +128,42 @@ async function callGemini(key: string, rb: any): Promise<{ text: string; cites: 
     method: "POST", headers: { "x-goog-api-key": key, "content-type": "application/json" }, body: JSON.stringify(b),
   });
   // Modèle saturé (503) ou quota atteint (429) : on réessaie avec les modèles de secours gratuits
-  const models = [GEMINI_MODEL, ...GEMINI_FALLBACKS.filter((m) => m !== GEMINI_MODEL)];
+  // Liste des modèles réellement disponibles (Google retire régulièrement des modèles : 404) : on la lit une fois par instance
+  const discover = async (): Promise<string[]> => {
+    if (geminiAvail) return geminiAvail;
+    try {
+      const lr = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": key } });
+      const lj = await lr.json();
+      const names: string[] = (lj.models || []).filter((m: any) => (m.supportedGenerationMethods || []).includes("generateContent"))
+        .map((m: any) => String(m.name || "").replace(/^models\//, "")).filter((n: string) => /flash/.test(n) && !/(image|tts|audio|live|embedding|preview-tts)/.test(n));
+      const ver = (n: string) => Number((/gemini-(\d+(?:\.\d+)?)/.exec(n) || [])[1] || 0);
+      names.sort((x, y) => (Number(/latest/.test(y)) - Number(/latest/.test(x))) || (ver(y) - ver(x)) || (Number(/lite/.test(x)) - Number(/lite/.test(y))));
+      geminiAvail = names.slice(0, 6);
+    } catch (_) { geminiAvail = []; }
+    return geminiAvail;
+  };
   const send = async (b: any) => {
-    let r: Response | null = null;
-    for (const m of models) {
-      r = await sendTo(m, b);
-      if (r.ok || (r.status !== 503 && r.status !== 429 && r.status !== 404)) return r;
-      console.error("Gemini", m, r.status, "→ modèle suivant");
-    }
+    let r: Response | null = null; const tried = new Set<string>(); let saw503 = false;
+    const tryList = async (list: string[]) => {
+      for (const m of list) {
+        if (tried.has(m)) continue; tried.add(m);
+        r = await sendTo(m, b);
+        if (r.ok || (r.status !== 503 && r.status !== 429 && r.status !== 404)) return true;
+        if (r.status === 503 || r.status === 429) saw503 = true;
+        console.error("Gemini", m, r.status, "→ modèle suivant");
+      }
+      return false;
+    };
+    if (await tryList([GEMINI_MODEL, ...GEMINI_FALLBACKS])) return r!;
+    if (await tryList(await discover())) return r!;
+    // Tous saturés : une seconde tentative après une courte pause sur le premier modèle qui a répondu 503
+    if (saw503) { await new Promise((res) => setTimeout(res, 2500)); tried.clear(); if (await tryList([GEMINI_MODEL, ...(await discover()).slice(0, 2)])) return r!; }
+    if (saw503) lastGemini503 = true;
     return r!;
   };
   let r = await send(rb.tools ? { ...base, tools: [{ google_search: {} }] } : base);
   if (!r.ok && rb.tools) r = await send(base); // recherche web refusée par l'offre gratuite : on réessaie sans
-  if (!r.ok) { lastGeminiStatus = r.status; console.error("Gemini", r.status, (await r.text()).slice(0, 300)); return null; }
+  if (!r.ok) { lastGeminiStatus = lastGemini503 ? 503 : r.status; console.error("Gemini", r.status, (await r.text()).slice(0, 300)); return null; }
   const out = await r.json();
   const cand = out.candidates?.[0] || {};
   const text = (cand.content?.parts || []).filter((p: any) => typeof p.text === "string" && !p.thought).map((p: any) => p.text).join("\n");
