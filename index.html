@@ -21589,6 +21589,9 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
 #pg-gcbar .pg-gcon button{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid #eadfcd;background:#fff;color:#1f4d36;font-size:17px;line-height:1;cursor:pointer;padding:0}
 #pg-gcbar .pg-gcon button:disabled{opacity:.5}
 #pg-gcbar .er{margin-top:6px;font-size:12.5px;color:#8b1a2b}
+
+/* n°194 */
+.pg-v194care .r small{display:block;font-size:12px;color:#7a7364;font-weight:400}
 </style>
 <script id="pg-v238-js">
 /* Ponygest V238 : autres points du Niveau 2 du cahier des charges. Passes idempotentes, interrupteurs window.PG_V238off={nom:true}. */
@@ -22115,7 +22118,7 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
   const VKEY=[/grippe/,/tetanos/,/rhino|ehv/,/rage/,/west|nil/,/gourme/,/rota/,/artérite|arterite/,/ivermect/,/praziq/,/moxidect/,/pyrantel/,/fenbendaz/,/febantel/,/mebendaz/,/oxibendaz/];
   function careMatch(list,name){ const n=vnrm(name); let best=null, sc=0; (list||[]).forEach(e=>{ const l=vnrm(e.label); let k=0; VKEY.forEach(r=>{ if(r.test(n)&&r.test(l)) k++; }); if(!k&&l&&n&&(l.includes(n)||n.includes(l))) k=1; if(!k) return; const W=n.split(/[^a-z]+/).filter(w=>w.length>3); k=k*10+W.filter(w=>l.includes(w)).length-VKEY.filter(r=>r.test(l)&&!r.test(n)).length*2; if(k>sc){ sc=k; best=e; } }); return best; }
   function careHid(){ const c=vCtx(); if(!c) return ""; if(c.horseId!=="shared") return c.horseId; try{ if(typeof activeInfoHorse!=="undefined"&&activeInfoHorse) return activeInfoHorse; }catch(_){} return ""; }
-  function careAsk(items,i,done){ if(i>=items.length) return done(); const it=items[i], hid=careHid(); const cat=it.cat, L=((state[cat]=state[cat]||{})[hid]=state[cat][hid]||[]);
+  function careAsk(items,i,done){ if(i>=items.length) return done(); const it=items[i], hid=it.hid||careHid(); const cat=it.cat, L=((state[cat]=state[cat]||{})[hid]=state[cat][hid]||[]);
     const e=careMatch(L,it.name); const dt=/^\d{4}-\d{2}-\d{2}$/.test(it.date||"")?it.date:(($("#visit-date-input")||{}).value||today()); const what=cat==="vaccines"?"Vaccins":"Vermifuges";
     const hs=(state.horses||[]).find(x=>x.id===hid); const hnm=hs?(typeof hn==="function"?hn(hs):hs.name):"";
     PG_v237ask("L’IA a trouvé "+(cat==="vaccines"?"le vaccin":"le vermifuge")+" <b>"+esc(it.name)+"</b> du <b>"+esc(typeof formatDateFR==="function"?formatDateFR(dt):dt)+"</b>.<br>"+(e?"Mettre à jour « "+esc(e.label)+" » dans <b>"+what+"</b>":"L’ajouter dans <b>"+what+"</b>")+(hnm?" pour "+esc(hnm):"")+" ?","Oui, enregistrer",()=>{
@@ -22149,7 +22152,7 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
     let c=null; try{ c=supabaseClient; }catch(_){} if(!c){ v76show('<div class="w">Connecte-toi à ton compte pour utiliser l’IA.</div>'); return; }
     v76show('<div class="w">✨ L’IA lit '+(docs.length>1?"les documents":"le document")+'…</div>');
     const ctx=vCtx()||{}; let prac=null; try{ prac=pgProv(ctx.horseId,ctx.pracKey); }catch(e){}
-    const hs=(state.horses||[]).find(x=>x.id===ctx.horseId); const context={intervenant_type:(prac&&prac.label)||ctx.pracKey||"",cheval:hs?(typeof hn==="function"?hn(hs):hs.name):"plusieurs chevaux",date_saisie:($("#visit-date-input")||{}).value||"",noms_du_cheval:hs?[...new Set([((state.horseProfiles||{})[hs.id]||{}).callName,hs.name].filter(Boolean).map(String))]:[],consigne_soins:"Sur une facture ou un compte rendu à plusieurs lignes, crée UN élément dans champs.soins PAR acte ou intervention (consultation, vaccination, examen, prise de sang, analyse, bilan, radio, soin…), même s'ils sont liés : affection = libellé court de la ligne, details = libellé complet avec le prix TTC de la ligne. Ne regroupe jamais plusieurs actes dans un seul soin. champs.affection et champs.details reprennent le premier soin. Les produits vendus ou remis vont dans pharmacie (ou vermifuges s'il s'agit d'un vermifuge administré), pas dans soins. Si le document concerne plusieurs chevaux, ne garde que les lignes du cheval indiqué dans cheval ou noms_du_cheval (sans tenir compte des majuscules) ; cout = sous-total TTC de ce cheval. Si le document concerne plusieurs chevaux, remplis AUSSI champs.chevaux = [{\"nom\":\"nom tel qu'écrit\",\"soins\":[{\"affection\":\"\",\"details\":\"\"}],\"cout\":sous-total TTC,\"vaccins\":[],\"vermifuges\":[],\"pharmacie\":[]}] avec UN élément par cheval (même règle : un soin par ligne d'acte), et champs.frais_communs = {\"cout\":total TTC des frais communs ou 0,\"details\":\"libellés\"} pour les lignes qui ne concernent aucun cheval en particulier (frais communs, déplacement d'écurie…). Sinon champs.chevaux = []."};
+    const hs=(state.horses||[]).find(x=>x.id===ctx.horseId); const context={intervenant_type:(prac&&prac.label)||ctx.pracKey||"",cheval:hs?(typeof hn==="function"?hn(hs):hs.name):"plusieurs chevaux",date_saisie:($("#visit-date-input")||{}).value||"",noms_du_cheval:hs?[...new Set([((state.horseProfiles||{})[hs.id]||{}).callName,hs.name].filter(Boolean).map(String))]:[],consigne_soins:"Analyse le document LIGNE PAR LIGNE, sans en oublier aucune (y compris les lignes de produits à quelques euros et la partie frais communs). Pour CHAQUE ligne, demande-toi dans cet ordre : 1) Est-ce un VACCIN ? (consultation vaccinale, rappel, primo-vaccination, nom de vaccin ou de maladie : grippe, tétanos, rhinopneumonie, GT, GTRH, rage, West Nile…) → ajoute-le à vaccins (nom = maladies couvertes ou nom du vaccin, date = date du document) ET garde l'acte dans soins. 2) Est-ce un VERMIFUGE ? (molécules : ivermectine, moxidectine, praziquantel, pyrantel, fenbendazole, mébendazole, oxibendazole, ou marques : Equest, Eraquell, Equimax, Equimax Elevation, Strongid, Panacur, Noromectin, Furexel, Eqvalan, Pramox…) → ajoute-le à vermifuges (produit = nom tel qu'écrit suivi de sa ou ses molécules entre parenthèses, ex. « Equest (moxidectine) », date = date du document), PAS dans soins ni dans pharmacie. 3) Est-ce un PRODUIT fourni ou vendu (médicament, antibiotique, anti-inflammatoire, pommade, gel, sachets, seringue, flacon, complément, matériel de soin) ? → ajoute-le à pharmacie avec quantité et prix TTC de la ligne. 4) Sinon c'est un ACTE (consultation, examen, prise de sang, analyse, bilan, radio, échographie, déplacement…) → un élément dans soins : affection = libellé court, details = libellé complet avec le prix TTC de la ligne. Ne regroupe jamais plusieurs lignes dans un seul soin. champs.affection et champs.details reprennent le premier soin. cout = total TTC. Si le document concerne plusieurs chevaux (une partie par cheval), ne garde dans les champs principaux que les lignes du cheval indiqué dans cheval ou noms_du_cheval (sans tenir compte des majuscules), avec cout = sous-total TTC de ce cheval, et remplis AUSSI champs.chevaux = [{\"nom\":\"nom tel qu'écrit\",\"soins\":[...],\"cout\":sous-total TTC,\"vaccins\":[...],\"vermifuges\":[...],\"pharmacie\":[...]}] avec UN élément par cheval (y compris le cheval indiqué), chaque ligne classée de la même façon. Les lignes qui ne concernent aucun cheval en particulier (frais communs, bilan sanitaire d'écurie, déplacement…) vont dans champs.frais_communs = {\"cout\":total TTC,\"details\":\"libellés\"} ; les PRODUITS de ces frais communs vont aussi dans champs.pharmacie. Avant de répondre, vérifie que chaque ligne du document apparaît exactement une fois dans soins, vaccins (avec son soin), vermifuges ou pharmacie."};
     let r; try{ r=await c.functions.invoke("ponygest-ia",{body:{task:"documents",mode,kind:"sante",images:docs,context}}); }catch(e){ r={error:e}; }
     const d=r&&r.data, res=d&&d.ok&&d.result;
     if(!res){ let why=d&&d.reason, msg=(d&&d.error)||""; if(!why&&r&&r.error&&r.error.context&&typeof r.error.context.json==="function"){ try{ const j=await r.error.context.json(); why=j.reason; msg=j.error||msg; }catch(_){} }
@@ -22168,10 +22171,10 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
       const PH=(Array.isArray(f.pharmacie)?f.pharmacie:[]).filter(x=>x&&x.nom);
       const note=t=>{ const o2=$("#visit-modal .pg-v76out .f"); if(o2) o2.insertAdjacentHTML("beforebegin",'<div class="f">'+t+'</div>'); };
       const phStep=()=>pharmaAsk(PH,k=>{ if(k) note("💊 "+k+" produit(s) ajouté(s) à la pharmacie."); });
-      const careStep=()=>{ if(CI.length&&careHid()) setTimeout(()=>careAsk(CI,0,()=>{ const k=CI.filter(x=>x.ok).length; if(k) note("💉 "+k+" vaccin(s) / vermifuge(s) enregistré(s)."); phStep(); }),300);
+      const careStep=()=>{ if(CI.length&&(careHid()||CI.some(x=>x.hid))) setTimeout(()=>careAskAll(CI,k=>{ if(k) note("💉 "+k+" vaccin(s) / vermifuge(s) enregistré(s)."); phStep(); }),300);
       else if(PH.length) setTimeout(phStep,300); };
       if(SP&&SP.others.length){ SP.others.forEach(c=>(Array.isArray(c.pharmacie)?c.pharmacie:[]).filter(x=>x&&x.nom&&!PH.some(y=>v184n(y.nom)===v184n(x.nom))).forEach(x=>PH.push(x)));
-        setTimeout(()=>v184ask(SP,f,(k,pick)=>{ if(k) note("🐴 Visite créée aussi pour "+pick.map(x=>{ const h=(state.horses||[]).find(y=>y.id===x.hid); return esc(h?(window.hn?hn(h):h.name):x.c.nom); }).join(", ")+"."); careStep(); }),300); }
+        setTimeout(()=>v184ask(SP,f,(k,pick)=>{ (pick||[]).forEach(x=>{ (Array.isArray(x.c.vaccins)?x.c.vaccins:[]).filter(v=>v&&v.nom).forEach(v=>CI.push({cat:"vaccines",name:v.nom,date:v.date,hid:x.hid})); (Array.isArray(x.c.vermifuges)?x.c.vermifuges:[]).filter(v=>v&&v.produit).forEach(v=>CI.push({cat:"dewormings",name:v.produit,date:v.date,hid:x.hid})); }); if(k) note("🐴 Visite créée aussi pour "+pick.map(x=>{ const h=(state.horses||[]).find(y=>y.id===x.hid); return esc(h?(window.hn?hn(h):h.name):x.c.nom); }).join(", ")+"."); careStep(); }),300); }
       else careStep();
       const o=v76show('<div class="h">✨ Champs remplis par l’IA ('+n+')</div><div class="t"></div><div class="f">'+IA_WARN+' Vérifie chaque champ avant d’enregistrer.</div>'); if(o) o.querySelector(".t").textContent=res.reply||""; }
     else { const o=v76show('<div class="h">✨ Analyse de l’IA</div><div class="t"></div><div class="f">'+IA_WARN+'</div>'); if(o) o.querySelector(".t").textContent=res.reply||""; } }
@@ -22560,6 +22563,30 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
       else { GC.err=m[1]==="refus"?"Connexion à Google annulée.":"La connexion à Google n’a pas abouti. Réessaie."; } };
     go(); })();
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&gcCfg&&typeof state!=="undefined"&&gcCfg().on&&Date.now()-GC.last>5*60*1000){ GC.last=Date.now(); gcSync(false); } });
+
+  /* n°194 : vaccins et vermifuges trouvés par l'IA = une seule fenêtre à cocher (tous les chevaux de la facture) */
+  function careAskAll(items,done){ items=(items||[]).filter(x=>x&&x.name); if(!items.length) return done(0); $$(".pg-v237ov").forEach(o=>o.parentNode.removeChild(o));
+    const dflt=(($("#visit-date-input")||{}).value)||today(); const fd=d=>typeof formatDateFR==="function"?formatDateFR(d):d;
+    const rows=items.map(it=>{ const hid=it.hid||careHid(); const L=((state[it.cat]||{})[hid])||[]; const e=careMatch(L,it.name); const hs=(state.horses||[]).find(x=>x.id===hid);
+      return {it,hid,e,dt:/^\d{4}-\d{2}-\d{2}$/.test(it.date||"")?it.date:dflt,hn:hs?((window.hn?hn(hs):hs.name)||""):""}; }).filter(r=>r.hid);
+    if(!rows.length) return done(0);
+    const ov=document.createElement("div"); ov.className="pg-v237ov";
+    ov.innerHTML='<div class="pg-v237dlg pg-v240ph pg-v194care" role="dialog"><b class="t">✨ Vaccins et vermifuges</b><div>L’IA a trouvé '+(rows.length>1?"ces vaccins et vermifuges":"ce soin")+'. Coche ceux à enregistrer dans le carnet de santé :</div>'
+      +(rows.length>1?'<button type="button" class="pg-v240all">Tout sélectionner</button>':'')
+      +rows.map((r,i)=>'<label class="r"><input type="checkbox" data-i="'+i+'"><span><b>'+(r.it.cat==="vaccines"?"💉 ":"💊 ")+esc(r.it.name)+'</b><small>'+(r.hn?esc(r.hn)+" · ":"")+esc(fd(r.dt))+" · "+(r.e?"met à jour « "+esc(r.e.label)+" »":"nouveau "+(r.it.cat==="vaccines"?"vaccin":"vermifuge"))+'</small></span></label>').join("")
+      +'<div class="bt"><button type="button" class="no">Ne rien ajouter</button><button type="button" class="ok">Ajouter au carnet</button></div></div>';
+    const close=()=>{ if(ov.parentNode) ov.parentNode.removeChild(ov); };
+    ov.querySelector(".no").onclick=()=>{ close(); done(0); };
+    const all=ov.querySelector(".pg-v240all"), cbs=$$("input[type=checkbox]",ov), sync=()=>{ if(all) all.textContent=cbs.every(c=>c.checked)?"Tout désélectionner":"Tout sélectionner"; };
+    if(all) all.onclick=()=>{ const on=!cbs.every(c=>c.checked); cbs.forEach(c=>c.checked=on); sync(); };
+    cbs.forEach(c=>c.addEventListener("change",sync));
+    ov.querySelector(".ok").onclick=()=>{ const sel=$$("input:checked",ov).map(c=>rows[+c.dataset.i]); close(); let k=0;
+      sel.forEach(r=>{ const L=((state[r.it.cat]=state[r.it.cat]||{})[r.hid]=state[r.it.cat][r.hid]||[]); const e=careMatch(L,r.it.name);
+        if(e){ const a=[...(Array.isArray(e.history)?e.history:[]),e.lastDate,r.dt].filter(Boolean); const u=[...new Set(a)].sort(); e.lastDate=u[u.length-1]; e.history=u.slice(0,-1); if(e.pgNext&&e.pgNext<=e.lastDate) delete e.pgNext; }
+        else L.push({id:(r.it.cat==="vaccines"?"vc-":"dw-")+(Date.now()+k),label:String(r.it.name).slice(0,80),lastDate:r.dt,intervalDays:r.it.cat==="vaccines"?365:90});
+        r.it.ok=1; k++; });
+      if(k){ save(); try{ if(typeof renderHorseProfile==="function") renderHorseProfile(); }catch(_){} } done(k); };
+    document.body.appendChild(ov); }
 
   let k=0, busy=false;
   function run(){ k=0; if(busy) return; busy=true; try{ Object.keys(FN).forEach(n=>{ if(OFF(n)) return; try{ FN[n](); }catch(e){ console.warn("V238 "+n,e); } }); } finally{ busy=false; } }
