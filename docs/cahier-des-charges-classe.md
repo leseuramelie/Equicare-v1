@@ -318,7 +318,7 @@ Version 21, 20/12/2026. 249 demandes, classées à partir de `cahier-des-charges
 - [x] 🔵 **n°246** : liste Mes chevaux : plus d’effet 3D sur les photos et les avatars (ombre portée, dégradé, bordure). 🎨 (fait, V247 en cours)
 - [x] 🔵 **n°247** : fiche cheval : titres moins hauts, rendu de la capture du 20/12. 🎨 (fait, V247 en cours : 66 px au plus par titre, police un peu plus grande ; toujours figée à l’ouverture, n°240)
 - [x] 🔵 **n°248** : fiche cheval : anciens boutons « Enregistrer la fiche » et « Exporter en PDF » du bas supprimés, code nettoyé. 🧩 (fait, V247 en cours : ils ne sont plus créés du tout, les passes qui les cachaient après coup sont retirées)
-- [ ] **n°249** : fiche cheval : icônes plates et simples devant les titres (ex. carotte pour Alimentation, i dans une bulle BD pour Identité, pansement pour Bobologie) ; les icônes 3D actuelles restent dans le titre de la page qui s’ouvre. 🎨🖼️ (3 propositions par titre envoyées le 20/12, en gris ou vert foncé : choix à faire)
+- [x] 🔵 **n°249** : fiche cheval : icônes plates et simples devant les titres (ex. carotte pour Alimentation, i dans une bulle BD pour Identité, pansement pour Bobologie) ; les icônes 3D actuelles restent dans le titre de la page qui s’ouvre. 🎨🖼️ (choix du 20/12 : maquette A en vert foncé, sauf Carnet de santé = trousse de secours ; fait, V247 en cours)
 
 ---
 
