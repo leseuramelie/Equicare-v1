@@ -7,14 +7,21 @@
 (function(){
   /* V247 n°256 : chaque minuterie en attente est notée, pour pouvoir l'avancer (PG_flushSoon) quand on prépare un écran */
   const P=new Map();
+  /* n°256 : une passe repoussée sans cesse (la page bouge pendant l'ouverture d'une fiche) n'attend plus indéfiniment :
+     au bout de 150 ms d'attente, elle n'est plus annulée et s'exécute (avant : cloches, icônes… arrivaient plusieurs secondes après) */
+  const MAXW=150, S=new WeakMap(), K=new WeakMap();
   window.PG_soon=function(fn,d){ if(typeof fn!=="function") return 0;
-    const k=setTimeout(()=>{ P.delete(k); fn(); },d==null?16:d); P.set(k,fn); return k; };
-  window.PG_unsoon=function(k){ if(k){ clearTimeout(k); P.delete(k); } };
+    const kept=K.get(fn); if(kept&&P.has(kept)) return kept;
+    if(!S.has(fn)) S.set(fn,performance.now());
+    const k=setTimeout(()=>{ P.delete(k); S.delete(fn); K.delete(fn); fn(); },d==null?16:d); P.set(k,fn); return k; };
+  window.PG_unsoon=function(k){ if(!k) return; const fn=P.get(k);
+    if(fn&&performance.now()-(S.get(fn)||0)>=MAXW){ K.set(fn,k); return; }
+    clearTimeout(k); P.delete(k); };
   /* exécute tout de suite les passes en attente, dans la limite de « budget » ms ; renvoie le nombre restant */
   window.PG_flushSoon=function(budget,skip,first){ const t0=performance.now(); let n=0;
     /* d'abord les passes demandées, puis les autres dans leur ordre d'arrivée */
     const L=[...P]; if(first) L.sort((a,b)=>(first.indexOf(b[1])>=0)-(first.indexOf(a[1])>=0));
-    for(const [k,fn] of L){ if(performance.now()-t0>budget) break; if(!P.has(k)||(skip&&skip(fn))) continue; clearTimeout(k); P.delete(k); n++; try{ fn(); }catch(e){ console.error(e); } }
+    for(const [k,fn] of L){ if(performance.now()-t0>budget) break; if(!P.has(k)||(skip&&skip(fn))) continue; clearTimeout(k); P.delete(k); S.delete(fn); K.delete(fn); n++; try{ fn(); }catch(e){ console.error(e); } }
     return n; };
 })();
 </script>
@@ -11106,7 +11113,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) .tab-panel .item-card:has(.stock-dot.do
   const vis=e=>!e.closest('.hidden')&&getComputedStyle(e).display!=="none"||e.matches('.bdg,.stock-dot');
   function lvl(det){ const r=[...det.querySelectorAll(RED)].some(vis); if(r) return "danger"; const o=[...det.querySelectorAll(ORA)].some(vis); return o?"warn":""; }
   function pass(){ document.querySelectorAll('main details details').forEach(d=>{ const l=lvl(d); if((d.dataset.pglvl||"")!==l){ if(l) d.dataset.pglvl=l; else delete d.dataset.pglvl; } }); }
-  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  window.PG_lvlNested=pass; /* n°256 : appelée dès l'ouverture d'une fiche (cloches) */ if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ PG_unsoon(pass.t); pass.t=PG_soon(pass,90); }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
   pass();
 })();
@@ -11768,7 +11775,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5) #horse-profile-content details
   const ORA='.bdg.wx-lv-yellow, .bdg.bdg-alert, .stock-dot.dot-warn, .badge.wx-lv-yellow, .badge.badge-warn';
   function pass(){ document.querySelectorAll('#horse-profile-content details.pg-sec').forEach(d=>{ if(d.parentElement.closest('details')) return;
     const l=d.querySelector(RED)?"danger":d.querySelector(ORA)?"warn":""; if((d.dataset.pglvl||"")!==l){ if(l) d.dataset.pglvl=l; else delete d.dataset.pglvl; } }); }
-  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  window.PG_lvlTop=pass; /* n°256 : appelée dès l'ouverture d'une fiche (cloches) */ if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ PG_unsoon(pass.t); pass.t=PG_soon(pass,100); }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
   pass();
 })();
@@ -11791,7 +11798,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6) #horse-profile-conten
     const empty=(d)=>{ const r=REQ[d.dataset.sec]; if(!r) return false; if(r.some(sel=>{ const i=d.querySelector(sel); return i&&!String(i.value||"").trim(); })) return true; if(d.dataset.sec==="gen-sire"&&/Aucun livret/i.test(d.textContent)) return true; return false; };
     const subs=[...g.querySelectorAll('details')]; const sm=new Map(subs.map(d=>[d,!!d.querySelector('.bdg.bdg-missing')||empty(d)]));
     [g,...subs].forEach(d=>{ const m=d===g?(!!g.querySelector('.bdg.bdg-missing')||[...sm.values()].some(Boolean)):sm.get(d); if(m!==d.hasAttribute('data-pgmiss')){ if(m) d.setAttribute('data-pgmiss',''); else d.removeAttribute('data-pgmiss'); } }); }); }
-  if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
+  window.PG_missPass=pass; /* n°256 : appelée dès l'ouverture d'une fiche (cloches) */ if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ PG_unsoon(pass.t); pass.t=PG_soon(pass,110); }).observe(document.body,{childList:true,subtree:true});
   document.addEventListener("input",e=>{ if(e.target.closest&&e.target.closest('details[data-sec="general"]')){ clearTimeout(pass.t); pass.t=setTimeout(pass,150); } },true); document.addEventListener("change",e=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,150); },true);
   pass();
@@ -23224,10 +23231,13 @@ html body:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8
   const o=window.openHorseSheet; if(typeof o!=="function"||o.pgSettle) return;
   const skip=fn=>fn===window.wxRun||fn===window.PG_fhFit; /* la hauteur des titres se calcule à la fin, une fois tout en place */
   function settle(){ let t0=0; window.PG_lay197now=1;
+    /* n°256 : cloches (alertes et informations manquantes) posées dès le premier affichage */
+    const bells=()=>{ ["PG_missPass","PG_lvlNested","PG_lvlTop"].forEach(k=>{ try{ if(window[k]) window[k](); }catch(_){} }); };
+    Promise.resolve().then(bells);
     const round=()=>{ if(!t0) t0=performance.now(); const left=200-(performance.now()-t0);
       const n=left>0&&window.PG_flushSoon?PG_flushSoon(left,skip,[window.PG_V237run,window.PG_V238run]):0;
       if(n&&performance.now()-t0<200) Promise.resolve().then(round);
-      else { window.PG_lay197now=0; try{ if(window.PG_fhFit) PG_fhFit(); }catch(_){} try{ if(window.PG_haRight) PG_haRight(); }catch(_){} } };
+      else { window.PG_lay197now=0; bells(); try{ if(window.PG_fhFit) PG_fhFit(); }catch(_){} try{ if(window.PG_haRight) PG_haRight(); }catch(_){} } };
     Promise.resolve().then(round); }
   const w=function(){ const r=o.apply(this,arguments); try{ settle(); }catch(e){} return r; };
   w.pgSettle=1; Object.keys(o).forEach(k=>{ try{ w[k]=o[k]; }catch(_){} });
