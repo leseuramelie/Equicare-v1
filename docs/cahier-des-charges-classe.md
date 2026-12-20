@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 28, 20/12/2026 (V248 livrée, V249 en cours). 260 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 28, 20/12/2026 (V248 livrée, V249 en cours). 261 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -335,6 +335,7 @@ Version 28, 20/12/2026 (V248 livrée, V249 en cours). 260 demandes, classées à
 ### Retours sur la V248 (V249, en cours)
 
 - [x] **n°260** : taille des titres harmonisée sur tout le site (15 px gras pour tout titre de section replié : fiche, Stock, Budget, sous-parties, intervenants) ; correction du titre qui restait beaucoup plus gros après avoir été ouvert puis refermé (tailles calculées pour la page ouverte effacées dès que la section change d’état). 🎨🐞 (fait, V249)
+- [x] **n°261** : Identité, icônes plates #6B5D45 dessinées d’après les images fournies le 20/12 : tête de cheval au trait à côté du nom du cheval (1er titre), tête de cavalier à casque au trait pour « Propriétaire » (2e titre). Sans dégradé (demande retirée). 🎨 (fait, V249)
 
 ---
 
