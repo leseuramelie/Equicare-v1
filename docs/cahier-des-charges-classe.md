@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 23, 20/12/2026. 256 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 24, 20/12/2026 (V247 livrée). 256 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -309,7 +309,7 @@ Version 23, 20/12/2026. 256 demandes, classées à partir de `cahier-des-charges
 - [x] 🌸 **n°238** : fil d’Ariane sans photo du cheval, en petit, sur la ligne du titre avant le titre (en gros) ; s’il n’y a pas la place (pages d’intervenant), il passe juste au-dessus. 🎨🧩
 - [x] 🌸 **n°239** : titre « Équipements & Localisation » sur une seule ligne. 🎨
 
-### Retours sur la V246 (en attente de livraison, V247)
+### Retours sur la V246 (livrés dans la V247 le 20/12/2026)
 - [x] 🔵 **n°240** : fiche cheval : à l’ouverture, la hauteur des titres s’adapte pour que tout tienne sur une page, puis elle reste fixe (le défilement ne la change plus). 🧩🎨 (fait, V247 en cours : recalcul seulement pour un autre cheval, une fiche rouverte ou une rotation de l’écran)
 - [x] 🔵 **n°242** : bandeau du haut : bouton actualiser en icône plate au trait, même style que le caddie et la loupe ; bouton actualiser de la Météo retiré. 🎨 (fait, V247 en cours : le bouton du bandeau est maintenant visible pour tous les comptes, puisque c’est le seul)
 - [x] 🔵 **n°243** : bandeau du haut : statut du compte (Admin) à la place du numéro de version sous l’icône du profil ; roue crantée à côté du nom de la structure. 🎨 (fait, V247 en cours)
