@@ -5,8 +5,17 @@
 /* V246 : PG_soon = simple minuterie (comme avant la V245). L'ordonnanceur « tout dans la même image » de la V245 relançait les ~160 passes à chaque image
    pendant le chargement et la navigation : le site était devenu beaucoup plus lent. */
 (function(){
-  window.PG_soon=function(fn,d){ if(typeof fn!=="function") return 0; return setTimeout(fn,d==null?16:d); };
-  window.PG_unsoon=function(k){ if(k) clearTimeout(k); };
+  /* V247 n°256 : chaque minuterie en attente est notée, pour pouvoir l'avancer (PG_flushSoon) quand on prépare un écran */
+  const P=new Map();
+  window.PG_soon=function(fn,d){ if(typeof fn!=="function") return 0;
+    const k=setTimeout(()=>{ P.delete(k); fn(); },d==null?16:d); P.set(k,fn); return k; };
+  window.PG_unsoon=function(k){ if(k){ clearTimeout(k); P.delete(k); } };
+  /* exécute tout de suite les passes en attente, dans la limite de « budget » ms ; renvoie le nombre restant */
+  window.PG_flushSoon=function(budget,skip,first){ const t0=performance.now(); let n=0;
+    /* d'abord les passes demandées, puis les autres dans leur ordre d'arrivée */
+    const L=[...P]; if(first) L.sort((a,b)=>(first.indexOf(b[1])>=0)-(first.indexOf(a[1])>=0));
+    for(const [k,fn] of L){ if(performance.now()-t0>budget) break; if(!P.has(k)||(skip&&skip(fn))) continue; clearTimeout(k); P.delete(k); n++; try{ fn(); }catch(e){ console.error(e); } }
+    return n; };
 })();
 </script>
 
@@ -11808,13 +11817,16 @@ main:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8):not
 <script>
 /* Ponygest V80 — titres ouverts : repère des cartes à bandeau gauche + titre collé aux bords quand la carte a un padding */
 (function(){
-  function pass(){ document.querySelectorAll('main details').forEach(d=>{
-    const cs=getComputedStyle(d), bar=parseFloat(cs.borderLeftWidth)>2; if(bar!==d.hasAttribute('data-pgbar')){ if(bar) d.setAttribute('data-pgbar',''); else d.removeAttribute('data-pgbar'); }
-    const sm=d.querySelector(':scope>summary'); if(!sm) return;
-    let want="";
-    if(d.open){ const pt=parseFloat(cs.paddingTop)||0, pl=parseFloat(cs.paddingLeft)||0, pr=parseFloat(cs.paddingRight)||0; if(pt||pl||pr) want="-"+pt+"px -"+pr+"px "+pt+"px -"+pl+"px"; }
-    if((sm.dataset.pgm||"")!==want){ if(want){ sm.style.setProperty("margin",want,"important"); sm.dataset.pgm=want; } else { sm.style.removeProperty("margin"); delete sm.dataset.pgm; } }
-  }); }
+  /* V247 n°256 : toutes les lectures d'abord, puis toutes les écritures (plus de recalcul de la page à chaque section) */
+  function pass(){ const D=[...document.querySelectorAll('main details')];
+    const M=D.map(d=>{ const cs=getComputedStyle(d), bar=parseFloat(cs.borderLeftWidth)>2; let want="";
+      if(d.open){ const pt=parseFloat(cs.paddingTop)||0, pl=parseFloat(cs.paddingLeft)||0, pr=parseFloat(cs.paddingRight)||0; if(pt||pl||pr) want="-"+pt+"px -"+pr+"px "+pt+"px -"+pl+"px"; }
+      return [bar,want]; });
+    D.forEach((d,n)=>{ const [bar,want]=M[n];
+      if(bar!==d.hasAttribute('data-pgbar')){ if(bar) d.setAttribute('data-pgbar',''); else d.removeAttribute('data-pgbar'); }
+      const sm=d.querySelector(':scope>summary'); if(!sm) return;
+      if((sm.dataset.pgm||"")!==want){ if(want){ sm.style.setProperty("margin",want,"important"); sm.dataset.pgm=want; } else { sm.style.removeProperty("margin"); delete sm.dataset.pgm; } }
+    }); }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   document.addEventListener("toggle",()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,30); },true);
   new MutationObserver(()=>{ PG_unsoon(pass.t); pass.t=PG_soon(pass,120); }).observe(document.body,{childList:true,subtree:true});
@@ -12389,12 +12401,15 @@ main:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not
 <script>
 /* Ponygest V106 */
 (function(){
-  function pass(){ document.querySelectorAll("summary").forEach(sm=>{ if(!sm.offsetParent) return;
+  /* V247 n°256 : lectures d'abord, écritures ensuite */
+  function pass(){ const W=[]; document.querySelectorAll("summary").forEach(sm=>{ if(!sm.offsetParent) return;
     const nodes=[...sm.childNodes]; let last=-1; nodes.forEach((n,i)=>{ if((n.nodeType===3&&n.nodeValue.trim())||(n.nodeType===1&&(n.classList.contains("pg-ivname")||n.classList.contains("pg-ttl")))) last=i; });
     if(last<0) return; let push=sm.querySelector(":scope > .pg-ivcard");   /* V115 : intervenants = cloche/i collées au nom, carte à droite */
     if(!push) for(let i=last+1;i<nodes.length;i++){ const n=nodes[i]; if(n.nodeType!==1||n.classList.contains("pg-x")) continue; const cs=getComputedStyle(n); if(cs.display==="none"||cs.position==="absolute"||cs.position==="fixed") continue; push=n; break; }
+    W.push([sm,push]); });
+    W.forEach(([sm,push])=>{
     sm.querySelectorAll(":scope > .pg-push").forEach(x=>{ if(x!==push){ x.classList.remove("pg-push"); x.style.removeProperty("margin-left"); } });
-    if(push){ push.classList.add("pg-push"); if(push.style.getPropertyValue("margin-left")!=="auto") push.style.setProperty("margin-left","auto","important"); } }); }
+    if(push){ if(!push.classList.contains("pg-push")) push.classList.add("pg-push"); if(push.style.getPropertyValue("margin-left")!=="auto") push.style.setProperty("margin-left","auto","important"); } }); }
   if(window.wxApi&&wxApi.reg) wxApi.reg(pass);
   new MutationObserver(()=>{ PG_unsoon(pass.t); pass.t=PG_soon(pass,120); }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["open"]});
   document.addEventListener("toggle",()=>{ clearTimeout(pass.t); pass.t=setTimeout(pass,30); },true);
@@ -13048,26 +13063,34 @@ input.pg-d2in::-webkit-datetime-edit{color:transparent!important;-webkit-text-fi
 (function(){
   const f2=v=>{ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||""); return m?m[3]+"/"+m[2]+"/"+m[1].slice(2):""; };
   const ro=window.ResizeObserver?new ResizeObserver(()=>sched()):null;
-  function place(i){
-    let t=i._pgd2; if(!t) return;
-    if(!i.isConnected||!i.offsetParent||i.offsetWidth===0){ if(t._css!=="display:none"){ t._css="display:none"; t.style.cssText="display:none"; } return; }
-    const par=i.parentElement; if(t.parentElement!==par||t.previousElementSibling!==i) i.after(t);
+  /* V247 n°256 : mesure puis écriture en deux temps (avant, chaque champ forçait un recalcul complet de la page) */
+  function measure(i){
+    const t=i._pgd2; if(!t) return null;
+    if(!i.isConnected||!i.offsetParent||i.offsetWidth===0) return "display:none";
     const cs=getComputedStyle(i);
-    const css="display:flex;left:"+(i.offsetLeft+parseFloat(cs.borderLeftWidth||0))+"px;top:"+(i.offsetTop+parseFloat(cs.borderTopWidth||0))+"px;height:"+i.clientHeight+"px;width:"+Math.max(0,i.clientWidth-28)+"px;padding-left:"+cs.paddingLeft+";font-size:"+cs.fontSize+";font-family:"+cs.fontFamily+";font-weight:"+cs.fontWeight+";font-style:"+cs.fontStyle+(i.style.opacity?";opacity:"+i.style.opacity:"");
+    return "display:flex;left:"+(i.offsetLeft+parseFloat(cs.borderLeftWidth||0))+"px;top:"+(i.offsetTop+parseFloat(cs.borderTopWidth||0))+"px;height:"+i.clientHeight+"px;width:"+Math.max(0,i.clientWidth-28)+"px;padding-left:"+cs.paddingLeft+";font-size:"+cs.fontSize+";font-family:"+cs.fontFamily+";font-weight:"+cs.fontWeight+";font-style:"+cs.fontStyle+(i.style.opacity?";opacity:"+i.style.opacity:"");
+  }
+  function apply(i,css){ const t=i._pgd2; if(!t||css==null) return;
+    if(css==="display:none"){ if(t._css!==css){ t._css=css; t.style.cssText=css; } return; }
+    if(t.parentElement!==i.parentElement||t.previousElementSibling!==i) i.after(t);
     if(t._css!==css){ t._css=css; t.style.cssText=css; }
     const v=f2(i.value), txt=v||"JJ/MM/AA"; if(t.textContent!==txt) t.textContent=txt; if(t.classList.contains("empty")===!!v) t.classList.toggle("empty",!v);
   }
-  function pass(){
-    document.querySelectorAll('input[type="date"]').forEach(i=>{
+  function place(i){ apply(i,measure(i)); }
+  function pass(){ const L=[];
+    const all=[...document.querySelectorAll('input[type="date"]')];
+    const stat=all.map(i=>!i._pgd2&&i.parentElement&&getComputedStyle(i.parentElement).position==="static");
+    all.forEach((i,n)=>{
       if(!i._pgd2){
         const par=i.parentElement; if(!par) return;
-        if(getComputedStyle(par).position==="static") par.style.position="relative";
+        if(stat[n]) par.style.position="relative";
         const t=document.createElement("span"); t.className="pg-d2t"; t.setAttribute("aria-hidden","true"); i._pgd2=t; i.classList.add("pg-d2in"); i.after(t);
         const up=()=>place(i); i.addEventListener("input",up); i.addEventListener("change",up); i.addEventListener("blur",up);
         if(ro) ro.observe(par);
       }
-      place(i);
+      L.push(i);
     });
+    const C=L.map(measure); L.forEach((i,n)=>apply(i,C[n]));
     document.querySelectorAll(".pg-d2t").forEach(t=>{ const i=t.previousElementSibling; if(!i||i._pgd2!==t) t.remove(); });
   }
   let q=0; function sched(){ if(q) return; q=requestAnimationFrame(()=>{ q=0; pass(); }); }
@@ -16695,6 +16718,7 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 <script>
 (function(){ function p(){ const sh=document.getElementById("horse-sheet"), last=[...document.querySelectorAll("header .header-actions > *")].filter(e=>e.offsetWidth>0).pop(); if(!sh||!last||sh.classList.contains("hidden")) return;
   const r=sh.getBoundingClientRect(), q=last.getBoundingClientRect(); if(!q.width||!r.width) return; const v=Math.max(0,Math.round(r.right-q.right))+"px"; if(sh.style.getPropertyValue("--pgharight")!==v) sh.style.setProperty("--pgharight",v); }
+  window.PG_haRight=p; /* V247 n°256 */
   let k=0; new MutationObserver(()=>{ if(!k) k=PG_soon(()=>{ k=0; p(); }); }).observe(document.documentElement,{childList:true,subtree:true}); window.addEventListener("resize",p); p(); })();
 </script>
 <style id="pg-v211-shop">
@@ -20939,6 +20963,7 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
   const FN={rows,table,heb,seuils,dep,crumb,fit};
   let k=0, busy=false;
   function run(){ k=0; if(busy) return; busy=true; try{ Object.keys(FN).forEach(n=>{ if(OFF(n)) return; try{ FN[n](); }catch(e){ console.warn("V237 "+n,e); } }); } finally{ busy=false; } }
+  window.PG_V237run=run; /* V247 n°256 : appelée tout de suite à l'ouverture d'une fiche */
   new MutationObserver(()=>{ if(!k) k=PG_soon(run); }).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["open"]});
   document.addEventListener("toggle",()=>{ if(!k) k=requestAnimationFrame(run); },true);
   setTimeout(run,300); setInterval(run,2000);
@@ -23061,7 +23086,8 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
     if(txt){ const m=document.createElement("span"); const cs=getComputedStyle(sm); m.style.cssText="position:absolute;visibility:hidden;white-space:nowrap;left:-9999px;top:0;font:"+cs.font+";letter-spacing:"+cs.letterSpacing; m.textContent=txt; document.body.appendChild(m); need+=m.getBoundingClientRect().width+6; m.remove(); }
     let cw=0; [...cr.children].forEach((x,i)=>{ cw+=x.scrollWidth+(i?2:0); }); cw+=4;
     const w=need+cw>sm.clientWidth+2; if(sm.classList.contains("pg-crwrap")!==w) sm.classList.toggle("pg-crwrap",w); }
-  let t=0; const go=()=>{ if(!t) t=PG_soon(()=>{ t=0; fit(); try{ crw(); }catch(_){} }); };
+  const fitNow=()=>{ t=0; fit(); try{ crw(); }catch(_){} }; window.PG_fhFit=fitNow; /* V247 n°256 */
+  let t=0; const go=()=>{ if(!t) t=PG_soon(fitNow); };
   new MutationObserver(go).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["open","class","hidden"]});
   window.addEventListener("resize",go); document.addEventListener("toggle",go,true); go();
 })();
@@ -23177,5 +23203,24 @@ html body:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8
 html body:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16):not(#w17):not(#w18):not(#w19):not(#w20):not(#w21):not(#w22):not(#w23):not(#w24):not(#w25):not(#w26):not(#w27):not(#w28):not(#w29):not(#w30):not(#w31):not(#w32):not(#w33):not(#w34):not(#w35):not(#w36):not(#w37):not(#w38):not(#w39):not(#w40):not(#w41):not(#w42):not(#w43):not(#w44):not(#w45):not(#w46):not(#w47):not(#w48):not(#w49):not(#w50):not(#w51):not(#w52):not(#w53):not(#w54):not(#w55):not(#w56):not(#w57):not(#w58):not(#w59):not(#w60):not(#w61):not(#w62):not(#w63):not(#w64):not(#w65):not(#w66):not(#w67):not(#w68):not(#w69):not(#w70) button.pg-histbtn:not(details[data-sec^="carnet-iv-"] .pg-histbtn):is(.on,[aria-expanded="true"])::after,html body:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16):not(#w17):not(#w18):not(#w19):not(#w20):not(#w21):not(#w22):not(#w23):not(#w24):not(#w25):not(#w26):not(#w27):not(#w28):not(#w29):not(#w30):not(#w31):not(#w32):not(#w33):not(#w34):not(#w35):not(#w36):not(#w37):not(#w38):not(#w39):not(#w40):not(#w41):not(#w42):not(#w43):not(#w44):not(#w45):not(#w46):not(#w47):not(#w48):not(#w49):not(#w50):not(#w51):not(#w52):not(#w53):not(#w54):not(#w55):not(#w56):not(#w57):not(#w58):not(#w59):not(#w60):not(#w61):not(#w62):not(#w63):not(#w64):not(#w65):not(#w66):not(#w67):not(#w68):not(#w69):not(#w70) #v8-hist-btn:is(.on,[aria-expanded="true"])::after,html body:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16):not(#w17):not(#w18):not(#w19):not(#w20):not(#w21):not(#w22):not(#w23):not(#w24):not(#w25):not(#w26):not(#w27):not(#w28):not(#w29):not(#w30):not(#w31):not(#w32):not(#w33):not(#w34):not(#w35):not(#w36):not(#w37):not(#w38):not(#w39):not(#w40):not(#w41):not(#w42):not(#w43):not(#w44):not(#w45):not(#w46):not(#w47):not(#w48):not(#w49):not(#w50):not(#w51):not(#w52):not(#w53):not(#w54):not(#w55):not(#w56):not(#w57):not(#w58):not(#w59):not(#w60):not(#w61):not(#w62):not(#w63):not(#w64):not(#w65):not(#w66):not(#w67):not(#w68):not(#w69):not(#w70) button.pg-bbhbtn:is(.on,[aria-expanded="true"])::after{text-decoration:underline!important;text-underline-offset:3px!important;color:#1f7a45!important}
 html body:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16):not(#w17):not(#w18):not(#w19):not(#w20):not(#w21):not(#w22):not(#w23):not(#w24):not(#w25):not(#w26):not(#w27):not(#w28):not(#w29):not(#w30):not(#w31):not(#w32):not(#w33):not(#w34):not(#w35):not(#w36):not(#w37):not(#w38):not(#w39):not(#w40):not(#w41):not(#w42):not(#w43):not(#w44):not(#w45):not(#w46):not(#w47):not(#w48):not(#w49):not(#w50):not(#w51):not(#w52):not(#w53):not(#w54):not(#w55):not(#w56):not(#w57):not(#w58):not(#w59):not(#w60):not(#w61):not(#w62):not(#w63):not(#w64):not(#w65):not(#w66):not(#w67):not(#w68):not(#w69):not(#w70) button.pg-bbhbtn > b{display:none!important}
 </style>
+<script id="pg-v247-settle">
+/* V247 n°256 : à l'ouverture d'une fiche cheval, les passes de mise en forme en attente sont exécutées
+   tout de suite, avant que l'écran soit peint (200 ms au plus ; « Parti », fil d'Ariane et marges d'abord), au lieu d'arriver en cascade après coup :
+   la fiche s'affiche directement avec « Parti », l'export, les bonnes marges et la bonne hauteur de titres.
+   Le gros moteur v-next (wxRun, ~0,8 s) garde sa minuterie pour ne pas bloquer l'écran. */
+(function(){
+  const o=window.openHorseSheet; if(typeof o!=="function"||o.pgSettle) return;
+  const skip=fn=>fn===window.wxRun||fn===window.PG_fhFit; /* la hauteur des titres se calcule à la fin, une fois tout en place */
+  function settle(){ let t0=0; window.PG_lay197now=1;
+    const round=()=>{ if(!t0) t0=performance.now(); const left=200-(performance.now()-t0);
+      const n=left>0&&window.PG_flushSoon?PG_flushSoon(left,skip,[window.PG_V237run,window.PG_V238run]):0;
+      if(n&&performance.now()-t0<200) Promise.resolve().then(round);
+      else { window.PG_lay197now=0; try{ if(window.PG_fhFit) PG_fhFit(); }catch(_){} try{ if(window.PG_haRight) PG_haRight(); }catch(_){} } };
+    Promise.resolve().then(round); }
+  const w=function(){ const r=o.apply(this,arguments); try{ settle(); }catch(e){} return r; };
+  w.pgSettle=1; Object.keys(o).forEach(k=>{ try{ w[k]=o[k]; }catch(_){} });
+  window.openHorseSheet=w;
+})();
+</script>
 </body>
 </html>
