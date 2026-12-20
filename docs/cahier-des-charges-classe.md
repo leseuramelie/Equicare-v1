@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 17, 20/12/2026. 241 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 18, 20/12/2026. 244 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -311,6 +311,9 @@ Version 17, 20/12/2026. 241 demandes, classées à partir de `cahier-des-charges
 
 ### Retours sur la V246 (en attente de livraison, V247)
 - [x] 🔵 **n°240** : fiche cheval : à l’ouverture, la hauteur des titres s’adapte pour que tout tienne sur une page, puis elle reste fixe (le défilement ne la change plus). 🧩🎨 (fait, V247 en cours : recalcul seulement pour un autre cheval, une fiche rouverte ou une rotation de l’écran)
+- [x] 🔵 **n°242** : bandeau du haut : bouton actualiser en icône plate au trait, même style que le caddie et la loupe ; bouton actualiser de la Météo retiré. 🎨 (fait, V247 en cours : le bouton du bandeau est maintenant visible pour tous les comptes, puisque c’est le seul)
+- [x] 🔵 **n°243** : bandeau du haut : statut du compte (Admin) à la place du numéro de version sous l’icône du profil ; roue crantée à côté du nom de la structure. 🎨 (fait, V247 en cours)
+- [x] 🔵 **n°244** : numéro de version au-dessus du bouton Pony Assist. 🎨 (fait, V247 en cours : visible par l’administrateur seulement, comme avant)
 
 ---
 
@@ -340,7 +343,7 @@ Version 17, 20/12/2026. 241 demandes, classées à partir de `cahier-des-charges
 - [ ] **n°101 + n°99** : un seul bouton IA avec confirmation (lire la photo, sinon valeurs moyennes), plus avertissement « étiquette incomplète, compléter avec des valeurs moyennes ? ». 🤖🧩
 
 ### Application mobile
-- [ ] **n°241** : transformer le site web en application mobile. 🧩🗄️🖼️ ❓ (à cadrer : appli installable depuis le navigateur ou appli publiée sur les stores Android / iPhone, fonctions du téléphone utiles, hors ligne)
+- [ ] **n°241** : transformer le site web en application mobile. 🧩 (choix du 20/12 : application installable depuis le navigateur, « Ajouter à l’écran d’accueil » : icône Ponygest, plein écran sans barre d’adresse, hors ligne ; à développer plus tard. Publication sur Google Play / App Store possible ensuite sans rien refaire)
 
 ### Tout le site
 - [ ] **n°100** : champ de recherche dans toutes les listes déroulantes de plus de 10 éléments. 🧩
