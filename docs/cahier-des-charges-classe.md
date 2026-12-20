@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 21, 20/12/2026. 249 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 22, 20/12/2026. 251 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -318,7 +318,9 @@ Version 21, 20/12/2026. 249 demandes, classées à partir de `cahier-des-charges
 - [x] 🔵 **n°246** : liste Mes chevaux : plus d’effet 3D sur les photos et les avatars (ombre portée, dégradé, bordure). 🎨 (fait, V247 en cours)
 - [x] 🔵 **n°247** : fiche cheval : titres moins hauts, rendu de la capture du 20/12. 🎨 (fait, V247 en cours : 66 px au plus par titre, police un peu plus grande ; toujours figée à l’ouverture, n°240)
 - [x] 🔵 **n°248** : fiche cheval : anciens boutons « Enregistrer la fiche » et « Exporter en PDF » du bas supprimés, code nettoyé. 🧩 (fait, V247 en cours : ils ne sont plus créés du tout, les passes qui les cachaient après coup sont retirées)
-- [x] 🔵 **n°249** : fiche cheval : icônes plates et simples devant les titres (ex. carotte pour Alimentation, i dans une bulle BD pour Identité, pansement pour Bobologie) ; les icônes 3D actuelles restent dans le titre de la page qui s’ouvre. 🎨🖼️ (choix du 20/12 : maquette A en vert foncé, sauf Carnet de santé = trousse de secours ; fait, V247 en cours)
+- [x] 🔵 **n°249** : fiche cheval : icônes plates et simples devant les titres (ex. carotte pour Alimentation, i dans une bulle BD pour Identité, pansement pour Bobologie) ; les icônes 3D actuelles restent dans le titre de la page qui s’ouvre. 🎨🖼️ (choix du 20/12 : maquette A, sauf Carnet de santé = trousse de secours ; icônes en gris #7a7364 comme le bandeau ; fait, V247 en cours. Planche « icône et texte beige très foncé #3b2f1a » envoyée, à valider)
+- [x] 🔵 **n°250** : fil d’Ariane qui chevauchait le titre de la page ouverte quand le nom du cheval est long : il passe au-dessus du titre. 🎨🧩 (fait, V247 en cours)
+- [ ] **n°251** : avatar du cheval obligatoire dans chaque fiche cheval et dans l’assistant « nouveau cheval » ; cet avatar sert à créer l’icône Propriétaire. 🧩🎨
 
 ---
 
