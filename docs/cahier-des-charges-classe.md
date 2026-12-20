@@ -352,6 +352,12 @@ Version 34, 20/12/2026 (V251 livrée). 270 demandes, classées à partir de `cah
 - [x] **n°269** : Bobologie : le gros « + » 3D pour ajouter une affection devient une pastille « + » au même style que les autres (« Gale de boue »…). 🎨 (fait, V251)
 - [x] **n°270** : icône « + » en 3D supprimée du code (ainsi que la conversion automatique des « + » en icône) : bouton DOC des intervenants avec un simple « + » ; Ration : bouton flottant supprimé, le bouton de la page devient la pilule « Ajouter un aliment » (style des boutons d’ajout du site). 🎨 (fait, V251)
 
+### Retours sur la V251 (V252 en cours)
+- [x] **n°271** : lignes d’aliments de la Ration en cartes blanches arrondies, bordure gauche beige ; couleur seulement en cas d’alerte (orange : stock sous le seuil de sécurité, rouge : rupture). Même règle dans la liste Stock › Alimentation. 🎨 (fait, V252)
+- [x] **n°272** : icônes d’en-tête (export, croix) à la couleur (#7a7364) et à la taille des icônes plates du menu du haut ; fil d’Ariane stabilisé (tailles calculées une fois, sans à-coups) avec priorité au titre (le fil d’Ariane se réduit puis se raccourcit avant que le titre ne baisse sous 18 px). 🎨 (fait, V252)
+- [x] **n°274** : plus aucune disquette : enregistrement automatique (Ration, valeurs nutritionnelles, fiche structure, en plus de la fiche cheval et des seuils déjà automatiques) à chaque modification et à chaque fermeture, avec « ✓ Enregistré » ; formulaires de création = pilule « Enregistrer … » et pilule « Annuler ». (fait, V252)
+- [x] **n°275** : menu « ⋯ » juste avant la croix des titres de page ; l’export y passe (« Exporter la fiche cheval ») et les futures actions s’y ajouteront ; l’action principale reste en pilule en bas de page. 🎨 (fait, V252)
+
 ---
 
 ## Niveau 3 : gros chantiers

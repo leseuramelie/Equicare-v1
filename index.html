@@ -23087,11 +23087,14 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
     const tt=sm.querySelector(":scope > :is(.pg-ttl,.pg-tw,.pg-ivname)"); if(!tt) return;
     const links=[...cr.children].filter(x=>x.tagName==="A");
     const others=()=>[...sm.children].filter(x=>x!==cr&&x!==tt&&getComputedStyle(x).display!=="none"&&getComputedStyle(x).position!=="absolute");
-    const avail=()=>{ const ss=getComputedStyle(sm), gap=parseFloat(ss.columnGap)||0, os=others(); let w=sm.clientWidth-(parseFloat(ss.paddingLeft)||0)-(parseFloat(ss.paddingRight)||0);
+    const avail=()=>{ const ss=getComputedStyle(sm), gap=parseFloat(ss.columnGap)||0, L0=cr.getBoundingClientRect().left, os=others().filter(x=>x.getBoundingClientRect().left>=L0-1);
+      /* place à droite du début du fil d'Ariane (ce qui est avant, icône en décor comprise, est déjà déduit) */
+      let w=sm.getBoundingClientRect().left+sm.clientLeft+sm.clientWidth-(parseFloat(ss.paddingRight)||0)-L0;
       const mg=v=>{ v=parseFloat(v)||0; return v>24?0:v; }; /* une marge « auto » (bouton poussé à droite) n'est pas de la place prise */
       os.forEach(x=>{ const st=getComputedStyle(x); w-=x.getBoundingClientRect().width+mg(st.marginLeft)+mg(st.marginRight); });
+      w-=(parseFloat(getComputedStyle(cr).columnGap)||0)*Math.max(0,cr.children.length-1);
       const cs=getComputedStyle(cr), ts=getComputedStyle(tt); w-=(parseFloat(cs.marginLeft)||0)+(parseFloat(cs.marginRight)||0)+(parseFloat(ts.marginLeft)||0)+(parseFloat(ts.marginRight)||0);
-      return w-gap*(os.length+1); };
+      return w-gap*(os.length+1)-(parseFloat(getComputedStyle(cr).marginLeft)||0)*0; };
     const key=(cr.dataset.sig||"")+"|"+tt.textContent+"|"+links.map(a=>a.dataset.t||"").join("/")+"|"+others().map(x=>x.className+":"+Math.round(x.getBoundingClientRect().width/4)).join(",")+"|"+Math.round(sm.clientWidth/4);
     if(key===crKey&&tt.style.getPropertyValue("font-size")) return;
     /* mesure à la taille naturelle (tout se fait avant que l'écran soit repeint : rien de visible) */
@@ -23099,19 +23102,24 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
     [tt,cr].forEach(e=>{ e.style.removeProperty("font-size"); e.style.removeProperty("max-width"); e.style.removeProperty("min-width"); e.style.removeProperty("flex-shrink"); });
     links.forEach(a=>a.style.removeProperty("max-width"));
     tt.style.setProperty("flex-shrink","0","important"); cr.style.setProperty("flex-shrink","0","important");
-    const fs0=parseFloat(getComputedStyle(tt).fontSize)||22, cf0=parseFloat(getComputedStyle(cr).fontSize)||12;
+    const fsM=parseFloat(getComputedStyle(tt).fontSize)||22, fs0=22 /* taille visée du titre (comme le titre de la fiche) */, cf0=parseFloat(getComputedStyle(cr).fontSize)||12;
     const tw0=tt.scrollWidth, lw0=links.map(a=>a.scrollWidth), sepW0=[...cr.children].filter(x=>x.tagName!=="A").reduce((t,x)=>{ const st=getComputedStyle(x); return t+x.getBoundingClientRect().width+(parseFloat(st.marginLeft)||0)+(parseFloat(st.marginRight)||0); },0);
-    const plan=(A,tMin)=>{ /* tailles qui tiennent sans couper, en baissant les deux polices ensemble */
-      for(let k=0;k<=40;k++){ const fs=Math.max(tMin,fs0-k*0.5), cf=Math.max(9,cf0-k*0.25), t=tw0*fs/fs0, c=lw0.reduce((u,v)=>u+v,0)*cf/cf0+sepW0*cf/cf0;
-        if(t+c<=A) return {fs,cf,cut:null}; if(fs<=tMin&&cf<=9) break; }
-      const fs=tMin, cf=9, t=tw0*fs/fs0, R=A-t-sepW0*cf/cf0, nat=lw0.map(v=>v*cf/cf0), mn=nat.map(v=>Math.min(v,2.2*cf));
+    /* priorité au titre (n°272) : d'abord le fil d'Ariane plus petit, puis raccourci par « … », le titre ne descend sous 18 px qu'en dernier */
+    const sumL=lw0.reduce((u,v)=>u+v,0);
+    const full=(A,fs)=>{ for(let cf=cf0;cf>=9-1e-9;cf-=0.25){ if(tw0*fs/fsM+(sumL+sepW0)*cf/cf0<=A) return {fs,cf,cut:null}; } return null; };
+    const cutAt=(A,fs)=>{ const cf=9, t=tw0*fs/fsM, R=A-t-sepW0*cf/cf0, nat=lw0.map(v=>v*cf/cf0), mn=nat.map(v=>Math.min(v,2.2*cf));
       if(R<mn.reduce((u,v)=>u+v,0)) return null;
       /* partage équitable de la place entre les étapes du fil d'Ariane (une étape courte garde tout son texte) */
       const cut=nat.slice(); let left=R, open=nat.map((_,i)=>i);
       while(open.length){ const share=left/open.length; const small=open.filter(i=>nat[i]<=share); if(!small.length){ open.forEach(i=>cut[i]=Math.max(mn[i],Math.floor(share))); break; } small.forEach(i=>{ cut[i]=nat[i]; left-=nat[i]; }); open=open.filter(i=>nat[i]>share); }
       return {fs,cf,cut}; };
-    let A=avail(), r=plan(A,14);
-    if(!r){ sm.classList.add("pg-hcompact"); A=avail(); r=plan(A,14)||plan(A,13); }
+    const plan=A=>{ const top=Math.max(18,fs0);
+      for(let fs=fs0;fs>=Math.min(18,fs0)-1e-9;fs-=0.5){ const r=full(A,fs); if(r) return r; }
+      const c18=cutAt(A,Math.min(18,fs0)); if(c18) return c18;
+      for(let fs=Math.min(18,fs0)-0.5;fs>=14-1e-9;fs-=0.5){ const r=cutAt(A,fs); if(r) return r; }
+      return null; };
+    let A=avail(), r=plan(A);
+    if(!r){ sm.classList.add("pg-hcompact"); A=avail(); r=plan(A)||cutAt(A,13); }
     const apply=(fs,cf)=>{ tt.style.setProperty("font-size",fs+"px","important"); cr.style.setProperty("font-size",cf+"px","important"); };
     if(r){ apply(r.fs,r.cf); if(r.cut) links.forEach((a,i)=>a.style.setProperty("max-width",Math.floor(r.cut[i])+"px","important")); }
     else { /* dernier recours : titre raccourci par « … » */ apply(13,9); links.forEach(a=>a.style.setProperty("max-width",Math.ceil(2.2*9)+"px","important"));
@@ -23556,6 +23564,52 @@ html body:not(#t1):not(#t2):not(#t3):not(#t4):not(#t5):not(#t6):not(#t7):not(#t8
   document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest(".pg-x,.nav-btn,.pg-xbtn,[data-t]")) all(); },true);
   document.addEventListener("visibilitychange",()=>{ if(document.hidden) all(); });
   window.addEventListener("pagehide",all);
+})();
+</script>
+<style id="pg-v252-more">/* n°275 : menu « ⋯ » avant la croix ; l'export y passe */
+html body:not(#t1):not(#t2):not(#t3):not(#t4):not(#t5):not(#t6):not(#t7):not(#t8):not(#t9):not(#t10):not(#t11):not(#t12):not(#t13):not(#t14):not(#t15):not(#t16):not(#t17):not(#t18):not(#t19):not(#t20):not(#t21):not(#t22):not(#t23):not(#t24):not(#t25):not(#t26):not(#t27):not(#t28):not(#t29):not(#t30):not(#t31):not(#t32):not(#t33):not(#t34):not(#t35):not(#t36):not(#t37):not(#t38):not(#t39):not(#t40):not(#t41):not(#t42):not(#t43):not(#t44):not(#t45):not(#t46):not(#t47):not(#t48):not(#t49):not(#t50):not(#t51):not(#t52):not(#t53):not(#t54):not(#t55):not(#t56):not(#t57):not(#t58):not(#t59):not(#t60):not(#t61):not(#t62):not(#t63):not(#t64):not(#t65):not(#t66):not(#t67):not(#t68):not(#t69):not(#t70):not(#t71):not(#t72):not(#t73):not(#t74):not(#t75):not(#t76):not(#t77):not(#t78):not(#t79):not(#t80):not(#t81):not(#t82):not(#t83):not(#t84):not(#t85):not(#t86):not(#t87):not(#t88):not(#t89):not(#t90):not(#t91):not(#t92):not(#t93):not(#t94):not(#t95):not(#t96):not(#t97):not(#t98):not(#t99):not(#t100):not(#t101):not(#t102):not(#t103):not(#t104):not(#t105):not(#t106):not(#t107):not(#t108):not(#t109):not(#t110):not(#t111):not(#t112):not(#t113):not(#t114):not(#t115):not(#t116):not(#t117):not(#t118):not(#t119):not(#t120):not(#t121):not(#t122):not(#t123):not(#t124):not(#t125):not(#t126):not(#t127):not(#t128):not(#t129):not(#t130):not(#t131):not(#t132):not(#t133):not(#t134):not(#t135):not(#t136):not(#t137):not(#t138):not(#t139):not(#t140):not(#t141):not(#t142):not(#t143):not(#t144):not(#t145):not(#t146):not(#t147):not(#t148):not(#t149):not(#t150) summary > :is(.pg-v237exp,.wx-export){display:none!important}
+html body:not(#t1):not(#t2):not(#t3):not(#t4):not(#t5):not(#t6):not(#t7):not(#t8):not(#t9):not(#t10):not(#t11):not(#t12):not(#t13):not(#t14):not(#t15):not(#t16):not(#t17):not(#t18):not(#t19):not(#t20):not(#t21):not(#t22):not(#t23):not(#t24):not(#t25):not(#t26):not(#t27):not(#t28):not(#t29):not(#t30):not(#t31):not(#t32):not(#t33):not(#t34):not(#t35):not(#t36):not(#t37):not(#t38):not(#t39):not(#t40):not(#t41):not(#t42):not(#t43):not(#t44):not(#t45):not(#t46):not(#t47):not(#t48):not(#t49):not(#t50):not(#t51):not(#t52):not(#t53):not(#t54):not(#t55):not(#t56):not(#t57):not(#t58):not(#t59):not(#t60):not(#t61):not(#t62):not(#t63):not(#t64):not(#t65):not(#t66):not(#t67):not(#t68):not(#t69):not(#t70):not(#t71):not(#t72):not(#t73):not(#t74):not(#t75):not(#t76):not(#t77):not(#t78):not(#t79):not(#t80):not(#t81):not(#t82):not(#t83):not(#t84):not(#t85):not(#t86):not(#t87):not(#t88):not(#t89):not(#t90):not(#t91):not(#t92):not(#t93):not(#t94):not(#t95):not(#t96):not(#t97):not(#t98):not(#t99):not(#t100):not(#t101):not(#t102):not(#t103):not(#t104):not(#t105):not(#t106):not(#t107):not(#t108):not(#t109):not(#t110):not(#t111):not(#t112):not(#t113):not(#t114):not(#t115):not(#t116):not(#t117):not(#t118):not(#t119):not(#t120):not(#t121):not(#t122):not(#t123):not(#t124):not(#t125):not(#t126):not(#t127):not(#t128):not(#t129):not(#t130):not(#t131):not(#t132):not(#t133):not(#t134):not(#t135):not(#t136):not(#t137):not(#t138):not(#t139):not(#t140):not(#t141):not(#t142):not(#t143):not(#t144):not(#t145):not(#t146):not(#t147):not(#t148):not(#t149):not(#t150) summary > .pg-more{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:32px!important;height:32px!important;flex:0 0 32px!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;cursor:pointer;border-radius:50%!important;order:97!important;margin-left:0!important}
+html body:not(#t1):not(#t2):not(#t3):not(#t4):not(#t5):not(#t6):not(#t7):not(#t8):not(#t9):not(#t10):not(#t11):not(#t12):not(#t13):not(#t14):not(#t15):not(#t16):not(#t17):not(#t18):not(#t19):not(#t20):not(#t21):not(#t22):not(#t23):not(#t24):not(#t25):not(#t26):not(#t27):not(#t28):not(#t29):not(#t30):not(#t31):not(#t32):not(#t33):not(#t34):not(#t35):not(#t36):not(#t37):not(#t38):not(#t39):not(#t40):not(#t41):not(#t42):not(#t43):not(#t44):not(#t45):not(#t46):not(#t47):not(#t48):not(#t49):not(#t50):not(#t51):not(#t52):not(#t53):not(#t54):not(#t55):not(#t56):not(#t57):not(#t58):not(#t59):not(#t60):not(#t61):not(#t62):not(#t63):not(#t64):not(#t65):not(#t66):not(#t67):not(#t68):not(#t69):not(#t70):not(#t71):not(#t72):not(#t73):not(#t74):not(#t75):not(#t76):not(#t77):not(#t78):not(#t79):not(#t80):not(#t81):not(#t82):not(#t83):not(#t84):not(#t85):not(#t86):not(#t87):not(#t88):not(#t89):not(#t90):not(#t91):not(#t92):not(#t93):not(#t94):not(#t95):not(#t96):not(#t97):not(#t98):not(#t99):not(#t100):not(#t101):not(#t102):not(#t103):not(#t104):not(#t105):not(#t106):not(#t107):not(#t108):not(#t109):not(#t110):not(#t111):not(#t112):not(#t113):not(#t114):not(#t115):not(#t116):not(#t117):not(#t118):not(#t119):not(#t120):not(#t121):not(#t122):not(#t123):not(#t124):not(#t125):not(#t126):not(#t127):not(#t128):not(#t129):not(#t130):not(#t131):not(#t132):not(#t133):not(#t134):not(#t135):not(#t136):not(#t137):not(#t138):not(#t139):not(#t140):not(#t141):not(#t142):not(#t143):not(#t144):not(#t145):not(#t146):not(#t147):not(#t148):not(#t149):not(#t150) summary > .pg-more svg{width:24px!important;height:24px!important;fill:#7a7364!important}
+html body:not(#t1):not(#t2):not(#t3):not(#t4):not(#t5):not(#t6):not(#t7):not(#t8):not(#t9):not(#t10):not(#t11):not(#t12):not(#t13):not(#t14):not(#t15):not(#t16):not(#t17):not(#t18):not(#t19):not(#t20):not(#t21):not(#t22):not(#t23):not(#t24):not(#t25):not(#t26):not(#t27):not(#t28):not(#t29):not(#t30):not(#t31):not(#t32):not(#t33):not(#t34):not(#t35):not(#t36):not(#t37):not(#t38):not(#t39):not(#t40):not(#t41):not(#t42):not(#t43):not(#t44):not(#t45):not(#t46):not(#t47):not(#t48):not(#t49):not(#t50):not(#t51):not(#t52):not(#t53):not(#t54):not(#t55):not(#t56):not(#t57):not(#t58):not(#t59):not(#t60):not(#t61):not(#t62):not(#t63):not(#t64):not(#t65):not(#t66):not(#t67):not(#t68):not(#t69):not(#t70):not(#t71):not(#t72):not(#t73):not(#t74):not(#t75):not(#t76):not(#t77):not(#t78):not(#t79):not(#t80):not(#t81):not(#t82):not(#t83):not(#t84):not(#t85):not(#t86):not(#t87):not(#t88):not(#t89):not(#t90):not(#t91):not(#t92):not(#t93):not(#t94):not(#t95):not(#t96):not(#t97):not(#t98):not(#t99):not(#t100):not(#t101):not(#t102):not(#t103):not(#t104):not(#t105):not(#t106):not(#t107):not(#t108):not(#t109):not(#t110):not(#t111):not(#t112):not(#t113):not(#t114):not(#t115):not(#t116):not(#t117):not(#t118):not(#t119):not(#t120):not(#t121):not(#t122):not(#t123):not(#t124):not(#t125):not(#t126):not(#t127):not(#t128):not(#t129):not(#t130):not(#t131):not(#t132):not(#t133):not(#t134):not(#t135):not(#t136):not(#t137):not(#t138):not(#t139):not(#t140):not(#t141):not(#t142):not(#t143):not(#t144):not(#t145):not(#t146):not(#t147):not(#t148):not(#t149):not(#t150) summary > .pg-more:active{background:rgba(0,0,0,.06)!important}
+.pg-moremenu{position:fixed;z-index:2147483000;background:#fff;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:6px;min-width:230px;font:500 15px Poppins,sans-serif;color:#3b3427}
+.pg-moremenu button{display:flex;gap:12px;align-items:center;width:100%;padding:12px 14px;border:0;background:none;border-radius:10px;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.pg-moremenu button+button{border-top:1px solid #eee6d6;border-radius:0}
+.pg-moremenu button:active{background:#f4efe6}
+.pg-moremenu svg{width:22px;height:22px;flex:0 0 22px;stroke:#7a7364}
+</style>
+<script id="pg-v252-more-js">
+/* n°275 : chaque titre de page qui a des actions (export…) reçoit un bouton « ⋯ » juste avant la croix ; le menu liste les actions (Exporter la fiche cheval…). D'autres actions pourront y être ajoutées via PG_moreItems. */
+(function(){
+  const DOTS='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+  const EXP='<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
+  /* actions d'un titre : [{label, icon, run}] */
+  window.PG_moreItems=window.PG_moreItems||[];
+  function items(sm){ const out=[];
+    const ex=sm.querySelector(":scope > .pg-v237exp, :scope > .wx-export");
+    if(ex) out.push({label:"Exporter la fiche cheval",icon:EXP,run:()=>ex.click()});
+    (window.PG_moreItems||[]).forEach(f=>{ try{ const r=f(sm); if(r) out.push(r); }catch(_){} });
+    return out; }
+  function pass(){ let add=0; document.querySelectorAll("details[open] > summary").forEach(sm=>{
+      const has=!!sm.querySelector(":scope > .pg-v237exp, :scope > .wx-export"); let m=sm.querySelector(":scope > .pg-more");
+      if(!has){ if(m) m.remove(); return; }
+      if(!m){ m=document.createElement("button"); m.type="button"; m.className="pg-more"; m.title="Plus d'actions"; m.setAttribute("aria-label","Plus d'actions"); m.innerHTML=DOTS; }
+      const x=sm.querySelector(":scope > .pg-x");
+      if(!m.parentElement){ add=1; } if(x){ if(m.nextElementSibling!==x) sm.insertBefore(m,x); } else if(sm.lastElementChild!==m) sm.appendChild(m);
+    }); if(add&&window.PG_fhFit) try{ PG_fhFit(); }catch(_){} /* le titre se recalcule avec la place prise par « ⋯ » */ }
+  let menu=null;
+  const close=()=>{ if(menu){ menu.remove(); menu=null; } };
+  function open(btn){ close(); const sm=btn.closest("summary"); const its=items(sm); if(!its.length) return;
+    menu=document.createElement("div"); menu.className="pg-moremenu"; menu.setAttribute("role","menu");
+    its.forEach(it=>{ const b=document.createElement("button"); b.type="button"; b.setAttribute("role","menuitem"); b.innerHTML=(it.icon||"")+"<span></span>"; b.lastChild.textContent=it.label; b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); close(); it.run(); }); menu.appendChild(b); });
+    document.body.appendChild(menu);
+    const r=btn.getBoundingClientRect(), w=menu.offsetWidth; menu.style.top=(r.bottom+4)+"px"; menu.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.right-w))+"px"; }
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("summary > .pg-more");
+    if(b){ e.preventDefault(); e.stopPropagation(); if(menu) close(); else open(b); return; }
+    if(menu&&!(e.target.closest&&e.target.closest(".pg-moremenu"))) close(); },true);
+  window.addEventListener("scroll",close,true); window.addEventListener("resize",close);
+  let t=0; new MutationObserver(()=>{ if(t) return; t=PG_soon(()=>{ t=0; pass(); }); }).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener("toggle",()=>{ if(!t) t=PG_soon(()=>{ t=0; pass(); }); },true);
+  window.PG_morePass=pass; setTimeout(pass,300);
 })();
 </script>
 </body>
