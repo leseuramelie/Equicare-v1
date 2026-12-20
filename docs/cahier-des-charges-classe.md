@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 29, 20/12/2026 (V249 livrée, V250 en cours). 263 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 29, 20/12/2026 (V249 livrée, V250 en cours). 265 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -339,8 +339,10 @@ Version 29, 20/12/2026 (V249 livrée, V250 en cours). 263 demandes, classées à
 
 ### Retours sur la V249 (V250, en cours)
 
-- [x] **n°262** : Équipements & Localisation, plus d’icône devant « Masque » et « Couverture » dans la liste ; icône plate à proposer pour « Localisation » (planche envoyée le 20/12, choix en attente). 🎨 (fait en partie, V250)
+- [x] **n°262** : Équipements & Localisation, plus d’icône devant « Masque » et « Couverture » dans la liste ; icône plate A (repère de carte) pour « Localisation ». 🎨 (fait, V250)
 - [x] **n°263** : Bobologie remontée dans le Carnet de santé, juste avant « Protocoles de soins » (icône plate pansement) ; liens et alertes Bobologie ouvrent le Carnet. 🧩 (fait, V250)
+- [x] **n°264** : Stock, Alimentation / Eau / Pharmacie en lignes pleine largeur (même présentation que les listes de la fiche), icônes plates : épi de blé, goutte, gélule coupée en deux. 🎨 (fait, V250)
+- [x] **n°265** : Calendrier, filtre de choix du mois retiré en haut de la page (toujours le mois en cours). 🧩 (fait, V250)
 
 ---
 
