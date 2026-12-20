@@ -7249,7 +7249,11 @@ const SUPABASE_TABLE = "equicare_user_data";
   }
   /* n°256 (3e étape) : ce que le moteur déclenche (titres enveloppés, icônes à gauche, point rouge…) est fait tout de suite,
      dans la même image que le moteur, au lieu d'arriver en plusieurs temps */
-  function runAll(){ run(); if(!window.PG_flushSoon) return; let t0=performance.now(), idle=0; const T0=t0;
+  function runAll(){ run(); if(!window.PG_flushSoon) return;
+    /* n°279 : la rafale « tout dans la même image » ne sert qu'à l'ouverture de la fiche (cachée tant qu'elle n'est pas prête).
+       Pour un clic ordinaire (menu, retour, section), une seule passe courte : l'appli reste réactive, le reste suit tout seul. */
+    const hs=document.getElementById("horse-sheet"); if(!(hs&&hs.classList.contains("pg-fhwait"))){ PG_flushSoon(60,f=>f===runAll||f===run); return; }
+    let t0=performance.now(), idle=0; const T0=t0;
     const round=()=>{ const left=250-(performance.now()-t0); const n=left>0?PG_flushSoon(left,f=>f===runAll||f===run):0; idle=n?0:idle+1;
       if(idle>=3||performance.now()-T0>700){ if(window.PG_fhReveal) PG_fhReveal(); }
       else if(left>0) Promise.resolve().then(round);
@@ -7274,7 +7278,11 @@ const SUPABASE_TABLE = "equicare_user_data";
   /* ---------- démarrage ---------- */
   window.wxApi={reg,run,schedule,$,q,qa,esc,NB,today,dd,addD,frToIso,cfg,sheetHorse};
   document.addEventListener("DOMContentLoaded",()=>{});
-  obs=new MutationObserver(schedule); obs.observe(document.body,{childList:true,subtree:true});
+  /* n°279 : le moteur ne se relance que pour un vrai rendu (bloc de contenu ajouté ou retiré), pas pour les petites décorations
+     (icône, pastille, texte) que les autres passes posent : avant, un clic le relançait 9 fois de suite (≈ 1 s de calcul) */
+  const big=n=>n.nodeType===1&&!(n.closest&&n.closest(".pg-moremenu"))&&(n.childElementCount>3||/^(DETAILS|TABLE|TBODY|TR|FORM|SECTION|UL|OL)$/.test(n.tagName)||(n.className&&/item-card|card|modal|pg-sec/.test(String(n.className))));
+  const relevant=ms=>ms.some(m=>{ for(const n of m.addedNodes) if(big(n)) return true; for(const n of m.removedNodes) if(big(n)) return true; return false; });
+  obs=new MutationObserver(ms=>{ if(relevant(ms)) schedule(); }); obs.observe(document.body,{childList:true,subtree:true});
     /* ===================== §3 Poids / UFC ===================== */
   const NEC_HELP='<strong>Échelle d’état corporel (NEC)</strong><p><b>0 – Cadavérique :</b> maigreur extrême, os très saillants, absence de réserves graisseuses.</p><p><b>1 – Très maigre :</b> côtes, hanches, colonne et garrot très apparents, très peu de couverture.</p><p><b>2 – Maigre :</b> côtes facilement visibles ou palpables, reliefs osseux marqués, couverture graisseuse faible.</p><p><b>3 – État modéré :</b> côtes palpables sous une fine couverture, silhouette équilibrée, reliefs osseux peu visibles.</p><p><b>4 – Gras :</b> dépôts graisseux visibles, côtes difficiles à sentir, encolure et arrière-main arrondies.</p><p><b>5 – Obèse :</b> dépôts graisseux importants, côtes difficiles à palper, bourrelets marqués.</p><p class="muted">Évalue par observation et palpation de plusieurs zones (encolure, garrot, côtes, dos, arrière-main). En cas de doute, demande au vétérinaire de t’aider à noter ton cheval.</p>';
   const WEIGHT_HELP='<strong>Comment mesurer le cheval</strong><p>Placez le cheval bien droit (« au carré ») sur un sol plat.</p><p><strong>Périmètre thoracique (PT) :</strong> entourez le tronc juste derrière les coudes, au passage de sangle, en passant par le point le plus bas du garrot, sans serrer.</p><p><strong>Hauteur au garrot (HG) :</strong> mesurez verticalement du sol jusqu’au sommet du garrot à l’aide d’une toise.</p><strong>Formule courante (cheval de selle, entretien / travail)</strong><p style="font-weight:700;text-align:center">(4,3 × PT) + (3 × HG) − 785 = poids estimé en kg</p><p class="muted">Les mesures PT et HG sont à saisir en centimètres. Cette formule donne une estimation, pas une pesée réelle.</p>';
@@ -17767,8 +17775,8 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9):not(#q10):not(#q11):not(#q12):not(#q13) #horse-profile-content details[data-sec="gen-owner"][open] > summary > img.pg-hico{width:34px!important;height:34px!important;margin:0 8px 0 0!important}
 </style>
 <script>
-/* V222 : icône de l'encart Propriétaire = image de la personne (cavalière + cheval) */
-(function(){ const SRC="data:image/webp;base64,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"; (window.PG_ICONS=window.PG_ICONS||{}).OWNER=SRC;
+/* V222 : icône de l'encart Propriétaire ; n°277 : icône plate du cavalier (l'image 3D est supprimée) */
+(function(){ const SRC="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='none' stroke='%236b5d45' stroke-width='22' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M70,100 A72,72 0 0 1 212,122'/%3E%3Cpath d='M24,96 L118,96'/%3E%3Cpath d='M68,90 L212,124'/%3E%3Cpath d='M84,114 C78,146 86,172 102,184 L126,194'/%3E%3Cpath d='M206,128 C202,148 190,158 176,164 C178,196 186,224 202,248'/%3E%3Cpath d='M110,192 C106,214 98,232 88,248'/%3E%3C/svg%3E"; (window.PG_ICONS=window.PG_ICONS||{}).OWNER=SRC;
   function pass(){ document.querySelectorAll('#horse-profile-content details[data-sec="gen-owner"] > summary').forEach(sm=>{ let im=sm.querySelector(":scope > img.pg-hico"); const ti=sm.querySelector(":scope > .pg-tico");
       if(!im){ im=document.createElement("img"); im.className="pg-hico"; im.alt=""; im.src=SRC; sm.prepend(im); }
       if(ti&&!ti.classList.contains("pg-hid")) ti.classList.add("pg-hid"); }); }
@@ -20942,7 +20950,7 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
   /* (géré dans ownerPicker, voir PG_v237ask) */
 
   /* ---------- n°66 : titre ouvert sur 2 lignes au plus (police réduite si besoin) ---------- */
-  function fit(){ $$("main details[open] > summary :is(.pg-ttl,.pg-nuttl)").forEach(t=>{ if(!t.offsetParent) return; const sig=t.textContent+"|"+t.clientWidth; if(t.dataset.v237f===sig) return;
+  function fit(){ $$("main details[open] > summary :is(.pg-ttl,.pg-nuttl)").forEach(t=>{ if(!t.offsetParent) return; if(t.parentElement&&t.parentElement.querySelector(":scope > .pg-v246cr")) return; /* n°278 : géré par crw */ const sig=t.textContent+"|"+t.clientWidth; if(t.dataset.v237f===sig) return;
       if(t.style.fontSize) t.style.removeProperty("font-size"); let fs=parseFloat(getComputedStyle(t).fontSize)||18; let n=0;
       while(t.scrollHeight>t.clientHeight+2&&fs>12&&n<14){ fs-=1; n++; t.style.setProperty("font-size",fs+"px","important"); }
       t.dataset.v237f=t.textContent+"|"+t.clientWidth; }); }
@@ -22328,23 +22336,8 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
 
   /* ---------- n°17 (maquette B validée, à la même hauteur) : icône Propriétaire = avatar du cheval + avatar du compte côte à côte ---------- */
   function horseImgSrc(){ const e=$("#horse-profile-content .horse-photo"); if(!e) return ""; if(e.tagName==="IMG"&&e.src) return e.src; const m=/url\("?(.*?)"?\)/.exec(getComputedStyle(e).backgroundImage||""); return m?m[1]:""; }
-  const OWNC={};
-  function ownerComp(U,H,cb){ const key=U+"|"+H; if(OWNC[key]!==undefined) return cb(OWNC[key]);
-    const a=new Image(), h=new Image(); let n=0; const done=()=>{ if(++n<2) return; try{
-      const c=document.createElement("canvas"); c.width=344; c.height=256; const x=c.getContext("2d");
-      x.drawImage(h,0,0,256,256); x.drawImage(a,152,64,192,192);
-      OWNC[key]=c.toDataURL("image/png"); }catch(e){ OWNC[key]=""; } cb(OWNC[key]); };
-    const fail=()=>{ OWNC[key]=""; n=-9; cb(""); };
-    [a,h].forEach(i=>{ i.crossOrigin="anonymous"; i.onload=done; i.onerror=fail; }); a.src=U; h.src=H; }
-  FN.ownerIco=function(){ const im=$('#horse-profile-content details[data-sec="gen-owner"] > summary img.pg-hico'); if(!im) return;
-    const U=window.PG_userImg?PG_userImg():null, H=(window.PG_horseAvSrc&&window.PG&&PG.sheet&&PG_horseAvSrc(PG.sheet))||horseImgSrc(); /* V247 n°251 : avatar du cheval */ const sig=(U&&H)?(U.length+":"+U.slice(-60)+"|"+H.length+":"+H.slice(-60)):"";
-    if(im.dataset.v240o===sig) return; im.dataset.v240o=sig;
-    const clear=()=>["background","object-position","width","max-width"].forEach(k=>im.style.removeProperty(k));
-    if(!sig){ clear(); return; }
-    ownerComp(U,H,function(d){ if(im.dataset.v240o!==sig) return; const hh=im.offsetHeight||56, w=Math.round(hh*1.344)+"px";
-      if(d) im.style.setProperty("background",'url("'+d+'") center / contain no-repeat',"important");
-      else im.style.setProperty("background",'url("'+U+'") right 0 bottom / auto 55% no-repeat, url("'+H+'") left 0 center / auto 100% no-repeat',"important");
-      im.style.setProperty("width",w,"important"); im.style.setProperty("max-width",w,"important"); im.style.setProperty("object-position","-9999px 0","important"); }); };
+  /* n°277 : plus d'icône 3D composée (cheval + cavalière) pour Propriétaire : icône plate du cavalier partout */
+  FN.ownerIco=function(){ document.querySelectorAll('#horse-profile-content details[data-sec="gen-owner"] > summary img.pg-hico').forEach(im=>{ ["background","object-position","width","max-width"].forEach(k=>im.style.removeProperty(k)); im.removeAttribute("data-v240o"); }); };
 
   /* ---------- n°76/167 : fenêtre « Nouvelle visite » = encarts Visite / Soin / Documents et coût, icône de l'intervenant, ✨ = 2 choix ---------- */
   const IA_WARN="⚕️ L’IA n’est pas un spécialiste : son analyse ne remplace pas l’avis d’un vétérinaire, d’un nutritionniste ou d’un autre professionnel.";
@@ -23006,6 +22999,9 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
   const SEL='#tab-horses .mc-card, #horse-profile-content > details.pg-sec:not([open]), #horse-profile-content .pg-tbody > details.pg-nested:not([open]), #horse-profile-content .pg-tbody > .pg-gwrap > details.pg-nested:not([open])';
   function split(bi){ const out=[]; let d=0, cur=''; for(const ch of bi){ if(ch==='(') d++; if(ch===')') d--; if(ch===','&&d===0){ out.push(cur.trim()); cur=''; } else cur+=ch; } if(cur.trim()) out.push(cur.trim()); return out; }
   function fix(el){
+    /* n°279 : rien à refaire si la carte n'a pas changé (avant : fond effacé puis réécrit à chaque image, en boucle) */
+    const sig=el.className+'|'+(el.getAttribute('data-pglvl')||'')+'|'+(el.getAttribute('data-pgmiss')||'')+'|'+(el.getAttribute('data-pgtc')||'')+'|'+(el.open?1:0);
+    if(el.dataset.pg212===sig) return; el.dataset.pg212=sig;
     if(el.style.getPropertyValue('background-image')) el.style.removeProperty('background-image');
     if(el.closest('#horse-profile-content')) return; /* n°218 : plus de triangle dans la fiche cheval */
     const bi=getComputedStyle(el).backgroundImage; if(!bi||bi==='none') return;
@@ -23081,7 +23077,7 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
      S'il n'y a pas la place, les polices rétrécissent (titre jusqu'à 15 px, fil d'Ariane jusqu'à 9 px), puis le fil d'Ariane est raccourci (…). */
   /* n°272 : en-tête sur une ligne, calculé en une seule fois (plus de rétrécissement pas à pas) et mémorisé :
      tant que la page, son titre et la place disponible ne changent pas, rien ne bouge. */
-  let crKey="";
+  let crKey="", crRes=null;
   function crw(){ const cr=document.querySelector("#horse-profile-content summary > .pg-v246cr"); if(!cr) return; const sm=cr.parentElement;
     if(sm.classList.contains("pg-crwrap")) sm.classList.remove("pg-crwrap");
     const tt=sm.querySelector(":scope > :is(.pg-ttl,.pg-tw,.pg-ivname)"); if(!tt) return;
@@ -23095,8 +23091,14 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
       w-=(parseFloat(getComputedStyle(cr).columnGap)||0)*Math.max(0,cr.children.length-1);
       const cs=getComputedStyle(cr), ts=getComputedStyle(tt); w-=(parseFloat(cs.marginLeft)||0)+(parseFloat(cs.marginRight)||0)+(parseFloat(ts.marginLeft)||0)+(parseFloat(ts.marginRight)||0);
       return w-gap*(os.length+1)-(parseFloat(getComputedStyle(cr).marginLeft)||0)*0; };
-    const key=(cr.dataset.sig||"")+"|"+tt.textContent+"|"+links.map(a=>a.dataset.t||"").join("/")+"|"+others().map(x=>x.className+":"+Math.round(x.getBoundingClientRect().width/4)).join(",")+"|"+Math.round(sm.clientWidth/4);
-    if(key===crKey&&tt.style.getPropertyValue("font-size")) return;
+    const det=sm.parentElement, cls=x=>String(x.className).replace(/\bpg-(hcompact|push|3dno)\b/g,"").trim();
+    const key=(cr.dataset.sig||"")+"|"+tt.textContent+"|"+links.map(a=>a.dataset.t||"").join("/")+"|"+others().map(x=>x.tagName+"."+cls(x)+"#"+(x.textContent||"").trim()).join(",")+"|"+Math.round((det&&det.clientWidth||sm.clientWidth)/4);
+    /* n°278 : même page, même place → on remet exactement les mêmes tailles, sans rien remesurer (le titre ne bouge plus) */
+    if(key===crKey&&crRes&&sm.scrollWidth<=sm.clientWidth){ const R=crRes; if(tt.style.getPropertyValue("font-size")!==R.fs+"px") tt.style.setProperty("font-size",R.fs+"px","important"); if(cr.style.getPropertyValue("font-size")!==R.cf+"px") cr.style.setProperty("font-size",R.cf+"px","important");
+      if(sm.classList.contains("pg-hcompact")!==R.compact) sm.classList.toggle("pg-hcompact",R.compact);
+      links.forEach((a,i)=>{ const v=R.cut&&R.cut[i]!=null?Math.floor(R.cut[i])+"px":""; if(a.style.getPropertyValue("max-width")!==v){ if(v) a.style.setProperty("max-width",v,"important"); else a.style.removeProperty("max-width"); } });
+      if(R.ell){ tt.style.setProperty("flex-shrink","1","important"); tt.style.setProperty("min-width","0","important"); }
+      return; }
     /* mesure à la taille naturelle (tout se fait avant que l'écran soit repeint : rien de visible) */
     sm.classList.remove("pg-hcompact");
     [tt,cr].forEach(e=>{ e.style.removeProperty("font-size"); e.style.removeProperty("max-width"); e.style.removeProperty("min-width"); e.style.removeProperty("flex-shrink"); });
@@ -23120,10 +23122,15 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
       return null; };
     let A=avail(), r=plan(A);
     if(!r){ sm.classList.add("pg-hcompact"); A=avail(); r=plan(A)||cutAt(A,13); }
+    const doApply=()=>{ links.forEach(a=>a.style.removeProperty("max-width")); tt.style.setProperty("flex-shrink","0","important"); tt.style.removeProperty("min-width");
     const apply=(fs,cf)=>{ tt.style.setProperty("font-size",fs+"px","important"); cr.style.setProperty("font-size",cf+"px","important"); };
-    if(r){ apply(r.fs,r.cf); if(r.cut) links.forEach((a,i)=>a.style.setProperty("max-width",Math.floor(r.cut[i])+"px","important")); }
-    else { /* dernier recours : titre raccourci par « … » */ apply(13,9); links.forEach(a=>a.style.setProperty("max-width",Math.ceil(2.2*9)+"px","important"));
+    if(r){ apply(r.fs,r.cf); if(r.cut) links.forEach((a,i)=>a.style.setProperty("max-width",Math.floor(r.cut[i])+"px","important")); crRes={fs:r.fs,cf:r.cf,cut:r.cut,compact:sm.classList.contains("pg-hcompact"),ell:false}; }
+    else { crRes={fs:13,cf:9,cut:links.map(()=>Math.ceil(2.2*9)),compact:sm.classList.contains("pg-hcompact"),ell:true}; /* dernier recours : titre raccourci par « … » */ apply(13,9); links.forEach(a=>a.style.setProperty("max-width",Math.ceil(2.2*9)+"px","important"));
       tt.style.setProperty("flex-shrink","1","important"); tt.style.setProperty("min-width","0","important"); }
+    };
+    doApply();
+    /* n°278 : vérification après coup ; si la ligne dépasse encore (marges non comptées), on refait le calcul avec la place réelle */
+    for(let k=0;k<3;k++){ const over=sm.scrollWidth-sm.clientWidth; if(over<=0) break; A-=over+1; r=plan(A)||cutAt(A,13); doApply(); }
     crKey=key; }
   const fitNow=()=>{ t=0; fit(); try{ crw(); }catch(_){} }; window.PG_fhFit=fitNow; /* V247 n°256 */
   let t=0; const go=()=>{ if(!t) t=PG_soon(fitNow); };
@@ -23491,7 +23498,7 @@ html body:not(#e1):not(#e2):not(#e3):not(#e4):not(#e5):not(#e6):not(#e7):not(#e8
       if(anc&&body.contains(anc)){ const sib=[...e.parentElement.children].filter(x=>x.tagName===e.tagName&&x.className===e.className); e.classList.add(sib.length>=3?"pg-uline":"pg-uc2"); }
       else e.classList.add("pg-uc"); });
     const cards=body.querySelectorAll(".pg-uc");
-    body.classList.toggle("pg-usolo",!cards.length&&!body.querySelector(".food-nav,.ration-table"));
+    body.classList.remove("pg-usolo"); /* n°277 : plus jamais de grande carte blanche ; les champs sont des cartes blanches sur le fond beige */
     cards.forEach(c=>{ let a=c.parentElement; while(a&&a!==body){ const s=getComputedStyle(a); if((parseFloat(s.paddingLeft)||0)+(parseFloat(s.paddingRight)||0)>0||!tr(s.backgroundColor)||(a.parentElement&&a.getBoundingClientRect().width<a.parentElement.clientWidth-(parseFloat(getComputedStyle(a.parentElement).paddingLeft)||0)-(parseFloat(getComputedStyle(a.parentElement).paddingRight)||0)-4)) a.classList.add("pg-uwrap"); a=a.parentElement; } });
   }
   function pass(){ try{ const sc=scopes(); const bodies=new Set(sc.map(d=>d.querySelector(":scope > .pg-sec-body")||d));
@@ -23589,12 +23596,11 @@ html body:not(#t1):not(#t2):not(#t3):not(#t4):not(#t5):not(#t6):not(#t7):not(#t8
     if(ex) out.push({label:"Exporter la fiche cheval",icon:EXP,run:()=>ex.click()});
     (window.PG_moreItems||[]).forEach(f=>{ try{ const r=f(sm); if(r) out.push(r); }catch(_){} });
     return out; }
-  function pass(){ let add=0; document.querySelectorAll("details[open] > summary").forEach(sm=>{
+  function pass(){ let add=0; document.querySelectorAll("details:not([open]) > summary > .pg-more").forEach(m=>m.remove()); /* n°278 : rien sur les titres refermés (cloche) */ document.querySelectorAll("details[open] > summary").forEach(sm=>{
       const has=!!sm.querySelector(":scope > .pg-v237exp, :scope > .wx-export"); let m=sm.querySelector(":scope > .pg-more");
       if(!has){ if(m) m.remove(); return; }
       if(!m){ m=document.createElement("button"); m.type="button"; m.className="pg-more"; m.title="Plus d'actions"; m.setAttribute("aria-label","Plus d'actions"); m.innerHTML=DOTS; }
-      const x=sm.querySelector(":scope > .pg-x");
-      if(!m.parentElement){ add=1; } if(x){ if(m.nextElementSibling!==x) sm.insertBefore(m,x); } else if(sm.lastElementChild!==m) sm.appendChild(m);
+      if(m.parentElement!==sm){ add=1; sm.appendChild(m); } /* n°279 : placé avant la croix par l'ordre CSS, jamais déplacé ensuite */
     }); if(add&&window.PG_fhFit) try{ PG_fhFit(); }catch(_){} /* le titre se recalcule avec la place prise par « ⋯ » */ }
   let menu=null;
   const close=()=>{ if(menu){ menu.remove(); menu=null; } };
