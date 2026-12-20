@@ -22636,14 +22636,28 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
     ov.querySelector(".ok").onclick=()=>{ const pick=sp.others.map((c,i)=>({c,on:ov.querySelector('[data-i="'+i+'"]').checked,hid:ov.querySelector('[data-h="'+i+'"]').value})).filter(x=>x.on&&x.hid);
       const fcOn=sp.fc&&ov.querySelector("[data-fc]").checked; const share=fcOn?Math.round(Number(sp.fc.cout)/(pick.length+1)*100)/100:0; const fcLine=fcOn?{affection:"Frais communs (part)",details:(sp.fc.details?sp.fc.details+" — ":"")+"part de ce cheval : "+eur(share)}:null;
       const date=($("#visit-date-input")||{}).value||f.date||today(); const tm=($("#pg-v240vtm")||{}).value||""; const who=($("#visit-provider-input")||{}).value||f.intervenant||""; let made=0;
+      const grp="vg-"+Date.now(); const sib=[]; /* n°217 : visites liées (même facture) */
       pick.forEach((x,j)=>{ let pr=null; try{ pr=pgProv(x.hid,ctx.pracKey); }catch(_){}
         if(!pr){ let src=null; try{ src=pgProv(ctx.horseId,ctx.pracKey); }catch(_){} if(!src) return; const hv=state.healthVisits=state.healthVisits||{}; hv[x.hid]=hv[x.hid]||{}; pr=JSON.parse(JSON.stringify(src)); pr.visits=[]; delete pr.appointmentDate; delete pr.appointmentTime; delete pr.appointmentWith; hv[x.hid][ctx.pracKey]=pr; }
         const S=x.c.soins.filter(s=>s&&(s.affection||s.details)).map(s=>({affection:String(s.affection||"").trim(),details:String(s.details||"").trim()})); if(fcLine) S.push(fcLine); const s0=S.shift()||{affection:"",details:""};
         const v={id:"hv-"+(Date.now()+j+1),date,provider:who,details:s0.details,affection:s0.affection,price:Math.round(((Number(x.c.cout)||0)+share)*100)/100,documents:[]}; if(tm) v.time=tm; if(S.length) v.soins=S;
+        v.pgGrp=grp; sib.push({h:x.hid,key:ctx.pracKey,id:v.id});
         pr.visits=pr.visits||[]; pr.visits.unshift(v); pr.visits.sort((a,b)=>String(b.date).localeCompare(String(a.date))); made++; });
+      if(sib.length) window.PG_v217={grp,t:Date.now(),date,h:ctx.horseId,key:ctx.pracKey,vid:ctx.visitId||null,sib};
       if(fcOn){ const pi=$("#visit-price-input"); if(pi){ pi.value=String(Math.round(((Number(pi.value)||0)+share)*100)/100); pi.dispatchEvent(new Event("input",{bubbles:true})); } soinAdd(fcLine); }
       save(); close(); done(made,pick); };
     document.body.appendChild(ov); }
+
+  /* n°217 : après l'enregistrement de la visite du 1er cheval, ses documents sont joints aussi aux visites créées pour les autres chevaux de la facture (et les visites sont liées pour la suppression) */
+  document.addEventListener("click",e=>{ if(!e.target.closest||!e.target.closest("#btn-confirm-visit")) return; const g=window.PG_v217; if(!g) return; let n=0;
+    const tick=()=>{ n++; let main=null; try{ const p=pgProv(g.h,g.key); const L=(p&&p.visits)||[];
+        main=g.vid?L.find(v=>v.id===g.vid):L.filter(v=>{ const m=/-(\d{13})/.exec(String(v.id||"")); return m&&Number(m[1])>=g.t-1000&&v.date===g.date&&!v.pgGrp; }).sort((a,b)=>String(b.id).localeCompare(String(a.id)))[0]; }catch(_){}
+      if(!main){ if(n<120) setTimeout(tick,500); return; }
+      main.pgGrp=g.grp; const docs=Array.isArray(main.documents)?main.documents:[];
+      g.sib.forEach(x=>{ try{ const p=pgProv(x.h,x.key); const v=p&&(p.visits||[]).find(y=>y.id===x.id); if(!v) return; v.pgGrp=g.grp; const have=new Set((v.documents||[]).map(d=>JSON.stringify(d))); v.documents=[...(v.documents||[]),...docs.filter(d=>!have.has(JSON.stringify(d))).map(d=>JSON.parse(JSON.stringify(d)))]; }catch(_){} });
+      window.PG_v217=null; try{ save(); }catch(_){ try{ saveState(); }catch(__){} } try{ if(typeof renderHealthVisits==="function") renderHealthVisits(); }catch(_){} };
+    setTimeout(tick,600); },true);
+  document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("#visit-modal [data-close], #btn-cancel-visit")) setTimeout(()=>{ if(window.PG_v217&&!($("#visit-modal")||{}).offsetParent) window.PG_v217=null; },800); },true);
 
   /* n°191 : plus aucune icône Google Agenda dans l'appli (synchro à venir dans le Calendrier) */
   window.PG_noGcal=true;
@@ -22726,7 +22740,8 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
   (function(){ const ts=id=>{ const m=/-(\d{13})(?:\D|$)/.exec(String(id||"")); return m?Number(m[1]):0; };
     function linked(hid,key,v){ const T=ts(v.id); const out=[]; const fd=d=>typeof formatDateFR==="function"?formatDateFR(d):d; const nm=h=>{ const x=(state.horses||[]).find(y=>y.id===h); return x?((window.hn?hn(x):x.name)||""):""; };
       const near=(t,a,b)=>T&&t&&t>=T-a&&t<=T+b;
-      Object.keys(state.healthVisits||{}).forEach(h=>{ const p=(state.healthVisits[h]||{})[key]; ((p&&p.visits)||[]).forEach(x=>{ if(x===v||x.id===v.id) return; const t=ts(x.id); if(near(t,10*60e3,10*60e3)&&x.date===v.date) out.push({k:"visit",h,key,id:x.id,lbl:"Visite "+(p.label||"")+" du "+fd(x.date)+(nm(h)?" de "+nm(h):"")+(x.price?" ("+x.price+" €)":"")}); }); });
+      if(v.pgGrp) Object.keys(state.healthVisits||{}).forEach(h=>{ const P=state.healthVisits[h]||{}; Object.keys(P).forEach(k2=>{ const p=P[k2]; ((p&&p.visits)||[]).forEach(x=>{ if(x===v||x.id===v.id||x.pgGrp!==v.pgGrp) return; out.push({k:"visit",h,key:k2,id:x.id,lbl:"Visite "+(p.label||"")+" du "+fd(x.date)+(nm(h)?" de "+nm(h):"")+(x.price?" ("+x.price+" €)":"")}); }); }); }); /* n°217 */
+      Object.keys(state.healthVisits||{}).forEach(h=>{ const p=(state.healthVisits[h]||{})[key]; ((p&&p.visits)||[]).forEach(x=>{ if(x===v||x.id===v.id||out.some(o=>o.k==="visit"&&o.id===x.id&&o.h===h)) return; const t=ts(x.id); if(near(t,10*60e3,10*60e3)&&x.date===v.date) out.push({k:"visit",h,key,id:x.id,lbl:"Visite "+(p.label||"")+" du "+fd(x.date)+(nm(h)?" de "+nm(h):"")+(x.price?" ("+x.price+" €)":"")}); }); });
       (state.pharmacy||[]).forEach(x=>{ if(near(ts(x.id),45*60e3,10*60e3)) out.push({k:"pharma",id:x.id,lbl:"Pharmacie : "+(x.name||"produit")+(x.qty?" ("+x.qty+")":"")}); });
       ["vaccines","dewormings"].forEach(cat=>Object.keys(state[cat]||{}).forEach(h=>((state[cat][h])||[]).forEach(e=>{ const w=cat==="vaccines"?"Vaccin":"Vermifuge";
         if(near(ts(e.id),45*60e3,10*60e3)) out.push({k:"care",cat,h,id:e.id,lbl:w+" « "+(e.label||"")+" »"+(nm(h)?" de "+nm(h):"")+" (ajouté)"});
