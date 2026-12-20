@@ -1,0 +1,369 @@
+# Cahier des charges Ponygest, classé par difficulté
+
+Version 16, 20/12/2026. 239 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+
+**Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
+
+**Livraison V237 (17/12/2026)** : parties « Paramètres et écurie » et « Fiche cheval, navigation » faites (15 demandes cochées 🟢). Corrigés aussi dans cette version : n°68 (coin vert collé au bord), n°72 (prochain vaccin = dernier vaccin + récurrence, ex. 1er décembre → 1er décembre), n°83 (bouton actualiser à la place du « + », températures en colonnes).
+
+**Livraison V238 (17/12/2026)** : tout le reste du Niveau 2 est fait (33 demandes cochées 🟠 : Poids, Alimentation, Stock et fiche aliment, Carnet de santé et intervenants, Calendrier et compte). Choix faits : n°113 = stock de sécurité de 1 contenant par défaut pour chaque aliment, « Commander N jours avant » et l'alerte rouge « < 5 jours » retirés ; n°111 = conso réelle calculée sur les ouvertures de contenants (2 ouvertures minimum) ; n°80 = liste des mois tout en haut, « Les 7 prochains jours », « Mois en cours » ouvert avec sa légende, « Les 12 prochains mois » replié ; n°106 = un événement ajouté à la main s'affiche comme « RDV pris » (ou « Fait » une fois passé) ; n°86 = Mon compte › Abonnement affiche les fichiers envoyés (utilisé / limite du plan, espace restant) et les données gardées sur l'appareil (≈ 5 Mo).
+
+**Livraison V246 (20/12/2026)** : 6 retours sur la V245 faits (cochés 🌸, n°234 à 239) : liste Mes chevaux (photos de même largeur, triangles d’alerte remis, bouton d’urgence sur la ligne des boutons), titres de la fiche cheval sur toute la hauteur de l’écran, fil d’Ariane sur la ligne du titre, « Équipements & Localisation » sur une ligne. Correctif de lenteur : l’ordonnanceur ajouté en V245 est retiré (chargement revenu de 4,4 s à 1,6 s).
+
+**Livraison V245 (20/12/2026)** : 12 retours sur la V244 faits (cochés ⭐, n°221 à 233 sauf n°224 annulée) : Mes chevaux (photos entières, cartes de même hauteur), « Parti » à droite, cloches colorées à droite sans fond, icônes d’intervenants réduites, espaces du carnet, bouton « Ajouter une spécialité » (+ flottant retiré), pas de pastille si non récurrent, page intervenant (icône de récurrence verte/grise, encarts sans fond), facture de plusieurs chevaux (liste au premier plan, frais communs par poste dans le Budget), bouton Stock vers la page de choix, et une première passe du nettoyage contre l’affichage des anciennes mises en page.
+
+**Livraison V244 (20/12/2026)** : 17 retours sur la V243 faits (cochés ⚪, n°200 à 220 sauf simulations n°201 et 208-210) : sections ouvertes sans cadre ; RDV estimé sous l’heure ; fiche aliment (caddie plat, « Apport nutritionnel », titre Stock avec fin estimée, icônes i alignées, textes homogènes) ; liste des chevaux sur fond blanc ; fiche cheval en liste avec pastilles rondes, sans fond ni triangle ; tableaux à 2 colonnes sans bordure ; encarts UFC d’origine ; document de la nouvelle visite page par page ; visite pour plusieurs chevaux (document partagé, suppression liée).
+
+**Livraison V243 (19/12/2026)** : 6 retours sur la V242 faits (cochés 🔴, n°194 à 199) : IA de la Nouvelle visite qui classe chaque ligne de facture (vaccin, vermifuge, pharmacie, soin) et propose les vaccins et vermifuges de tous les chevaux ; suppression d’une visite avec ses entrées liées proposées une par une ; marges réduites et encarts collés en tableau sur toutes les pages, bordures neutres ; triangle d’échéance des intervenants (rien si RDV pris) ; calendrier avec ses espacements et la légende sous les filtres.
+
+**Livraison V242 (19/12/2026)** : 6 retours sur la V241 faits (cochés ⚫, n°187 à 191) : aperçu du document choisi à la place de la photo dans la Nouvelle visite ; « RDV » au lieu de « Rendez-vous » ; encart RDV des intervenants revu (grille alignée, bande verte, corbeille simple) ; toutes les icônes Google Agenda retirées. La synchro Google Agenda dans les deux sens (n°192) est codée mais reste masquée : elle attend la configuration Google et la mise en ligne côté serveur. n°193 (iPhone) reste à étudier.
+
+**Livraison V241 (19/12/2026)** : 12 retours sur la V240 faits (cochés 🟡, n°175 à 186) : bandeau du haut en gris, roue crantée d’origine, bouton météo plat ; boutons de Mes chevaux pleine largeur ; plan de l’écurie (glisser les secteurs, tâches Matin / Midi / Soir, renommer en touchant le nom) ; crayons remplacés par le toucher du texte partout ; intervenant (RDV aligné et plus large, « Ajouter une visite » toujours visible, historique aligné) ; Nouvelle visite (✨ dans le titre, photo + document + coût, intervenant en texte gris avec liste et saisie) ; IA : un soin par ligne de facture et facture à plusieurs chevaux (question pour créer la visite de chaque cheval, frais communs répartis).
+
+**Livraison V240 (19/12/2026)** : retours sur la V239 et maquettes du Niveau 3 faits (cochés 🟤) : bouton urgence, bouton retour, icône Propriétaire, fiche aliment en 3 colonnes, filtres du Stock, fenêtre « Nouvelle visite » avec IA (plusieurs soins, vaccins, vermifuges, pharmacie), plan de l’écurie (n°5, proposition A, photo ou croquis et dessin propre), Pharmacie présentée comme les aliments avec lecture d’un ticket, boutons « Ajouter un cheval » et « Chevaux archivés ». Les fonctions IA « dessin propre » et « ticket de pharmacie » attendent la mise à jour de la fonction IA du serveur.
+
+**Livraison V239 (19/12/2026)** : 24 retours sur la V238 faits (cochés 🟣, n°117 à 141 sauf la n°130, encore en attente de ta réponse). Choix faits : n°119 = un cheval parti est archivé tout seul dans « Chevaux partis » à sa date de départ ; n°122 = graphique du poids avec l'objectif NEC de chaque pesée seulement (3 par défaut), objectifs du haut retirés ; n°138 = « Unité » et « Contenant » écrits dans les champs. Corrigé aussi : l'heure des RDV des intervenants était perdue au rechargement (n°141).
+
+**Comment le lire**
+- Les numéros (n°X) sont ceux du cahier d'origine.
+- Une case cochée veut dire que la modification est faite dans la version d'index.html livrée avec ce document :
+  - ☑ = fait dans la V236
+  - 🟢 = fait dans la V237
+  - 🟠 = fait dans la V238
+  - 🟣 = fait dans la V239
+  - 🟤 = fait dans la V240
+  - 🟡 = fait dans la V241
+  - ⚫ = fait dans la V242
+  - 🔴 = fait dans la V243
+  - ⚪ = fait dans la V244
+  - ⭐ = fait dans la V245
+  - 🌸 = fait dans la V246
+- Ressources mobilisées :
+  - 🎨 design (CSS, mise en page, libellés)
+  - 🧩 fonction de l'appli (JavaScript, données locales)
+  - 🤖 IA (Gemini : coût en analyses IA, réponses à cadrer)
+  - 🗄️ base Supabase (tables, comptes, migration)
+  - 🖼️ maquette ou proposition à valider avant de coder
+  - ❓ question à te poser avant de coder
+- Les durées sont des estimations de travail de ma part, tests compris.
+
+**Avant de commencer (règle n°57)**
+- Je relis les demandes liées entre elles et je te pose les questions marquées ❓.
+- Exports : n°14, 38-40, 56-57.
+- Croix : n°16, 35.
+- Disquettes : n°2, 9, 14, 35.
+- Boutons « + » au-dessus de Pony Assist : n°22, 74, 106.
+
+---
+
+## Niveau 1 : petites modifications
+*Design léger, libellé, taille, élément à retirer ou à déplacer. Environ 5 à 20 minutes chacune.*
+
+### Bandeau et paramètres
+- [x] ☑ **n°1** : aligner « Admin », la roue crantée et le nom de l'écurie, en lignes de la hauteur des icônes de droite. 🎨
+- [x] ☑ **n°9** : retirer la disquette et la croix des Seuils d'alerte. 🎨
+- [x] ☑ **n°10** : Suivi de l'écurie, dans les alertes passer à la ligne après « Urgent : » (texte en dessous). 🎨
+- [x] ☑ **n°7** : Suivi de l'écurie, mettre les bonnes icônes sur les sous-sections. 🎨
+
+### Fiche cheval
+- [x] ☑ **n°14** : retirer la disquette de la fiche cheval et garder seulement l'export. 🎨 ❓ (à vérifier avec n°57)
+- [x] ☑ **n°15** : retirer la fonction « détourer la photo ». 🧩
+- [x] ☑ **n°11** : masquer le mode vocal de l'assistant « nouveau cheval ». 🧩
+- [x] ☑ **n°46** : objectif NEC prérempli à 3 et validé pour un nouveau cheval. 🧩
+- [x] ☑ **n°48** : retirer « Déterminer mon objectif ✨ » et le bloc « Objectif de poids (IA) ». 🧩
+- [x] ☑ **n°68** : Affections chroniques, nombre dans un triangle vert en haut à gauche. 🎨
+- [x] ☑ **n°69** : Carnet de santé, retirer « Synthèse IA » et « Exporter le carnet ». 🎨
+- [x] ☑ **n°70** : pastilles des jours restants des intervenants, retour au vert du site. 🎨
+- [x] ☑ **n°72 (avec n°71)** : Vaccins et vermifuges, texte fixe « Prochain vaccin : [date] » calculé d'après la récurrence. 🧩
+- [x] ☑ **n°73** : case « Fait » juste sous « Prochain vaccin ». 🎨
+- [x] ☑ **n°110** : titre « Pré » remplacé par « Pâture ». 🎨 ❓ (même chose pour Box/Pré dans la Localisation ?)
+
+### Pesées et poids
+- [x] ☑ **n°50** : fenêtre de pesée, fond blanc pour l'icône appareil photo. 🎨
+- [x] ☑ **n°52 (remplace n°51)** : « Poids estimé » petit et gris, « X kg » en gros vert foncé à droite de la photo. 🎨
+- [x] ☑ **n°53** : retirer « (1 pt ≈ 10 % du poids) ». 🎨
+- [x] ☑ **n°54** : « Objectif de points NEC… » sur une seule ligne. 🎨
+- [x] ☑ **n°85** : bouton « Nouvelle pesée » au design de l'historique, fond blanc et deux fois plus large. 🎨
+
+### Alimentation et Stock
+- [x] ☑ **n°23** : liste des aliments de la rubrique Alimentation, retirer le triangle de couleur. 🎨
+- [x] ☑ **n°29** : titre « Informations nutritionnelles » beaucoup plus petit. 🎨
+- [x] ☑ **n°30** : bouton « + » au même style que les noms des fournisseurs. 🎨
+- [x] ☑ **n°58** : Eau, « Consommation par jour » sur une seule ligne. 🎨
+- [x] ☑ **n°62** : graphique de la Pâture, légende de l'axe de gauche (unité et échelle). 🎨
+- [x] ☑ **n°95** : « Dernier sac acheté » devient « Derniers achats » partout. 🎨
+
+### Calendrier, météo, Mes chevaux
+- [x] ☑ **n°81** : filtre « Tout » devient « Tous les postes ». 🎨
+- [x] ☑ **n°83** : météo 7 jours, bouton actualiser placé comme le « + » et températures alignées. 🎨
+- [x] ☑ **n°108** : nouvelle icône « ajouter un cheval » (image fournie, fond à retirer). 🎨
+- [x] ☑ **n°87** : encart « Chevaux partis », nombre placé devant et doublon de droite retiré. 🎨 ❓ (qu'est-ce qui doit être « juste devant » ?)
+
+### Icônes dessinées
+- [x] ☑ **n°35** : toutes les croix et disquettes dessinées en noir. 🎨
+
+*Niveau 1 terminé dans la V236.*
+
+---
+
+## Niveau 2 : modifications moyennes
+*Une fonction ou plusieurs écrans à revoir, sans IA ni base de données. Environ 30 minutes à 2 heures chacune.*
+
+### Paramètres et écurie
+- [x] 🟢 **n°2** : fenêtre de la roue crantée en liste (« Écurie », « Seuils d'alerte »), sans titre ni disquette ni croix. 🎨🧩
+- [x] 🟢 **n°3** : Identité et localisation de l'écurie en tableau à 2 colonnes, nouvelles couleurs de fond. 🎨
+- [x] 🟢 **n°4** : « Hébergement, litière et eau » renommé « Hébergement », affiché en liste. 🎨
+- [x] 🟢 **n°6** : plages horaires sorties de la Météo dans leur propre encart. 🎨🧩
+- [x] 🟢 **n°8** : Météo et Suivi de l'écurie en encarts, icônes à jour. 🎨
+
+### Fiche cheval, navigation
+- [x] 🟢 **n°12** : « Configuration à terminer » ne montre que les étapes incomplètes. 🧩
+- [x] 🟢 **n°13** : « Parti » sous la photo : fenêtre date de départ, puis « archiver ? ». 🧩🎨
+- [x] 🟢 **n°16** : même croix de fermeture en haut à droite dans tous les encarts du site. 🎨🧩
+- [x] 🟢 **n°18** : avatar obligatoire à la création d'un cheval. 🧩
+- [x] 🟢 **n°56 + n°57** : fiche cheval sans bandeau ni identité pendant la navigation, fil d'Ariane (avatar › section › sous-section), export à droite du titre. 🎨🧩 ❓ (« bandeau audio » = bandeau du haut ?) → fait : l'identité du cheval (photo, âge, affections, export) est masquée dès qu'une rubrique est ouverte ; le bandeau du haut de l'appli est gardé.
+- [x] 🟢 **n°65** : marges réduites partout pour gagner de la largeur. 🎨
+- [x] 🟢 **n°66** : titres des sous-sections sur 2 lignes au plus, partout. 🎨
+- [x] 🟢 **n°109** : confirmation avant de remplacer les coordonnées d'un propriétaire. 🧩
+- [x] 🟢 **n°115** : assistant « nouveau cheval », intervenants repris des autres chevaux sans doublons (ex. Julie Samama une seule fois). 🧩
+
+### Poids
+- [x] 🟠 **n°44** : paramètres de poids vides si non saisis (plus de valeurs grisées préremplies, 0 accepté). 🧩
+- [x] 🟠 **n°47** : flèche arrondie de « objectif kg » vers « objectif NEC », avec un i. 🎨
+- [x] 🟠 **n°49** : « Questionnaire au toucher » en lien sans bordure sous le champ NEC. 🎨
+- [x] 🟠 **n°55** : un seul calcul NEC ↔ kg partout (les pesées et le Suivi Poids/NEC divergent). 🧩
+- [x] 🟠 **n°116** : graphique du suivi du poids : objectif NEC (courbe actuelle) ET objectif en kg, quel que soit le type d'objectif choisi, l'objectif en kg en zone colorée claire, bien distincte de la courbe NEC (avec n°55). 🎨🧩
+
+### Alimentation
+- [x] 🟠 **n°21** : ration en lignes repliables (aliment + total/jour, puis matin/midi/soir). 🎨🧩
+- [x] 🟠 **n°22** : Ration, « Ajouter un aliment » remplacé par le gros « + » au-dessus de Pony Assist. 🎨🧩
+- [x] 🟠 **n°37** : clic sur « UFC calculé » ouvre le bilan nutritionnel. 🧩
+- [x] 🟠 **n°43** : source IFCE indiquée dans les infobulles UFC cible et UFC calculé. 🎨
+- [x] 🟠 **n°59** : Eau, mention « Enregistré » et « appliquer à tous les chevaux ? ». 🧩
+- [x] 🟠 **n°61** : Pâture, textes entiers visibles et icônes i sur la même ligne. 🎨
+- [x] 🟠 **n°63** : UFC cible et calculée côte à côte avec un petit bouton « Bilan » dessous, dans un seul cadre. 🎨🧩
+- [x] 🟠 **n°64** : graphique des données brutes, valeur dans la barre à droite, barres de même hauteur, texte blanc ou beige. 🎨
+
+### Stock et fiche aliment
+- [x] 🟠 **n°92** : filtre « Tous les chevaux » sous le titre Alimentation (liste alphabétique). 🧩
+- [x] 🟠 **n°93** : graphique des achats, kg au-dessus des barres et courbe du prix unitaire sur une 2e échelle. 🎨🧩
+- [x] 🟠 **n°94** : bouton « Cumulé » en premier, achats et consommation cumulés, prix moyen, mois en cours plus clair. 🧩
+- [x] 🟠 **n°98 + n°104** : nouveaux champs cendres, lysine, méthionine, thréonine, vitamine C et biotine. 🧩
+- [x] 🟠 **n°102** : type d'aliment en haut, nouvelles valeurs (Fourrage, Fibre, Concentré, Complément/équilibreur, CMV, Huile, Autre). 🧩
+- [x] 🟠 **n°103** : saisie par kg brut, conversion en MS dessous et bouton « 88 % standard ». 🧩
+- [x] 🟠 **n°105** : dernier consommateur archivé ou supprimé, alors proposer d'archiver l'aliment. 🧩
+- [x] 🟠 **n°111** : conso réelle = chaque contenant ouvert réparti jour par jour jusqu'à l'ouverture suivante (graphique, moyenne du mois, et remplace la moyenne sur les achats ; contenant en cours = rythme du précédent). 🧩
+- [x] 🟠 **n°112** : infobulle « i » à côté des moyennes de consommation (référence et réelle) qui explique le calcul (à faire avec n°111). 🎨
+- [x] 🟠 **n°113** : stock de sécurité par aliment (en sacs, rounds, litres, bidons), réglé dans Seuils › Alimentation, ligne soulignée en pointillé sur la fiche aliment ; réglable au choix en unités OU en jours (l'autre valeur calculée à côté : « 1 round → 9 jours », et « (≈ 9 jours) » sur la fiche) ; date de commande = jour où il ne reste que ce stock ; suppression de « Commander N jours avant » ; 1 contenant par défaut ; rouge quand le stock passe sous le stock de sécurité (l'alerte « < 5 jours » est supprimée). 🧩
+- [x] 🟠 **n°114** : formulaire « Ajouter un aliment » : champ unité (unités existantes + saisie libre) à côté de kg/L, champs bien répartis et lisibles en entier, 1 unité achetée par défaut (au lieu de 8), message « rempli depuis la base » sous cette ligne. 🎨🧩
+
+### Carnet de santé et intervenants
+- [x] 🟠 **n°74** : « Ajouter une spécialité » devient un « + » au-dessus de Pony Assist. 🎨🧩
+- [x] 🟠 **n°75** : nouvelle visite d'intervenant (favori par défaut, champ Affection, coût avant l'IA, « Ajouter un protocole » et archivage). 🧩 (à faire avec la maquette n°76) → fait sans attendre la maquette : liste des intervenants de la spécialité (favori ★ présélectionné, « Nouvel intervenant… »), champ Affection, coût juste avant l'IA, « Ajouter un protocole » par étapes puis « archiver ce protocole ? ». La maquette n°76 pourra encore changer la présentation.
+- [x] 🟠 **n°77** : BUG, validation de l'import depuis les contacts cachée derrière la fenêtre. 🧩
+- [x] 🟠 **n°78** : fenêtre Coordonnées (titre qui chevauche, intervenant connu → « remplir ses coordonnées ? », « Ajouter ce contact » à la place de la disquette). 🎨🧩
+
+### Calendrier et compte
+- [x] 🟠 **n°79** : cadre des 7 prochains jours de la couleur de l'alerte la plus grave. 🧩
+- [x] 🟠 **n°80** : calendrier avec filtre de mois, « Mois en cours » ouvert, « 12 prochains mois », légende au-dessus. 🎨🧩
+- [x] 🟠 **n°106** : bouton (icône fournie) pour ajouter un événement manuel au calendrier. 🧩
+- [x] 🟠 **n°107** : anniversaires (chevaux et propriétaires) avec leur couleur et une bougie, et champ date de naissance du propriétaire. 🧩
+- [x] 🟠 **n°86** : espace de stockage restant dans Mon compte. 🧩🗄️ (lecture seule)
+
+
+### Retours sur la V238 (livrés dans la V239, sauf n°130 en attente)
+- [x] 🟣 **n°117** : icône « ajouter un cheval » qui clignotait entre l'ancienne et la nouvelle. 🧩
+- [x] 🟣 **n°118** : NEC, « Questionnaire au toucher » devient « Aide », à droite du titre NEC et du i, aligné sur le bord droit du champ. 🎨
+- [x] 🟣 **n°119** : un cheval « Parti » passe tout seul dans « Chevaux partis » à sa date de départ (plus de question d'archivage). 🧩
+- [x] 🟣 **n°120** : note grisée sous « Parti » : « Sera archivé dans « Chevaux partis » le … ». 🎨
+- [x] 🟣 **n°121** : graphique du suivi du poids : objectif NEC en fine barre verte à côté de chaque barre de pesée (plus de ligne), chiffre de NEC réelle bien lisible. 🎨
+- [x] 🟣 **n°122** : Suivi Poids / NEC sans « Objectif de poids », « Objectif de NEC » ni flèche ; le graphique montre l'objectif NEC saisi dans chaque pesée (3 par défaut), plus d'objectif en kg. 🎨🧩
+- [x] 🟣 **n°123** : Ration repliée : nom de l'aliment et total sur une seule ligne (nom trop long coupé par « … »), tous les encarts de même hauteur. 🎨
+- [x] 🟣 **n°124** : Ration : lien « Tout déplier / Tout replier » en haut de la liste des aliments. 🧩
+- [x] 🟣 **n°125** : Ration : disquette déplacée dans le titre, à droite du bouton export (avant la croix). 🎨
+- [x] 🟣 **n°126** : Eau (suite de n°59) : la question « appliquer à tous les chevaux ? » est posée en quittant la page Eau, seulement si une donnée a été modifiée. 🧩
+- [x] 🟣 **n°127** : Bilan nutritionnel : le « ? » d'un élément montre les repères IFCE, les sources alimentaires puis la contribution par aliment (le calcul pour les rapports) ; la barre ouvre la même fiche. 🧩
+- [x] 🟣 **n°128** : Stock : filtre « Tous les chevaux » sur fond beige foncé, sans la tête de cheval. 🎨
+- [x] 🟣 **n°129** : graphique (les boutons Cumulé / Par mois / Par année sont ceux du graphique de la fiche aliment du Stock) : boutons alignés sur l'axe vertical, légende sur 2 lignes au plus (police réduite, libellés raccourcis). 🎨
+- [x] 🟤 **n°130** : Calendrier, carte « Mois en cours » : légende (RDV pris, À prévoir, En retard, Fait, Anniversaire) sur une seule ligne. 🎨 (choix du 19/12 : police plus petite ; fait en V240)
+- [x] 🟣 **n°131** : tous les graphiques en barres (Suivi Poids / NEC, graphique des aliments) : les chiffres se décalent pour ne chevaucher ni un autre chiffre, ni un point, ni une courbe, avec un contour clair pour rester lisibles. 🧩🎨
+- [x] 🟣 **n°132** : fiche aliment, Informations nutritionnelles : textes et champs sur toute la zone beige, ce qui est entre parenthèses (unité) en plus petit à la ligne, titre sur 2 lignes de la hauteur du champ. 🎨
+- [x] 🟣 **n°133** : fiche aliment, « Type d'aliment » : champ élargi ; police réduite seulement si le choix ne tient pas. 🎨
+- [x] 🟣 **n°134** : Consommations : « i » avant les textes, moyenne réelle du mois sur une ligne (mois abrégé). 🎨
+- [x] 🟣 **n°135** : stock restant incohérent (ex. Exquis : 42,5 kg affichés pour 2 sacs pleins + 0,5 kg estimé) → un seul calcul pour « estimés dans le sac en cours » et « Quantité restante », le jour d'ouverture compte comme consommé. 🧩
+- [x] 🟣 **n°136** : fiche aliment, bloc stock : titres « Consommations » et « Stock restant » retirés, barre entre quantité restante et stock de sécurité, même police, « i » devant « Prochaine commande » (date reportée au calendrier), textes sans « i » alignés sur ceux qui en ont. 🎨
+- [x] 🟣 **n°137** : Informations nutritionnelles regroupées en catégories cliquables (dépliables). 🎨🧩
+- [x] 🟣 **n°138** : formulaire d'ajout d'un aliment : disquette et croix sur la ligne du titre, libellés « Unité » et « Contenant » dans les champs, contenants au pluriel entre parenthèses (Sac(s), Bidon(s), Seau(x)…). 🎨
+- [x] 🟣 **n°139** : fiche aliment : « + » simple dans un rond à côté de « Derniers achats » et « Dernier sac ouvert ». 🎨
+- [x] 🟣 **n°140** : intervenants, coordonnées : poubelle à côté du crayon, icône au trait même style et taille que le crayon, trait bordeaux du site. 🎨
+- [x] 🟣 **n°141** : calendrier : « Les 7 prochains jours » sans le nombre d'échéances, sur une ligne ; RDV du même intervenant même jour même heure = un seul encart avec les chevaux côte à côte, heure affichée. 🎨🧩 (corrigé aussi : l'heure du RDV était perdue au rechargement)
+
+### Retours sur la V239 (livrés dans la V240)
+- [x] 🟤 **n°142** : intervenants, RDV : « Rendez-vous le » + champ date sur une ligne ; RDV pris = date soulignée en pointillés, modifiable au toucher ; ligne dessous : « à » + heure, icône Google Agenda et poubelle simple (à la place de la croix). 🎨🧩 (fait en V240)
+- [x] 🟤 **n°143** : bilan, « ? » : contribution par aliment classée du plus grand apport au plus petit. 🧩 (fait en V240)
+- [x] 🟤 **n°144** : barre du bas : Stock avant Calendrier. 🎨 (fait en V240)
+- [x] 🟤 **n°145** : bouton urgence (n°36) seulement sur la page Mes chevaux. 🎨 (fait en V240)
+- [x] 🟤 **n°146** : bouton urgence (n°36) : téléphone simple et plat à la place de la croix. 🎨 (fait en V240)
+- [ ] **n°147** : bouton retour (n°28) : flèche noire longue dans un petit rectangle arrondi sans 3D (≈ 4 caractères), au-dessus du titre de la rubrique, icône de la rubrique sur la hauteur des deux lignes. 🎨🧩 🖼️ (maquette envoyée le 19/12)
+- [x] 🟤 **n°148** : bandeau du haut : icônes plates noires, 3 propositions. 🖼️🎨 (choix A le 19/12 : traits noirs sans fond ; fait en V240)
+- [x] 🟤 **n°149** : Chevaux partis : encart réduit au minimum, « Archive » en petit sous le titre. 🎨 (fait en V240)
+- [ ] **n°150** : bouton retour (n°28) : flèche plus courte à côté du titre, même couleur que le titre, icône de la rubrique à sa taille normale. 🎨🖼️ (maquette validée, voir n°152)
+- [x] 🟤 **n°151** : bouton urgence sans ombre ni bord blanc, rond plus petit, téléphone de même taille. 🎨 (fait en V240)
+- [x] 🟤 **n°152** : bouton retour (n°28) à droite du titre. Intégré : apparaît après un lien (ration → fiche aliment, calendrier → fiche cheval…), ramène à l'endroit précédent. 🎨🧩 (fait en V240)
+- [x] 🟤 **n°153** : Mes chevaux : photo sur toute la hauteur de l'encart, hauteur ajustée au contenu et identique pour tous les chevaux. 🎨 (fait en V240)
+- [x] 🟤 **n°154** : fiche cheval : photo de la même hauteur que le contenu à sa droite. 🎨 (fait en V240)
+- [x] 🟤 **n°155** : fiche cheval : encarts plus rapprochés (8 px) ; information manquante = cloche verte seule, sans triangle ni bordure verte. 🎨 (fait en V240)
+- [ ] **n°156** : icône Propriétaire (n°17) : maquette B retenue, cheval et cavalier à la même hauteur. 🎨 (remplacé par n°157)
+- [ ] **n°157** : icône Propriétaire (n°17) : proportions réalistes, tête du cavalier (avatar du compte) appuyée contre l'encolure du cheval. 🎨 (remplacé par n°158)
+- [x] 🟤 **n°158** : icône Propriétaire (n°17) : tête du cavalier droite et plus grande, bas des deux images alignés, tête du cavalier moins haute que celle du cheval. 🎨 (fait en V240)
+- [x] 🟤 **n°159** : icône Propriétaire validée ; fiche aliment (n°31) en 3 colonnes : photo | Information nutritionnelle + ✨ Extraire | fournisseurs ; boutons blancs, police noire, bordure beige, bords arrondis. 🎨 (fait en V240)
+- [x] 🟤 **n°160** : fiche aliment (n°31) : ✨ dans l'encart beige « Information nutritionnelle » comme avant ; fournisseurs en petites puces arrondies (taille actuelle) blanches, police noire, bord beige, côte à côte avec retour à la ligne. 🎨 (fait en V240)
+- [x] 🟤 **n°161** : fiche aliment (n°31) : encart « Information nutritionnelle » de la même hauteur que la photo ; photo, encart et premier fournisseur alignés en haut. 🎨 (fait en V240)
+- [x] 🟤 **n°162** : fiche aliment (n°31) : fournisseurs en police un peu plus petite (10,5 px), gris moyen #7a7364. 🎨 (fait en V240)
+- [x] 🟤 **n°163** : fiche aliment (n°31) : texte « Information nutritionnelle » puis ✨ centré dessous, sans fond blanc ni bordure. 🎨 (fait en V240)
+- [x] 🟤 **n°164** : fiche aliment (n°31) : « + » fournisseur dans la même police et le même gris que les fournisseurs. 🎨 (fait en V240)
+- [x] 🟤 **n°165** : Stock › Alimentation : 2e filtre (Stock terminé / Commande à prévoir / Stock suffisant) à côté de « Tous les chevaux » + bouton vert « Ajouter un aliment » sur la même ligne ; « + » flottant retiré pour les aliments (reste pour la Pharmacie). 🎨🧩 (fait en V240)
+- [x] 🟤 **n°166** : filtres du Stock au style des fournisseurs : fond blanc, bordure beige, police grise plus petite, forme arrondie. 🎨 (fait en V240)
+- [x] 🟤 **n°167** : fenêtre « Nouvelle visite » = proposition A (encarts Visite / Soin / Documents et coût), icône du vétérinaire ; encart Documents revu, ✨ seule → 2 choix (extraire et remplir les champs / analyse IA) ; « venue » → « visite » partout ; mention « l'IA ne remplace pas l'avis d'un vétérinaire ou d'un nutritionniste » sur toute analyse IA santé/alimentation. 🎨🧩🤖 (fait en V240 ; la lecture des documents attend la mise à jour de la fonction IA du serveur)
+- [x] 🟤 **n°168** : Nouvelle visite : bouton beige foncé « Ajouter un soin » à côté de « Ajouter un protocole » (soins 2, 3… enregistrés avec la visite) ; l'IA remplit plusieurs soins et propose, avec confirmation à chaque fois, de mettre à jour Vaccins et Vermifuges. 🎨🧩🤖 (fait en V240)
+- [x] 🟤 **n°169** : Nouvelle visite : aucun « Soin 2 » à l'ouverture, il n'apparaît qu'en touchant « Ajouter un soin » (déjà le cas, vérifié). 🎨 (fait en V240)
+- [x] 🟤 **n°170** : Nouvelle visite : l'IA repère les médicaments fournis sur la facture et propose de les ajouter à la Pharmacie (cases décochées par défaut, confirmation « Ajouter à la pharmacie »). 🧩🤖 (fait en V240)
+- [x] 🟤 **n°171** : plan de l'écurie (n°5) = proposition A (liste par secteurs) ; bouton à côté du titre pour importer une photo ou un croquis ; en touchant la photo, bouton ✨ pour que l'IA en fasse un dessin propre. 🎨🧩🤖 (fait en V240)
+- [x] 🟤 **n°172** : fenêtre ✨ Pharmacie : bouton « Tout sélectionner » en haut (devient « Tout désélectionner » quand tout est coché). 🎨 (fait en V240)
+- [x] 🟤 **n°173** : Stock › Pharmacie présenté comme les aliments : titres cliquables (fiche produit), fiche avec photo, ✨ extraction IA ; un ticket de pharmacie photographié liste les produits à ajouter dans « Ajouter un élément de pharmacie ». 🎨🧩🤖 (fait en V240, commit 400bc5f)
+- [x] 🟤 **n°174** : Mes chevaux : en haut, bouton vert « Ajouter un cheval » (reprend la fonction de l’icône tête de cheval + plus, icône retirée) et à côté bouton blanc police grise « Chevaux archivés (N) » (reprend le contenu de l’encart Chevaux partis, encart retiré). 🎨🧩 (fait en V240, commit dee5607)
+
+
+### Retours sur la V240 (livrés dans la V241)
+- [x] 🟡 **n°175** : bandeau du haut : icônes en gris #7a7364 (ou beige foncé) au lieu du noir ; roue crantée remise à côté de « Admin » comme avant ; icône de mise à jour plate. 🎨 (fait en V241)
+- [x] 🟡 **n°176** : Mes chevaux : les deux boutons du haut sur toute la largeur des encarts des chevaux, texte qui tient (police réduite si besoin) ; nombre devant « chevaux archivés » (ex. « 3 chevaux archivés »), pastille du nombre retirée. 🎨 (fait en V241)
+- [x] 🟡 **n°177** : plan de l’écurie : secteurs déplaçables en les glissant ; crayon remplacé par une icône checklist qui ouvre les tâches du secteur séparées Matin / Midi / Soir ; nom du secteur modifiable en touchant le titre ; même méthode (toucher le texte pour le modifier) partout où un crayon sert à modifier un texte. 🎨🧩 (fait en V241)
+- [x] 🟡 **n°178** : intervenant ouvert : « Rendez-vous le » et le champ date bien alignés ; encart RDV plus large, encart Historique plus étroit. 🎨 (fait en V241)
+- [x] 🟡 **n°179** : intervenant ouvert : bouton d’ajout d’une visite toujours visible sous l’encart RDV (plus seulement dans l’historique), sans « + », fond vert comme les autres boutons de création. 🎨🧩 (fait en V241)
+- [x] 🟡 **n°180** : intervenant ouvert : liste des visites de l’historique alignée à gauche et à droite sur les encarts RDV + Historique. 🎨 (fait en V241)
+- [x] 🟡 **n°181** : Nouvelle visite, encart « Documents et coût » : ✨ à côté du titre, bouton « Ajouter un document » seul sur sa ligne, « Coût (€) » et son champ sur la ligne du dessous. 🎨 (fait en V241)
+- [x] 🟡 **n°182** : Nouvelle visite, « Documents et coût » en 2 colonnes : photo (comme la fiche aliment) sur toute la hauteur à gauche ; à droite « Ajouter un document » puis « Coût » et son champ. 🎨🧩 (fait en V241)
+- [x] 🟡 **n°183** : Nouvelle visite : intervenant sans liste déroulante ni cadre, texte gris plus petit ; le toucher ouvre la liste des intervenants déjà enregistrés et permet d’en saisir un nouveau. 🎨🧩 (fait en V241)
+- [x] 🟡 **n°184** : Nouvelle visite, IA « Remplir les champs » : une ligne de facture = un soin (nouveau soin créé chaque fois que nécessaire). 🧩🤖 (fait en V241)
+- [x] 🟡 **n°185** : Nouvelle visite, IA : facture pour plusieurs chevaux = soins répartis par cheval. 🧩🤖 (fait en V241)
+- [x] 🟡 **n°186** : Nouvelle visite, IA : comme pour la pharmacie, demander si on remplit aussi la visite du 2e cheval. 🧩🤖 (fait en V241)
+
+### Retours sur la V241 (livrés dans la V242, sauf n°192-193)
+- [x] ⚫ **n°187** : Nouvelle visite : encart photo remplacé par l’aperçu du document choisi (image ou 1re page du PDF, en grand au toucher), noms des fichiers affichés avec × pour les retirer. 🎨🧩 (fait en V242)
+- [x] ⚫ **n°188** : intervenants : « RDV » au lieu de « Rendez-vous » dans l’encart RDV. 🎨 (fait en V242)
+- [x] ⚫ **n°189** : encart RDV des intervenants (suite n°142) : mise en page revue, grille libellé | valeur | icône, « RDV le » et « à » alignés, date et heure dans la même police, corbeille et Google Agenda en ronds identiques à droite. 🎨 (fait en V242, disposition validée)
+- [x] ⚫ **n°190** : encart RDV : bande verte derrière « ✔ RDV le » et la date quand le RDV est pris ; corbeille simple (sans fond ni bordure) à la place de l’icône Google Agenda, qui est retirée. 🎨 (fait en V242)
+- [x] ⚫ **n°191** : toutes les icônes et questions Google Agenda retirées de l’appli (fiches, alertes, Pony Assist). 🎨🧩 (fait en V242)
+- [ ] **n°192** : Calendrier : synchronisation dans les deux sens avec l’agenda du téléphone. 🧩🗄️🤖 (choix du 19/12 : Google Agenda ; code prêt sur la branche, en attente de la configuration Google et du déploiement)
+- [ ] **n°193** : Calendrier : prévoir aussi la synchro pour les utilisateurs d’iPhone. 🧩🗄️ (en attendant : un iPhone qui a un compte Google voit le calendrier « Ponygest » dans son app Calendrier ; pour iCloud seul, à étudier)
+
+### Retours sur la V242 (livrés dans la V243)
+- [x] 🔴 **n°194** : Nouvelle visite, IA : chaque ligne de facture classée (vaccin, vermifuge, produit de pharmacie, sinon soin), vérification qu’aucune ligne n’est oubliée ; vaccins et vermifuges de tous les chevaux de la facture proposés dans une seule fenêtre à cocher. 🧩🤖 (fait en V243)
+- [x] 🔴 **n°195 + n°196** : Historique, supprimer une visite : l’appli liste les entrées que la visite a créées (visites des autres chevaux de la même facture, produits de pharmacie, vaccins et vermifuges ajoutés ou mis à jour), demande si on veut les supprimer, puis les propose une par une (Supprimer / Garder). 🧩 (fait en V243)
+- [x] 🔴 **n°197** : marges entre le bord du téléphone et le texte très réduites, encarts côte à côte collés en tableau 2 colonnes sans arrondis ni espacement, sur toutes les pages. 🎨🖼️ (fait en V243)
+- [x] 🔴 **n°198** : plus de couleur de bordure sur les encarts (seuls les triangles d’angle gardent la couleur) ; intervenants : pastille « N J » remplacée par un triangle d’angle de la couleur de l’échéance, affiché seulement quand aucun RDV n’est pris. 🎨🖼️ (fait en V243)
+- [x] 🔴 **n°199** : Calendrier : espacements d’avant gardés entre les filtres, les 7 prochains jours et les mois ; légende remontée sous les filtres. 🎨 (fait en V243)
+
+### Retours sur la V243 (livrés dans la V244)
+- [x] ⚪ **n°200** : section ouverte sans cadre beige autour (section et titre), seule la ligne sous le titre gardée, contenu collé à cette ligne, partout dans le site. 🎨 (fait en V244)
+- [ ] **n°201** : simulation du site sans aucune bordure et avec un fond blanc partout. 🎨🖼️ (remplacée par n°208-220)
+- [x] ⚪ **n°202** : intervenants : « Prochain RDV estimé le » sous l’heure du RDV, au-dessus de « Ajouter une visite ». 🎨 (fait en V244)
+- [x] ⚪ **n°203** : intervenants ponctuels : plus de triangle gris ni de « ? » en haut à gauche. 🎨 (fait en V244)
+- [x] ⚪ **n°204** : fiche aliment : caddie simple et plat à côté du titre, le même que dans le bandeau du haut. 🎨 (fait en V244)
+- [x] ⚪ **n°205** : « Apport nutritionnel » au lieu de « Information(s) nutritionnelle(s) » partout ; bouton moitié moins haut, sans ✨ (le ✨ reste seulement à côté du titre une fois ouvert). 🎨 (fait en V244)
+- [x] ⚪ **n°206** : fiche aliment, titre de la section Stock : « Fin ≈ … » à gauche à la place de l’icône et du mot Stock, prochaine commande à droite sans fond ; ligne « Prochaine commande » du bas retirée. 🎨 (fait en V244)
+- [x] ⚪ **n°207** : fiche aliment : icônes i en fin de ligne, alignées sur les boutons +. 🎨 (fait en V244)
+- [ ] **n°208 + n°209 + n°210** : fond de page d’origine gardé ; Stock et Calendrier inchangés et servent de modèle : encarts des autres pages en blanc uni avec le trait fin du Stock ; Mes chevaux en lignes compactes comme la liste des aliments. 🎨🖼️ (simulation refusée le 20/12, remplacée par n°212-213)
+- [x] ⚪ **n°211** : fiche aliment, section Stock : tous les textes avec la police, la taille, la couleur et l’alignement de « Conso de référence ». 🎨 (fait en V244)
+- [x] ⚪ **n°212** : liste des chevaux : encarts sur fond blanc (âge, race, affections gardés) ; fiche cheval : encarts sans fond, même fond que le site. 🎨 (fait en V244)
+- [x] ⚪ **n°213** : fiche cheval : en ouvrant une section (ex. carnet de santé), sous-parties en liste comme le Stock, plus de tableau à 2 colonnes. 🎨 (fait en V244)
+- [x] ⚪ **n°214** : nouvelle visite : toucher l’aperçu du document = toutes les pages ; nom du document visible seulement dans l’aperçu agrandi (avec « Retirer »). 🎨🧩 (fait en V244)
+- [x] ⚪ **n°215** : encarts disposés en tableau à 2 colonnes : sans bordure (Stock et Calendrier inchangés). 🎨 (fait en V244)
+- [x] ⚪ **n°216** : carnet de santé : pastilles (comme le Stock) au lieu des triangles. 🎨 (fait en V244)
+- [x] ⚪ **n°217** : visite pour plusieurs chevaux : le document du 1er cheval est joint aussi aux autres ; à la suppression, les visites des autres chevaux sont proposées une par une avec confirmation. 🧩 (fait en V244)
+- [x] ⚪ **n°218** : fiche cheval : tuiles du haut et sous-parties de toutes les sections en liste comme le carnet de santé (pastille ronde, icône, titre à côté), plus de triangle. 🎨 (fait en V244, validé le 20/12)
+- [x] ⚪ **n°219** : encarts « UFC cible » et « UFC calculée » : mise en page d’origine (côte à côte, bordures, code couleur). 🎨 (fait en V244)
+- [x] ⚪ **n°220** : Alimentation de la fiche cheval : bloc UFC + « Comment améliorer ma ration » + Bilan traité comme une ligne (pleine largeur, angles droits) ; Poids déplacé sous Pâture. 🎨 (fait en V244)
+
+### Retours sur la V244 (livrés en V245)
+- [x] ⭐ **n°221** : gros nettoyage / anciennes mises en page affichées quelques secondes : passes regroupées dans une seule image, écritures identiques ignorées. 🧩 (1re passe faite en V245)
+- [x] ⭐ **n°222** : Mes chevaux : photo sans arrondi et entière, espace entre les cartes, toutes à la même hauteur (celle du contenu le plus haut). 🎨
+- [x] ⭐ **n°223** : fiche cheval : « Parti » sous le bouton export, à droite. 🎨
+- ~~**n°224**~~ : point de couleur sur l’icône (annulée, remplacée par n°225).
+- [x] ⭐ **n°225 + n°226** : cloche seule tout à droite (verte, orange, rouge), sans fond, dans toute la partie Mes chevaux. 🎨
+- [x] ⭐ **n°227** : icônes des intervenants à la hauteur du texte. 🎨
+- [x] ⭐ **n°228** : carnet : espace sous Affections chroniques et sous Vaccins & vermifuges. 🎨
+- [x] ⭐ **n°229** : carnet : espace avant Protocoles de soins ; bouton « Ajouter une spécialité » sous le dernier intervenant, gros + flottant retiré. 🎨🧩
+- [x] ⭐ **n°230** : intervenant non récurrent : pas de pastille. 🎨
+- [x] ⭐ **n°231** : page intervenant : ligne de récurrence aérée ; icône aux deux flèches cliquable (vert = récurrent, gris = non récurrent) à la place de la case ; encarts RDV et Historique sans bordure ni fond. 🎨
+- [x] ⭐ **n°232** : facture de plusieurs chevaux : liste « Quel cheval ? » au premier plan ; frais communs non répartis = répartition manuelle par poste (Alimentation, Pharmacie…) avec reste à affecter et contrôle 100 %, enregistrés en frais communs dans le Budget. 🧩
+- [x] ⭐ **n°233** : bouton Stock de la barre du bas = page de choix Alimentation / Eau / Pharmacie. 🧩
+
+
+### Retours sur la V245 (livrés en V246)
+- [x] 🌸 **n°234** : liste Mes chevaux : photos toutes de la même largeur (96 px, photo entière), avatar réduit dans cette largeur. 🎨
+- [x] 🌸 **n°235** : liste Mes chevaux seulement : retour des triangles d’alerte à la place des cloches (code des cloches de la liste retiré). 🎨
+- [x] 🌸 **n°236** : bouton d’appel d’urgence sur la ligne « Ajouter un cheval » / « chevaux archivés » (bouton flottant retiré). 🎨🧩
+- [x] 🌸 **n°237** : fiche cheval : titres répartis sur toute la hauteur de l’écran (hauteur, icône et police proportionnelles), premier titre remonté sous la photo. 🎨🧩
+- [x] 🌸 **n°238** : fil d’Ariane sans photo du cheval, en petit, sur la ligne du titre avant le titre (en gros) ; s’il n’y a pas la place (pages d’intervenant), il passe juste au-dessus. 🎨🧩
+- [x] 🌸 **n°239** : titre « Équipements & Localisation » sur une seule ligne. 🎨
+
+### Retours sur la V246 (en attente de livraison, V247)
+
+---
+
+## Niveau 3 : gros chantiers
+*Plusieurs écrans, IA, base de données ou nouvelle logique. Une demi-journée ou plus chacun.*
+
+### À valider d'abord sur maquette 🖼️
+- [x] 🟤 **n°5** : plan de l'écurie (secteurs, box, prés, placement des chevaux, tâches par secteur). Plusieurs propositions avec des estimations de temps. 🖼️🧩 (maquette A validée le 19/12, voir n°171) ; fait en V240
+- [x] 🟤 **n°17** : icône du propriétaire = avatar du cheval + avatar du compte superposés. 🖼️🎨 (maquette B validée le 19/12, ajustée n°156-158 ; fait en V240)
+- [x] 🟤 **n°28** : bouton « retour à l'endroit précédent » discret. 🖼️🧩 (fait en V240, voir n°152)
+- [x] 🟤 **n°31** : nouvelle mise en page de la fiche aliment (photo, infos nutritionnelles, fournisseurs). 🖼️🎨 (maquettes refusées, 3 colonnes demandées n°159-164, validé ; fait en V240)
+- [x] 🟤 **n°36** : bouton urgence en 3D en haut à droite. 🖼️🎨 (maquette validée le 19/12 = rond de la A avec la croix blanche sur fond rouge de la C, sous le bandeau à droite ; fait en V240)
+- [x] 🟤 **n°76** : fenêtre d'ajout d'une visite d'intervenant (avec n°75). 🖼️🎨 (maquette A validée le 19/12, n°167 ; fait en V240)
+- [x] 🟤 **n°82** : pastille « à configurer » à la place de « 0 J », liste des aliments sans cloche ni i. 🖼️🎨 (maquette B validée le 19/12, roue remplacée par « ? », sans texte sous le nom : pastille grise « ? » pour un aliment sans aucun achat ; fait en V240)
+
+### Exports et documents
+- [ ] **n°38 + n°39 + n°40** : export selon l'endroit (fiche, carnet, bobologie…), choix de la période, option « tout » et option « avec les documents ». 🧩
+- [ ] **n°41** : partage de chaque document (privé ou partagé, avec qui, inclus dans l'export), réglable depuis le document. 🧩🗄️ (le vrai partage dépend des comptes, voir « Plus tard »)
+
+### Pony Assist (IA)
+- [ ] **n°84 + n°96 + n°97** : Pony Assist modifie n'importe quel champ par la voix en posant ses questions (cheval, date, champ, valeur) et ouvre directement la bonne fenêtre. Exemples : la dernière pesée, ou copier le fournisseur sur les anciens achats. Corriger aussi « IA générale n'a pas pu répondre » et « Réponse illisible ». 🤖🧩
+- [ ] **n°89** : « Aujourd'hui tu dois… », liste des thèmes cliquables, détail à la demande. 🤖🧩
+
+### Alimentation intelligente
+- [ ] **n°91** : Calculateur de ration sans IA (repartir de zéro ou de la ration actuelle, seuils IFCE, coût), avec import de la base vérifiée de 106 aliments et ajout des colonnes prix, doses et rôle. 🧩🗄️
+- [ ] **n°67** : encart IA « Améliorer ma ration » dans le bilan IFCE (synthèse, conseils, proposer une nouvelle ration). 🤖🧩
+- [ ] **n°101 + n°99** : un seul bouton IA avec confirmation (lire la photo, sinon valeurs moyennes), plus avertissement « étiquette incomplète, compléter avec des valeurs moyennes ? ». 🤖🧩
+
+### Tout le site
+- [ ] **n°100** : champ de recherche dans toutes les listes déroulantes de plus de 10 éléments. 🧩
+- [ ] **n°32** : fluidité et chargement rapide, en ligne comme hors ligne. 🧩
+- [ ] **n°33** : nettoyage du code (lignes inutiles, couches de patchs). 🧩 (risqué : à faire avec les tests n°26)
+- [ ] **n°34** : compression maximale des images et icônes. 🎨
+
+---
+
+## Audits et documents (sans modifier l'appli)
+*Des rapports que je te livre. Environ 1 à 3 heures chacun.*
+- [ ] **n°24** : audit de sécurité des données (Supabase, clés, fonctions, données locales, IA) avec mon avis.
+- [ ] **n°25** : audit design UI/UX.
+- [ ] **n°26** : tests de toutes les fonctions, avec chaque statut de compte, et liste des dysfonctionnements.
+- [ ] **n°27** : mentions légales obligatoires pour une mise en production, avec propositions de rédaction.
+- [ ] **n°42** : page des sources (IFCE, INRAE, NRC…) dans les infos du site.
+
+---
+
+## Plus tard : configuration des comptes
+*À traiter ensemble, en te guidant option par option (n°90). Chantier lourd 🗄️🧩.*
+- [ ] **n°20** : nouveaux statuts Propriétaire gérant, Demi-pension et Intervenant, avec des droits propres à chacun.
+- [ ] **n°19** : flux financiers propriétaire ↔ écurie (pension, frais), visibles des deux côtés.
+- [ ] **n°60** : compte Écurie, groupes de chevaux.
+- [ ] **n°88** : « Supprimer » un cheval parti, en rouge à côté de « Réintégrer ». Il est masqué pour ce compte et ses données restent pour le propriétaire. (Le bouton et le masquage local peuvent se faire avant les comptes.)
+- [ ] **n°90** : méthode, tu me guides question par question.
+
+---
+
+## Annulée
+- ~~**n°45**~~ : écarts de l'objectif IA, annulée et remplacée par le n°48.
