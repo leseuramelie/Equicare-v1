@@ -322,8 +322,8 @@ Version 23, 20/12/2026. 256 demandes, classées à partir de `cahier-des-charges
 - [x] 🔵 **n°250** : fil d’Ariane qui chevauchait le titre de la page ouverte quand le nom du cheval est long : il passe au-dessus du titre. 🎨🧩 (fait, V247 en cours)
 - [x] 🔵 **n°251** : avatar du cheval obligatoire dans chaque fiche cheval et dans l’assistant « nouveau cheval » ; cet avatar sert à créer l’icône Propriétaire. 🧩🎨 (fait, V247 en cours : l’assistant le demandait déjà (n°18) ; une fiche sans avatar ouvre une fenêtre de choix sans croix ; la vraie photo reste affichée ; l’avatar ne peut plus être retiré, seulement changé ; l’icône Propriétaire = avatar du cheval + avatar du compte)
 - [x] 🔵 **n°252** : tous les titres du site (sections, sous-sections, intervenants, Stock, Budget, Calendrier) en beige #6B5D45, comme les titres de la fiche cheval. 🎨 (fait, V247 en cours)
-- [ ] **n°253** : icônes plates pour tout le site à la place des icônes 3D. 🎨🖼️ (32 icônes relevées, 2 propositions chacune envoyées le 20/12 : choix à faire)
-- [ ] **n°254** : tous les boutons qui ajoutent une entrée au style du bouton « Ajouter un aliment ». 🎨
+- [ ] **n°253** : icônes plates pour tout le site à la place des icônes 3D. 🎨🖼️ (32 icônes relevées, 2 propositions chacune envoyées le 20/12. Choix du 20/12 : pour l’instant seulement le Carnet de santé, proposition A partout ; le reste inchangé)
+- [x] 🔵 **n°254** : tous les boutons qui ajoutent une entrée au style du bouton « Ajouter un aliment ». 🎨 (fait, V247 en cours : pilule verte plate, texte blanc, sans « + » ni icône 3D ; confirmations et ajouts de photo / document laissés tels quels)
 - [ ] **n°255** : tous les boutons qui affichent un historique avec l’icône et la mise en forme de l’historique des intervenants. 🎨
 - [ ] **n°256** : nettoyage des affichages en plusieurs temps (éléments créés, cachés puis réaffichés, ex. « Parti » et l’export de la fiche cheval qui arrivent en retard) pour un affichage fluide. 🧩 (avec n°33 et n°221)
 
