@@ -330,7 +330,7 @@ Version 26, 20/12/2026 (V247 livrée). 259 demandes, classées à partir de `cah
 ### Retours sur la V247 (V248 en cours)
 - [x] **n°257** : Alimentation : icônes plates pour Ration, Eau, Pâture et Poids (planche du 20/12). Choix : Ration = C (épi), Eau = A (goutte), Pâture = A (touffe d’herbe), Poids = B (poids « kg »). Trait #6B5D45 sur les titres fermés ; la page ouverte garde l’icône 3D. 🎨 (fait, V248 en cours)
 - [x] **n°258** : Ration (tous les aliments, toutes les fiches cheval) : lien « Fiche aliment › » supprimé ; ligne dépliée, le nom de l’aliment (souligné) ouvre le Stock sur la fiche de cet aliment pour la reconfigurer (ligne repliée, un clic sur le nom la déplie). 🧩 (fait, V248 en cours)
-- [ ] **n°259** : Poids déplacé de l’Alimentation vers l’Identité (Identité = nom du cheval, propriétaire, poids) ; icônes plates : roue crantée pour « Paramètres », icône du titre Poids (poids « kg ») pour « Suivi du poids / NEC ». 🎨🧩
+- [x] **n°259** : Poids déplacé de l’Alimentation vers l’Identité (Identité = nom du cheval, propriétaire, poids) ; icônes plates : roue crantée pour « Paramètres » (sous-partie Profil et sa carte Paramètres), icône du titre Poids (poids « kg ») pour « Suivi du poids / NEC » (sous-partie Pesée). Alertes de pesée comptées dans l’Identité, liens « aller à la pesée » vers Identité › Poids. 🎨🧩 (fait, V248 en cours)
 
 ---
 
