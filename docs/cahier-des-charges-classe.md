@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 27, 20/12/2026 (V248 livrée). 259 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 28, 20/12/2026 (V248 livrée, V249 en cours). 260 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -331,6 +331,10 @@ Version 27, 20/12/2026 (V248 livrée). 259 demandes, classées à partir de `cah
 - [x] **n°257** : Alimentation : icônes plates pour Ration, Eau, Pâture et Poids (planche du 20/12). Choix : Ration = C (épi), Eau = A (goutte), Pâture = A (touffe d’herbe), Poids = B (poids « kg »). Trait #6B5D45 sur les titres fermés ; la page ouverte garde l’icône 3D. 🎨 (fait, V248)
 - [x] **n°258** : Ration (tous les aliments, toutes les fiches cheval) : lien « Fiche aliment › » supprimé ; ligne dépliée, le nom de l’aliment (souligné) ouvre le Stock sur la fiche de cet aliment pour la reconfigurer (ligne repliée, un clic sur le nom la déplie). 🧩 (fait, V248)
 - [x] **n°259** : Poids déplacé de l’Alimentation vers l’Identité (Identité = nom du cheval, propriétaire, poids) ; icônes plates : roue crantée pour « Paramètres » (sous-partie Profil et sa carte Paramètres), icône du titre Poids (poids « kg ») pour « Suivi du poids / NEC » (sous-partie Pesée). Alertes de pesée comptées dans l’Identité, liens « aller à la pesée » vers Identité › Poids. 🎨🧩 (fait, V248)
+
+### Retours sur la V248 (V249, en cours)
+
+- [x] **n°260** : taille des titres harmonisée sur tout le site (15 px gras pour tout titre de section replié : fiche, Stock, Budget, sous-parties, intervenants) ; correction du titre qui restait beaucoup plus gros après avoir été ouvert puis refermé (tailles calculées pour la page ouverte effacées dès que la section change d’état). 🎨🐞 (fait, V249)
 
 ---
 

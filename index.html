@@ -23268,5 +23268,32 @@ html body:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8
   const G=window.pgGoSection; if(typeof G==="function"&&!G._v248){ const w=function(hid,key,sub){ const a=[...arguments]; if(key==="alim"&&WS.indexOf(sub)>=0) a[1]="general"; return G.apply(this,a); }; w._v248=1; Object.keys(G).forEach(k=>{ try{ w[k]=G[k]; }catch(_){} }); w._v248=1; window.pgGoSection=w; }
 })();
 </script>
+<style id="pg-v249-ttlsize">
+/* n°260 : une seule taille pour tous les titres de section repliés (fiche, Stock, Budget…) */
+html body:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16):not(#w17):not(#w18):not(#w19):not(#w20):not(#w21):not(#w22):not(#w23):not(#w24):not(#w25):not(#w26):not(#w27):not(#w28):not(#w29):not(#w30):not(#w31):not(#w32):not(#w33):not(#w34):not(#w35):not(#w36):not(#w37):not(#w38):not(#w39):not(#w40):not(#w41):not(#w42):not(#w43):not(#w44):not(#w45):not(#w46):not(#w47):not(#w48):not(#w49):not(#w50):not(#w51):not(#w52):not(#w53):not(#w54):not(#w55):not(#w56):not(#w57):not(#w58):not(#w59):not(#w60):not(#w61):not(#w62):not(#w63):not(#w64):not(#w65):not(#w66):not(#w67):not(#w68):not(#w69):not(#w70) main details:not([open]) > summary > :is(.pg-ttl,.pg-nuttl){font-size:15px!important;font-weight:700!important;line-height:1.2!important}
+html body:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16):not(#w17):not(#w18):not(#w19):not(#w20):not(#w21):not(#w22):not(#w23):not(#w24):not(#w25):not(#w26):not(#w27):not(#w28):not(#w29):not(#w30):not(#w31):not(#w32):not(#w33):not(#w34):not(#w35):not(#w36):not(#w37):not(#w38):not(#w39):not(#w40):not(#w41):not(#w42):not(#w43):not(#w44):not(#w45):not(#w46):not(#w47):not(#w48):not(#w49):not(#w50):not(#w51):not(#w52):not(#w53):not(#w54):not(#w55):not(#w56):not(#w57):not(#w58):not(#w59):not(#w60):not(#w61):not(#w62):not(#w63):not(#w64):not(#w65):not(#w66):not(#w67):not(#w68):not(#w69):not(#w70) main details:not([open]) > summary > .pg-ivname{font-size:15px!important;font-weight:700!important}
+html body:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16):not(#w17):not(#w18):not(#w19):not(#w20):not(#w21):not(#w22):not(#w23):not(#w24):not(#w25):not(#w26):not(#w27):not(#w28):not(#w29):not(#w30):not(#w31):not(#w32):not(#w33):not(#w34):not(#w35):not(#w36):not(#w37):not(#w38):not(#w39):not(#w40):not(#w41):not(#w42):not(#w43):not(#w44):not(#w45):not(#w46):not(#w47):not(#w48):not(#w49):not(#w50):not(#w51):not(#w52):not(#w53):not(#w54):not(#w55):not(#w56):not(#w57):not(#w58):not(#w59):not(#w60):not(#w61):not(#w62):not(#w63):not(#w64):not(#w65):not(#w66):not(#w67):not(#w68):not(#w69):not(#w70) main details:not([open]) > summary:not(:has(> :is(.pg-ttl,.pg-nuttl,.pg-ivname))){font-size:15px!important;font-weight:700!important}
+</style>
+<script id="pg-v249-ttlsize-js">
+/* n°260 : un titre ouvert en page reçoit des tailles calculées « en ligne » (passes V230 / V237).
+   Quand la section change d'état (ouverte, refermée, page, retour), on les efface pour que le titre
+   reprenne la taille normale au lieu de garder celle de la page ouverte. */
+(function(){
+  const ST=new WeakMap();
+  const sig=d=>(d.open?"o":"c")+(d.classList.contains("pg-v237deep")?"d":"")+(d.classList.contains("pg-v237up")?"u":"");
+  function clean(d){ const s=d.querySelector(":scope > summary"); if(!s) return;
+    [s,...s.querySelectorAll("*")].forEach(e=>{ const ds=e.dataset; if(!ds) return;
+      if(e.style.fontSize||e.style.whiteSpace){ e.style.removeProperty("font-size"); e.style.removeProperty("white-space"); }
+      delete ds.v237f; delete ds.pgfs; delete ds.pgfw; }); }
+  let q=0;
+  function check(list){ let n=0; list.forEach(d=>{ const g=sig(d); const o=ST.get(d); ST.set(d,g); if(o!==undefined&&o!==g){ clean(d); n++; } });
+    if(n&&!q) q=PG_soon(()=>{ q=0; try{ window.PG_fitTitles&&window.PG_fitTitles(); }catch(_){} try{ window.PG_V237run&&window.PG_V237run(); }catch(_){} },30); }
+  const all=()=>check(document.querySelectorAll("main details"));
+  new MutationObserver(recs=>{ const L=new Set(); recs.forEach(r=>{ if(r.target.tagName==="DETAILS") L.add(r.target); }); if(L.size) check(L); })
+    .observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:["open","class"]});
+  document.addEventListener("toggle",e=>{ if(e.target&&e.target.tagName==="DETAILS") check([e.target]); },true);
+  setTimeout(all,500);
+})();
+</script>
 </body>
 </html>
