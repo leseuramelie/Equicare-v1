@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 26, 20/12/2026 (V247 livrée). 259 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 27, 20/12/2026 (V248 livrée). 259 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -327,10 +327,10 @@ Version 26, 20/12/2026 (V247 livrée). 259 demandes, classées à partir de `cah
 - [x] **n°255** : tous les boutons qui affichent un historique avec l’icône et la mise en forme de l’historique des intervenants. Poids, Activité, Bobologie et intervenants : sans cadre, icône dossier-horloge au-dessus du mot « Historique ». 🎨 🔵
 - [ ] **n°256** : nettoyage des affichages en plusieurs temps (éléments créés, cachés puis réaffichés, ex. « Parti » et l’export de la fiche cheval qui arrivent en retard) pour un affichage fluide. 🧩 (avec n°33 et n°221) — **En cours (V247, 1re étape)** : à l’ouverture d’une fiche cheval, les passes en attente sont exécutées avant que l’écran soit peint (200 ms au plus) ; « Parti », l’export, les marges et la hauteur des titres sont justes dès la première image ; trois passes lourdes (champs date, cadres des sections, titres) font leurs lectures puis leurs écritures en deux temps. Reste : icônes des titres, avatar, pastille d’alerte et soulignement du propriétaire arrivent encore en 2 ou 3 temps (gros moteur v-next de ~0,8 s : environ 160 passes qui se relancent l’une l’autre, ~1 000 exécutions à chaque ouverture) ; la vraie correction = intégrer ces mises en forme directement dans le rendu de la fiche, passe par passe.
 
-### Retours sur la V247 (V248 en cours)
-- [x] **n°257** : Alimentation : icônes plates pour Ration, Eau, Pâture et Poids (planche du 20/12). Choix : Ration = C (épi), Eau = A (goutte), Pâture = A (touffe d’herbe), Poids = B (poids « kg »). Trait #6B5D45 sur les titres fermés ; la page ouverte garde l’icône 3D. 🎨 (fait, V248 en cours)
-- [x] **n°258** : Ration (tous les aliments, toutes les fiches cheval) : lien « Fiche aliment › » supprimé ; ligne dépliée, le nom de l’aliment (souligné) ouvre le Stock sur la fiche de cet aliment pour la reconfigurer (ligne repliée, un clic sur le nom la déplie). 🧩 (fait, V248 en cours)
-- [x] **n°259** : Poids déplacé de l’Alimentation vers l’Identité (Identité = nom du cheval, propriétaire, poids) ; icônes plates : roue crantée pour « Paramètres » (sous-partie Profil et sa carte Paramètres), icône du titre Poids (poids « kg ») pour « Suivi du poids / NEC » (sous-partie Pesée). Alertes de pesée comptées dans l’Identité, liens « aller à la pesée » vers Identité › Poids. 🎨🧩 (fait, V248 en cours)
+### Retours sur la V247 (livrés dans la V248 le 20/12/2026)
+- [x] **n°257** : Alimentation : icônes plates pour Ration, Eau, Pâture et Poids (planche du 20/12). Choix : Ration = C (épi), Eau = A (goutte), Pâture = A (touffe d’herbe), Poids = B (poids « kg »). Trait #6B5D45 sur les titres fermés ; la page ouverte garde l’icône 3D. 🎨 (fait, V248)
+- [x] **n°258** : Ration (tous les aliments, toutes les fiches cheval) : lien « Fiche aliment › » supprimé ; ligne dépliée, le nom de l’aliment (souligné) ouvre le Stock sur la fiche de cet aliment pour la reconfigurer (ligne repliée, un clic sur le nom la déplie). 🧩 (fait, V248)
+- [x] **n°259** : Poids déplacé de l’Alimentation vers l’Identité (Identité = nom du cheval, propriétaire, poids) ; icônes plates : roue crantée pour « Paramètres » (sous-partie Profil et sa carte Paramètres), icône du titre Poids (poids « kg ») pour « Suivi du poids / NEC » (sous-partie Pesée). Alertes de pesée comptées dans l’Identité, liens « aller à la pesée » vers Identité › Poids. 🎨🧩 (fait, V248)
 
 ---
 
