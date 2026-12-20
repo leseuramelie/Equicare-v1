@@ -7246,8 +7246,16 @@ const SUPABASE_TABLE = "equicare_user_data";
     try{ enh.forEach(fn=>{ try{ fn(); }catch(e){ console.error("[v-next]",e); } }); }
     finally{ busy=false; if(obs&&document.body) obs.observe(document.body,{childList:true,subtree:true}); }
   }
-  const schedule=()=>{ PG_unsoon(timer); timer=PG_soon(run); }; /* V245 */
-  window.wxRun=run;
+  /* n°256 (3e étape) : ce que le moteur déclenche (titres enveloppés, icônes à gauche, point rouge…) est fait tout de suite,
+     dans la même image que le moteur, au lieu d'arriver en plusieurs temps */
+  function runAll(){ run(); if(!window.PG_flushSoon) return; let t0=performance.now(), idle=0; const T0=t0;
+    const round=()=>{ const left=250-(performance.now()-t0); const n=left>0?PG_flushSoon(left,f=>f===runAll||f===run):0; idle=n?0:idle+1;
+      if(idle>=3||performance.now()-T0>700){ if(window.PG_fhReveal) PG_fhReveal(); }
+      else if(left>0) Promise.resolve().then(round);
+      else setTimeout(()=>{ t0=performance.now(); round(); },0); };
+    Promise.resolve().then(round); }
+  const schedule=()=>{ PG_unsoon(timer); timer=PG_soon(runAll); }; /* V245 */
+  window.wxRun=runAll;
 
   /* ---------- §2.1 Livret SIRE : gestion au clic sur la photo / l'icône ---------- */
   reg(function sire(){
@@ -17007,7 +17015,7 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
 .pg-bobo .pg-bbform textarea{min-height:64px;resize:vertical}
 .pg-bobo .pg-bbtt{grid-column:1/-1;font-weight:800;font-size:1rem;color:#1f4d36;display:flex;align-items:center;gap:6px}
 .pg-bobo .pg-bbchips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
-.pg-bobo .pg-bbchip.pg-bbadd{width:32px;padding:5px 0;font-weight:800;color:#1f7a45;border-color:#1f7a45;background:#eef6f0}
+.pg-bobo .pg-bbchip.pg-bbadd{min-width:2.8em;font-weight:600} /* n°269 : pastille « + » au même style que les autres */
 .pg-bobo .pg-bbcx{margin-left:6px;color:#8b1a2b;font-size:.72rem;font-weight:800}
 .pg-bobo .pg-bbchip{border:1px solid #e2ddd3;background:#fbf7ef;border-radius:999px;padding:5px 10px;font:inherit;font-size:.8rem;cursor:pointer;color:#3b2f1a}
 .pg-bobo .pg-bbrow{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -17066,7 +17074,7 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
     return '<div class="pg-bbform"><div class="pg-bbtt">🩹 '+(ed?"Modifier le bobo":"Nouveau bobo")+'</div>'
       +'<label>Date<input type="date" class="bb-date" value="'+e(x.date||T())+'"></label>'
       +'<label>Quoi ?<input type="text" class="bb-what" list="pg-bb-dl" placeholder="Ex. abcès" value="'+e(x.what||"")+'"></label>'
-      +'<div class="pg-bbchips">'+SUG.slice(0,6).map(s=>'<button type="button" class="pg-bbchip" data-s="'+e(s)+'">'+e(s)+'</button>').join("")+CUS().map(s=>'<button type="button" class="pg-bbchip pg-bbcus" data-s="'+e(s)+'">'+e(s)+'<span class="pg-bbcx" role="button" aria-label="Retirer de la liste" title="Retirer de la liste">✕</span></button>').join("")+'<button type="button" class="pg-bbchip pg-bbadd" title="Ajouter à la liste" aria-label="Ajouter un bobo ou une affection à la liste">＋</button></div>'
+      +'<div class="pg-bbchips">'+SUG.slice(0,6).map(s=>'<button type="button" class="pg-bbchip" data-s="'+e(s)+'">'+e(s)+'</button>').join("")+CUS().map(s=>'<button type="button" class="pg-bbchip pg-bbcus" data-s="'+e(s)+'">'+e(s)+'<span class="pg-bbcx" role="button" aria-label="Retirer de la liste" title="Retirer de la liste">✕</span></button>').join("")+'<button type="button" class="pg-bbchip pg-bbadd" title="Ajouter à la liste" aria-label="Ajouter un bobo ou une affection à la liste">+</button></div>'
       +'<label class="full">Où ?<input type="text" class="bb-zone" placeholder="Ex. antérieur gauche, sabot" value="'+e(x.zone||"")+'"></label>'
       +'<label class="full">Protocole / soins<textarea class="bb-prot" placeholder="Ex. bain d\'eau tiède + Bétadine 2×/jour pendant 5 jours, pansement…">'+e(x.prot||"")+'</textarea></label>'
       +'<label class="full">Remarques<input type="text" class="bb-note" placeholder="Vétérinaire appelé, évolution…" value="'+e(x.note||"")+'"></label>'
@@ -18091,7 +18099,7 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   const SEL='button,summary,label.btn,span.wx-plus-i,.pg-chip,span';
   const RX=/^(\s*)[+＋➕]\uFE0F?(\s|$)/;
   function fix(el){
-    if(el.closest('input,textarea,select,#pg-srch-res,.pg-srch-res')) return;
+    if(el.closest('input,textarea,select,#pg-srch-res,.pg-srch-res,.pg-bbadd')) return;
     let tn=null; for(const c of el.childNodes){ if(c.nodeType===3){ if(c.nodeValue.trim()){ tn=c; break; } } else if(c.nodeType===1){ if(c.tagName==='IMG'&&c.classList.contains('pg-plusimg')) return; if(c.textContent.trim()) return; } }
     if(!tn||!RX.test(tn.nodeValue)) return;
     if(el.tagName==='SPAN'&&!(el.classList.contains('wx-plus-i')||el.closest('button,.pg-chip,label.btn'))) return;
@@ -23244,17 +23252,31 @@ html body:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8
    Le gros moteur v-next (wxRun, ~0,8 s) garde sa minuterie pour ne pas bloquer l'écran. */
 (function(){
   const o=window.openHorseSheet; if(typeof o!=="function"||o.pgSettle) return;
-  const skip=fn=>fn===window.wxRun||fn===window.PG_fhFit; /* la hauteur des titres se calcule à la fin, une fois tout en place */
-  function settle(){ let t0=0; window.PG_lay197now=1;
+  const skip=fn=>fn===window.wxRun||fn===window.PG_fhFit;
+  const skipFit=fn=>fn===window.PG_fhFit; /* la hauteur des titres se calcule à la fin, une fois tout en place */
+  /* n°256 (3e étape) : la fiche reste masquée (sa place est gardée) jusqu'à ce que tout soit en place, puis apparaît d'un coup ;
+     2,5 s au plus, pour ne jamais rester bloqué */
+  let hideT=0;
+  const reveal=()=>{ clearTimeout(hideT); const hs=document.getElementById("horse-sheet"); if(hs) hs.classList.remove("pg-fhwait"); try{ if(window.PG_fhFit) PG_fhFit(); }catch(_){} };
+  window.PG_fhReveal=reveal;
+  function settle(hide){ let t0=0; window.PG_lay197now=1;
+    const hs=document.getElementById("horse-sheet"); if(hs&&hide){ hs.classList.add("pg-fhwait"); clearTimeout(hideT); hideT=setTimeout(reveal,2500); }
     /* n°256 : cloches (alertes et informations manquantes) posées dès le premier affichage */
     const bells=()=>{ ["PG_missPass","PG_lvlNested","PG_lvlTop","PG_uPass"].forEach(k=>{ try{ if(window[k]) window[k](); }catch(_){} }); };
     Promise.resolve().then(bells);
-    const round=()=>{ if(!t0) t0=performance.now(); const left=200-(performance.now()-t0);
+    /* n°256 (3e étape) : on vide la file jusqu'au bout (moteur v-next compris, 1,5 s au plus) avant le premier affichage :
+       les icônes plates, l'image de l'avatar, la ligne du propriétaire et le point rouge arrivent directement à leur place finale */
+    let idle=0;
+    const round=()=>{ if(!t0) t0=performance.now(); const left=400-(performance.now()-t0);
       const n=left>0&&window.PG_flushSoon?PG_flushSoon(left,skip,[window.PG_V237run,window.PG_V238run]):0;
-      if(n&&performance.now()-t0<200) Promise.resolve().then(round);
-      else { window.PG_lay197now=0; bells(); try{ if(window.PG_fhFit) PG_fhFit(); }catch(_){} try{ if(window.PG_haRight) PG_haRight(); }catch(_){} } };
+      idle=n?0:idle+1;
+      if(left>0&&idle<3) Promise.resolve().then(round);
+      else { window.PG_lay197now=0; bells(); try{ if(window.PG_fhFit) PG_fhFit(); }catch(_){} try{ if(window.PG_haRight) PG_haRight(); }catch(_){}
+        setTimeout(()=>{ try{ if(window.wxRun) wxRun(); else reveal(); }catch(_){ reveal(); } },0); } };
     Promise.resolve().then(round); }
-  const w=function(){ const r=o.apply(this,arguments); try{ settle(); }catch(e){} return r; };
+  const w=function(id){ const hs=document.getElementById("horse-sheet");
+    const same=!!(hs&&hs.getClientRects().length&&window.PG&&PG.sheet&&PG.sheet===(id&&id.id||id)); /* fiche déjà affichée : pas de masquage */
+    const r=o.apply(this,arguments); try{ settle(!same); }catch(e){} return r; };
   w.pgSettle=1; Object.keys(o).forEach(k=>{ try{ w[k]=o[k]; }catch(_){} });
   window.openHorseSheet=w;
 })();
@@ -23478,5 +23500,9 @@ html body:not(#e1):not(#e2):not(#e3):not(#e4):not(#e5):not(#e6):not(#e7):not(#e8
   setTimeout(()=>{ obs(); pass(); },1500);
 })();
 </script>
+<style id="pg-v251-fhwait">
+/* n°256 : fiche cheval masquée le temps de sa mise en place (voir pg-v247-settle) */
+#horse-sheet.pg-fhwait{visibility:hidden!important}
+</style>
 </body>
 </html>
