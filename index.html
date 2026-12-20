@@ -3511,7 +3511,7 @@ const SUPABASE_TABLE = "equicare_user_data";
             </div>
 
             <details class="item-card" style="margin-top:10px;background:var(--surface, #f8fafc)">
-              <summary style="cursor:pointer;font-weight:700">Informations nutritionnelles du produit</summary>
+              <summary style="cursor:pointer;font-weight:700">Apport nutritionnel du produit</summary>
               <div class="muted" style="margin:6px 0">Renseigne les valeurs de l’étiquette ou de l’analyse, de préférence par kg de matière sèche (MS). Ne laisse pas l’IA inventer les valeurs.</div>
               <div class="form-row">
                 <label class="info-field">Matière sèche (%)<input id="food-ms-${escapeAttr(food.id)}" type="number" min="1" max="100" step="0.1" value="${food.nutrition?.msPercent ?? 88}" /></label>
@@ -4250,7 +4250,7 @@ const SUPABASE_TABLE = "equicare_user_data";
     function renderHorseRationSummary(){const host=document.getElementById("horse-ration-summary");if(!host)return;const result=calculateHorseRation(activeInfoHorse);const d=state.horseProfiles[activeInfoHorse]||{};const target=Number(d.targetUfcPerDay)||0;const missing=result.details.filter(x=>x.missing).map(x=>x.name);let status='';if(target>0&&result.complete){const pct=(result.total-target)/target*100;const cls=Math.abs(pct)<=5?'badge-ok':Math.abs(pct)<=10?'badge-warn':'badge-danger';status=`<span class="badge ${cls}">${Math.abs(pct)<=5?'Dans la plage cible IFCE (±5 %)':Math.abs(pct)<=10?'Tolérance élargie IFCE (±10 %)':'Hors tolérance IFCE'}</span>`;}else{status='<span class="badge badge-warn">Objectif UFC à renseigner</span>';}host.innerHTML=`<div class="stats-grid"><div class="stat-mini"><div class="k">Apport énergétique calculé</div><div class="v">${result.total.toFixed(2)} UFC/j</div></div><div class="stat-mini"><div class="k">Objectif journalier</div><div class="v">${target?target.toFixed(2)+' UFC/j':'Non renseigné'}</div></div></div><div style="margin-top:8px">${status}</div>${missing.length?`<div class="muted" style="margin-top:6px">Valeurs nutritionnelles manquantes pour : ${escapeHtml(missing.join(', '))}. Complète la fiche produit dans l’onglet Aliments.</div>`:''}<label class="info-field" style="margin-top:8px">Besoin énergétique cible selon le profil IFCE (UFC/j)<input id="ration-target-ufc" type="number" min="0" step="0.1" value="${target||''}" placeholder="À reporter depuis le calcul IFCE" onchange="updateHorseUfcTarget(this.value)"></label><div class="muted">Le besoin dépend du poids, du format, de l’activité et de l’état physiologique. L’application calcule les apports à partir des aliments, mais ne fixe pas automatiquement le besoin sans ces paramètres complets.</div>`;}
     function updateHorseUfcTarget(v){const d=state.horseProfiles[activeInfoHorse]||(state.horseProfiles[activeInfoHorse]={});d.targetUfcPerDay=Number(v)||null;renderHorseRationSummary();}
     function saveHorseRation(){const d=state.horseProfiles[activeInfoHorse];if(!d)return;d.ration=(d.ration||[]).filter(x=>x.foodId&&Number(x.qty)>=0);saveState();renderHorseRationEditor();renderFoods();alert("Ration enregistrée pour ce cheval. Les consommations de référence des aliments ont été recalculées.");}
-    function saveFoodNutrition(foodId){const f=state.foods.find(x=>x.id===foodId);if(!f)return;const ms=Number(document.getElementById(`food-ms-${foodId}`)?.value);const ufcRaw=document.getElementById(`food-ufc-${foodId}`)?.value;const densityRaw=document.getElementById(`food-density-${foodId}`)?.value;f.nutrition={...(f.nutrition||{}),msPercent:ms>0&&ms<=100?ms:null,ufcPerKgMS:ufcRaw===''?null:Number(ufcRaw),densityKgL:densityRaw===''?null:Number(densityRaw)};saveState();renderFoods();renderHorseProfile();alert("Informations nutritionnelles enregistrées.");}
+    function saveFoodNutrition(foodId){const f=state.foods.find(x=>x.id===foodId);if(!f)return;const ms=Number(document.getElementById(`food-ms-${foodId}`)?.value);const ufcRaw=document.getElementById(`food-ufc-${foodId}`)?.value;const densityRaw=document.getElementById(`food-density-${foodId}`)?.value;f.nutrition={...(f.nutrition||{}),msPercent:ms>0&&ms<=100?ms:null,ufcPerKgMS:ufcRaw===''?null:Number(ufcRaw),densityKgL:densityRaw===''?null:Number(densityRaw)};saveState();renderFoods();renderHorseProfile();alert("Apport nutritionnel enregistré.");}
 
     function saveHorseProfile() {
       const h = state.horses.find(x => x.id === activeInfoHorse);
@@ -5484,7 +5484,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       };
       removeFoodProductPhoto=function(foodId){
         const f=(state.foods||[]).find(x=>x.id===foodId); if(!f) return false;
-        if(!confirm("Supprimer ce document ?\n\nSeul le document est supprimé : la fiche aliment, les informations nutritionnelles, les achats, le stock, les rations et les historiques ne sont pas touchés.")) return false;
+        if(!confirm("Supprimer ce document ?\n\nSeul le document est supprimé : la fiche aliment, l’apport nutritionnel, les achats, le stock, les rations et les historiques ne sont pas touchés.")) return false;
         delete f.productPhoto; delete f.productPhotoType; delete f.productPhotoName;
         saveState(); renderFoods(); return true;
       };
@@ -5574,13 +5574,13 @@ const SUPABASE_TABLE = "equicare_user_data";
         // Chevaux consommateurs
         const bag=card.querySelector(".bag-banner"); const cons=consumersNode(f,m);
         const stats=card.querySelector(".stats-grid"); (stats||card.firstElementChild).insertAdjacentElement("afterend",cons);
-        // Alerte rouge : informations nutritionnelles manquantes (cliquable)
-        const nut=[...card.querySelectorAll("details")].find(d=>/Informations nutritionnelles/.test((d.querySelector("summary")||{}).textContent||""));
+        // Alerte rouge : apport nutritionnel manquant (cliquable)
+        const nut=[...card.querySelectorAll("details")].find(d=>/Apport nutritionnel/.test((d.querySelector("summary")||{}).textContent||""));
         if(nut&&nutritionMissing(f)&&usedInAnyRation(f)){
-          const al=document.createElement("button"); al.type="button"; al.className="alert-red"; al.textContent="⚠ Informations nutritionnelles manquantes — touche ici pour les compléter";
+          const al=document.createElement("button"); al.type="button"; al.className="alert-red"; al.textContent="⚠ Apport nutritionnel manquant — touche ici pour les compléter";
           al.addEventListener("click",()=>{ nut.open=true; nut.scrollIntoView({behavior:"smooth",block:"center"}); }); cons.insertAdjacentElement("beforebegin",al);
         }
-        // Informations nutritionnelles : importer / extraire / supprimer regroupés
+        // Apport nutritionnel : importer / extraire / supprimer regroupés
         if(nut&&docControls.length){
           const wrap=document.createElement("div"); wrap.className="form-row"; wrap.style.margin="8px 0";
           docControls.forEach(c=>{ if(/Retirer le document/.test(c.textContent)) c.textContent="Supprimer"; wrap.appendChild(c); });
@@ -5628,7 +5628,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       };
       window.pgGoFood=function(id,openNutri){
         PG.openFood=id; switchTab("tab-foods"); applyFoodVisibility();
-        setTimeout(()=>{ const c=$("food-card-"+id); if(!c) return; c.scrollIntoView({behavior:"smooth",block:"start"}); if(openNutri){ const d=[...c.querySelectorAll("details")].find(x=>/Informations nutritionnelles/.test((x.querySelector("summary")||{}).textContent||"")); if(d) d.open=true; } },80);
+        setTimeout(()=>{ const c=$("food-card-"+id); if(!c) return; c.scrollIntoView({behavior:"smooth",block:"start"}); if(openNutri){ const d=[...c.querySelectorAll("details")].find(x=>/Apport nutritionnel/.test((x.querySelector("summary")||{}).textContent||"")); if(d) d.open=true; } },80);
       };
       const _sth=scrollToAndHighlight;
       scrollToAndHighlight=function(id){ if(typeof id==="string"&&id.indexOf("food-card-")===0){ PG.openFood=id.slice(10); applyFoodVisibility(); } return _sth.apply(this,arguments); };
@@ -5677,7 +5677,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const note=[...host.querySelectorAll(".muted")].find(x=>/Valeurs nutritionnelles manquantes/.test(x.textContent));
         if(note){
           const box=document.createElement("div");
-          miss.forEach(x=>{ const f=state.foods.find(y=>y.name===x.name); const b=document.createElement("button"); b.type="button"; b.className="alert-red"; b.textContent="⚠ "+x.name+" : informations nutritionnelles manquantes — ouvrir la fiche"; if(f) b.addEventListener("click",()=>pgGoFood(f.id,true)); box.appendChild(b); });
+          miss.forEach(x=>{ const f=state.foods.find(y=>y.name===x.name); const b=document.createElement("button"); b.type="button"; b.className="alert-red"; b.textContent="⚠ "+x.name+" : apport nutritionnel manquant — ouvrir la fiche"; if(f) b.addEventListener("click",()=>pgGoFood(f.id,true)); box.appendChild(b); });
           note.replaceWith(box);
         }
         const help=[...host.querySelectorAll(".muted")].find(x=>/^Le besoin/.test(x.textContent.trim()));
@@ -6567,7 +6567,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         for(let p=1;p<=n;p++){ const page=await pdf.getPage(p); const v0=page.getViewport({scale:1}); const v=page.getViewport({scale:(width||600)/v0.width}); const c=document.createElement("canvas"); c.width=v.width; c.height=v.height; container.appendChild(c); await page.render({canvasContext:c.getContext("2d"),viewport:v}).promise; } }
       const isPdf=d=>(d.type||"").includes("pdf")||String(d.data||"").startsWith("data:application/pdf");
       function deleteDoc(f,i){
-        if(!confirm("Supprimer ce document ?\n\nSeul le document est supprimé : la fiche aliment, les informations nutritionnelles, les achats, le stock, les rations et les historiques ne sont pas touchés.")) return false;
+        if(!confirm("Supprimer ce document ?\n\nSeul le document est supprimé : la fiche aliment, l’apport nutritionnel, les achats, le stock, les rations et les historiques ne sont pas touchés.")) return false;
         f.productDocs.splice(i,1); PG.docSel[f.id]=Math.max(0,Math.min(PG.docSel[f.id]||0,f.productDocs.length-1)); syncPrimary(f); saveState(); renderFoods(); return true;
       }
       window.pgOpenFoodDoc=function(id,index){
@@ -6642,7 +6642,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         // documents : zone unique à côté de l'aperçu
         card.querySelectorAll(".item-top .doc-thumb").forEach(x=>x.remove());
         const top=card.querySelector(".item-top");
-        const nut=[...card.querySelectorAll("details")].find(d=>/Informations nutritionnelles/.test((d.querySelector("summary")||{}).textContent||""));
+        const nut=[...card.querySelectorAll("details")].find(d=>/Apport nutritionnel/.test((d.querySelector("summary")||{}).textContent||""));
         let extract=null;
         if(nut){ [...nut.querySelectorAll("button")].forEach(b=>{ if(/Extraire/.test(b.textContent)) extract=b; }); const wrap=[...nut.children].find(c=>c.classList&&c.classList.contains("form-row")&&c.querySelector("input[type=file]")); if(wrap){ if(extract) extract.remove(); wrap.remove(); } }
         if(top) top.insertAdjacentElement("afterend",docsZone(f,extract));
@@ -6653,7 +6653,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         card.querySelectorAll(".stat-mini .v div:first-child").forEach(d=>{ if(/^Consommation non configurée/.test(d.textContent)) d.textContent="Non configurée"; });
         card.querySelectorAll(".consumers-box .notice-warn").forEach(n=>{ if(n.firstChild&&n.firstChild.nodeType===3) n.firstChild.textContent="Non configurée : aucune consommation supposée. "; });
         card.querySelectorAll("[data-from-rations]").forEach(b=>{ b.textContent="Reprendre d’après les rations"; });
-        card.querySelectorAll(":scope > .alert-red").forEach(a=>{ a.textContent="⚠ Informations nutritionnelles manquantes"; });
+        card.querySelectorAll(":scope > .alert-red").forEach(a=>{ a.textContent="⚠ Apport nutritionnel manquant"; });
         card.classList.add("food-compact");
       }
 
@@ -6854,7 +6854,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const nut={...(f.nutrition||{}),msPercent:ms>0&&ms<=100?ms:null,ufcPerKgMS:ufcRaw===""||ufcRaw===undefined?null:Number(ufcRaw),densityKgL:densityRaw===""||densityRaw===undefined?null:Number(densityRaw)};
         NUT.forEach(n=>{ const el=$("food-nut-"+n[0]+"-"+foodId); if(el) nut[n[0]]=el.value===""?null:Number(el.value); });
         f.nutrition=nut; const kindEl=$("food-kind-"+foodId); if(kindEl) f.kind=kindEl.value;
-        saveState(); renderFoods(); renderHorseProfile(); alert("Informations nutritionnelles enregistrées.");
+        saveState(); renderFoods(); renderHorseProfile(); alert("Apport nutritionnel enregistré.");
       };
       window.pgNutFieldsNode=function(f){
         const box=document.createElement("div"); box.className="nut-extra"; const n=f.nutrition||{};
@@ -6871,7 +6871,7 @@ const SUPABASE_TABLE = "equicare_user_data";
       renderFoods=function(){
         _rf9();
         try{ (state.foods||[]).forEach(f=>{ const card=$("food-card-"+f.id); if(!card) return;
-          const det=[...card.querySelectorAll("details")].find(d=>/Informations nutritionnelles/.test((d.querySelector("summary")||{}).textContent||"")); if(!det||det.querySelector(".nut-extra")) return;
+          const det=[...card.querySelectorAll("details")].find(d=>/Apport nutritionnel/.test((d.querySelector("summary")||{}).textContent||"")); if(!det||det.querySelector(".nut-extra")) return;
           const btn=[...det.querySelectorAll("button")].find(b=>/saveFoodNutrition/.test(b.getAttribute("onclick")||"")); const node=pgNutFieldsNode(f);
           if(btn) (btn.closest(".form-row")||btn).insertAdjacentElement("beforebegin",node); else det.appendChild(node); }); }catch(e){ console.error("Champs nutritionnels",e); }
       };
@@ -6906,7 +6906,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const rowsHtml=B.rows.map(r=>{ const fmt=x=>x===null||x===undefined?"":(r.ratio?Number(x).toFixed(2):(Math.abs(x)>=100?Math.round(x):Number(x).toFixed(1))); const reco=(r.lo!==null&&r.hi!==null)?fmt(r.lo)+" – "+fmt(r.hi):(r.hi!==null?"≤ "+fmt(r.hi):"≥ "+fmt(r.lo)); const ico=r.status==="alert"?'<span class="fld-ico fld-alert" title="Non conforme">⚠️</span>':(r.status==="missing"?'<span class="fld-ico fld-missing" title="Valeur manquante : '+escapeHtml(r.missing.join(", "))+'">ℹ️</span>':(r.status==="info"?'<span class="fld-ico fld-missing">ℹ️</span>':"✔"));
           return '<tr class="bil-'+r.status+'"><td>'+escapeHtml(r.label)+(r.extra?'<div class="muted">'+escapeHtml(r.extra)+'</div>':"")+'</td><td>'+(r.ap===null?"—":fmt(r.ap))+" "+escapeHtml(r.unit||"")+'</td><td>'+reco+'</td><td>'+ico+'</td></tr>'; }).join("");
         host.innerHTML='<div class="stats-grid"><div class="stat-mini"><div class="k">Apport énergétique calculé</div><div class="v">'+(result.complete&&result.total>0?result.total.toFixed(2)+" UFC/j":"—")+'</div></div><div class="stat-mini"><div class="k">UFC cible</div><div class="v">'+(target?target.toFixed(2)+" UFC/j":"—")+'</div></div></div><div style="margin-top:8px">'+status+'</div>'
-          +missing.map(n=>'<button type="button" class="alert-red" data-food-name="'+escapeHtml(n)+'">⚠ '+escapeHtml(n)+' : informations nutritionnelles manquantes — ouvrir la fiche</button>').join("")
+          +missing.map(n=>'<button type="button" class="alert-red" data-food-name="'+escapeHtml(n)+'">⚠ '+escapeHtml(n)+' : apport nutritionnel manquant — ouvrir la fiche</button>').join("")
           +'<details class="pg-sec bilan-ifce"'+(PG.bilanOpen?" open":"")+' style="margin-top:10px"><summary>Bilan nutritionnel IFCE <span class="pg-badges">'+pgBadgeHtml({a:bad.length,m:miss.length})+'</span></summary><div class="pg-sec-body">'+(B.needs?'<div class="muted">'+escapeHtml(B.needs)+'.</div>':'<div class="ration-table-wrap"><table class="ration-table bilan"><thead><tr><th>Élément</th><th>Apport</th><th>Recommandé</th><th></th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div><div class="muted" style="margin-top:6px">Conseils IFCE : fourrage au moins 1 h avant ou 2 h après les concentrés ; 1 à 2 h entre un repas de concentrés et le travail ; transition alimentaire sur 10 jours minimum ; 2 à 3 repas dès que le plafond de concentrés par repas est dépassé.</div>')+'</div></details>';
         const bd=host.querySelector(".bilan-ifce"); if(bd) bd.addEventListener("toggle",()=>{ PG.bilanOpen=bd.open; });
         host.querySelectorAll("[data-food-name]").forEach(b=>b.addEventListener("click",()=>{ const f=state.foods.find(x=>x.name===b.dataset.foodName); if(f) pgGoFood(f.id,true); }));
@@ -8423,8 +8423,8 @@ const SUPABASE_TABLE = "equicare_user_data";
       const id=card.id.slice(10), f=(state.foods||[]).find(x=>x.id===id); if(!f) return;
       if(!card.dataset.wx3b&&card.querySelector(".ref-row")){ card.dataset.wx3b="1";
         const ref=card.querySelector(".ref-row"); ref.classList.add("wx3-refbox"); qa("button",ref).forEach(b=>{ if(/Modifier dans les rations/.test(b.textContent)) b.remove(); }); card.prepend(ref);   // 20
-        const nut=qa("details",card).find(d=>/Informations nutritionnelles/.test((d.querySelector("summary")||{}).textContent||"")), act=card.querySelector(".docs-actions");
-        if(nut&&act){ nut.classList.add("wx3-nut"); const b=document.createElement("button"); b.type="button"; b.className="wx3-nutbtn"; b.textContent="Information nutritionnelle";
+        const nut=qa("details",card).find(d=>/Apport nutritionnel/.test((d.querySelector("summary")||{}).textContent||"")), act=card.querySelector(".docs-actions");
+        if(nut&&act){ nut.classList.add("wx3-nut"); const b=document.createElement("button"); b.type="button"; b.className="wx3-nutbtn"; b.textContent="Apport nutritionnel";
           b.addEventListener("click",()=>{ nut.open=!nut.open; if(nut.open) nut.scrollIntoView({behavior:"smooth",block:"center"}); }); act.appendChild(b); }
       }
       qa("details.pg-sec",card).forEach(d=>{ const sm=d.querySelector(":scope>summary"); if(!sm||!/Consommation mensuelle/.test(sm.textContent)) return;   // 21
@@ -9465,7 +9465,7 @@ new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(run,140); }).observe(
         let d=card.querySelector(":scope > .pg-cons"); if(!d){ d=document.createElement("details"); d.className="pg-cons"; cb.insertAdjacentElement("beforebegin",d); }
         const open=d.open; d.innerHTML='<summary>🐴 Chevaux consommateurs ('+names.length+')</summary>'+(names.length?'<ul>'+cons.map((x,i)=>'<li class="pg-conslink" data-hid="'+E(x.h.id)+'" role="button" title="'+E(names[i])+'"><span class="pg-cname">'+E(hn(x.h))+'</span><span class="pg-cpct">('+pcts[i]+' %)</span><span class="pg-clgo">Ration ›</span></li>').join("")+'</ul>':'<div class="muted">Aucune ration enregistrée avec cet aliment (section « Ration » de la fiche cheval).</div>'); d.open=open;
       }
-      /* Point 11 : miniature unique cliquable + Information nutritionnelle + bouton IA */
+      /* Point 11 : miniature unique cliquable + Apport nutritionnel + bouton IA */
       const dz=card.querySelector(":scope > .docs-zone");
       if(dz){
         const thumbs=dz.querySelector(".docs-thumbs"), act=dz.querySelector(".docs-actions");
@@ -9473,7 +9473,7 @@ new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(run,140); }).observe(
           ts.forEach((t,i)=>{ if(i>0) hide(t); else if(!t.dataset.pgdoc){ t.dataset.pgdoc="1"; t.addEventListener("click",ev=>{ ev.stopPropagation(); try{ pgOpenFoodDoc(f.id,0); }catch(e){} }); } });
           if(!ts.length&&!thumbs.querySelector(".pg-docicon")){ thumbs.innerHTML=""; const ic=document.createElement("button"); ic.type="button"; ic.className="doc-thumb pg-docicon"; ic.setAttribute("aria-label","Ajouter un document"); ic.innerHTML='<span class="doc-ico">📄</span>'; ic.onclick=()=>{ const inp=act&&act.querySelector("input[type=file]"); if(inp) inp.click(); }; thumbs.appendChild(ic); } }
         if(act){ [...act.children].forEach(c=>{ if(!c.classList.contains("wx3-nutbtn")&&!c.classList.contains("pg-ai")&&!c.classList.contains("pg-where")) hide(c); });
-          if(!act.querySelector(".pg-ai")){ const ai=document.createElement("button"); ai.type="button"; ai.className="btn btn-outline btn-sm pg-ai"; ai.textContent="✨ IA"; ai.setAttribute("aria-label","Remplir les informations nutritionnelles avec l’IA"); act.appendChild(ai); ai.addEventListener("click",()=>aiMenu(card,f,act)); } }
+          if(!act.querySelector(".pg-ai")){ const ai=document.createElement("button"); ai.type="button"; ai.className="btn btn-outline btn-sm pg-ai"; ai.textContent="✨ IA"; ai.setAttribute("aria-label","Remplir l’apport nutritionnel avec l’IA"); act.appendChild(ai); ai.addEventListener("click",()=>aiMenu(card,f,act)); } }
         if(card.firstElementChild!==dz) card.insertBefore(dz,card.firstElementChild);
       }
     });
@@ -9491,7 +9491,7 @@ new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(run,140); }).observe(
     m.querySelector('[data-o="2"]').onclick=async()=>{
       if(typeof EQUICARE_AI_ENDPOINT==="undefined"||!EQUICARE_AI_ENDPOINT){ msg.textContent="Le service IA n’est pas encore connecté : la recherche de valeurs moyennes sur internet est indisponible pour le moment."; return; }
       msg.textContent="Recherche en cours…";
-      try{ const r=await fetch(EQUICARE_AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task:"food_nutrition_lookup",name:f.name,unit:f.unit})}); const j=r.ok?await r.json():null; msg.textContent=j?(j.summary||j.text||"Valeurs reçues : saisis-les dans « Informations nutritionnelles »."):"Recherche impossible pour le moment."; }catch(e){ msg.textContent="Recherche impossible pour le moment."; }
+      try{ const r=await fetch(EQUICARE_AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task:"food_nutrition_lookup",name:f.name,unit:f.unit})}); const j=r.ok?await r.json():null; msg.textContent=j?(j.summary||j.text||"Valeurs reçues : saisis-les dans « Apport nutritionnel »."):"Recherche impossible pour le moment."; }catch(e){ msg.textContent="Recherche impossible pour le moment."; }
     };
   }
   function hook(){ if(window.wxApi&&wxApi.reg){ wxApi.reg(fixFood); if(wxApi.run) wxApi.run(); } else setTimeout(hook,300); }
@@ -9803,7 +9803,7 @@ details.wx3-nut:not([open]){display:none!important}
     if(conc>2) S.act.push("Fractionne les concentrés ("+f1(conc)+" kg/j) en au moins "+Math.max(2,Math.ceil(conc/1.5))+" repas : l’IFCE recommande de ne pas dépasser environ 2 kg par repas (limite l’amidon par repas et le risque de coliques ou d’ulcères).");
     // Minéraux
     if(!names.some(n=>MINERAL.test(n))) S.act.push("Aucun complément minéral et vitaminé (CMV) dans la ration : une ration à base de foin couvre rarement les besoins en minéraux (phosphore, zinc, cuivre, sélénium) et en vitamines. Ajoute un CMV adapté au fourrage et une pierre à sel en libre-service.");
-    if(miss.length) S.info.push("Complète les informations nutritionnelles de : "+miss.join(", ")+" (fiche aliment > Information nutritionnelle) pour fiabiliser le calcul.");
+    if(miss.length) S.info.push("Complète l’apport nutritionnel de : "+miss.join(", ")+" (fiche aliment > Apport nutritionnel) pour fiabiliser le calcul.");
     S.info.push("Eau propre et à volonté : environ 25 à 55 L/j pour un cheval de 500 kg selon l’effort et la température.");
     return {S,h};
   }
@@ -11094,7 +11094,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4) details[data-sec="alim-ration"] #horse-
 main:not(#z1):not(#z2):not(#z3):not(#z4) details[data-sec="alim-ration"] #horse-ration-editor{display:block!important;width:auto!important;max-width:none!important;box-sizing:border-box!important;background:#fff!important;border:1px solid #e6dcc8!important;border-radius:14px!important;padding:10px 12px!important;margin:0 10px 8px!important}
 </style>
 <style id="pg-v49-food">
-/* Ponygest V49 — fiche aliment : ✨ dans l'encart Information nutritionnelle ; bloc « Consommations » ; moyenne/total retirés de la section */
+/* Ponygest V49 — fiche aliment : ✨ dans l'encart Apport nutritionnel ; bloc « Consommations » ; moyenne/total retirés de la section */
 [id^="food-card-"] .docs-actions{position:relative}
 [id^="food-card-"] .docs-actions .wx3-nutbtn{padding-left:8px!important;padding-right:46px!important;font-size:clamp(12.5px,3.7vw,15px)!important}
 [id^="food-card-"] .docs-actions .pg-ai{position:absolute!important;right:6px;top:50%;transform:translateY(-50%);margin:0!important;width:36px!important;height:36px!important;min-width:0!important;padding:0!important;border-radius:10px!important;font-size:0!important;line-height:1!important;display:inline-flex!important;align-items:center;justify-content:center;background:#fff!important;border:1px solid #d8c9a8!important;z-index:1}
@@ -11376,7 +11376,7 @@ body .pg-histsub .p-pill>.pg-ptxt+button{margin-left:auto!important}
 })();
 </script>
 <style id="pg-v60-where">
-/* Ponygest V60 — fournisseurs au-dessus de « Information nutritionnelle » ; photo à la hauteur du bloc */
+/* Ponygest V60 — fournisseurs au-dessus de « Apport nutritionnel » ; photo à la hauteur du bloc */
 [id^="food-card-"] .docs-zone{display:flex!important;align-items:stretch!important;gap:8px}
 [id^="food-card-"] .docs-zone>.docs-thumbs{display:flex!important;flex:none;align-items:stretch}
 [id^="food-card-"] .docs-zone>.docs-thumbs>.doc-thumb:not(.pg-hide){height:auto!important;min-height:44px;align-self:stretch}
@@ -11492,7 +11492,7 @@ main:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) [id^="food-c
 })();
 </script>
 <style id="pg-v64-aimenu">
-/* Ponygest V64 — ✨ : l'encart Information nutritionnelle s'agrandit vers le bas avec les 2 options */
+/* Ponygest V64 — ✨ : l'encart Apport nutritionnel s'agrandit vers le bas avec les 2 options */
 [id^="food-card-"] .docs-actions.pg-aiopen{gap:0!important}
 [id^="food-card-"] .docs-actions.pg-aiopen>.pg-where{margin-bottom:6px!important}
 [id^="food-card-"] .docs-actions.pg-aiopen>.wx3-nutbtn{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;border-bottom:0!important}
@@ -12874,7 +12874,7 @@ details.pg-oldfood .pg-afre{display:block;width:100%;margin-top:10px}
       +((f.pgRation||[]).length?'<div class="r"><span>Rations retirées</span><b>'+E(f.pgRation.map(r=>{ const hh=(state.horses||[]).find(x=>x.id===r.hid); return (hh?hh.name:"?")+" ("+r.qty+" "+unit+"/j)"; }).join(", "))+'</b></div>':'')
       +((f.productDocs||[]).length?'<div class="r"><span>Documents</span><b>'+f.productDocs.length+'</b></div>':'');
     const N=f.nutrition||{}, nk=Object.keys(N).filter(k=>N[k]!==""&&N[k]!=null&&Number(N[k])!==0);
-    if(nk.length) h+='<h5>Informations nutritionnelles</h5>'+nk.map(k=>'<div class="r"><span>'+E(NUT[k]||k)+'</span><b>'+(Math.round(Number(N[k])*100)/100).toLocaleString("fr-FR")+'</b></div>').join("");
+    if(nk.length) h+='<h5>Apport nutritionnel</h5>'+nk.map(k=>'<div class="r"><span>'+E(NUT[k]||k)+'</span><b>'+(Math.round(Number(N[k])*100)/100).toLocaleString("fr-FR")+'</b></div>').join("");
     h+='<h5>Achats ('+P.length+(tot?' • '+tot.toLocaleString("fr-FR",{maximumFractionDigits:2})+' €':'')+')</h5>'+(P.length?P.map(p=>'<div class="r"><span>'+fd(p.date)+'</span><b>'+(Number(p.bags)||1)+' × '+(Number(p.kgPerBag)||Number(f.bagKg)||"?")+' '+unit+(Number(p.totalPrice)?' • '+Number(p.totalPrice).toLocaleString("fr-FR")+' €':'')+(p.supplierId&&sup(p.supplierId)?' • '+E(sup(p.supplierId)):'')+'</b></div>').join(""):'<div class="muted">Aucun achat</div>');
     h+='<h5>Ouvertures ('+O.length+')</h5>'+(O.length?O.slice(0,10).map(o=>'<div class="r"><span>'+fd(o.date)+'</span><b>'+(Number(o.kgPerBag)||Number(f.bagKg)||"?")+' '+unit+'</b></div>').join("")+(O.length>10?'<div class="muted">… et '+(O.length-10)+' plus anciennes</div>':''):'<div class="muted">Aucune ouverture</div>');
     h+='<button type="button" class="btn btn-primary pg-afre" data-re="'+E(f.id)+'">♻️ Réactiver « '+E(f.name)+' »</button>'
@@ -13079,13 +13079,13 @@ details.pg-oldfood>summary .pg-oldfico svg{position:absolute;inset:0;width:100%;
       try{ if(typeof saveFoodProductPhoto==="function") await saveFoodProductPhoto(fid,file); }catch(_){}
       const f=(state.foods||[]).find(x=>x.id===fid); if(!f) return;
       if(typeof EQUICARE_AI_ENDPOINT!=="undefined"&&EQUICARE_AI_ENDPOINT){
-        msg.textContent="Photo enregistrée. Recherche des informations nutritionnelles en cours…";
+        msg.textContent="Photo enregistrée. Recherche des apport nutritionnel en cours…";
         try{ const img=await toData(file);
           const r=await fetch(EQUICARE_AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task:"food_nutrition_from_photo",name:f.name,unit:f.unit,image:img,web:true})});
           const j=r.ok?await r.json():null; const v=j&&(j.values||j.nutrition);
           if(v&&typeof v==="object"){ const n=f.nutrition=f.nutrition||{}; Object.entries(v).forEach(([k,val])=>{ if(val===""||val==null||isNaN(Number(val))) return; const key=k==="ms"?"msPercent":(k==="ufc"?"ufcPerKgMS":k); n[key]=Number(val); });
             f.nutritionSource="Photo + recherche IA"+(j.source?" — "+j.source:""); saveState(); try{ renderFoods(); }catch(_){}
-            msg.textContent="Informations nutritionnelles trouvées et enregistrées"+(j.source?" (source : "+j.source+")":"")+"."; }
+            msg.textContent="Apport nutritionnel trouvées et enregistrées"+(j.source?" (source : "+j.source+")":"")+"."; }
           else msg.textContent=(j&&(j.summary||j.text))||"Aucune information trouvée pour ce produit. La photo est gardée dans les documents.";
         }catch(_){ msg.textContent="Recherche impossible pour le moment. La photo est gardée dans les documents."; }
       } else {
@@ -13291,7 +13291,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6) .food-nav-btn .pg-bad
       inp.addEventListener("input",()=>{ if(sel.dataset.touched) return; const refs=window.PG_FOODREF||[]; const r=refs.find(x=>x.name.toLowerCase()===inp.value.trim().toLowerCase()); const g=r?r.kind:guess(inp.value); if(sel.value!==g) sel.value=g; }); } }
   document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#btn-create-food"); if(!b) return; const sel=document.getElementById("pg-newfood-kind"); if(!sel) return; const kind=sel.value; const before=new Set((state.foods||[]).map(f=>f.id));
     setTimeout(()=>{ const f=(state.foods||[]).find(x=>!before.has(x.id)); if(f){ f.kind=kind; try{ saveState(); renderFoods(); }catch(_){} } delete sel.dataset.touched; },30); },true);
-  /* 2) Informations nutritionnelles : le type reprend la fiche ; changement = confirmation */
+  /* 2) Apport nutritionnel : le type reprend la fiche ; changement = confirmation */
   function syncKind(){ (state.foods||[]).forEach(f=>{ const el=document.getElementById("food-kind-"+f.id); if(!el) return;
     if(!el.dataset.pgk){ el.dataset.pgk="1"; const want=K().map(k=>k[0]).join(","), have=[...el.options].map(o=>o.value).join(","); if(want!==have) el.innerHTML=K().map(k=>'<option value="'+k[0]+'">'+k[1]+'</option>').join(""); }
     if(document.activeElement!==el&&!el.dataset.pending){ const k=pgFoodKind(f); if(el.value!==k) el.value=k; } }); }
@@ -13380,7 +13380,7 @@ main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) .pg-badbox{o
   setTimeout(pass,700);
 })();
 </script>
-<style>/* Ponygest V140 : bouton Information nutritionnelle réduit (≤ 50 %), photo élargie */
+<style>/* Ponygest V140 : bouton Apport nutritionnel réduit (≤ 50 %), photo élargie */
 main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) [id^="food-card-"] .docs-zone>.docs-actions{flex:0 0 50%!important;max-width:50%!important;min-width:0!important}
 main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) [id^="food-card-"] .docs-zone>.docs-thumbs{flex:1 1 auto!important;min-width:0!important;max-width:none!important;width:auto!important}
 main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7) [id^="food-card-"] .docs-zone>.docs-thumbs>.doc-thumb{width:100%!important;max-width:none!important}
@@ -13555,7 +13555,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(!setP()){ const c=document.querySelector('#v7-prices select[data-p="cat"]'); if(c&&c.value!=="all"){ c.value="all"; c.dispatchEvent(new Event("change",{bubbles:true})); setTimeout(setP,80); } } });
 </script>
 <style id="pg-v149-photo">
-/* Ponygest V149 — fiche aliment : la photo ne dépasse jamais la hauteur cumulée fournisseurs + bouton Information nutritionnelle */
+/* Ponygest V149 — fiche aliment : la photo ne dépasse jamais la hauteur cumulée fournisseurs + bouton Apport nutritionnel */
 main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8) [id^="food-card-"] .docs-zone{align-items:stretch!important}
 main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8) [id^="food-card-"] .docs-zone>.docs-thumbs{contain:size;position:relative;overflow:hidden;align-self:stretch!important;height:auto!important;max-height:none!important}
 main:not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8) [id^="food-card-"] .docs-zone>.docs-thumbs>.doc-thumb:not(.pg-hide){position:absolute!important;inset:0!important;border:1px solid #e6dcc6!important;outline:0!important;box-shadow:none!important;border-radius:10px!important;height:100%!important;min-height:0!important;margin:0!important;overflow:hidden}
@@ -20504,7 +20504,7 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .v8-wbar #v8-new-btn{background:#fff!important;background-image:none!important;color:#1f2937!important;border:1px solid #e2ddd3!important;box-shadow:0 1px 2px rgba(0,0,0,.06)!important;text-shadow:none!important}
 /* n°23 : liste des aliments sans triangle de couleur (la pastille suffit) */
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .food-nav-btn:is(.tone-warn,.tone-danger){background:#fff!important;background-image:none!important;border:1px solid #e6dcc8!important}
-/* n°29 : titre « Informations nutritionnelles » beaucoup plus petit */
+/* n°29 : titre « Apport nutritionnel » beaucoup plus petit */
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) main details.wx3-nut[open] > summary,html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) details.wx3-nut > summary{font-size:13px!important;font-weight:700!important}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) details.wx3-nut > summary .pg-nuttl{font-size:13px!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 /* n°30 : bouton « + » fournisseur au style des noms de fournisseurs */
@@ -21107,7 +21107,7 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) [id^="food-card-"] .v7-last > .lb{white-space:nowrap!important}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) [id^="food-card-"] .v7-last{display:grid!important;grid-template-columns:max-content minmax(0,1fr) auto!important;column-gap:10px!important}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) [id^="food-card-"] .v7-last > .pg-bagleft{grid-column:1 / -1}
-/* V239 n°137 : catégories dépliables des informations nutritionnelles */
+/* V239 n°137 : catégories dépliables des apport nutritionnel */
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) main .wx3-nut .nut-extra > details.pg-v239cat{border:1px solid #d8c9a8!important;border-radius:12px!important;background:#fffdf9!important;margin:8px 0 0!important;padding:0!important;box-shadow:none!important}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) main .wx3-nut .nut-extra > details.pg-v239cat > summary{display:flex!important;align-items:center;gap:8px;padding:10px 12px!important;font-weight:700;font-size:14px;color:#3b2f1a;cursor:pointer;list-style:none;min-height:0!important;height:auto!important}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) main .wx3-nut .nut-extra > details.pg-v239cat > summary::-webkit-details-marker{display:none}
@@ -21223,7 +21223,7 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #horse-profile-content details[data-pgmiss]:not([data-pgtc]){background-image:none!important;border-color:#d8c9a8!important}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #horse-profile-content details[data-pgmiss]:not([data-pgtc])::before{background:#1f7a45!important;width:16px!important;height:16px!important;left:9px!important;top:9px!important}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) #horse-profile-content .pg-tbody{gap:8px!important;row-gap:8px!important;column-gap:8px!important}
-/* n°31 : fiche aliment en 3 colonnes (photo | encart Information nutritionnelle + ✨ | fournisseurs) ; puces fournisseurs blanches, police noire, bord beige */
+/* n°31 : fiche aliment en 3 colonnes (photo | encart Apport nutritionnel + ✨ | fournisseurs) ; puces fournisseurs blanches, police noire, bord beige */
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) [id^="food-card-"]>.docs-zone{display:grid!important;grid-template-columns:64px minmax(0,1fr)!important;gap:8px!important;align-items:start!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;margin-bottom:10px!important}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) [id^="food-card-"]>.docs-zone>.docs-thumbs{width:64px!important;height:auto!important;min-height:64px!important;max-height:none!important;min-width:0!important;overflow:visible!important}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) [id^="food-card-"]>.docs-zone>.docs-thumbs .doc-thumb{width:64px!important;height:64px!important;min-height:0!important;padding:4px!important;border-radius:10px!important;overflow:hidden!important;box-sizing:border-box!important}
@@ -21637,6 +21637,23 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .food-nav-btn .pg-cart > img.pg-cartimg:not(#z2041){display:none!important}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .food-nav-btn .pg-cart:not(#z2041){display:inline-flex!important;align-items:center;justify-content:center;width:30px!important;height:30px!important}
 html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .food-nav-btn .pg-cart:not(#z2041)::after{content:""!important;display:block!important;width:23px!important;height:23px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a7364' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h2l2.4 11h10.2L20 7H6.2'/%3E%3Ccircle cx='9' cy='19.5' r='1.5'/%3E%3Ccircle cx='17' cy='19.5' r='1.5'/%3E%3C/svg%3E") center/contain no-repeat!important}
+
+/* n°205 : bouton « Apport nutritionnel » moitié moins haut, sans ✨ (le ✨ reste seulement à côté du titre une fois ouvert) */
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .food-compact .docs-actions .wx3-nutbtn:not(#z2051){height:32px!important;min-height:32px!important;max-height:32px!important;padding-top:0!important;padding-bottom:0!important;align-self:flex-start!important;display:flex!important;align-items:center!important;justify-content:center!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .food-compact .docs-actions > button.pg-aiu.pg-aipos:not(#z2051){display:none!important}
+
+/* n°206 : titre Stock de l’aliment = « Fin ≈ … » à gauche, prochaine commande à droite sans fond ; ligne « Prochaine commande » du bas retirée */
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .food-compact summary.pg-v206:not(#z2061){font-size:0!important;display:flex!important;align-items:center!important;gap:8px!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .food-compact summary.pg-v206:not(#z2061) > .pg-sdot{display:none!important}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .food-compact summary.pg-v206:not(#z2061)::before{content:attr(data-v206fin)!important;display:inline-flex!important;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:12px!important;font-weight:600;color:#fff;background:rgba(122,115,100,.75);order:0;flex:none}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .food-compact summary.pg-v206[data-v206t="danger"]:not(#z2061)::before{background:rgba(185,28,28,.6)}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .food-compact summary.pg-v206[data-v206t="warn"]:not(#z2061)::before{background:rgba(217,119,6,.75)}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .food-compact summary.pg-v206[data-v206t="ok"]:not(#z2061)::before{background:rgba(31,122,69,.75)}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .food-compact summary.pg-v206:not(#z2061)::after{content:attr(data-v206nc)!important;display:block!important;margin-left:auto!important;font-size:13px!important;font-weight:600!important;color:#3b2f1a!important;background:none!important;transform:none!important;order:50!important;white-space:nowrap}
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .food-compact .pg-v239nc:not(#z2061){display:none!important}
+
+/* n°207 : icônes i de la section Stock en fin de ligne, alignées sur les boutons + */
+html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .food-compact .ref-row.pg-ref1 > .info-i:not(#z2071),html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(#v30):not(#v31):not(#v32):not(#v33):not(#v34):not(#v35):not(#v36):not(#v37):not(#v38):not(#v39):not(#v40) .food-compact .pg-realm > .info-i:not(#z2071){order:99!important;margin-left:auto!important;margin-right:var(--pg207mr,0px)!important}
 </style>
 <script id="pg-v238-js">
 /* Ponygest V238 : autres points du Niveau 2 du cahier des charges. Passes idempotentes, interrupteurs window.PG_V238off={nom:true}. */
@@ -21810,7 +21827,7 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
     const fab=document.getElementById("pg-fab"); if(fab){ const fb=fab.querySelector("button"); const nf=!!fb&&/^Nouvel aliment$|^Nouveau médicament$/.test(fb.getAttribute("aria-label")||""); if(fab.classList.contains("pg-v240nf")!==nf) fab.classList.toggle("pg-v240nf",nf); } };
   document.addEventListener("change",e=>{ const s=e.target.closest&&e.target.closest(".pg-v238hf select"); if(!s) return; if(s.dataset.k==="s") stkStat=s.value; else stkHorse=s.value; run(); });
 
-  /* ---------- n°102 : type d'aliment en haut des informations nutritionnelles ---------- */
+  /* ---------- n°102 : type d'aliment en haut des apport nutritionnel ---------- */
   FN.kindTop=function(){ $$('select[id^="food-kind-"]').forEach(sel=>{ const lab=sel.closest("label"); const fid=sel.id.slice(10); const ms=document.getElementById("food-ms-"+fid); if(!lab||!ms) return;
     const row=ms.closest(".form-row")||ms.closest("label"); if(!row||!row.parentElement) return; if(row.previousElementSibling!==lab){ row.before(lab); } addC(lab,"pg-v238kind"); }); };
 
@@ -22024,7 +22041,7 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
   document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".pg-v239ci"); if(!b) return; e.preventDefault(); e.stopPropagation();
     PG_v237ask("C’est le jour où il ne restera plus que le stock de sécurité. Cette date de commande est <b>reportée automatiquement dans le calendrier</b> (rubrique Stock), et dans la liste de courses si l’import automatique est activé.","OK",()=>{},{title:"Prochaine commande",no:"Fermer"}); },true);
 
-  /* ---------- V239 n°137 : informations nutritionnelles regroupées en catégories dépliables ---------- */
+  /* ---------- V239 n°137 : apport nutritionnel regroupées en catégories dépliables ---------- */
   const NCAT=[["prot","Énergie et protéines",["madc","pb","lys","met","thr"]],["gluc","Glucides et fibres",["starch","sugar","cb"]],["fat","Matières grasses",["fat","om3","om6"]],
     ["min","Minéraux",["ca","p","k","mg","na","ash"]],["oligo","Oligo-éléments",["zn","fe","cu","mn","se","i","co"]],["vit","Vitamines",["vitA","vitD3","vitE","vitC","biot"]]];
   const NOPEN=new Set();
@@ -22698,6 +22715,13 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
   /* n°200 : section ouverte = plus de cadre ; contenu collé à la ligne sous le titre (marges du haut retirées) */
   FN.open200=function(){ $$("main details.pg-sec[open]").forEach(d=>{ if(d.closest("#pg-cal")) return; const body=d.querySelector(":scope > .pg-sec-body"); if(!body) return; addC(d,"pg-o200");
       let el=body; for(let i=0;i<4&&el;i++){ const c=[...el.children].find(k=>k.offsetParent!==null&&k.getBoundingClientRect().height>0); if(!c||c.tagName==="DETAILS"||c.classList.contains("pg-k197")) break; addC(c,"pg-f200"); el=c; } }); };
+
+  /* n°206 : titre de la section Stock d’un aliment = fin estimée à gauche, prochaine commande à droite (plus d’icône ni de mot « Stock ») */
+  FN.stockHead206=function(){ $$(".food-compact summary").forEach(sm=>{ const dot=sm.querySelector(":scope > .pg-sdot[data-pgfin]"); if(!dot) return;
+      const card=sm.closest(".food-compact"); const nc=card&&card.querySelector(".pg-v239nc span"); let ncT=nc?nc.textContent.replace(/^\s*Prochaine commande\s*:\s*/i,"").trim():"";
+      ncT=ncT?(/^\d/.test(ncT)?"Commande le "+ncT:"Commander "+ncT):"";
+      const fin=dot.getAttribute("data-pgfin")||"", t=/dot-danger/.test(dot.className)?"danger":/dot-warn/.test(dot.className)?"warn":/dot-ok/.test(dot.className)?"ok":"none";
+      if(sm.dataset.v206fin!==fin) sm.dataset.v206fin=fin; if(sm.dataset.v206nc!==ncT) sm.dataset.v206nc=ncT; if(sm.dataset.v206t!==t) sm.dataset.v206t=t; addC(sm,"pg-v206"); }); };
 
   let k=0, busy=false;
   function run(){ k=0; if(busy) return; busy=true; try{ Object.keys(FN).forEach(n=>{ if(OFF(n)) return; try{ FN[n](); }catch(e){ console.warn("V238 "+n,e); } }); } finally{ busy=false; } }
