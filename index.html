@@ -5927,7 +5927,7 @@ const SUPABASE_TABLE = "equicare_user_data";
         const l=$("horses-list-view"), s=$("horse-sheet"); if(l) l.classList.add("hidden"); if(s) s.classList.remove("hidden");
         renderHorseProfile(); window.scrollTo(0,0);
       }
-      window.openHorseSheet=function(id){ const go=()=>{ PG.openSec[id]=null; openSheet(id); }; if(PG.dirty&&PG.guardRun) PG.guardRun(go); else go(); };
+      window.openHorseSheet=function(id){ const go=()=>{ PG.openSec[id]=null; PG.fhReset=(PG.fhReset||0)+1; openSheet(id); }; if(PG.dirty&&PG.guardRun) PG.guardRun(go); else go(); };
       window.pgOpenContact=function(cid){
         const lists=Object.entries(state.practitionerContacts||{}).filter(([k,v])=>Array.isArray(v));
         const hit=lists.find(([k,v])=>v.some(c=>c.id===cid)); let hid=activeInfoHorse||state.horses[0].id;
@@ -23022,14 +23022,26 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
 </style>
 <script id="pg-v246-fh-js">
 (function(){
-  /* V246 : hauteur de chaque titre = place libre entre le 1er titre et la barre du bas, divisée par le nombre de titres (60 px minimum) */
+  /* V246 : hauteur de chaque titre = place libre entre le 1er titre et la barre du bas, divisée par le nombre de titres (60 px minimum)
+     V247 n°240 : calculée à l'ouverture de la fiche (comme si la page était en haut), puis FIGÉE : le défilement, la barre d'adresse du téléphone
+     qui apparaît / disparaît et l'ouverture / fermeture des sections ne la changent plus. Recalcul seulement pour un autre cheval, une fiche
+     rouverte ou un changement de largeur (rotation). Pendant 1,5 s après l'ouverture (page encore en haut), elle suit le chargement de la photo. */
+  let fz=null;
   function fit(){ const c=document.getElementById("horse-profile-content"); if(!c) return;
+    const shown=c.getClientRects().length>0;
+    const key=(window.PG&&PG.sheet||"")+"|"+(window.PG&&PG.fhReset||0)+"|"+window.innerWidth;
+    if(!shown){ fz=null; return; }
+    if(fz&&fz.key!==key) fz=null;
     const L=[...c.children].filter(d=>d.tagName==="DETAILS"&&d.classList.contains("pg-sec")&&d.getClientRects().length);
+    const settle=fz&&!fz.done&&Date.now()-fz.t0<1500&&window.scrollY<5;
+    if(fz&&fz.done===false&&!settle) fz.done=true;
     const ok=L.length&&!L.some(d=>d.open);
-    if(!ok){ if(c.classList.contains("pg-fh237")) c.classList.remove("pg-fh237"); return; }
-    const nav=document.querySelector(".bottom-nav")||document.querySelector("nav"); const bot=nav&&nav.getClientRects().length?nav.getBoundingClientRect().top:window.innerHeight;
-    const top=L[0].getBoundingClientRect().top; const h=Math.max(60,Math.floor((bot-top-6)/L.length));
-    const v=h+"px"; if(c.style.getPropertyValue("--pgfh")!==v) c.style.setProperty("--pgfh",v); if(!c.classList.contains("pg-fh237")) c.classList.add("pg-fh237"); }
+    if(!fz||settle){ if(ok){
+      const nav=document.querySelector(".bottom-nav")||document.querySelector("nav"); const bot=nav&&nav.getClientRects().length?nav.getBoundingClientRect().top:window.innerHeight;
+      const top=L[0].getBoundingClientRect().top+window.scrollY; const h=Math.max(60,Math.floor((bot-top-6)/L.length));
+      fz={key:key,h:h,t0:fz?fz.t0:Date.now(),done:false}; } }
+    if(!fz){ if(c.classList.contains("pg-fh237")) c.classList.remove("pg-fh237"); return; }
+    const v=fz.h+"px"; if(c.style.getPropertyValue("--pgfh")!==v) c.style.setProperty("--pgfh",v); if(!c.classList.contains("pg-fh237")) c.classList.add("pg-fh237"); }
   /* V246 : fil d'Ariane sur la ligne du titre ; s'il n'y a pas la place (ex. page d'un intervenant), il passe au-dessus du titre */
   function crw(){ const cr=document.querySelector("#horse-profile-content summary > .pg-v246cr"); if(!cr) return; const sm=cr.parentElement;
     let need=0; [...sm.children].forEach(e=>{ if(e===cr) return; const cs=getComputedStyle(e); if(cs.display==="none"||cs.position==="absolute"||cs.position==="fixed") return;

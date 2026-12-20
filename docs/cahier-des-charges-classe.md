@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 16, 20/12/2026. 239 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 17, 20/12/2026. 241 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -38,6 +38,7 @@ Version 16, 20/12/2026. 239 demandes, classées à partir de `cahier-des-charges
   - ⚪ = fait dans la V244
   - ⭐ = fait dans la V245
   - 🌸 = fait dans la V246
+  - 🔵 = fait dans la V247
 - Ressources mobilisées :
   - 🎨 design (CSS, mise en page, libellés)
   - 🧩 fonction de l'appli (JavaScript, données locales)
@@ -309,6 +310,7 @@ Version 16, 20/12/2026. 239 demandes, classées à partir de `cahier-des-charges
 - [x] 🌸 **n°239** : titre « Équipements & Localisation » sur une seule ligne. 🎨
 
 ### Retours sur la V246 (en attente de livraison, V247)
+- [x] 🔵 **n°240** : fiche cheval : à l’ouverture, la hauteur des titres s’adapte pour que tout tienne sur une page, puis elle reste fixe (le défilement ne la change plus). 🧩🎨 (fait, V247 en cours : recalcul seulement pour un autre cheval, une fiche rouverte ou une rotation de l’écran)
 
 ---
 
@@ -336,6 +338,9 @@ Version 16, 20/12/2026. 239 demandes, classées à partir de `cahier-des-charges
 - [ ] **n°91** : Calculateur de ration sans IA (repartir de zéro ou de la ration actuelle, seuils IFCE, coût), avec import de la base vérifiée de 106 aliments et ajout des colonnes prix, doses et rôle. 🧩🗄️
 - [ ] **n°67** : encart IA « Améliorer ma ration » dans le bilan IFCE (synthèse, conseils, proposer une nouvelle ration). 🤖🧩
 - [ ] **n°101 + n°99** : un seul bouton IA avec confirmation (lire la photo, sinon valeurs moyennes), plus avertissement « étiquette incomplète, compléter avec des valeurs moyennes ? ». 🤖🧩
+
+### Application mobile
+- [ ] **n°241** : transformer le site web en application mobile. 🧩🗄️🖼️ ❓ (à cadrer : appli installable depuis le navigateur ou appli publiée sur les stores Android / iPhone, fonctions du téléphone utiles, hors ligne)
 
 ### Tout le site
 - [ ] **n°100** : champ de recherche dans toutes les listes déroulantes de plus de 10 éléments. 🧩
