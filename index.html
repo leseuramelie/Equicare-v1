@@ -2,17 +2,11 @@
 <html lang="fr">
 <head>
 <script id="pg-v245-soon">
-/* V245 : ordonnanceur unique des « passes » de mise en page. Toutes les passes déclenchées par un changement de la page tournent dans la MÊME image, avant l'affichage
-   (au lieu de 80 à 160 ms plus tard chacune), donc les anciennes mises en page ne s'affichent plus. Sécurité : 12 tours maximum par image. */
+/* V246 : PG_soon = simple minuterie (comme avant la V245). L'ordonnanceur « tout dans la même image » de la V245 relançait les ~160 passes à chaque image
+   pendant le chargement et la navigation : le site était devenu beaucoup plus lent. */
 (function(){
-  const Q=new Map(); let id=0, raf=0, inFlush=false, mq=false, rounds=0;
-  function flush(){ raf=0; mq=false; inFlush=true; rounds++;
-    try{ const L=[...Q.values()]; Q.clear(); for(const f of L){ try{ f(); }catch(e){ console.error("[pg-soon]",e); } } }
-    finally{ inFlush=false; }
-    if(Q.size) plan(); else { queueMicrotask(()=>{ if(Q.size) plan(); else rounds=0; }); } }
-  function plan(){ if(raf||mq) return; if(rounds>0&&rounds<12){ mq=true; queueMicrotask(flush); } else { rounds=0; raf=requestAnimationFrame(flush); } }
-  window.PG_soon=function(fn){ if(typeof fn!=="function") return 0; const k=++id; Q.set(k,fn); if(rounds>0&&!inFlush){ plan(); } else if(!inFlush) plan(); return k; };
-  window.PG_unsoon=function(k){ if(k) Q.delete(k); };
+  window.PG_soon=function(fn,d){ if(typeof fn!=="function") return 0; return setTimeout(fn,d==null?16:d); };
+  window.PG_unsoon=function(k){ if(k) clearTimeout(k); };
 })();
 </script>
 
