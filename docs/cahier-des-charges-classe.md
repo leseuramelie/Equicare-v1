@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 20, 20/12/2026. 248 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 21, 20/12/2026. 249 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -318,6 +318,7 @@ Version 20, 20/12/2026. 248 demandes, classées à partir de `cahier-des-charges
 - [x] 🔵 **n°246** : liste Mes chevaux : plus d’effet 3D sur les photos et les avatars (ombre portée, dégradé, bordure). 🎨 (fait, V247 en cours)
 - [x] 🔵 **n°247** : fiche cheval : titres moins hauts, rendu de la capture du 20/12. 🎨 (fait, V247 en cours : 66 px au plus par titre, police un peu plus grande ; toujours figée à l’ouverture, n°240)
 - [x] 🔵 **n°248** : fiche cheval : anciens boutons « Enregistrer la fiche » et « Exporter en PDF » du bas supprimés, code nettoyé. 🧩 (fait, V247 en cours : ils ne sont plus créés du tout, les passes qui les cachaient après coup sont retirées)
+- [ ] **n°249** : fiche cheval : icônes plates et simples devant les titres (ex. carotte pour Alimentation, i dans une bulle BD pour Identité, pansement pour Bobologie) ; les icônes 3D actuelles restent dans le titre de la page qui s’ouvre. 🎨🖼️ (3 propositions par titre envoyées le 20/12, en gris ou vert foncé : choix à faire)
 
 ---
 
