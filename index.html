@@ -18595,18 +18595,23 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
   function close(){ document.querySelectorAll(".pg-hav-ov").forEach(o=>o.remove()); }
   window.PG_HORSE_AV=AV; /* V237 n°18 */
   window.PG_horseAvSrc=hid=>{ const p=(state.horseProfiles||{})[hid]; const a=p&&p.avatarKey&&AV.find(x=>x[0]===p.avatarKey); return a?a[2]:""; };
-  window.PG_horseAvPick=function(){
-    const p=prof(); if(!p) return; close();
-    const ov=document.createElement("div"); ov.className="pg-hav-ov";
-    ov.innerHTML='<div class="pg-hav" role="dialog" aria-label="Choisir mon avatar"><h4>Choisir mon avatar<button type="button" class="x" aria-label="Fermer">✕</button></h4><div class="pg-havg">'
-      +AV.map(a=>'<button type="button" data-k="'+a[0]+'" class="'+(p.avatarKey===a[0]&&p.photoKind==="avatar"?"on":"")+'"><img src="'+a[2]+'" alt="">'+a[1]+'</button>').join("")
-      +'</div>'+(p.photoKind==="avatar"?'<button type="button" class="pg-havx">'+(p.photoOrig?"Revenir à ma photo":"Retirer l’avatar")+'</button>':'')+'</div>';
+  /* V247 n°251 : avatar obligatoire pour chaque cheval. opt.required = fenêtre sans croix (ouverte quand une fiche n'a pas d'avatar) :
+     l'avatar est enregistré sans remplacer la vraie photo du cheval. */
+  window.PG_horseAvPick=function(opt){
+    const req=!!(opt&&opt.required); const p=prof(); if(!p) return; close();
+    const nm=(()=>{ try{ const h=(state.horses||[]).find(x=>x.id===activeInfoHorse); return h?(window.hn?hn(h):h.name):""; }catch(e){ return ""; } })();
+    const ov=document.createElement("div"); ov.className="pg-hav-ov"+(req?" pg-hav-req":"");
+    ov.innerHTML='<div class="pg-hav" role="dialog" aria-label="Choisir mon avatar"><h4>'+(req?"Choisis l’avatar de "+String(nm||"ton cheval").replace(/[&<>"]/g,"")+'</h4><p style="margin:-4px 4px 12px;font-size:12.5px;color:#6b5d45">Obligatoire : il sert d’icône au cheval et à l’icône Propriétaire. Ta photo reste affichée.</p><div class="pg-havg">':'Choisir mon avatar<button type="button" class="x" aria-label="Fermer">✕</button></h4><div class="pg-havg">')
+      +AV.map(a=>'<button type="button" data-k="'+a[0]+'" class="'+(p.avatarKey===a[0]?"on":"")+'"><img src="'+a[2]+'" alt="">'+a[1]+'</button>').join("")
+      +'</div>'+(!req&&p.photoKind==="avatar"&&p.photoOrig?'<button type="button" class="pg-havx">Revenir à ma photo</button>':'')+'</div>';
     ov.addEventListener("click",e=>{
-      if(e.target===ov||e.target.closest(".x")) return close();
-      if(e.target.closest(".pg-havx")){ if(p.photoOrig){ p.photoData=p.photoOrig; } else delete p.photoData; delete p.photoOrig; delete p.photoKind; delete p.avatarKey; save(); return close(); }
+      if(!req&&(e.target===ov||e.target.closest(".x"))) return close();
+      if(e.target.closest(".pg-havx")){ p.photoData=p.photoOrig; delete p.photoOrig; delete p.photoKind; save(); return close(); } /* l'avatar reste enregistré (n°251) */
       const b=e.target.closest("[data-k]"); if(!b) return; const a=AV.find(x=>x[0]===b.dataset.k); if(!a) return;
+      p.avatarKey=a[0];
+      if(req&&p.photoData&&p.photoKind!=="avatar"){ save(); return close(); } /* vraie photo gardée */
       if(p.photoData&&p.photoKind!=="avatar"&&!p.photoOrig) p.photoOrig=p.photoData;
-      p.photoData=a[2]; p.photoKind="avatar"; p.avatarKey=a[0]; save(); close();
+      p.photoData=a[2]; p.photoKind="avatar"; save(); close();
     });
     document.body.appendChild(ov);
   };
@@ -18618,7 +18623,15 @@ body:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not
     ov.innerHTML='<div class="pg-hav" role="dialog"><h4>Photo du cheval<button type="button" class="x" aria-label="Fermer">✕</button></h4><div class="pg-havg" style="grid-template-columns:1fr 1fr"><button type="button" data-m="photo"><span style="font-size:46px;line-height:84px">📷</span>Ajouter une photo</button><button type="button" data-m="av"><img src="'+AV[0][2]+'" alt="">Choisir mon avatar</button></div></div>';
     ov.addEventListener("click",ev=>{ if(ev.target===ov||ev.target.closest(".x")) return close(); const m=ev.target.closest("[data-m]"); if(!m) return; close(); if(m.dataset.m==="photo") input.click(); else PG_horseAvPick(); });
     document.body.appendChild(ov); },true);
-  document.addEventListener("keydown",e=>{ if(e.key==="Escape") close(); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!document.querySelector(".pg-hav-req")) close(); });
+  /* V247 n°251 : fiche d'un cheval sans avatar = choix obligatoire dès l'ouverture (pas pendant l'assistant « nouveau cheval », qui le demande déjà) */
+  let asked="";
+  function need(){ const sh=document.getElementById("horse-sheet"); const id=window.PG&&PG.sheet;
+    if(!id||!sh||sh.classList.contains("hidden")||!sh.getClientRects().length){ asked=""; return; }
+    if(document.getElementById("pg-wz")&&document.getElementById("pg-wz").getClientRects().length) return;
+    const p=(state.horseProfiles||{})[id]; if(p&&p.avatarKey&&AV.some(x=>x[0]===p.avatarKey)) return;
+    if(asked===id||document.querySelector(".pg-hav-ov")) return; asked=id; PG_horseAvPick({required:true}); }
+  let tn=0; new MutationObserver(()=>{ if(!tn) tn=setTimeout(()=>{ tn=0; need(); },250); }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
 })();
 </script>
 <style id="pg-v229-leftbd">
@@ -22299,7 +22312,7 @@ html body:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8
     const fail=()=>{ OWNC[key]=""; n=-9; cb(""); };
     [a,h].forEach(i=>{ i.crossOrigin="anonymous"; i.onload=done; i.onerror=fail; }); a.src=U; h.src=H; }
   FN.ownerIco=function(){ const im=$('#horse-profile-content details[data-sec="gen-owner"] > summary img.pg-hico'); if(!im) return;
-    const U=window.PG_userImg?PG_userImg():null, H=horseImgSrc(); const sig=(U&&H)?(U.length+":"+U.slice(-60)+"|"+H.length+":"+H.slice(-60)):"";
+    const U=window.PG_userImg?PG_userImg():null, H=(window.PG_horseAvSrc&&window.PG&&PG.sheet&&PG_horseAvSrc(PG.sheet))||horseImgSrc(); /* V247 n°251 : avatar du cheval */ const sig=(U&&H)?(U.length+":"+U.slice(-60)+"|"+H.length+":"+H.slice(-60)):"";
     if(im.dataset.v240o===sig) return; im.dataset.v240o=sig;
     const clear=()=>["background","object-position","width","max-width"].forEach(k=>im.style.removeProperty(k));
     if(!sig){ clear(); return; }
@@ -23072,6 +23085,8 @@ html body:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8
 /* V247 n°244 : numéro de version (administrateur seulement) au-dessus du bouton Pony Assist */
 #pg-verfab{position:fixed;z-index:25;transform:translate(-50%,-100%);pointer-events:none;background:rgba(255,255,255,.92);color:#1f4d36;border:1px solid #1f7a45;border-radius:999px;padding:0 5px;font:700 9px/12px Poppins,system-ui,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.2);white-space:nowrap}
 #pg-verfab[hidden]{display:none}
+/* V247 n°251 : titre de la fenêtre d’avatar obligatoire sur plusieurs lignes si le nom est long */
+.pg-hav-req .pg-hav h4{display:block!important;white-space:normal!important;line-height:1.25!important}
 </style>
 <script id="pg-v247-verfab">
 (function(){

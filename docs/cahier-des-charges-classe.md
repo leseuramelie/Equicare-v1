@@ -320,7 +320,7 @@ Version 22, 20/12/2026. 251 demandes, classées à partir de `cahier-des-charges
 - [x] 🔵 **n°248** : fiche cheval : anciens boutons « Enregistrer la fiche » et « Exporter en PDF » du bas supprimés, code nettoyé. 🧩 (fait, V247 en cours : ils ne sont plus créés du tout, les passes qui les cachaient après coup sont retirées)
 - [x] 🔵 **n°249** : fiche cheval : icônes plates et simples devant les titres (ex. carotte pour Alimentation, i dans une bulle BD pour Identité, pansement pour Bobologie) ; les icônes 3D actuelles restent dans le titre de la page qui s’ouvre. 🎨🖼️ (choix du 20/12 : maquette A, sauf Carnet de santé = trousse de secours ; icônes en gris #7a7364 comme le bandeau ; fait, V247 en cours. Planche « icône et texte beige très foncé #3b2f1a » envoyée, à valider)
 - [x] 🔵 **n°250** : fil d’Ariane qui chevauchait le titre de la page ouverte quand le nom du cheval est long : il passe au-dessus du titre. 🎨🧩 (fait, V247 en cours)
-- [ ] **n°251** : avatar du cheval obligatoire dans chaque fiche cheval et dans l’assistant « nouveau cheval » ; cet avatar sert à créer l’icône Propriétaire. 🧩🎨
+- [x] 🔵 **n°251** : avatar du cheval obligatoire dans chaque fiche cheval et dans l’assistant « nouveau cheval » ; cet avatar sert à créer l’icône Propriétaire. 🧩🎨 (fait, V247 en cours : l’assistant le demandait déjà (n°18) ; une fiche sans avatar ouvre une fenêtre de choix sans croix ; la vraie photo reste affichée ; l’avatar ne peut plus être retiré, seulement changé ; l’icône Propriétaire = avatar du cheval + avatar du compte)
 
 ---
 
