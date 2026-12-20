@@ -358,6 +358,9 @@ Version 35, 20/12/2026 (V252 livrée). 275 demandes, classées à partir de `cah
 - [x] **n°274** : plus aucune disquette : enregistrement automatique (Ration, valeurs nutritionnelles, fiche structure, en plus de la fiche cheval et des seuils déjà automatiques) à chaque modification et à chaque fermeture, avec « ✓ Enregistré » ; formulaires de création = pilule « Enregistrer … » et pilule « Annuler ». (fait, V252)
 - [x] **n°275** : menu « ⋯ » juste avant la croix des titres de page ; l’export y passe (« Exporter la fiche cheval ») et les futures actions s’y ajouteront ; l’action principale reste en pilule en bas de page. 🎨 (fait, V252)
 
+### Retours sur la V252 (V253 en cours)
+- [x] **n°276** : fiche aliment (Stock) : les ronds foncés « + » (Derniers achats, Dernier sac ouvert) deviennent un « + » simple, trait fin #7a7364, comme les autres « + » du site. 🎨 (fait, V253)
+
 ---
 
 ## Niveau 3 : gros chantiers
