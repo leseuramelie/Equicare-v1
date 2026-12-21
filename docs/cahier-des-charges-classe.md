@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 36, 21/12/2026 (V253 livrée). 287 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 37, 21/12/2026 (V253 livrée, V254 en cours). 292 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -372,6 +372,12 @@ Version 36, 21/12/2026 (V253 livrée). 287 demandes, classées à partir de `cah
 - [x] **n°286** : fiche aliment : apport nutritionnel avec les libellés sur une seule ligne (unité comprise, ex. « Densité (kg/L) ») et sans traits entre les éléments ; chevaux consommateurs en boutons, sans « Ration › » : le nom souligné ouvre la ration du cheval avec la ligne de l'aliment dépliée (matin / midi / soir). 🎨🧩 (fait, V253)
 - [x] **n°287** : chevaux archivés : bouton « Supprimer » sous « Réintégrer », même forme, pour supprimer définitivement le cheval (avec confirmation). 🧩 (fait, V253)
 
+### Retours sur la V253 (V254 en cours)
+- [x] **n°288** : fenêtre « Livret SIRE » remise en forme (fond blanc, titre et croix, tuiles « Photos du livret » et « Remplir avec l'IA » côte à côte, champs dessous) ; « Remplir avec l'IA » lit enfin les photos importées (service IA du compte) et remplit N° SIRE, transpondeur, père, mère, et naissance / sexe / race s'ils sont vides. 🎨🧩 (fait, V254)
+- [x] **n°289** : ouverture d'une fiche cheval depuis Mes chevaux trop lente : les passes de mise en forme ne mesurent plus les sections fermées ni les onglets masqués, lectures puis écritures groupées, moteur regroupé hors ouverture. Temps de calcul après le clic divisé par deux. 🧩 (fait, V254 ; suite : n°292)
+- [ ] **n°290** : sur chaque page, flèche de retour vers la page consultée juste avant, au-dessus du fil d'Ariane ; flèche + fil d'Ariane = hauteur de l'icône de la page. 🎨🧩
+- [ ] **n°291** : fiche cheval : export et « Parti » regroupés dans un menu « ⋯ » (Exporter les données / Archiver le cheval) ; archiver demande si le cheval est parti, puis la date ; « Parti le jj/mm/aa » affiché sous la race dans l'en-tête des chevaux archivés ; case à cocher « Parti » supprimée. 🧩
+
 ---
 
 ## Niveau 3 : gros chantiers
@@ -407,6 +413,7 @@ Version 36, 21/12/2026 (V253 livrée). 287 demandes, classées à partir de `cah
 - [ ] **n°32** : fluidité et chargement rapide, en ligne comme hors ligne. 🧩
 - [ ] **n°33** : nettoyage du code (lignes inutiles, couches de patchs). 🧩 (risqué : à faire avec les tests n°26)
 - [ ] **n°34** : compression maximale des images et icônes. 🎨
+- [ ] **n°292** : vérifier toutes les boucles (observateurs de la page, minuteries, passes de mise en forme répétées) pour optimiser la vitesse de navigation sur tout le site. 🧩
 
 ---
 
