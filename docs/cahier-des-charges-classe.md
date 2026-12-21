@@ -369,6 +369,8 @@ Version 35, 20/12/2026 (V252 livrée). 275 demandes, classées à partir de `cah
 - [x] **n°283** : si un autre cheval avait un rendez-vous avec le même intervenant au même moment, demander s'il faut aussi le marquer fait ; si oui, même fenêtre de saisie pour ce cheval. 🧩 (fait, V253)
 - [x] **n°284** : Poids › Profil : l'étape Paramètres disparaît, son contenu se déplie directement sous le titre Profil ; le titre reste « Poids ». 🎨 (fait, V253)
 - [x] **n°285** : fiche aliment en sections, comme la fiche cheval : Stock › Alimentation (filtres conservés) › aliment → Infos produit (bordure beige) / Stock (bordure selon l'alerte, fin estimée à côté) / Historique. Infos produit : document, fournisseur, apport nutritionnel avec « ✨ Remplir avec l'IA » sur la ligne du titre. Stock : 3 blocs espacés, pilules « ＋ Achat » / « ＋ Ouverture », chevaux consommateurs, bouton graphique. Menu « ⋯ » : liste de courses, supprimer. 🖼️🎨 (maquette prop/food_sections.png validée ; fait, V253)
+- [x] **n°286** : fiche aliment : apport nutritionnel avec les libellés sur une seule ligne (unité comprise, ex. « Densité (kg/L) ») et sans traits entre les éléments ; chevaux consommateurs en boutons, sans « Ration › » : le nom souligné ouvre la ration du cheval avec la ligne de l'aliment dépliée (matin / midi / soir). 🎨🧩 (fait, V253)
+- [x] **n°287** : chevaux archivés : bouton « Supprimer » sous « Réintégrer », même forme, pour supprimer définitivement le cheval (avec confirmation). 🧩 (fait, V253)
 
 ---
 
