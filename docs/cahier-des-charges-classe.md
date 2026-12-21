@@ -375,7 +375,7 @@ Version 37, 21/12/2026 (V253 livrée, V254 en cours). 292 demandes, classées à
 ### Retours sur la V253 (V254 en cours)
 - [x] **n°288** : fenêtre « Livret SIRE » remise en forme (fond blanc, titre et croix, tuiles « Photos du livret » et « Remplir avec l'IA » côte à côte, champs dessous) ; « Remplir avec l'IA » lit enfin les photos importées (service IA du compte) et remplit N° SIRE, transpondeur, père, mère, et naissance / sexe / race s'ils sont vides. 🎨🧩 (fait, V254)
 - [x] **n°289** : ouverture d'une fiche cheval depuis Mes chevaux trop lente : les passes de mise en forme ne mesurent plus les sections fermées ni les onglets masqués, lectures puis écritures groupées, moteur regroupé hors ouverture. Temps de calcul après le clic divisé par deux. 🧩 (fait, V254 ; suite : n°292)
-- [ ] **n°290** : sur chaque page, flèche de retour vers la page consultée juste avant, au-dessus du fil d'Ariane ; flèche + fil d'Ariane = hauteur de l'icône de la page. 🎨🧩
+- [x] **n°290** : sur chaque page, flèche de retour vers la page consultée juste avant, au-dessus du fil d'Ariane ; flèche + fil d'Ariane = hauteur de l'icône de la page. Historique des pages consultées (onglets, fiche cheval et ses sections, fiche aliment et ses sections) ; sans historique, la flèche remonte d’un niveau ; remplace l’ancien bouton retour à droite du titre. 🎨🧩
 - [x] **n°291** : fiche cheval : export et « Parti » regroupés dans un menu « ⋯ » (Exporter les données / Archiver le cheval) ; archiver demande si le cheval est parti, puis la date ; « Parti le jj/mm/aa » affiché sous la race dans l'en-tête des chevaux archivés ; case à cocher « Parti » supprimée. 🧩
 
 ---
