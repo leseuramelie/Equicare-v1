@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 35, 20/12/2026 (V252 livrée). 275 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 36, 21/12/2026 (V253 livrée). 287 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -358,7 +358,7 @@ Version 35, 20/12/2026 (V252 livrée). 275 demandes, classées à partir de `cah
 - [x] **n°274** : plus aucune disquette : enregistrement automatique (Ration, valeurs nutritionnelles, fiche structure, en plus de la fiche cheval et des seuils déjà automatiques) à chaque modification et à chaque fermeture, avec « ✓ Enregistré » ; formulaires de création = pilule « Enregistrer … » et pilule « Annuler ». (fait, V252)
 - [x] **n°275** : menu « ⋯ » juste avant la croix des titres de page ; l’export y passe (« Exporter la fiche cheval ») et les futures actions s’y ajouteront ; l’action principale reste en pilule en bas de page. 🎨 (fait, V252)
 
-### Retours sur la V252 (V253 en cours)
+### Retours sur la V252 (livrés dans la V253 le 21/12/2026)
 - [x] **n°276** : fiche aliment (Stock) : les ronds foncés « + » (Derniers achats, Dernier sac ouvert) deviennent un « + » simple, trait fin #7a7364, comme les autres « + » du site. 🎨 (fait, V253)
 - [x] **n°277** : fiche cheval › Identité : plus de grande carte blanche autour du contenu ; icône du propriétaire plate (plus de composite 3D). 🎨 (fait, V253)
 - [x] **n°278** : le titre de page (ex. « Bella ») garde sa taille ; plus de « ⋯ » sur les résumés fermés ni sur la cloche. 🎨 (fait, V253)
