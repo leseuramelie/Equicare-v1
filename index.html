@@ -23701,11 +23701,26 @@ html body #visit-modal .pg-rdvnext small{display:block;margin-top:4px;color:#5d6
     const host=m.querySelector(".pg-v76vis")||m.querySelector(".modal-box"); host.appendChild(b);
     b.querySelector("input").addEventListener("input",()=>{ b.dataset.touched="1"; }); return b; }
   function restore(){ const m=$("#visit-modal"); if(m) m.classList.remove("pg-rdvmode"); const ok=$("#btn-confirm-visit"); if(ok&&ok.dataset.pgTxt!=null){ ok.dataset.pgLabel=ok.dataset.pgLb0||ok.dataset.pgTxt; ok.textContent=ok.dataset.pgLabel; ok.title=ok.dataset.pgLabel; ok.setAttribute("aria-label",ok.dataset.pgLabel); delete ok.dataset.pgTxt; delete ok.dataset.pgLb0; } }
-  function finish(){ const c=cur; cur=null; restore(); if(c&&c.lb){ const cb=c.lb.querySelector("input"); if(cb) cb.checked=false; } }
+  function finish(){ const c=cur; cur=null; restore(); if(c&&c.lb){ const cb=c.lb.querySelector("input"); if(cb) cb.checked=false; } if(c&&c.queue&&c.queue.length) setTimeout(()=>askNext(c.queue,c.base),300); }
+  /* n°283 : même intervenant, même jour (et même heure si elle est notée) pour un autre cheval */
+  const hname=id=>{ const h=(state.horses||[]).find(x=>x.id===id); try{ return h?(window.hn?hn(h):(h.name||"")):""; }catch(e){ return h&&h.name||""; } };
+  function others(hid,key,p,date){ const L=String(p.label||"").toLowerCase(), tm=p.appointmentTime||"", out=[];
+    (state.horses||[]).forEach(x=>{ if(x.id===hid||(((state.horseProfiles||{})[x.id]||{}).archived)) return; const m=(state.healthVisits||{})[x.id]||{};
+      const e=(m[key]&&m[key].label)?[key,m[key]]:Object.entries(m).find(([k,y])=>y&&y.label&&String(y.label).toLowerCase()===L); if(!e) return; const q=e[1];
+      if(String(q.appointmentDate||"").slice(0,10)!==date) return; if(tm&&q.appointmentTime&&q.appointmentTime!==tm) return; out.push({hid:x.id,key:e[0],date}); });
+    return out; }
+  function ask(html,btns){ return new Promise(res=>{ const ov=document.createElement("div"); ov.className="pg-rc-ov pg-rdvask";
+    ov.innerHTML='<div class="pg-rc" role="dialog"><div style="padding:20px 20px 4px;font-size:.95rem;line-height:1.45">'+html+'</div><div class="act">'+btns.map((b,i)=>'<button type="button" data-i="'+i+'"'+(b.ok?' class="ok"':'')+'>'+b.t+'</button>').join("")+'</div></div>';
+    ov.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{ ov.remove(); res(+b.dataset.i); }); document.body.appendChild(ov); }); }
+  async function askNext(list,base){ const o=list.shift(); if(!o) return; const p=prov(o.hid,o.key); if(!p||String(p.appointmentDate||"").slice(0,10)!==o.date) return askNext(list,base);
+    const e=s=>{ try{ return escapeHtml(s); }catch(_){ return String(s); } };
+    const r=await ask('<b>Même rendez-vous pour '+e(hname(o.hid))+'</b><br><br><b>'+e(hname(o.hid))+'</b> avait aussi un rendez-vous <b>'+e(p.label||"")+'</b> le <b>'+fr(o.date)+'</b>'+(p.appointmentTime?' à <b>'+e(p.appointmentTime)+'</b>':'')+'.<br><br>Faut-il aussi le marquer comme fait ?',[{t:"Non"},{t:"Oui, le classer",ok:true}]);
+    if(r===1){ if(!openFor(null,o.hid,o.key,o.date,{queue:list,base,other:true})) askNext(list,base); } else askNext(list,base); }
   function open(lb,inp){ const c=ctxOf(inp); const p=c&&prov(c.hid,c.key); if(!p) return false;
-    const date=String(inp.value||p.appointmentDate||"").slice(0,10); if(!date) return false;
-    if(typeof openVisitModal!=="function") return false; openVisitModal(c.hid,c.key);
-    cur={lb,hid:c.hid,key:c.key,date,t0:Date.now()-5};
+    const date=String(inp.value||p.appointmentDate||"").slice(0,10); if(!date) return false; return openFor(lb,c.hid,c.key,date,null); }
+  function openFor(lb,hid,key,date,opt){ const p=prov(hid,key); if(!p) return false;
+    if(typeof openVisitModal!=="function") return false; openVisitModal(hid,key); opt=opt||{};
+    cur={lb,hid,key,date,t0:Date.now()-5,other:!!opt.other,queue:opt.queue||null,base:opt.base||null};
     const m=$("#visit-modal"), ok=$("#btn-confirm-visit"); m.classList.add("pg-rdvmode");
     if(ok){ if(ok.dataset.pgTxt==null){ ok.dataset.pgTxt=ok.textContent.trim(); ok.dataset.pgLb0=ok.dataset.pgLabel||""; } const L="Classer dans l’historique"; ok.dataset.pgLabel=L; ok.textContent=L; ok.title=L; ok.setAttribute("aria-label",L); }
     const nb=nextBox(); delete nb.dataset.touched; const nin=nb.querySelector("input"); nin.value=estimate(p,date);
@@ -23714,8 +23729,10 @@ html body #visit-modal .pg-rdvnext small{display:block;margin-top:4px;color:#5d6
     let n=0; const fill=()=>{ if(!cur||!m.classList.contains("open")) return;
       const di=$("#visit-date-input"); if(di) di.value=date;
       const tm=$("#pg-v240vtm"); if(tm&&p.appointmentTime) tm.value=p.appointmentTime;
-      if(p.appointmentWith){ const sel=$("#pg-v238vsel"), pi=$("#visit-provider-input"); if(sel&&[...sel.options].some(o=>o.value===p.appointmentWith)){ sel.value=p.appointmentWith; if(pi){ pi.value=p.appointmentWith; pi.hidden=true; } } else if(pi){ if(sel){ sel.value="__new"; sel.hidden=false; } pi.value=p.appointmentWith; pi.hidden=false; } }
-      const t=$("#visit-modal-title"); if(t) t.textContent="Visite du "+(p.label||"intervenant").replace(/-ferrant$/i,"")+" · "+fr(date);
+      const B=cur.base||{}; const who=p.appointmentWith||(cur.other&&B.provider)||"";
+      if(cur.other&&n===0){ const no=$("#visit-notes-input"); if(no&&!no.value&&B.details) no.value=B.details; }
+      if(who){ const sel=$("#pg-v238vsel"), pi=$("#visit-provider-input"); if(sel&&[...sel.options].some(o=>o.value===who)){ sel.value=who; if(pi){ pi.value=who; pi.hidden=true; } } else if(pi){ if(sel){ sel.value="__new"; sel.hidden=false; } pi.value=who; pi.hidden=false; } }
+      const t=$("#visit-modal-title"); if(t) t.textContent="Visite du "+(p.label||"intervenant").replace(/-ferrant$/i,"")+" · "+fr(date)+(cur.other?" · "+hname(hid):"");
       if(++n<6) setTimeout(fill,n<3?120:300); };
     fill(); return true; }
   document.addEventListener("change",e=>{ const cb=e.target; if(!cb||!cb.closest||!cb.closest("label.pg-rdvdone")) return; const lb=cb.closest("label.pg-rdvdone");
@@ -23728,11 +23745,13 @@ html body #visit-modal .pg-rdvnext small{display:block;margin-top:4px;color:#5d6
   /* Classer : la visite part dans l'historique (enregistrement habituel), puis le rendez-vous est effacé et le suivant posé */
   document.addEventListener("click",e=>{ if(!cur||!e.target.closest||!e.target.closest("#btn-confirm-visit")) return; if(!(($("#visit-date-input")||{}).value)) return;
     const c=cur; c.saving=true; const nv=((nextBox().querySelector("input")||{}).value)||""; let n=0;
+    if(!c.other){ const p0=prov(c.hid,c.key); c.queue=p0?others(c.hid,c.key,p0,c.date):[]; }
     const tick=()=>{ const p=prov(c.hid,c.key); const v=p&&(p.visits||[]).find(x=>/^hv-\d+$/.test(x.id||"")&&Number(x.id.slice(3))>=c.t0);
-      if(!v){ if(++n<60){ setTimeout(tick,100); return; } c.saving=false; const m=$("#visit-modal"); if(!m||!m.classList.contains("open")) finish(); return; }
+      if(!v){ if(++n<60){ setTimeout(tick,100); return; } c.saving=false; c.queue=null; const m=$("#visit-modal"); if(!m||!m.classList.contains("open")) finish(); return; }
       p.appointmentDate=nv; delete p.appointmentTime; delete p.appointmentWith;
       try{ const a=state.config&&state.config.rdvAsked; if(a) delete a[c.hid+"|"+c.key]; }catch(_){}
       try{ saveState(); }catch(_){} cur=null; restore();
+      if(c.queue&&c.queue.length){ const base=c.other?c.base:{details:v.details||"",provider:v.provider||""}; setTimeout(()=>askNext(c.queue,base),600); }
       try{ renderHealthVisits(); }catch(_){} try{ renderAlertsAndWeather(); }catch(_){} try{ window.PG_rdvGcal&&PG_rdvGcal(); }catch(_){}
       setTimeout(()=>{ pass(); ["carnet","carnet-iv-"+c.key].forEach(k=>{ const d=document.querySelector('#horse-profile-content details[data-sec="'+k+'"]'); if(d&&!d.open) d.open=true; }); },200); };
     setTimeout(tick,150); },true);
