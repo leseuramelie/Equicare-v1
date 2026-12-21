@@ -360,6 +360,15 @@ Version 35, 20/12/2026 (V252 livrée). 275 demandes, classées à partir de `cah
 
 ### Retours sur la V252 (V253 en cours)
 - [x] **n°276** : fiche aliment (Stock) : les ronds foncés « + » (Derniers achats, Dernier sac ouvert) deviennent un « + » simple, trait fin #7a7364, comme les autres « + » du site. 🎨 (fait, V253)
+- [x] **n°277** : fiche cheval › Identité : plus de grande carte blanche autour du contenu ; icône du propriétaire plate (plus de composite 3D). 🎨 (fait, V253)
+- [x] **n°278** : le titre de page (ex. « Bella ») garde sa taille ; plus de « ⋯ » sur les résumés fermés ni sur la cloche. 🎨 (fait, V253)
+- [x] **n°279** : lenteurs à l'ouverture des fiches : moins de recalculs (un seul passage, mutations inutiles ignorées). 🧩 (fait, V253)
+- [x] **n°280** : Poids › Pesée : le contenu ne déborde plus de la carte. 🎨 (fait, V253)
+- [x] **n°281** : historisation des rendez-vous : proposition B validée (case « Fait »). 🖼️ (maquettes prop/rdv_fait_*.png)
+- [x] **n°282** : case « Fait » sur la ligne du rendez-vous → fenêtre de visite pré-remplie (date, heure, intervenant, prochain RDV estimé) → « Classer dans l'historique ». 🧩 (fait, V253)
+- [x] **n°283** : si un autre cheval avait un rendez-vous avec le même intervenant au même moment, demander s'il faut aussi le marquer fait ; si oui, même fenêtre de saisie pour ce cheval. 🧩 (fait, V253)
+- [x] **n°284** : Poids › Profil : l'étape Paramètres disparaît, son contenu se déplie directement sous le titre Profil ; le titre reste « Poids ». 🎨 (fait, V253)
+- [x] **n°285** : fiche aliment en sections, comme la fiche cheval : Stock › Alimentation (filtres conservés) › aliment → Infos produit (bordure beige) / Stock (bordure selon l'alerte, fin estimée à côté) / Historique. Infos produit : document, fournisseur, apport nutritionnel avec « ✨ Remplir avec l'IA » sur la ligne du titre. Stock : 3 blocs espacés, pilules « ＋ Achat » / « ＋ Ouverture », chevaux consommateurs, bouton graphique. Menu « ⋯ » : liste de courses, supprimer. 🖼️🎨 (maquette prop/food_sections.png validée ; fait, V253)
 
 ---
 
