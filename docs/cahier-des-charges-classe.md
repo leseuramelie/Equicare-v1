@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 37, 21/12/2026 (V253 livrée, V254 en cours). 292 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 38, 21/12/2026 (V254 livrée). 292 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -372,7 +372,7 @@ Version 37, 21/12/2026 (V253 livrée, V254 en cours). 292 demandes, classées à
 - [x] **n°286** : fiche aliment : apport nutritionnel avec les libellés sur une seule ligne (unité comprise, ex. « Densité (kg/L) ») et sans traits entre les éléments ; chevaux consommateurs en boutons, sans « Ration › » : le nom souligné ouvre la ration du cheval avec la ligne de l'aliment dépliée (matin / midi / soir). 🎨🧩 (fait, V253)
 - [x] **n°287** : chevaux archivés : bouton « Supprimer » sous « Réintégrer », même forme, pour supprimer définitivement le cheval (avec confirmation). 🧩 (fait, V253)
 
-### Retours sur la V253 (V254 en cours)
+### Retours sur la V253 (livrés dans la V254 le 21/12/2026)
 - [x] **n°288** : fenêtre « Livret SIRE » remise en forme (fond blanc, titre et croix, tuiles « Photos du livret » et « Remplir avec l'IA » côte à côte, champs dessous) ; « Remplir avec l'IA » lit enfin les photos importées (service IA du compte) et remplit N° SIRE, transpondeur, père, mère, et naissance / sexe / race s'ils sont vides. 🎨🧩 (fait, V254)
 - [x] **n°289** : ouverture d'une fiche cheval depuis Mes chevaux trop lente : les passes de mise en forme ne mesurent plus les sections fermées ni les onglets masqués, lectures puis écritures groupées, moteur regroupé hors ouverture. Temps de calcul après le clic divisé par deux. 🧩 (fait, V254 ; suite : n°292)
 - [x] **n°290** : sur chaque page, flèche de retour vers la page consultée juste avant, au-dessus du fil d'Ariane ; flèche + fil d'Ariane = hauteur de l'icône de la page. Historique des pages consultées (onglets, fiche cheval et ses sections, fiche aliment et ses sections) ; sans historique, la flèche remonte d’un niveau ; remplace l’ancien bouton retour à droite du titre. 🎨🧩
