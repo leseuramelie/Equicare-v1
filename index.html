@@ -24236,9 +24236,11 @@ html body:not(#bk0):not(#bk1):not(#bk2):not(#bk3):not(#bk4):not(#bk5):not(#bk6):
 (function(){
   /* Diagnostic d'affichage (n°294) : actif seulement si l'adresse se termine par #diag (mémorisé pour l'onglet).
      Un bouton « Diagnostic » relève ce que le téléphone affiche réellement et le met dans une zone à copier. */
-  try{ if(/#diag\b/.test(location.hash)) sessionStorage.setItem("pgdiag","1"); }catch(_){}
+  const want=()=>/diag/i.test(location.hash);
+  try{ if(want()) sessionStorage.setItem("pgdiag","1"); }catch(_){}
   let on=false; try{ on=sessionStorage.getItem("pgdiag")==="1"; }catch(_){}
-  if(!on) return;
+  /* #diag ajouté à l'adresse alors que le site est déjà ouvert : pas de rechargement, on active quand même */
+  if(!on){ window.addEventListener("hashchange",()=>{ if(!want()) return; try{ sessionStorage.setItem("pgdiag","1"); }catch(_){} location.reload(); }); return; }
   const r=e=>{ const q=e.getBoundingClientRect(); return [Math.round(q.left),Math.round(q.top),Math.round(q.width),Math.round(q.height)].join(","); };
   const cs=(e,k)=>getComputedStyle(e).getPropertyValue(k);
   function sum(d){ const s=d.querySelector(":scope > summary"); if(!s) return null;
