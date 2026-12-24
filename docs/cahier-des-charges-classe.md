@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 53, 24/12/2026 (n°309 : vérifier chaque retour à la page précédente). 309 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 54, 24/12/2026 (V266 : fil d’Ariane court, titres plus petits, liste de courses, aliments archivés). 312 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -456,6 +456,13 @@ Version 53, 24/12/2026 (n°309 : vérifier chaque retour à la page précédente
 
 - [x] **n°308** : fiche aliment : les 3 lignes Infos produit, Stock et Historique se déplient sur place, en accordéon. Les autres lignes restent visibles en dessous ; ouvrir une ligne referme celle qui était ouverte ; toucher de nouveau la ligne ouverte la referme. 🧩
   - **Fait (V265)** : l’en-tête garde le nom de l’aliment ; la croix ferme la fiche.
+
+- [x] **n°310** : en-têtes de page : titre plus petit (18 px au lieu de 21-22) et fil d’Ariane réduit à la seule page précédente (ex. « Alimentation › Ration » au lieu de « Pur-Sang Arabe › Alimentation › Ration »), sur la fiche cheval, la fiche aliment, le Stock et le calculateur de ration. 🎨
+  - **Fait (V266)**.
+- [x] **n°311** : Stock : la pilule « Liste de courses » est retirée de la page Stock ; le caddie du bandeau du haut suffit. 🎨
+  - **Fait (V266)**.
+- [x] **n°312** : aliments archivés : mise en page conforme au reste du site : section blanche à bordure beige avec icône plate et nombre d’aliments ; chaque aliment en tuile beige qui se déplie (nom + date d’archivage) ; tuiles Archivé le / Contenance / Total acheté ; fournisseurs en pilules ; apport nutritionnel avec noms complets et unités ; achats et ouvertures en lignes ; boutons pilules « Réactiver » et « Supprimer définitivement ». 🎨
+  - **Fait (V266)**.
 
 - [ ] **n°300** : prix de référence pour chaque aliment de la base : recherche approfondie sur Internet pour les 78 aliments sans prix (date et source notées), jusqu’à ce que chaque aliment ait un prix de référence. 🗄️
 - [ ] **n°67** : encart IA « Améliorer ma ration » dans le bilan IFCE (synthèse, conseils, proposer une nouvelle ration). 🤖🧩
