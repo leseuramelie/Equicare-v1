@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 38, 21/12/2026 (V254 livrée). 292 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 39, 24/12/2026 (V254 livrée, V255 en cours). 294 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -407,6 +407,11 @@ Version 38, 21/12/2026 (V254 livrée). 292 demandes, classées à partir de `cah
 
 ### Application mobile
 - [ ] **n°241** : transformer le site web en application mobile. 🧩 (choix du 20/12 : application installable depuis le navigateur, « Ajouter à l’écran d’accueil » : icône Ponygest, plein écran sans barre d’adresse, hors ligne ; à développer plus tard. Publication sur Google Play / App Store possible ensuite sans rien refaire)
+
+### Retours sur la V254 (V255 en cours)
+
+- [x] **n°293** : la flèche de retour ajoutée au-dessus du fil d’Ariane (n°290) est retirée ; le retour à la page précédente passe par la flèche « retour » du navigateur et le bouton retour du téléphone (chaque page consultée devient une entrée de l’historique du navigateur ; « suivant » marche aussi). 🧩
+- [ ] **n°294** : problèmes d’affichage sur le téléphone (icônes 3D trop grandes dans la liste des sections de la fiche cheval, lignes Eau / Pâture sans carte, en-tête Alimentation décalé) : non reproduits sur ordinateur, à analyser. 🎨
 
 ### Tout le site
 - [ ] **n°100** : champ de recherche dans toutes les listes déroulantes de plus de 10 éléments. 🧩
