@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 51, 24/12/2026 (V264 : vitamine E et amidon en cas d’affection chronique). 306 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 51, 24/12/2026 (V264 : vitamine E et amidon en cas d’affection chronique). 307 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -445,6 +445,14 @@ Version 51, 24/12/2026 (V264 : vitamine E et amidon en cas d’affection chroniq
   - Sources : consensus ECEIM 2015 sur les ulcères (amidon ≤ 2 g/kg de poids par jour et ≤ 1 g/kg par repas ; concentrés avec la plus grande prudence, pas d’aliments sucrés) ; IFCE (limiter les concentrés riches en céréales) ; consensus ECEIM 2019 sur le SME (ration < 10 % de sucres + amidon dans la MS). Aucune source ne donne de seuil d’amidon par aliment : pas de seuil chiffré (un seuil de 25 % envisagé a été abandonné).
   - Les limites d’amidon total du calculateur restent plus strictes que l’ECEIM pour les ulcères (1 g/kg par jour, 0,5 g/kg par repas).
   - **Fait (V264)** : la règle est affichée dans Réglages › Tenir compte des affections chroniques.
+
+- [ ] **n°307** : 🔔 RAPPEL (à faire par Amélie) : demander aux fabricants si ces aliments sont sans céréales. Ils sont à visée digestive ou plutôt pauvres en amidon, mais la base ne les marque pas « sans céréales » : depuis la V264, ils ne sont donc plus proposés aux chevaux avec ulcères, SME, Cushing ou fourbure. Si un fabricant confirme qu’un produit est sans céréales, cocher « sans céréales » dans la base : il sera de nouveau proposé. 🗄️
+  - **Lambey** : Régul Digest (ulcères, soutien digestif ; 12,5 % d’amidon) ; Green Mix (18 %).
+  - **Dynavena** : Protect (risque d’ulcères ; 24 %) ; Fibra (surpoids, fourbure ; 15 %) ; Myo (myosites ; 11 %).
+  - **Cavalor** : Pianissimo (chevaux sensibles de l’estomac ; 19 %).
+  - **Marstall** : MyoCare-Müsli (sensibles à l’amidon ; 5 %) ; Senior-Aktiv (pauvre en amidon ; 5 %).
+  - **Pavo** : 18Plus (19 %) ; Nature’s Best (19 %) ; Podo Junior (16,5 %).
+  - Amidon en % de la matière sèche, d’après la base au 24/12/2026.
 
 - [ ] **n°300** : prix de référence pour chaque aliment de la base : recherche approfondie sur Internet pour les 78 aliments sans prix (date et source notées), jusqu’à ce que chaque aliment ait un prix de référence. 🗄️
 - [ ] **n°67** : encart IA « Améliorer ma ration » dans le bilan IFCE (synthèse, conseils, proposer une nouvelle ration). 🤖🧩
