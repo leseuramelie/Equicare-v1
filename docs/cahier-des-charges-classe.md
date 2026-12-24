@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 54, 24/12/2026 (V266 : fil d’Ariane court, titres plus petits, liste de courses, aliments archivés). 312 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 55, 24/12/2026 (V267 : virgule décimale partout). 313 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -463,6 +463,9 @@ Version 54, 24/12/2026 (V266 : fil d’Ariane court, titres plus petits, liste d
   - **Fait (V266)**.
 - [x] **n°312** : aliments archivés : mise en page conforme au reste du site : section blanche à bordure beige avec icône plate et nombre d’aliments ; chaque aliment en tuile beige qui se déplie (nom + date d’archivage) ; tuiles Archivé le / Contenance / Total acheté ; fournisseurs en pilules ; apport nutritionnel avec noms complets et unités ; achats et ouvertures en lignes ; boutons pilules « Réactiver » et « Supprimer définitivement ». 🎨
   - **Fait (V266)**.
+
+- [x] **n°313** : harmoniser les points et les virgules : tous les nombres décimaux s’affichent avec une virgule (1,40 et non 1.40) ; dans les champs de saisie, la virgule et le point sont acceptés indifféremment, selon la préférence de l’utilisateur. 🧩
+  - **Fait (V267)** : les textes de la page passent « 1.40 » en « 1,40 » (les numéros à plusieurs points, comme un téléphone 06.12.34.56.78, ne sont pas touchés) ; les champs numériques deviennent des champs texte à clavier décimal, qui affichent la virgule et acceptent « 12,5 » comme « 12.5 ».
 
 - [ ] **n°300** : prix de référence pour chaque aliment de la base : recherche approfondie sur Internet pour les 78 aliments sans prix (date et source notées), jusqu’à ce que chaque aliment ait un prix de référence. 🗄️
 - [ ] **n°67** : encart IA « Améliorer ma ration » dans le bilan IFCE (synthèse, conseils, proposer une nouvelle ration). 🤖🧩
