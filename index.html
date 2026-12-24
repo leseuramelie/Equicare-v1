@@ -24232,5 +24232,41 @@ html body:not(#bk0):not(#bk1):not(#bk2):not(#bk3):not(#bk4):not(#bk5):not(#bk6):
 })();
 
 </script>
+<script id="pg-v255-diag">
+(function(){
+  /* Diagnostic d'affichage (n°294) : actif seulement si l'adresse se termine par #diag (mémorisé pour l'onglet).
+     Un bouton « Diagnostic » relève ce que le téléphone affiche réellement et le met dans une zone à copier. */
+  try{ if(/#diag\b/.test(location.hash)) sessionStorage.setItem("pgdiag","1"); }catch(_){}
+  let on=false; try{ on=sessionStorage.getItem("pgdiag")==="1"; }catch(_){}
+  if(!on) return;
+  const r=e=>{ const q=e.getBoundingClientRect(); return [Math.round(q.left),Math.round(q.top),Math.round(q.width),Math.round(q.height)].join(","); };
+  const cs=(e,k)=>getComputedStyle(e).getPropertyValue(k);
+  function sum(d){ const s=d.querySelector(":scope > summary"); if(!s) return null;
+    const kids=[...s.children].map(c=>{ const o={t:c.tagName.toLowerCase(),c:String(c.className).slice(0,60),r:r(c),d:cs(c,"display")};
+      if(c.tagName==="IMG"){ o.w=cs(c,"width"); o.ct=cs(c,"content").slice(0,40); o.src=(c.getAttribute("src")||"").slice(0,30); }
+      if(/pg-tw|pg-ttl/.test(o.c)) o.fs=cs(c,"font-size"); return o; });
+    return {sec:d.dataset.sec||d.id, cls:String(d.className), open:d.open, par:String(d.parentElement.className).slice(0,80)+"#"+d.parentElement.id, r:r(s), kids}; }
+  function collect(){ const c=document.getElementById("horse-profile-content");
+    const out={v:(document.getElementById("app-version")||{}).textContent, ua:navigator.userAgent, iw:innerWidth, ih:innerHeight, cw:document.documentElement.clientWidth, sw:screen.width, dpr:devicePixelRatio,
+      vv:window.visualViewport?[visualViewport.width,visualViewport.scale]:null, hover:matchMedia("(hover:hover)").matches, coarse:matchMedia("(pointer:coarse)").matches,
+      rootfs:cs(document.documentElement,"font-size"), bodyfs:cs(document.body,"font-size"),
+      probe:(()=>{ const p=document.createElement("span"); p.textContent="Mmmm"; p.style.cssText="position:absolute;visibility:hidden;font:600 20px Poppins,sans-serif;white-space:nowrap"; document.body.appendChild(p); const v=p.getBoundingClientRect(); p.remove(); return Math.round(v.width*10)/10+"x"+Math.round(v.height*10)/10; })(),
+      tab:(document.querySelector(".bottom-nav .nav-btn.active")||{dataset:{}}).dataset.tab, hc:c?String(c.className):null };
+    if(c){ out.top=[...c.querySelectorAll(":scope > details")].map(sum);
+      const op=[...c.querySelectorAll("details[open]")].filter(d=>d.offsetParent).pop(); if(op){ out.openSec=op.dataset.sec; out.nested=[...op.querySelectorAll(":scope > .pg-sec-body details, :scope > .pg-sec-body > .pg-gwrap > details")].slice(0,12).map(sum); } }
+    return JSON.stringify(out); }
+  function show(){ const t=collect(); let ov=document.getElementById("pg-diag-ov"); if(ov) ov.remove();
+    ov=document.createElement("div"); ov.id="pg-diag-ov"; ov.style.cssText="position:fixed;inset:10% 4%;z-index:2147483647;background:#fff;border:2px solid #6b5d45;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 40px rgba(0,0,0,.3)";
+    ov.innerHTML='<b style="font:700 15px sans-serif;color:#3b2f1a">Diagnostic d’affichage</b><textarea readonly style="flex:1;font:11px monospace;width:100%;box-sizing:border-box"></textarea><div style="display:flex;gap:8px"><button type="button" data-a="c" style="flex:1;padding:10px;border-radius:10px;border:0;background:#1f4d36;color:#fff;font-weight:700">Copier</button><button type="button" data-a="x" style="flex:1;padding:10px;border-radius:10px;border:1px solid #6b5d45;background:#fff;color:#6b5d45;font-weight:700">Fermer</button></div>';
+    ov.querySelector("textarea").value=t; document.body.appendChild(ov);
+    ov.addEventListener("click",async e=>{ const a=e.target.dataset&&e.target.dataset.a; if(a==="x") ov.remove(); if(a==="c"){ const ta=ov.querySelector("textarea"); try{ await navigator.clipboard.writeText(ta.value); e.target.textContent="Copié ✓"; }catch(_){ ta.select(); document.execCommand("copy"); e.target.textContent="Copié ✓"; } } }); }
+  function btn(){ if(document.getElementById("pg-diag-btn")) return; const b=document.createElement("button"); b.id="pg-diag-btn"; b.type="button"; b.textContent="🩺 Diagnostic";
+    b.style.cssText="position:fixed;left:8px;bottom:96px;z-index:2147483646;padding:8px 12px;border-radius:999px;border:0;background:#8b1a2b;color:#fff;font:700 13px sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.25)";
+    b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); show(); },true); document.body.appendChild(b); }
+  if(document.body) btn(); else document.addEventListener("DOMContentLoaded",btn);
+  window.PG_diag=collect;
+})();
+
+</script>
 </body>
 </html>
