@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 46, 24/12/2026 (V259 : calculateur de ration). 300 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 47, 24/12/2026 (V260 : design du calculateur de ration). 300 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -424,6 +424,7 @@ Version 46, 24/12/2026 (V259 : calculateur de ration). 300 demandes, classées �
     - Sans prix : estimation au prix médian du type, un peu majorée, pour le calcul seulement ; affichage « prix manquant » et coût « au moins ».
     - Nombre de repas : 1 à 3 (Matin, Midi, Soir), quantités réparties à parts égales. Budget maximum en €/jour.
     - « Appliquer » : confirmation, aliments hors Stock ajoutés à l’onglet Aliments sans achat, aliments retirés de la ration (le cheval n’en est plus consommateur).
+    - **Design (V260)** : écran aux couleurs de la fiche cheval (en-tête avec illustration, fil d’Ariane et ✕ ; tuiles Poids / Besoin UFC / Ration actuelle comme UFC cible / calculée ; sections repliables à bord coloré). Réglages repliés, résumés en une ligne ; chaque explication derrière un bouton « ? ». Chaque proposition est repliable (repères, coût et cloche du nombre de points à surveiller visibles fermée) ; la première est ouverte. « Points à surveiller » et « Bilan complet » repliés ; boutons verts comme « Ajouter un aliment ».
 - [ ] **n°300** : prix de référence pour chaque aliment de la base : recherche approfondie sur Internet pour les 78 aliments sans prix (date et source notées), jusqu’à ce que chaque aliment ait un prix de référence. 🗄️
 - [ ] **n°67** : encart IA « Améliorer ma ration » dans le bilan IFCE (synthèse, conseils, proposer une nouvelle ration). 🤖🧩
 - [ ] **n°101 + n°99** : un seul bouton IA avec confirmation (lire la photo, sinon valeurs moyennes), plus avertissement « étiquette incomplète, compléter avec des valeurs moyennes ? ». 🤖🧩
