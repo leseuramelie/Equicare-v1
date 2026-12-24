@@ -24526,10 +24526,10 @@ html.pg-calc-on, html.pg-calc-on body{overflow:hidden!important}
   const fixed=f=>f&&(f.id==="pg-water"||/^pg-herbe-/.test(f.id));
   const oilOf=f=>{ try{ return typeof isOilFood==="function"?!!isOilFood(f):(/huile/i.test(f.name||"")||f.unit==="L"); }catch(e){ return f.unit==="L"; } };
   const KIND_LAB={fourrage:"Fourrage",fibre:"Fibre",concentre:"Concentré",complement:"Complément",cmv:"CMV",huile:"Huile",autre:"Autre"};
-  const CH_RULES={ulceres:"aucun aliment à plus de 25 % d’amidon (céréales comme l’orge ou l’avoine, floconnés…), amidon < 10 % de la ration, ≤ 1 g/kg de poids par jour et ≤ 0,5 g/kg par repas",
-    sme:"aucun aliment à plus de 25 % de sucres + amidon, sucres + amidon ≤ 10 % de la matière sèche, amidon ≤ 0,5 g/kg de poids par repas",
-    cushing:"aucun aliment à plus de 25 % de sucres + amidon, sucres + amidon ≤ 10 % de la matière sèche, amidon ≤ 0,5 g/kg de poids par repas",
-    fourbure:"aucun aliment à plus de 25 % de sucres + amidon, sucres + amidon ≤ 10 % de la matière sèche, amidon ≤ 0,5 g/kg de poids par repas"};
+  const CH_RULES={ulceres:"pas de céréales ni d’aliment sucré (orge, avoine, maïs, floconnés, mueslis, mash, aliments mélassés, sauf ceux marqués « sans céréales »), comme le conseillent l’ECEIM et l’IFCE ; amidon < 10 % de la ration, ≤ 1 g/kg de poids par jour et ≤ 0,5 g/kg par repas",
+    sme:"pas de céréales ni d’aliment sucré (orge, avoine, maïs, floconnés, mueslis, mash, aliments mélassés), sucres + amidon ≤ 10 % de la matière sèche, amidon ≤ 0,5 g/kg de poids par repas",
+    cushing:"pas de céréales ni d’aliment sucré (orge, avoine, maïs, floconnés, mueslis, mash, aliments mélassés), sucres + amidon ≤ 10 % de la matière sèche, amidon ≤ 0,5 g/kg de poids par repas",
+    fourbure:"pas de céréales ni d’aliment sucré (orge, avoine, maïs, floconnés, mueslis, mash, aliments mélassés), sucres + amidon ≤ 10 % de la matière sèche, amidon ≤ 0,5 g/kg de poids par repas"};
 
   /* ---------- vecteurs nutritionnels (par unité de ration : kg brut, ou L pour une huile) ---------- */
   const NK=["madc","starch","sugar","fat","pb","cb","ca","p","mg","na","k","zn","fe","cu","mn","se","i","co","vitA","vitD3","vitE"];
@@ -24646,8 +24646,13 @@ html.pg-calc-on, html.pg-calc-on body{overflow:hidden!important}
     return {items,obj:optimize(ctx,items,cheap,80)}; }
   function roundQ(it){ const k=it.c.kind, step=it.c.oil?.01:(k==="cmv"?.005:(k==="fourrage"?.1:.05)); let q=(k==="fourrage"?Math.ceil(it.q/step-1e-6):Math.round(it.q/step))*step; if(q>it.hi+1e-9) q=Math.floor(it.hi/step)*step; if(q<it.lo-1e-9) q=Math.ceil(it.lo/step)*step; it.q=Math.max(0,+q.toFixed(3)); }
 
-  const STARCH_MAX=250; /* g/kg MS : au-delà, aliment exclu des propositions si ulcères, SME, Cushing ou fourbure */
-  function tooStarchy(ctx,c){ const n=c.nut||{}; const st=num(n.starch), su=num(n.sugar); return ctx.ul&&st>STARCH_MAX||ctx.nsc&&(st+su)>STARCH_MAX; }
+  /* affections chroniques (ulcères ; SME, Cushing, fourbure) : pas de céréales ni d'aliment sucré, comme le conseillent l'ECEIM et l'IFCE.
+     Céréale en grain (orge, avoine, maïs, blé, seigle, épeautre, riz), floconné, muesli, mash ou aliment mélassé, sauf s'il est marqué « sans céréales » dans la base. Pas de seuil chiffré par aliment. */
+  const CEREAL=/\b(orge|avoine|ma[iï]s|bl[eé]|seigle|[eé]peautre|riz|triticale)\b/i, SWEET=/flocon|m[uü]e?sli|\bmash\b|m[eé]lass/i;
+  function cerealOrSweet(c){ const x=c.cat||{}; if(x.no_cereals===true||c.kind==="fibre"||c.kind==="fourrage"||c.kind==="cmv"||c.kind==="huile") return false; const nm=c.name||"", cat=String(x.category||"");
+    if(SWEET.test(nm)||SWEET.test(cat)||x.no_molasses===false) return true;
+    return CEREAL.test(nm)&&!/\bson\b|sans (c[eé]r[eé]ales|avoine)|cereal free/i.test(nm)&&(/mati[eè]re premi[eè]re/i.test(cat)||!x.brand||/^g[ée]n[ée]rique/i.test(x.brand||"")); }
+  function tooStarchy(ctx,c){ return (ctx.ul||ctx.nsc)&&cerealOrSweet(c); }
   function solve(ctx,cands,mode,cheap){
     const opt=ctx.opt, PV=ctx.PV; let pool=cands.filter(c=>!c.noUfc&&!opt.exclude.has(c.id)&&!(c.cat&&opt.exclude.has("b:"+norm(c.cat.brand))));
     if(opt.stockOnly) pool=pool.filter(c=>c.inStock);
@@ -24962,7 +24967,7 @@ html.pg-calc-on, html.pg-calc-on body{overflow:hidden!important}
     const b=document.createElement("button"); b.type="button"; b.className="pg-calc-open"; b.innerHTML='<span aria-hidden="true">🧮</span> Calculer ou simuler une ration';
     const bb=box.querySelector(".pg-v238bb"); if(bb) bb.insertAdjacentElement("afterend",b); else box.appendChild(b); }
   { let k=0; new MutationObserver(()=>{ if(!k) k=(window.PG_soon||setTimeout)(()=>{ k=0; btn(); },120); }).observe(document.documentElement,{childList:true,subtree:true}); }
-  window.PG_calcOpen=open; window.PG_calcState=()=>S; window.PG_calcDbg={makeCtx,buildCands,solve,score,totals,objective,optimize,currentOf,IX,item};
+  window.PG_calcOpen=open; window.PG_calcState=()=>S; window.PG_calcDbg={tooStarchy,makeCtx,buildCands,solve,score,totals,objective,optimize,currentOf,IX,item};
 })();
 </script>
 <style id="pg-v263-fs-css">
