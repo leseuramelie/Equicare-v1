@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 48, 24/12/2026 (V261 : simulateur de ration). 301 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 49, 24/12/2026 (V262 : fiche aliment en infobulle, recherche, UFC estimées). 304 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -432,6 +432,12 @@ Version 48, 24/12/2026 (V261 : simulateur de ration). 301 demandes, classées à
     - Quantité par jour réglable avec − / + ou au clavier (kg, g pour CMV et compléments, L pour les huiles) ; retrait par ✕ ; dose du fabricant affichée.
     - Résultat recalculé à chaque changement avec le bilan IFCE : repères respectés, coût, amidon, UFC / MADC / Ca-P, points à surveiller (y compris dose du fabricant dépassée ou non atteinte), bilan complet ; réglages affections chroniques, pâture et nombre de repas.
     - Rien n’est enregistré avant « Appliquer cette ration » (même confirmation que le calculateur).
+- [x] **n°302** : quand on clique sur un aliment proposé, afficher sa fiche technique récapitulative dans une infobulle. 🧩
+  - **Fait (V262)** : nom de l’aliment cliquable dans les propositions et le simulateur. La fiche montre la marque, le type, la présence dans le Stock, sans céréales / sans mélasse, les indications, la dose du fabricant ramenée au poids du cheval (et sa note), le prix (dernier achat ou référence, poids du sac), la source et le lien vers la fiche technique, les principales valeurs pour 1 kg (ou 1 L) tel que distribué (UFC, avec « estimée » si besoin, MADC, protéines, amidon, sucres, matières grasses, cellulose, minéraux, oligo-éléments, vitamines), la matière sèche et la composition (repliée). Fermeture par ✕, Échap ou un clic à côté ; en bas de l’écran sur téléphone.
+- [x] **n°303** : un champ de recherche en haut de la liste des aliments pour trouver un aliment plus vite. 🧩
+  - **Fait (V262)** : dans le simulateur, recherche par nom, marque ou type (sans tenir compte des accents), résultats au fil de la frappe (Stock d’abord, 25 au plus), un toucher ajoute l’aliment ; la liste complète reste disponible en dessous.
+- [x] **n°304** : base aliments : Lambey Gastri Fiber ajouté (fiche technique Lambey) ; Reverdy Adult Specific Energy remis avec les valeurs de sa fiche technique ; UFC estimée pour les aliments dont la fiche ne la donne pas (Lambey Energy Fiber 0,97, Gastri Fiber 0,95, Green Mix 1,03, Régul Digest 1,04 UFC/kg MS), signalée « UFC estimée ». 🗄️
+  - Estimation : régression sur les 80 concentrés, fibres et compléments de la base dont l’UFC est connue (cellulose, matières grasses, amidon, protéines, cendres par kg de MS) ; écart moyen ± 0,06 UFC/kg MS.
 - [ ] **n°300** : prix de référence pour chaque aliment de la base : recherche approfondie sur Internet pour les 78 aliments sans prix (date et source notées), jusqu’à ce que chaque aliment ait un prix de référence. 🗄️
 - [ ] **n°67** : encart IA « Améliorer ma ration » dans le bilan IFCE (synthèse, conseils, proposer une nouvelle ration). 🤖🧩
 - [ ] **n°101 + n°99** : un seul bouton IA avec confirmation (lire la photo, sinon valeurs moyennes), plus avertissement « étiquette incomplète, compléter avec des valeurs moyennes ? ». 🤖🧩
