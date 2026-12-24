@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 50, 24/12/2026 (V263 : recherche dans les listes d’aliments). 304 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 51, 24/12/2026 (V264 : vitamine E et amidon en cas d’affection chronique). 306 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -439,6 +439,11 @@ Version 50, 24/12/2026 (V263 : recherche dans les listes d’aliments). 304 dema
   - **Complété (V263)** : la même recherche au-dessus des deux autres listes d’aliments. Fiche cheval › Ration › « Ajouter un aliment » : recherche dans les aliments du Stock, plus « Nouvel aliment (absent de la liste) ». Stock › Alimentation › « Ajouter un aliment » : recherche dans toute la base (aliments de base et aliments du commerce, par nom ou marque) ; le choix remplit la liste « aliment de base » ou Marque / Produit comme si on les avait choisis à la main.
 - [x] **n°304** : base aliments : Lambey Gastri Fiber ajouté (fiche technique Lambey) ; Reverdy Adult Specific Energy remis avec les valeurs de sa fiche technique ; UFC estimée pour les aliments dont la fiche ne la donne pas (Lambey Energy Fiber 0,97, Gastri Fiber 0,95, Green Mix 1,03, Régul Digest 1,04 UFC/kg MS), signalée « UFC estimée ». 🗄️
   - Estimation : régression sur les 80 concentrés, fibres et compléments de la base dont l’UFC est connue (cellulose, matières grasses, amidon, protéines, cendres par kg de MS) ; écart moyen ± 0,06 UFC/kg MS.
+- [x] **n°305** : vitamine E : le repère était faux d’un facteur 10 au repos (0,1 à 0,2 UI/kg de poids, soit 105 UI pour 525 kg). Désormais : besoin 1 UI/kg de poids au repos, 1,6 à 2 UI/kg au travail selon le niveau d’activité ; le haut du repère est la limite de sécurité de 20 UI/kg (NRC 2007). Pour les autres minéraux et vitamines, le haut de la fourchette s’appelle « au-dessus de la fourchette conseillée » et non plus « maximum ». 🧩
+  - **Fait (V264)** : corrigé dans la règle commune (bilan de la fiche cheval et calculateur).
+- [x] **n°306** : calculateur : avec des ulcères, aucun nouvel aliment à plus de 25 % d’amidon (orge, avoine, floconnés…) n’est proposé, même si l’amidon total de la ration reste sous les limites ; avec SME, Cushing ou fourbure, même règle sur sucres + amidon. Un aliment déjà dans la ration du cheval reste ajustable. 🧩
+  - **Fait (V264)** : la règle est affichée dans Réglages › Tenir compte des affections chroniques.
+
 - [ ] **n°300** : prix de référence pour chaque aliment de la base : recherche approfondie sur Internet pour les 78 aliments sans prix (date et source notées), jusqu’à ce que chaque aliment ait un prix de référence. 🗄️
 - [ ] **n°67** : encart IA « Améliorer ma ration » dans le bilan IFCE (synthèse, conseils, proposer une nouvelle ration). 🤖🧩
 - [ ] **n°101 + n°99** : un seul bouton IA avec confirmation (lire la photo, sinon valeurs moyennes), plus avertissement « étiquette incomplète, compléter avec des valeurs moyennes ? ». 🤖🧩
