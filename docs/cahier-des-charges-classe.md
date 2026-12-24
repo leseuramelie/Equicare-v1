@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 45, 24/12/2026 (V258 livrée). 300 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 46, 24/12/2026 (V259 : calculateur de ration). 300 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -401,7 +401,7 @@ Version 45, 24/12/2026 (V258 livrée). 300 demandes, classées à partir de `cah
 - [ ] **n°89** : « Aujourd'hui tu dois… », liste des thèmes cliquables, détail à la demande. 🤖🧩
 
 ### Alimentation intelligente
-- [ ] **n°91** : Calculateur de ration sans IA (repartir de zéro ou de la ration actuelle, seuils IFCE, coût), avec import de la base vérifiée de 106 aliments et ajout des colonnes prix, doses et rôle. 🧩🗄️
+- [x] **n°91** : Calculateur de ration sans IA (repartir de zéro ou de la ration actuelle, seuils IFCE, coût), avec import de la base vérifiée de 106 aliments et ajout des colonnes prix, doses et rôle. 🧩🗄️
   **Cadrage validé le 24/12/2026 :**
   - **Base** : fichier « aliments prêts à importer » (106 aliments : rôle, doses mini / maxi pour 500 kg, prix de référence et sa source, sans céréales / sans mélasse, indications, fiabilité). Import dans la base commune (foods_catalog) : 3 aliments « à retirer » enlevés (CMV Essentiel Mila Moka, Adult Specific Energy et Yearling Reverdy) ; Destrier Club et Sport importés avec la mention « valeurs non vérifiées » ; Exquis Confort Digest = marque Arterris (la fiche « Lambey » est remplacée).
   - **4 propositions** pour un cheval à la fois : 2 points de départ × 2 objectifs.
@@ -416,6 +416,14 @@ Version 45, 24/12/2026 (V258 livrée). 300 demandes, classées à partir de `cah
   - **Emplacement** : bouton « Calculer une ration » dans Fiche cheval › Alimentation, près du bilan IFCE.
   - **Accès** : tous les comptes pour l’instant ; réservé aux comptes premium quand les abonnements seront configurés (n°90).
   - Étapes : maquette à valider → import de la base → calculateur.
+  - **Fait (V259)** : base importée (103 aliments approuvés, 3 retirés) ; maquette validée le 24/12/2026 ; calculateur livré.
+    - Le résultat de chaque proposition est vérifié par le bilan IFCE de la fiche (même nombre de repères après « Appliquer cette ration »).
+    - Un aliment du Stock est calculé avec ses propres valeurs (comme le bilan) ; une fiche vide est signalée « Fiche à compléter ».
+    - Le foin du Stock remplace le foin « générique » des tables ; un seul foin par ration ; mashs et aliments « ponctuels » non proposés ; aliments sans UFC connue non proposés (nombre indiqué).
+    - Haut des repères minéraux et vitaminiques traité comme une plage conseillée (pénalité douce) ; potassium, fer et manganèse apportés par le fourrage non comptés comme dépassement ; maximums stricts : amidon (jour et repas), sucres + amidon, matières grasses, concentrés par repas, budget.
+    - Sans prix : estimation au prix médian du type, un peu majorée, pour le calcul seulement ; affichage « prix manquant » et coût « au moins ».
+    - Nombre de repas : 1 à 3 (Matin, Midi, Soir), quantités réparties à parts égales. Budget maximum en €/jour.
+    - « Appliquer » : confirmation, aliments hors Stock ajoutés à l’onglet Aliments sans achat, aliments retirés de la ration (le cheval n’en est plus consommateur).
 - [ ] **n°300** : prix de référence pour chaque aliment de la base : recherche approfondie sur Internet pour les 78 aliments sans prix (date et source notées), jusqu’à ce que chaque aliment ait un prix de référence. 🗄️
 - [ ] **n°67** : encart IA « Améliorer ma ration » dans le bilan IFCE (synthèse, conseils, proposer une nouvelle ration). 🤖🧩
 - [ ] **n°101 + n°99** : un seul bouton IA avec confirmation (lire la photo, sinon valeurs moyennes), plus avertissement « étiquette incomplète, compléter avec des valeurs moyennes ? ». 🤖🧩
