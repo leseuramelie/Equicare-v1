@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 51, 24/12/2026 (V264 : vitamine E et amidon en cas d’affection chronique). 307 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 52, 24/12/2026 (V265 : fiche aliment en accordéon). 308 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -453,6 +453,9 @@ Version 51, 24/12/2026 (V264 : vitamine E et amidon en cas d’affection chroniq
   - **Marstall** : MyoCare-Müsli (sensibles à l’amidon ; 5 %) ; Senior-Aktiv (pauvre en amidon ; 5 %).
   - **Pavo** : 18Plus (19 %) ; Nature’s Best (19 %) ; Podo Junior (16,5 %).
   - Amidon en % de la matière sèche, d’après la base au 24/12/2026.
+
+- [x] **n°308** : fiche aliment : les 3 lignes Infos produit, Stock et Historique se déplient sur place, en accordéon. Les autres lignes restent visibles en dessous ; ouvrir une ligne referme celle qui était ouverte ; toucher de nouveau la ligne ouverte la referme. 🧩
+  - **Fait (V265)** : l’en-tête garde le nom de l’aliment ; la croix ferme la fiche.
 
 - [ ] **n°300** : prix de référence pour chaque aliment de la base : recherche approfondie sur Internet pour les 78 aliments sans prix (date et source notées), jusqu’à ce que chaque aliment ait un prix de référence. 🗄️
 - [ ] **n°67** : encart IA « Améliorer ma ration » dans le bilan IFCE (synthèse, conseils, proposer une nouvelle ration). 🤖🧩
