@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 44, 24/12/2026 (V258 livrée). 299 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 45, 24/12/2026 (V258 livrée). 300 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -402,6 +402,21 @@ Version 44, 24/12/2026 (V258 livrée). 299 demandes, classées à partir de `cah
 
 ### Alimentation intelligente
 - [ ] **n°91** : Calculateur de ration sans IA (repartir de zéro ou de la ration actuelle, seuils IFCE, coût), avec import de la base vérifiée de 106 aliments et ajout des colonnes prix, doses et rôle. 🧩🗄️
+  **Cadrage validé le 24/12/2026 :**
+  - **Base** : fichier « aliments prêts à importer » (106 aliments : rôle, doses mini / maxi pour 500 kg, prix de référence et sa source, sans céréales / sans mélasse, indications, fiabilité). Import dans la base commune (foods_catalog) : 3 aliments « à retirer » enlevés (CMV Essentiel Mila Moka, Adult Specific Energy et Yearling Reverdy) ; Destrier Club et Sport importés avec la mention « valeurs non vérifiées » ; Exquis Confort Digest = marque Arterris (la fiche « Lambey » est remplacée).
+  - **4 propositions** pour un cheval à la fois : 2 points de départ × 2 objectifs.
+    - *Repartir de zéro* : fourrage en base (≥ 1,5 % du poids en MS), doses des fabricants respectées, 4 à 6 aliments au plus.
+    - *Depuis la ration actuelle* : aliments actuels gardés (sauf s’ils font dépasser un maximum), quantités modifiées de 30 % au plus chacune, 2 aliments ajoutés au plus.
+    - *La plus équilibrée* : la ration qui respecte le plus les repères IFCE (chaque élément au plus près du milieu de sa fourchette ; maximums jamais dépassés ; énergie et protéines prioritaires ; coût ignoré).
+    - *La moins chère* : coût le plus bas, quitte à s’éloigner un petit peu des repères IFCE.
+  - **Aliments proposés** : toute la base et le Stock à égalité ; un aliment absent du Stock est signalé « pas dans ton Stock ».
+  - **Prix** : prix d’achat de l’utilisateur quand il a déjà acheté l’aliment, sinon prix de référence de la base ; sans aucun prix : « prix manquant », l’aliment reste proposé dans les deux options.
+  - **Contraintes** (le maximum) : conserver certains aliments (cochés par l’utilisateur), case « se référer aux affections chroniques » (le calculateur applique les limites de chaque affection, ex. ulcères : amidon < 10 % de la ration ; SME, Cushing, fourbure : sucres + amidon limités), nombre de repas, budget maximum par mois, et les autres contraintes utiles à proposer sur la maquette.
+  - **Impossible d’atteindre un repère** : meilleure ration possible, avec ce qui manque et ce qui n’a pas été trouvé.
+  - **Emplacement** : bouton « Calculer une ration » dans Fiche cheval › Alimentation, près du bilan IFCE.
+  - **Accès** : tous les comptes pour l’instant ; réservé aux comptes premium quand les abonnements seront configurés (n°90).
+  - Étapes : maquette à valider → import de la base → calculateur.
+- [ ] **n°300** : prix de référence pour chaque aliment de la base : recherche approfondie sur Internet pour les 78 aliments sans prix (date et source notées), jusqu’à ce que chaque aliment ait un prix de référence. 🗄️
 - [ ] **n°67** : encart IA « Améliorer ma ration » dans le bilan IFCE (synthèse, conseils, proposer une nouvelle ration). 🤖🧩
 - [ ] **n°101 + n°99** : un seul bouton IA avec confirmation (lire la photo, sinon valeurs moyennes), plus avertissement « étiquette incomplète, compléter avec des valeurs moyennes ? ». 🤖🧩
 
