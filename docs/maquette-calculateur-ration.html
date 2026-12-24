@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquette – Calculateur de ration (n°91)</title>
+<style>
+:root{--t:#6B5D45;--bd:#e4dccb;--bg:#faf7f0;--ok:#3f7d4e;--warn:#b7791f;--bad:#b33a3a;--mut:#8a8172}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:#f3efe6;color:#2e2a22}
+.wrap{max-width:1100px;margin:0 auto;padding:18px}
+.note{background:#fff8e1;border:1px dashed #d8b75a;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:13px}
+.crumb{font-size:12px;color:var(--mut)}h1{color:var(--t);font-size:24px;margin:2px 0 14px}
+h2{color:var(--t);font-size:17px;margin:0 0 10px}h3{color:var(--t);font-size:15px;margin:0 0 6px}
+.sec{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--t);background:var(--t);color:#fff;border-radius:999px;padding:8px 16px;font-weight:600;cursor:pointer;font-size:14px}
+.btn.o{background:#fff;color:var(--t)}.btn.s{padding:5px 12px;font-size:13px}
+.bilan{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{border:1px solid var(--bd);border-radius:999px;padding:3px 10px;font-size:12.5px;background:var(--bg)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.grid2,.cards{grid-template-columns:1fr!important}}
+label.r{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;margin-bottom:6px;cursor:pointer;background:var(--bg)}
+label.r small{display:block;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid var(--bd);border-radius:999px;padding:4px 10px;font-size:13px;background:#fff}
+.chip.on{background:#efe7d6;border-color:var(--t)}
+.cond{font-size:13px;margin:6px 0 0 26px;color:#4b4437}.cond li{margin:2px 0}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px;display:flex;flex-direction:column}
+.card .hd{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:8px}
+.tag{font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;background:#efe7d6;color:var(--t);white-space:nowrap}
+.tag.g{background:#e3f1e6;color:var(--ok)}.tag.y{background:#fdf0d8;color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td{padding:5px 4px;border-bottom:1px solid #f0ebe0;vertical-align:top}
+td.n{text-align:right;white-space:nowrap}.ch{font-size:11.5px;color:var(--mut)}
+.b{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;margin-left:4px;vertical-align:1px}
+.b.stock{background:#eef3fb;color:#3a5f97}.b.prix{background:#fbeaea;color:var(--bad)}.b.nv{background:#fdf0d8;color:var(--warn)}
+.b.new{background:#e3f1e6;color:var(--ok)}.b.chg{background:#f1ecfb;color:#6a4da8}
+.sum{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0 6px;font-size:13.5px}.sum b{color:var(--t)}
+.bars{font-size:12.5px;margin-top:6px}.bar{display:grid;grid-template-columns:92px 1fr 44px;gap:6px;align-items:center;margin:3px 0}
+.trk{height:8px;background:#f0ebe0;border-radius:6px;position:relative}.trk i{position:absolute;top:0;bottom:0;background:#d9ead9;border-radius:6px}
+.trk u{position:absolute;top:-3px;width:3px;height:14px;border-radius:2px;background:var(--ok)}.trk u.w{background:var(--warn)}.trk u.x{background:var(--bad)}
+.miss{background:#fff6ec;border:1px solid #f1d6b0;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}
+.miss b{color:var(--warn)}.ft{margin-top:auto;padding-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.legend{font-size:12.5px;color:var(--mut);display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+</style></head><body><div class="wrap">
+
+<div class="note"><b>Maquette à valider</b> – données d'exemple (cheval fictif « Exemple », 500 kg, travail modéré, ulcères). Rien n'est encore branché : c'est l'écran qui s'ouvrira depuis Fiche cheval › Alimentation, sous le bilan IFCE.</div>
+
+<div class="crumb">Chevaux › Exemple › Alimentation</div>
+<h1>Calculer une ration</h1>
+
+<div class="sec">
+  <h2>Point de départ</h2>
+  <div class="bilan">
+    <span class="pill">Poids 500 kg</span><span class="pill">Travail modéré</span><span class="pill">Besoin 6,4 UFC · 520 g MADC</span>
+    <span class="pill">Ration actuelle : 6,1 UFC · 455 g MADC · 2,85 €/j</span><span class="pill">Affection chronique : ulcères gastriques</span>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="sec">
+    <h2>Contraintes</h2>
+    <label class="r"><input type="checkbox" checked> <span><b>Se référer aux affections chroniques</b><small>Le calculateur applique les limites de chaque affection de la fiche.</small></span></label>
+    <ul class="cond"><li>Ulcères gastriques → amidon &lt; 10 % de la ration, fourrage ≥ 1,5 % du poids, pas plus de 1 g d'amidon/kg de poids par repas</li>
+      <li class="ch">(SME, Cushing, fourbure → sucres + amidon limités ; non concernés ici)</li></ul>
+    <label class="r"><input type="checkbox" checked> <span><b>Doses du fabricant respectées</b><small>Toujours appliqué.</small></span></label>
+    <label class="r"><input type="checkbox" checked> <span><b>Fourrage ≥ 1,5 % du poids en matière sèche</b><small>Toujours appliqué (7,5 kg MS pour 500 kg).</small></span></label>
+    <label class="r"><input type="checkbox"> <span><b>Uniquement les aliments de mon Stock</b><small>Sinon toute la base est proposée, les aliments hors Stock sont signalés.</small></span></label>
+    <label class="r"><input type="checkbox" checked> <span><b>Inclure la pâture et les pierres à sel</b><small>Pâture 4 h/j · pierre à sel ≈ 28 g/j.</small></span></label>
+    <label class="r" style="align-items:center"><span style="flex:1"><b>Nombre de repas par jour</b></span> <select><option>2</option><option selected>3</option><option>4</option></select></label>
+  </div>
+  <div class="sec">
+    <h2>Aliments à conserver</h2>
+    <p class="ch" style="margin:0 0 8px">Touche un aliment de la ration actuelle pour l'imposer dans les 4 propositions.</p>
+    <div class="chips"><span class="chip on">✓ Foin de prairie</span><span class="chip">Dynavena Protect</span><span class="chip on">✓ Huile de lin</span><span class="chip">Pulpe de betterave</span></div>
+    <h3 style="margin-top:16px">Aliments à exclure</h3>
+    <div class="chips"><span class="chip">+ Choisir un aliment ou une marque</span></div>
+    <h3 style="margin-top:16px">Limites de prix (facultatif)</h3>
+    <div class="chips"><span class="chip">Budget max : 3,50 €/j</span></div>
+    <div style="margin-top:18px"><span class="btn">Calculer les 4 propositions</span></div>
+  </div>
+</div>
+
+<h2 style="margin:6px 0 10px">Propositions</h2>
+<div class="cards">
+
+<div class="card">
+  <div class="hd"><div><h3>Depuis ma ration · la plus équilibrée</h3><span class="ch">Aliments actuels conservés, ±30 % max, 2 ajouts max</span></div><span class="tag g">14/15 repères</span></div>
+  <table>
+    <tr><td>Foin de prairie</td><td class="n">10,0 kg</td><td class="n ch">=</td></tr>
+    <tr><td>Dynavena Protect <span class="b chg">−25 %</span></td><td class="n">1,5 kg</td><td class="n ch">0,38 €</td></tr>
+    <tr><td>Huile de lin</td><td class="n">0,10 L</td><td class="n ch">0,48 €</td></tr>
+    <tr><td>Pulpe de betterave <span class="b chg">+30 %</span></td><td class="n">1,3 kg</td><td class="n ch">0,42 €</td></tr>
+    <tr><td>Luzerne déshydratée <span class="b new">ajout</span><span class="b stock">pas dans ton Stock</span></td><td class="n">1,0 kg</td><td class="n ch">0,80 €</td></tr>
+  </table>
+  <div class="sum"><span>Coût <b>2,98 €/j</b> · 89 €/mois</span><span>Amidon <b>6,8 %</b></span></div>
+  <div class="bars">
+    <div class="bar">UFC<div class="trk"><i style="left:40%;right:30%"></i><u style="left:52%"></u></div>6,5</div>
+    <div class="bar">MADC<div class="trk"><i style="left:40%;right:30%"></i><u style="left:55%"></u></div>540 g</div>
+    <div class="bar">Ca/P<div class="trk"><i style="left:30%;right:30%"></i><u style="left:46%"></u></div>1,9</div>
+    <div class="bar">Sélénium<div class="trk"><i style="left:40%;right:20%"></i><u class="w" style="left:33%"></u></div>1,8 mg</div>
+  </div>
+  <div class="miss"><b>À surveiller :</b> sélénium un peu bas (1,8 mg pour 2,0 à 4,0). Aucun aliment ajoutable dans la limite de 2 ajouts ne le corrige sans dépasser une dose.</div>
+  <div class="ft"><span class="btn s">Appliquer cette ration</span><span class="btn o s">Voir le bilan complet</span></div>
+</div>
+
+<div class="card">
+  <div class="hd"><div><h3>Depuis ma ration · la moins chère</h3><span class="ch">Peut s'éloigner un peu des repères IFCE, jamais au-delà d'un maximum</span></div><span class="tag y">12/15 repères</span></div>
+  <table>
+    <tr><td>Foin de prairie</td><td class="n">10,5 kg</td><td class="n ch">=</td></tr>
+    <tr><td>Dynavena Protect <span class="b chg">−30 %</span></td><td class="n">1,4 kg</td><td class="n ch">0,35 €</td></tr>
+    <tr><td>Huile de lin</td><td class="n">0,10 L</td><td class="n ch">0,48 €</td></tr>
+    <tr><td>Pulpe de betterave <span class="b chg">+30 %</span></td><td class="n">1,3 kg</td><td class="n ch">0,42 €</td></tr>
+    <tr><td>Son de blé <span class="b new">ajout</span><span class="b stock">pas dans ton Stock</span></td><td class="n">0,3 kg</td><td class="n ch">0,23 €</td></tr>
+  </table>
+  <div class="sum"><span>Coût <b>2,41 €/j</b> · 72 €/mois</span><span>Économie <b>−0,44 €/j</b></span><span>Amidon <b>8,9 %</b></span></div>
+  <div class="bars">
+    <div class="bar">UFC<div class="trk"><i style="left:40%;right:30%"></i><u style="left:43%"></u></div>6,3</div>
+    <div class="bar">MADC<div class="trk"><i style="left:40%;right:30%"></i><u class="w" style="left:36%"></u></div>495 g</div>
+    <div class="bar">Ca/P<div class="trk"><i style="left:30%;right:30%"></i><u class="w" style="left:27%"></u></div>1,1</div>
+  </div>
+  <div class="miss"><b>Écarts acceptés :</b> MADC −5 % sous le repère, rapport Ca/P à 1,1 (repère 1,2 à 2). Sélénium et vitamine E bas.</div>
+  <div class="ft"><span class="btn s">Appliquer cette ration</span><span class="btn o s">Voir le bilan complet</span></div>
+</div>
+
+<div class="card">
+  <div class="hd"><div><h3>Repartir de zéro · la plus équilibrée</h3><span class="ch">Fourrage en base, 4 à 6 aliments</span></div><span class="tag g">15/15 repères</span></div>
+  <table>
+    <tr><td>Foin de prairie</td><td class="n">9,5 kg</td><td class="n ch">=</td></tr>
+    <tr><td>Reverdy Cereal Free <span class="b stock">pas dans ton Stock</span><span class="b prix">prix manquant</span></td><td class="n">1,4 kg</td><td class="n ch">—</td></tr>
+    <tr><td>Pavo SpeediBeet <span class="b stock">pas dans ton Stock</span></td><td class="n">0,5 kg</td><td class="n ch">0,83 €</td></tr>
+    <tr><td>Huile de lin</td><td class="n">0,15 L</td><td class="n ch">0,72 €</td></tr>
+    <tr><td>Mila Moka CMV Metabolik <span class="b stock">pas dans ton Stock</span></td><td class="n">50 g</td><td class="n ch">0,81 €</td></tr>
+  </table>
+  <div class="sum"><span>Coût <b>≥ 2,36 €/j</b> <span class="ch">(1 prix manquant)</span></span><span>Amidon <b>2,1 %</b></span></div>
+  <div class="bars">
+    <div class="bar">UFC<div class="trk"><i style="left:40%;right:30%"></i><u style="left:50%"></u></div>6,4</div>
+    <div class="bar">MADC<div class="trk"><i style="left:40%;right:30%"></i><u style="left:53%"></u></div>530 g</div>
+    <div class="bar">Ca/P<div class="trk"><i style="left:30%;right:30%"></i><u style="left:50%"></u></div>1,7</div>
+  </div>
+  <div class="legend">Coût affiché « au moins » tant qu'un prix manque.</div>
+  <div class="ft"><span class="btn s">Appliquer cette ration</span><span class="btn o s">Voir le bilan complet</span></div>
+</div>
+
+<div class="card">
+  <div class="hd"><div><h3>Repartir de zéro · la moins chère</h3><span class="ch">Fourrage en base, 4 à 6 aliments</span></div><span class="tag y">13/15 repères</span></div>
+  <table>
+    <tr><td>Foin de prairie</td><td class="n">11,0 kg</td><td class="n ch">=</td></tr>
+    <tr><td>Luzerne déshydratée <span class="b stock">pas dans ton Stock</span></td><td class="n">1,5 kg</td><td class="n ch">1,20 €</td></tr>
+    <tr><td>Royal Horse H-150 <span class="b stock">pas dans ton Stock</span><span class="b prix">prix manquant</span></td><td class="n">1,0 kg</td><td class="n ch">—</td></tr>
+    <tr><td>Destrier Club <span class="b nv">valeurs non vérifiées</span><span class="b prix">prix manquant</span></td><td class="n">0,5 kg</td><td class="n ch">—</td></tr>
+  </table>
+  <div class="sum"><span>Coût <b>≥ 1,20 €/j</b> <span class="ch">(2 prix manquants)</span></span><span>Amidon <b>3,4 %</b></span></div>
+  <div class="bars">
+    <div class="bar">UFC<div class="trk"><i style="left:40%;right:30%"></i><u style="left:42%"></u></div>6,3</div>
+    <div class="bar">Cuivre<div class="trk"><i style="left:40%;right:20%"></i><u class="w" style="left:34%"></u></div>95 mg</div>
+  </div>
+  <div class="miss"><b>Ce qui manque :</b> cuivre et zinc un peu bas sans CMV ; ajouter un CMV coûterait +0,81 €/j. Le classement « moins chère » reste incertain tant que 2 prix manquent.</div>
+  <div class="ft"><span class="btn s">Appliquer cette ration</span><span class="btn o s">Voir le bilan complet</span></div>
+</div>
+
+</div>
+
+<div class="sec" style="margin-top:14px">
+  <h2>Si aucune ration ne respecte toutes les contraintes</h2>
+  <div class="miss" style="margin:0"><b>Meilleure ration possible.</b> Aucune combinaison ne garde l'amidon sous 10 % tout en couvrant l'énergie avec les aliments conservés. Il manque environ <b>0,4 UFC/j</b>. Pistes : retirer « Dynavena Protect » des aliments à conserver, ou autoriser un aliment riche en matières grasses.</div>
+  <div class="legend"><span><span class="b stock">pas dans ton Stock</span> aliment de la base commune</span><span><span class="b prix">prix manquant</span> proposé quand même</span><span><span class="b nv">valeurs non vérifiées</span> fiche à confirmer</span><span><span class="b chg">±%</span> changement de quantité</span><span><span class="b new">ajout</span> nouvel aliment</span></div>
+</div>
+
+</div></body></html>
