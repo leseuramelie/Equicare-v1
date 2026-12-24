@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 47, 24/12/2026 (V260 : design du calculateur de ration). 300 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 48, 24/12/2026 (V261 : simulateur de ration). 301 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -425,6 +425,13 @@ Version 47, 24/12/2026 (V260 : design du calculateur de ration). 300 demandes, c
     - Nombre de repas : 1 à 3 (Matin, Midi, Soir), quantités réparties à parts égales. Budget maximum en €/jour.
     - « Appliquer » : confirmation, aliments hors Stock ajoutés à l’onglet Aliments sans achat, aliments retirés de la ration (le cheval n’en est plus consommateur).
     - **Design (V260)** : écran aux couleurs de la fiche cheval (en-tête avec illustration, fil d’Ariane et ✕ ; tuiles Poids / Besoin UFC / Ration actuelle comme UFC cible / calculée ; sections repliables à bord coloré). Réglages repliés, résumés en une ligne ; chaque explication derrière un bouton « ? ». Chaque proposition est repliable (repères, coût et cloche du nombre de points à surveiller visibles fermée) ; la première est ouverte. « Points à surveiller » et « Bilan complet » repliés ; boutons verts comme « Ajouter un aliment ».
+- [x] **n°301** : simuler soi-même la ration de son cheval en choisissant parmi les aliments disponibles (Stock et base commune) pour voir ce que ça donne. 🧩
+  - **Fait (V261)** : onglet « Simuler moi-même » dans l’écran du calculateur (bouton « Calculer ou simuler une ration » de Fiche cheval › Alimentation).
+    - Départ : la ration actuelle (ou vide avec « Tout retirer ») ; « Ajuster moi-même » sur une proposition du calculateur la charge dans le simulateur.
+    - Ajout d’un aliment par une liste (Mon Stock, puis la base commune par type, avec le prix) ; quantité de départ = dose mini du fabricant, sinon une quantité usuelle (fourrage : 1,5 % du poids en MS).
+    - Quantité par jour réglable avec − / + ou au clavier (kg, g pour CMV et compléments, L pour les huiles) ; retrait par ✕ ; dose du fabricant affichée.
+    - Résultat recalculé à chaque changement avec le bilan IFCE : repères respectés, coût, amidon, UFC / MADC / Ca-P, points à surveiller (y compris dose du fabricant dépassée ou non atteinte), bilan complet ; réglages affections chroniques, pâture et nombre de repas.
+    - Rien n’est enregistré avant « Appliquer cette ration » (même confirmation que le calculateur).
 - [ ] **n°300** : prix de référence pour chaque aliment de la base : recherche approfondie sur Internet pour les 78 aliments sans prix (date et source notées), jusqu’à ce que chaque aliment ait un prix de référence. 🗄️
 - [ ] **n°67** : encart IA « Améliorer ma ration » dans le bilan IFCE (synthèse, conseils, proposer une nouvelle ration). 🤖🧩
 - [ ] **n°101 + n°99** : un seul bouton IA avec confirmation (lire la photo, sinon valeurs moyennes), plus avertissement « étiquette incomplète, compléter avec des valeurs moyennes ? ». 🤖🧩
