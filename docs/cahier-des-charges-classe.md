@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 43, 24/12/2026 (V258 livrée). 298 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 44, 24/12/2026 (V258 livrée). 299 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -423,6 +423,7 @@ Version 43, 24/12/2026 (V258 livrée). 298 demandes, classées à partir de `cah
 - [ ] **n°33** : nettoyage du code (lignes inutiles, couches de patchs). 🧩 (risqué : à faire avec les tests n°26)
 - [ ] **n°34** : compression maximale des images et icônes. 🎨
 - [x] **n°292** : vérifier toutes les boucles (observateurs de la page, minuteries, passes de mise en forme répétées) pour optimiser la vitesse de navigation sur tout le site. 🧩 — **Fait (V258, 24/12/2026)** : relevé de toutes les boucles (195 observateurs de la page, 24 minuteries répétées, ~160 passes de mise en forme). 1) Les minuteries ne tournent plus quand l’appli n’est pas à l’écran (onglet en arrière-plan, téléphone verrouillé). 2) Les trois vérifications « toutes les 2 s » ne s’exécutent plus si la page n’a pas changé (une fois toutes les 10 s par sécurité). 3) Champs date : seuls les champs affichés sont préparés. Mesuré sur téléphone simulé 4× plus lent : travail de fond au repos sur l’accueil 278 → 74 ms par 10 s, fiche ouverte 507 → 56 ms par 10 s ; ouverture d’une fiche ≈ 3 % plus rapide. Reste lourd : l’ouverture d’une fiche (≈ 1,8 s sur ordinateur, ~7 s sur téléphone simulé 4× plus lent), due au nombre de passes de mise en forme empilées ; les accélérer davantage demande de les intégrer au dessin de la fiche (gros chantier, à décider).
+- [ ] **n°299** : intégrer directement dans le dessin des pages (fiche cheval d’abord, puis Stock, Calendrier, Budget) les mises en forme aujourd’hui ajoutées après coup par environ 160 passes empilées (icônes et hauteur des titres, cadres et cartes des sections, champs date JJ/MM/AA, cloches, avatar, propriétaire…), puis retirer ces passes une à une. But : temps d’affichage le plus court possible, condition pour une **version commercialisable correcte**. Point de départ mesuré le 24/12/2026 (V258) : ouverture d’une fiche cheval ≈ 1,8 s sur ordinateur, ≈ 7 s sur téléphone simulé 4× plus lent. Objectif : moins de 0,5 s sur ordinateur et moins de 1,5 s sur téléphone simulé 4× plus lent, sans aucun changement d’apparence. Méthode : une passe à la fois, comparaison image par image avant / après et série de tests complète à chaque étape, livraisons successives. 🧩 (gros chantier, avec n°33 et n°32)
 
 ---
 
