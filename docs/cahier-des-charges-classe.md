@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 65, 25/12/2026 (V276 : bobo depuis le récap de visite ; n°41 rangée avec les comptes) ; n°323 revendeurs à venir. 323 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 66, 25/12/2026 (V277 : IA « Améliorer ma ration », bouton IA unique de l’étiquette, recherche dans les listes, application installable ; n°323 revendeurs ajoutée). 323 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -497,13 +497,13 @@ Version 65, 25/12/2026 (V276 : bobo depuis le récap de visite ; n°41 rangée a
 - [x] **n°321** : liste de courses : en cochant un aliment commandé, demander s’il est en ma possession ou s’il faut prévoir une livraison. Livraison : demander la date et l’ajouter au calendrier. En ma possession : proposer de l’ajouter au stock avec un achat, et si oui ouvrir la fenêtre d’achat. 🧩
   - **Fait (V275)** : s’applique aux articles liés à un aliment du Stock (lien ou même nom) et aux lignes importées automatiquement ; les autres articles se cochent comme avant. Trois choix : « Il est en ma possession », « Prévoir une livraison », « Juste cocher ». Livraison : date (+ heure facultative) → événement « 🚚 Livraison : … » dans le calendrier (quantité, magasin, rappel d’enregistrer l’achat), mention « Livraison le … » sous l’article ; une nouvelle date remplace l’événement à venir. En ma possession → « Oui, enregistrer l’achat » ouvre « Nouvel achat » devant la liste, pré-rempli (nombre de sacs de l’article, magasin).
 
-- [ ] **n°67** : encart IA « Améliorer ma ration » dans le bilan IFCE (synthèse, conseils, proposer une nouvelle ration). 🤖🧩
-- [ ] **n°101 + n°99** : un seul bouton IA avec confirmation (lire la photo, sinon valeurs moyennes), plus avertissement « étiquette incomplète, compléter avec des valeurs moyennes ? ». 🤖🧩
+- [x] **n°67** : encart IA « Améliorer ma ration » dans le bilan IFCE (synthèse, conseils, proposer une nouvelle ration). 🤖🧩 ✅ V277 (carte « Améliorer ma ration » dans le bilan IFCE : synthèse, conseils, ration proposée à appliquer ou annuler)
+- [x] **n°101 + n°99** : un seul bouton IA avec confirmation (lire la photo, sinon valeurs moyennes), plus avertissement « étiquette incomplète, compléter avec des valeurs moyennes ? ». 🤖🧩 ✅ V277 (fiche aliment : « ✨ Remplir avec l’IA » → lire l’étiquette ou valeurs moyennes ; champs complétés marqués « moyenne »)
 
 - [ ] **n°323** : calculateur de ration : sous les 4 propositions de ration, une option pour afficher les liens vers les revendeurs de chaque aliment, en mettant en avant ceux qui proposent le meilleur prix. Suppose d’entretenir régulièrement la base d’aliments : idéalement au moins 3 revendeurs par aliment, avec leur prix et le lien vers leur site (date du relevé). 🧩🗄️🔁
 
 ### Application mobile
-- [ ] **n°241** : transformer le site web en application mobile. 🧩 (choix du 20/12 : application installable depuis le navigateur, « Ajouter à l’écran d’accueil » : icône Ponygest, plein écran sans barre d’adresse, hors ligne ; à développer plus tard. Publication sur Google Play / App Store possible ensuite sans rien refaire)
+- [x] **n°241** : transformer le site web en application mobile. 🧩 (choix du 20/12 : application installable depuis le navigateur, « Ajouter à l’écran d’accueil » : icône Ponygest, plein écran sans barre d’adresse, hors ligne ; à développer plus tard. Publication sur Google Play / App Store possible ensuite sans rien refaire) ✅ V277 (manifeste, icônes Ponygest, plein écran, hors ligne, proposition d’installation et ligne dans Mon compte)
 
 ### Retours sur la V254 (n°293 livré dans la V255, n°294 dans la V256, n°295 à 297 dans la V257, n°298 dans la V258, le 24/12/2026)
 
@@ -515,7 +515,7 @@ Version 65, 25/12/2026 (V276 : bobo depuis le récap de visite ; n°41 rangée a
 - [x] **n°298** : sodium des données brutes : les pierres à sel comptent (sel mangé par jour d’après la durée de la dernière pierre, partagé entre ses chevaux, × 39,3 % de sodium) ; ligne dans la contribution par aliment ; avec une seule date de changement : « consommation inconnue (il faut deux dates de changement) ». 🧩
 
 ### Tout le site
-- [ ] **n°100** : champ de recherche dans toutes les listes déroulantes de plus de 10 éléments. 🧩
+- [x] **n°100** : champ de recherche dans toutes les listes déroulantes de plus de 10 éléments. 🧩 ✅ V277 (fenêtre de choix avec recherche, accents ignorés)
 - [ ] **n°32** : fluidité et chargement rapide, en ligne comme hors ligne. 🧩
 - [ ] **n°33** : nettoyage du code (lignes inutiles, couches de patchs). 🧩 (risqué : à faire avec les tests n°26)
 - [ ] **n°34** : compression maximale des images et icônes. 🎨
