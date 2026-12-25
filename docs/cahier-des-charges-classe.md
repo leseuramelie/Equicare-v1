@@ -478,7 +478,6 @@ Version 58, 25/12/2026 (V270 : fenêtre d’export, potassium sans maximum). 316
 
 - [x] **n°316** : potassium : plus de maximum dans le bilan et le calculateur (repère ≥ 1,4 g/kg MS). L’excès est éliminé dans les urines (Kentucky Equine Research) ; aucun seuil propre au cheval sain dans les sources consultées (NRC 2005 : 2 % de la MS toutes espèces ; Merck : 1 % de la MS seulement pour les chevaux HYPP). Le foin seul contient souvent 1,5 à 3 % de la MS en potassium. 🧩 (fait, V270)
 
-- [ ] **n°300** : prix de référence pour chaque aliment de la base : recherche approfondie sur Internet pour les 78 aliments sans prix (date et source notées), jusqu’à ce que chaque aliment ait un prix de référence. 🗄️
 - [ ] **n°67** : encart IA « Améliorer ma ration » dans le bilan IFCE (synthèse, conseils, proposer une nouvelle ration). 🤖🧩
 - [ ] **n°101 + n°99** : un seul bouton IA avec confirmation (lire la photo, sinon valeurs moyennes), plus avertissement « étiquette incomplète, compléter avec des valeurs moyennes ? ». 🤖🧩
 
@@ -527,3 +526,4 @@ Version 58, 25/12/2026 (V270 : fenêtre d’export, potassium sans maximum). 316
 
 ## Annulée
 - ~~**n°45**~~ : écarts de l'objectif IA, annulée et remplacée par le n°48.
+- ~~**n°300**~~ : prix de référence pour les 78 aliments de la base sans prix, retirée le 25/12/2026 : Amélie fait la recherche elle-même.
