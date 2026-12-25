@@ -25863,5 +25863,33 @@ html body:not(#of0):not(#of1):not(#of2):not(#of3):not(#of4):not(#of5):not(#of6):
   window.PG_foodAvg=avgFor; window.PG_foodMissing=missingOf;
 })();
 </script>
+<style id="pg-v277-pksearch-css">
+.pg-pk-q{display:flex;align-items:center;gap:8px;padding:8px 16px 10px;border-bottom:1px solid #efe8da}
+.pg-pk-q input{flex:1;min-width:0;height:42px;border:1.5px solid #cdb98f;border-radius:12px;padding:0 12px;font:inherit;font-size:16px;color:#1f2937;background:#fff}
+.pg-pk-q small{color:#8a7d66;font-size:12px;white-space:nowrap}
+.pg-pk-none{padding:14px 18px;color:#8a7d66;font-style:italic}
+.pg-pk-l [hidden]{display:none!important}
+</style>
+<script id="pg-v277-pksearch">
+/* V277 (n°100) : la fenêtre de choix des listes déroulantes (V72, .pg-pk) reçoit un champ de recherche dès qu'elle a plus de 10 choix
+   (accents et majuscules ignorés ; les groupes sans résultat sont masqués ; Entrée = premier résultat). */
+(function(){
+  const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+  function enhance(ov){ const pk=ov.querySelector(".pg-pk"), L=ov.querySelector(".pg-pk-l"), h=ov.querySelector(".pg-pk-h"); if(!pk||!L||!h||pk.querySelector(".pg-pk-q")) return;
+    const B=[...L.querySelectorAll(":scope > button")]; if(B.length<=10) return;
+    const q=document.createElement("div"); q.className="pg-pk-q"; q.innerHTML='<input type="search" placeholder="Rechercher…" aria-label="Rechercher dans la liste" autocomplete="off"><small></small>'; h.after(q);
+    const inp=q.querySelector("input"), n=q.querySelector("small"); let none=null;
+    const groupOf=b=>{ let p=b.previousElementSibling; while(p&&!p.classList.contains("pg-pk-g")) p=p.previousElementSibling; return p; };
+    function run(){ const v=norm(inp.value); let c=0; const vis=new Set();
+      B.forEach(b=>{ const g=groupOf(b); const hit=!v||norm(b.textContent+" "+(g?g.textContent:"")).includes(v); b.hidden=!hit; if(hit){ c++; if(g) vis.add(g); } });
+      L.querySelectorAll(":scope > .pg-pk-g").forEach(g=>g.hidden=!!v&&!vis.has(g));
+      n.textContent=v?c+" / "+B.length:B.length+" choix";
+      if(!c){ if(!none){ none=document.createElement("div"); none.className="pg-pk-none"; L.appendChild(none); } none.textContent="Aucun résultat pour « "+inp.value.trim()+" »"; none.hidden=false; } else if(none) none.hidden=true; }
+    inp.addEventListener("input",run);
+    inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); const b=B.find(x=>!x.hidden&&!x.disabled); if(b) b.click(); } });
+    run(); /* sur téléphone, pas de clavier d'office : il cacherait la liste */ if(!(window.matchMedia&&matchMedia("(pointer:coarse)").matches)) setTimeout(()=>{ try{ inp.focus({preventScroll:true}); }catch(e){} },60); }
+  new MutationObserver(ms=>{ ms.forEach(m=>m.addedNodes.forEach(nd=>{ if(nd.nodeType===1&&nd.classList.contains("pg-pk-ov")) enhance(nd); })); }).observe(document.body,{childList:true});
+})();
+</script>
 </body>
 </html>
