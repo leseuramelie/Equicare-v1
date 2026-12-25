@@ -92,6 +92,11 @@ Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour :
 {"reply": "réponse courte et naturelle, 1 à 3 phrases, adaptée à une lecture à voix haute", "actions": [ … ]}
 "actions" est une liste vide pour une simple question. Tu n'es pas vétérinaire : pas de diagnostic ni de prescription.`;
 
+// V271 : relais « IA générale » (question hors données de l'écurie) : réponse libre, sans saisie
+const GENERAL_SYSTEM = `Tu es un assistant IA généraliste compétent, intégré à PONY GEST (gestion d'écurie). L'utilisateur parle français.
+Réponds à sa question avec tes connaissances générales, en 2 à 6 phrases claires, adaptées à une lecture à voix haute. Pour la santé du cheval, reste prudent : tu n'es pas vétérinaire, pas de diagnostic ni de prescription.
+Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour : {"reply": "ta réponse", "actions": []}`;
+
 const TRUSTED_DOMAINS = ["ifce.fr", "inrae.fr", "vetagro-sup.fr", "vet-alfort.fr", "oniris-nantes.fr", "envt.fr",
   "avef.fr", "aaep.org", "msdvetmanual.com", "merckvetmanual.com", "vetmed.ucdavis.edu", "thehorse.com"];
 
@@ -229,8 +234,9 @@ Deno.serve(async (req) => {
   const ctx2 = [h.heightAtWithers ? "Taille au garrot : " + h.heightAtWithers + " cm" : "",
     h.lastKg ? "Dernier poids : " + h.lastKg + " kg" : "", h.lastNec != null ? "Dernière NEC : " + h.lastNec : ""].filter(Boolean).join(" ; ");
   const full = [ctx, ctx2].filter(Boolean).join(" ; ");
+  const general = task === "assistant" && body.context?.mode === "ia_generale";
   const reqBody: any = task === "assistant" ? {
-    model: MODEL, max_tokens: 900, system: ASSIST_SYSTEM,
+    model: MODEL, max_tokens: 2000, system: general ? GENERAL_SYSTEM : ASSIST_SYSTEM,
     messages: [{ role: "user", content: "Date du jour : " + String(body.today || "").slice(0, 10)
       + "\nDonnées de l'écurie (JSON) : " + JSON.stringify(body.context || {})
       + "\nPhrase de l'utilisateur : « " + body.text.trim() + " »" }],
@@ -274,13 +280,21 @@ Deno.serve(async (req) => {
       for (const c of out.content || []) for (const ci of (c.citations || [])) if (ci.url && !cites.some((x) => x.url === ci.url)) cites.push({ titre: ci.title, url: ci.url });
     }
     const result = extractJson(text.slice(text.lastIndexOf("{\"") >= 0 ? Math.max(0, text.search(/\{\s*"(nec|objectif_kg|reply)"/)) : 0));
-    if (result && task === "assistant" && !Array.isArray(result.actions)) result.actions = [];
-    if (!result) { await refund(); return json({ ok: false, error: "Réponse de l'IA illisible." }, 502); }
-    if (task === "weight_target") {
-      const all = [...(Array.isArray(result.sources) ? result.sources : []), ...cites.map((c) => ({ titre: c.titre, url: c.url }))];
-      result.sources = all.filter((x, i) => x && x.url && all.findIndex((y) => y.url === x.url) === i).slice(0, 6);
+    let res2 = result;
+    // V271 : assistant : une réponse sans JSON valide (coupée ou en texte libre) devient une réponse simple, sans saisie, au lieu de « Réponse illisible »
+    if (!res2 && task === "assistant") {
+      const m = /"reply"\s*:\s*"((?:[^"\\]|\\.)*)/.exec(text);
+      let t = m ? m[1].replace(/\\n/g, " ").replace(/\\"/g, '"') : text.replace(/```(?:json)?/g, "").trim();
+      if (t && !/^\s*\{/.test(t)) res2 = { reply: t.slice(0, 1500), actions: [] };
     }
-    return json({ ok: true, result, quota: q.data });
+    if (res2 && task === "assistant" && !Array.isArray(res2.actions)) res2.actions = [];
+    if (!res2) { await refund(); return json({ ok: false, error: "Réponse de l'IA illisible." }, 502); }
+    const result2 = res2;
+    if (task === "weight_target") {
+      const all = [...(Array.isArray(result2.sources) ? result2.sources : []), ...cites.map((c) => ({ titre: c.titre, url: c.url }))];
+      result2.sources = all.filter((x, i) => x && x.url && all.findIndex((y) => y.url === x.url) === i).slice(0, 6);
+    }
+    return json({ ok: true, result: result2, quota: q.data });
   } catch (e) {
     await refund();
     return json({ ok: false, error: "Erreur réseau vers le service IA." }, 502);

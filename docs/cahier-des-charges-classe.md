@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 58, 25/12/2026 (V270 : fenêtre d’export, potassium sans maximum). 316 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 59, 25/12/2026 (V271 : Pony Assist modifie les enregistrements et ouvre la bonne page ; page récap à venir). 317 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -398,8 +398,12 @@ Version 58, 25/12/2026 (V270 : fenêtre d’export, potassium sans maximum). 316
 - [ ] **n°41** : partage de chaque document (privé ou partagé, avec qui, inclus dans l'export), réglable depuis le document. 🧩🗄️ (le vrai partage dépend des comptes, voir « Plus tard »)
 
 ### Pony Assist (IA)
-- [ ] **n°84 + n°96 + n°97** : Pony Assist modifie n'importe quel champ par la voix en posant ses questions (cheval, date, champ, valeur) et ouvre directement la bonne fenêtre. Exemples : la dernière pesée, ou copier le fournisseur sur les anciens achats. Corriger aussi « IA générale n'a pas pu répondre » et « Réponse illisible ». 🤖🧩
+- [x] **n°84 + n°96 + n°97** : Pony Assist modifie n'importe quel champ par la voix en posant ses questions (cheval, date, champ, valeur) et ouvre directement la bonne fenêtre. Exemples : la dernière pesée, ou copier le fournisseur sur les anciens achats. Corriger aussi « IA générale n'a pas pu répondre » et « Réponse illisible ». 🤖🧩
+  - **Fait (V271)** : nouvelles saisies vocales, toujours validées avec ✔ : corriger une pesée (la dernière ou une autre), un achat (date, nombre de sacs, poids du sac, prix, fournisseur), une visite d’intervenant, la fiche d’un aliment (nom, poids du sac, valeurs nutritionnelles) ; recopier un fournisseur sur les anciens achats d’un aliment (seulement ceux sans fournisseur, ou tous). S’il manque le cheval, la date, le champ ou la valeur, Pony Assist pose une question à la fois. « Montre-moi… » / « ouvre… » ouvre directement la page (fiche, ration, pesées, carnet, vaccins, vermifuges, bobologie, fiche aliment, Stock, Calendrier, Budget) ; après chaque saisie validée, un bouton « Voir » ouvre la page concernée.
+  - « Réponse illisible » : la réponse n’est plus coupée (place doublée) et une réponse mal formée s’affiche quand même en texte simple. « L’IA générale n’a pas pu répondre » : consigne dédiée côté serveur, et la raison s’affiche en cas d’échec. ⚠️ Ces deux corrections serveur demandent de redéployer la fonction « ponygest-ia » sur Supabase.
 - [ ] **n°89** : « Aujourd'hui tu dois… », liste des thèmes cliquables, détail à la demande. 🤖🧩
+
+- [ ] **n°317** : créer une page récap. Amélie montrera ce qu’elle veut (contenu et mise en page à préciser). 🖼️🧩
 
 ### Alimentation intelligente
 - [x] **n°91** : Calculateur de ration sans IA (repartir de zéro ou de la ration actuelle, seuils IFCE, coût), avec import de la base vérifiée de 106 aliments et ajout des colonnes prix, doses et rôle. 🧩🗄️
