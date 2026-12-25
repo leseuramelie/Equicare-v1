@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 64, 25/12/2026 (V275 : liste de courses, livraison au calendrier ou achat au stock ; Pony Assist complet à venir). 322 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 65, 25/12/2026 (V276 : bobo depuis le récap de visite ; n°41 rangée avec les comptes). 322 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -395,7 +395,6 @@ Version 64, 25/12/2026 (V275 : liste de courses, livraison au calendrier ou acha
 ### Exports et documents
 - [x] **n°38 + n°39 + n°40** : export selon l'endroit (fiche, carnet, bobologie…), choix de la période, option « tout » et option « avec les documents ». 🧩
   - **Fait (V270)** : une seule fenêtre « Exporter », ouverte depuis le menu « ⋯ » de chaque page de la fiche cheval (et depuis le menu du cheval) ; les sections de la page d’origine sont déjà cochées (ex. Carnet de santé : vaccins et vermifuges, visites, bobologie, protocoles ; Pesées : pesées) ; bouton « Tout » ; période : tout, 12 derniers mois, cette année ou dates au choix (s’applique aux pesées, visites, bobos et activité) ; « avec les documents » ajoute les photos des bobos, des visites et des pesées et le livret SIRE (les PDF joints sont cités par leur nom, sans être intégrés) ; résultat : un PDF à imprimer ou enregistrer, titré selon le contenu (« Carnet de santé », « Pesées »…).
-- [ ] **n°41** : partage de chaque document (privé ou partagé, avec qui, inclus dans l'export), réglable depuis le document. 🧩🗄️ (le vrai partage dépend des comptes, voir « Plus tard »)
 
 ### Pony Assist (IA)
 - [x] **n°84 + n°96 + n°97** : Pony Assist modifie n'importe quel champ par la voix en posant ses questions (cheval, date, champ, valeur) et ouvre directement la bonne fenêtre. Exemples : la dernière pesée, ou copier le fournisseur sur les anciens achats. Corriger aussi « IA générale n'a pas pu répondre » et « Réponse illisible ». 🤖🧩
@@ -406,7 +405,8 @@ Version 64, 25/12/2026 (V275 : liste de courses, livraison au calendrier ou acha
 
 - [ ] **n°317** : créer une page récap. Amélie montrera ce qu’elle veut (contenu et mise en page à préciser). 🖼️🧩
 
-- [ ] **n°318** : récap de la visite d’un intervenant : pouvoir ajouter un bobo pendant la saisie (il rejoint la bobologie du cheval, avec la date de la visite). 🧩
+- [x] **n°318** : récap de la visite d’un intervenant : pouvoir ajouter un bobo pendant la saisie (il rejoint la bobologie du cheval, avec la date de la visite). 🧩
+  - **Fait (V276)** : fenêtre de visite, encart « Soin » : « Ajouter un bobo » (quoi, avec raccourcis et « Affection » de la visite pré-remplie ; où ; protocole ; déjà guéri ; cheval à choisir pour un intervenant de l’écurie). Plusieurs bobos possibles. À l’enregistrement de la visite, ils rejoignent la bobologie du cheval à la date de la visite, avec la remarque « Constaté lors de la visite : … », et restent liés à la visite (affichés « déjà dans la bobologie » quand on la rouvre). Un bobo en cours de saisie est pris lui aussi.
 
 - [ ] **n°322** : Pony Assist doit pouvoir faire toutes les modifications et consultations qu’un utilisateur peut faire à la main : répondre à toutes les questions sur les données du site, et accéder à la saisie de tous les champs (chevaux, carnet de santé, bobos, pesées, alimentation, stock, achats, pharmacie, calendrier, intervenants, budget, réglages…). Chaque modification reste soumise à validation ✔. 🤖🧩🧩
 
@@ -539,6 +539,7 @@ Version 64, 25/12/2026 (V275 : liste de courses, livraison au calendrier ou acha
 - [ ] **n°19** : flux financiers propriétaire ↔ écurie (pension, frais), visibles des deux côtés.
 - [ ] **n°60** : compte Écurie, groupes de chevaux.
 - [ ] **n°88** : « Supprimer » un cheval parti, en rouge à côté de « Réintégrer ». Il est masqué pour ce compte et ses données restent pour le propriétaire. (Le bouton et le masquage local peuvent se faire avant les comptes.)
+- [ ] **n°41** : partage de chaque document (privé ou partagé, avec qui, inclus dans l'export), réglable depuis le document. 🧩🗄️ (le vrai partage dépend des comptes, voir « Plus tard ») (rangée ici le 25/12/2026 à la demande d’Amélie : à traiter avec les comptes)
 - [ ] **n°90** : méthode, tu me guides question par question.
 
 ---
