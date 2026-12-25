@@ -97,6 +97,14 @@ const GENERAL_SYSTEM = `Tu es un assistant IA généraliste compétent, intégr�
 Réponds à sa question avec tes connaissances générales, en 2 à 6 phrases claires, adaptées à une lecture à voix haute. Pour la santé du cheval, reste prudent : tu n'es pas vétérinaire, pas de diagnostic ni de prescription.
 Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour : {"reply": "ta réponse", "actions": []}`;
 
+// V277 (n°67) : « Améliorer ma ration » depuis le bilan IFCE
+const RATION_SYSTEM = `Tu es un conseiller en nutrition équine intégré à PONY GEST. L'utilisateur parle français et tutoie.
+On te donne un cheval (poids, âge, format, activité, affections chroniques), sa ration actuelle (quantités brutes par jour), le bilan calculé selon les recommandations IFCE/INRAE (apport, minimum, maximum, statut ok / alert / missing ; "missing" = valeurs absentes de la fiche aliment), et la liste des aliments de son stock (avec leur identifiant).
+Fais : 1) une synthèse courte (2 à 4 phrases) des points forts et des écarts ; 2) 3 à 6 conseils concrets, du plus important au moins important ; 3) une proposition de nouvelle ration complète par jour, en utilisant en priorité les aliments du stock (indique leur "food_id" exact), avec des quantités brutes réalistes (kg/j, ou L/j pour une huile). Si un aliment absent du stock est vraiment utile, mets "food_id": "" et nomme un type générique (ex. « CMV équilibré »).
+Respecte les maximums (amidon par repas, concentrés), le minimum de fourrage (≥ 1,5 kg MS/100 kg de poids vif), et les affections chroniques (ex. ulcères, SME, fourbure : pas de céréales riches en amidon). Reste prudent : tu n'es pas vétérinaire.
+Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour :
+{"synthese": "…", "conseils": ["…"], "ration": [{"food_id": "…", "aliment": "…", "quantite": 0, "unite": "kg", "pourquoi": "…"}], "reply": "même synthèse en une phrase", "actions": []}`;
+
 const TRUSTED_DOMAINS = ["ifce.fr", "inrae.fr", "vetagro-sup.fr", "vet-alfort.fr", "oniris-nantes.fr", "envt.fr",
   "avef.fr", "aaep.org", "msdvetmanual.com", "merckvetmanual.com", "vetmed.ucdavis.edu", "thehorse.com"];
 
@@ -235,8 +243,9 @@ Deno.serve(async (req) => {
     h.lastKg ? "Dernier poids : " + h.lastKg + " kg" : "", h.lastNec != null ? "Dernière NEC : " + h.lastNec : ""].filter(Boolean).join(" ; ");
   const full = [ctx, ctx2].filter(Boolean).join(" ; ");
   const general = task === "assistant" && body.context?.mode === "ia_generale";
+  const rationMode = task === "assistant" && body.context?.mode === "ration";
   const reqBody: any = task === "assistant" ? {
-    model: MODEL, max_tokens: 2000, system: general ? GENERAL_SYSTEM : ASSIST_SYSTEM,
+    model: MODEL, max_tokens: rationMode ? 2500 : 2000, system: rationMode ? RATION_SYSTEM : general ? GENERAL_SYSTEM : ASSIST_SYSTEM,
     messages: [{ role: "user", content: "Date du jour : " + String(body.today || "").slice(0, 10)
       + "\nDonnées de l'écurie (JSON) : " + JSON.stringify(body.context || {})
       + "\nPhrase de l'utilisateur : « " + body.text.trim() + " »" }],
@@ -279,7 +288,7 @@ Deno.serve(async (req) => {
       text = (out.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n");
       for (const c of out.content || []) for (const ci of (c.citations || [])) if (ci.url && !cites.some((x) => x.url === ci.url)) cites.push({ titre: ci.title, url: ci.url });
     }
-    const result = extractJson(text.slice(text.lastIndexOf("{\"") >= 0 ? Math.max(0, text.search(/\{\s*"(nec|objectif_kg|reply)"/)) : 0));
+    const result = extractJson(text.slice(text.lastIndexOf("{\"") >= 0 ? Math.max(0, text.search(/\{\s*"(nec|objectif_kg|reply|synthese)"/)) : 0));
     let res2 = result;
     // V271 : assistant : une réponse sans JSON valide (coupée ou en texte libre) devient une réponse simple, sans saisie, au lieu de « Réponse illisible »
     if (!res2 && task === "assistant") {
