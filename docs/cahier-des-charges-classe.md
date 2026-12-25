@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 61, 25/12/2026 (V273 : filtre des aliments vendus en France, intégré depuis une autre conversation). 319 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 62, 25/12/2026 (V274 : données enregistrées dans IndexedDB, plus de « mémoire pleine »). 320 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -488,6 +488,9 @@ Version 61, 25/12/2026 (V273 : filtre des aliments vendus en France, intégré d
 - [x] **n°319** : filtre « Vendus en France uniquement » : l’utilisateur choisit entre les aliments vendus en France seulement, ou aussi ceux vendus à l’étranger. 🧩🗄️
   - **Fait (V273**, préparé dans une autre conversation sous le nom V272) : case dans Stock › Alimentation › « Ajouter une référence d’aliment » (recherche, listes Marque et Produit) et dans les Réglages du calculateur de ration (propositions et simulation). Choix unique, gardé sur l’appareil ; décochée par défaut (toute la base). Un aliment étranger est signalé « livré depuis l’étranger » ou « pas trouvé en France ». Les aliments du Stock restent toujours proposés.
   - Base : nouvelle colonne `foods_catalog.market` (france, livre_etranger, etranger ; vide = non vérifié, toujours proposé).
+
+- [x] **n°320** : message « la sauvegarde sur cet appareil a échoué (mémoire pleine) » : la mémoire rapide du navigateur (localStorage, ≈ 5 Mo partagés par tous les sites de leseuramelie.github.io) était presque pleine. 🧩
+  - **Fait (V274)** : les données sont enregistrées dans IndexedDB (mémoire du navigateur sans limite gênante) ; une copie rapide reste dans localStorage quand elle rentre, sinon elle est retirée. Au démarrage, la copie la plus récente est gardée ; la synchronisation cloud attend cette relecture. Limite d’ajout de documents portée à 30 Mo. Compte › « Données sur cet appareil » détaille : mémoire principale Ponygest, mémoire rapide (copie Ponygest, base d’aliments, réglages, autres sites de la même adresse, avec la liste de leurs éléments).
 
 - [ ] **n°67** : encart IA « Améliorer ma ration » dans le bilan IFCE (synthèse, conseils, proposer une nouvelle ration). 🤖🧩
 - [ ] **n°101 + n°99** : un seul bouton IA avec confirmation (lire la photo, sinon valeurs moyennes), plus avertissement « étiquette incomplète, compléter avec des valeurs moyennes ? ». 🤖🧩
