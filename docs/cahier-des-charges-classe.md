@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 60, 25/12/2026 (V272 : « Aujourd’hui tu dois… » dans Pony Assist). 318 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 61, 25/12/2026 (V273 : filtre des aliments vendus en France, intégré depuis une autre conversation). 319 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -484,6 +484,10 @@ Version 60, 25/12/2026 (V272 : « Aujourd’hui tu dois… » dans Pony Assist).
   - **Fait (V269)** : apport par jour dans l’unité de l’élément, part en % avec une barre, total ; aliment sans valeur : « valeur absente de la fiche » (CMV, huile : « non déclaré, compté 0 ») ; Ca/P : deux tableaux (calcium, phosphore) ; sodium : la pierre à sel apparaît comme une ligne ; cellulose, sucres, matières grasses : quantité en g/j (le repère reste en % de la MS).
 
 - [x] **n°316** : potassium : plus de maximum dans le bilan et le calculateur (repère ≥ 1,4 g/kg MS). L’excès est éliminé dans les urines (Kentucky Equine Research) ; aucun seuil propre au cheval sain dans les sources consultées (NRC 2005 : 2 % de la MS toutes espèces ; Merck : 1 % de la MS seulement pour les chevaux HYPP). Le foin seul contient souvent 1,5 à 3 % de la MS en potassium. 🧩 (fait, V270)
+
+- [x] **n°319** : filtre « Vendus en France uniquement » : l’utilisateur choisit entre les aliments vendus en France seulement, ou aussi ceux vendus à l’étranger. 🧩🗄️
+  - **Fait (V273**, préparé dans une autre conversation sous le nom V272) : case dans Stock › Alimentation › « Ajouter une référence d’aliment » (recherche, listes Marque et Produit) et dans les Réglages du calculateur de ration (propositions et simulation). Choix unique, gardé sur l’appareil ; décochée par défaut (toute la base). Un aliment étranger est signalé « livré depuis l’étranger » ou « pas trouvé en France ». Les aliments du Stock restent toujours proposés.
+  - Base : nouvelle colonne `foods_catalog.market` (france, livre_etranger, etranger ; vide = non vérifié, toujours proposé).
 
 - [ ] **n°67** : encart IA « Améliorer ma ration » dans le bilan IFCE (synthèse, conseils, proposer une nouvelle ration). 🤖🧩
 - [ ] **n°101 + n°99** : un seul bouton IA avec confirmation (lire la photo, sinon valeurs moyennes), plus avertissement « étiquette incomplète, compléter avec des valeurs moyennes ? ». 🤖🧩
