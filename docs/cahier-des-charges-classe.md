@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 56, 25/12/2026 (V268 : valeurs absentes des fiches aliments). 314 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 57, 25/12/2026 (V269 : apport par aliment dans le bilan complet). 315 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -471,6 +471,9 @@ Version 56, 25/12/2026 (V268 : valeurs absentes des fiches aliments). 314 demand
   - Unités vérifiées dans la base : cohérentes (g/kg MS pour les macro-minéraux, mg/kg MS pour les oligo-éléments, UI/kg MS pour les vitamines ; pas de valeur hors échelle).
   - **Fait (V268)** : dans le calcul des propositions, une valeur absente prend la valeur type (médiane des aliments du même type de la base) ; dans le bilan (fiche cheval et calculateur), la ligne est marquée incomplète, son total s’affiche « ≥ » et « Points à surveiller » nomme les aliments concernés ; sous le minimum du repère, la ligne passe en ℹ️ (on ne peut pas conclure).
   - CMV et huiles : un élément non déclaré sur l’étiquette compte pour zéro, sans signalement (dose de quelques dizaines de grammes : apport négligeable).
+
+- [x] **n°315** : calculateur de ration, bilan complet : un clic sur chaque élément ouvre une fenêtre (même modèle que la fiche aliment) qui détaille l’apport de chaque aliment, classé du plus grand au plus petit. 🧩
+  - **Fait (V269)** : apport par jour dans l’unité de l’élément, part en % avec une barre, total ; aliment sans valeur : « valeur absente de la fiche » (CMV, huile : « non déclaré, compté 0 ») ; Ca/P : deux tableaux (calcium, phosphore) ; sodium : la pierre à sel apparaît comme une ligne ; cellulose, sucres, matières grasses : quantité en g/j (le repère reste en % de la MS).
 
 - [ ] **n°300** : prix de référence pour chaque aliment de la base : recherche approfondie sur Internet pour les 78 aliments sans prix (date et source notées), jusqu’à ce que chaque aliment ait un prix de référence. 🗄️
 - [ ] **n°67** : encart IA « Améliorer ma ration » dans le bilan IFCE (synthèse, conseils, proposer une nouvelle ration). 🤖🧩
