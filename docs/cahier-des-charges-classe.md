@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 55, 24/12/2026 (V267 : virgule décimale partout). 313 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 56, 25/12/2026 (V268 : valeurs absentes des fiches aliments). 314 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -466,6 +466,11 @@ Version 55, 24/12/2026 (V267 : virgule décimale partout). 313 demandes, classé
 
 - [x] **n°313** : harmoniser les points et les virgules : tous les nombres décimaux s’affichent avec une virgule (1,40 et non 1.40) ; dans les champs de saisie, la virgule et le point sont acceptés indifféremment, selon la préférence de l’utilisateur. 🧩
   - **Fait (V267)** : les textes de la page passent « 1.40 » en « 1,40 » (les numéros à plusieurs points, comme un téléphone 06.12.34.56.78, ne sont pas touchés) ; les champs numériques deviennent des champs texte à clavier décimal, qui affichent la virgule et acceptent « 12,5 » comme « 12.5 ».
+
+- [x] **n°314** : calculateur et bilan : contrôler les valeurs absentes (null) et les unités. Une valeur absente de la fiche d’un aliment ne compte plus pour zéro en silence (ex. potassium absent de 48 concentrés sur 66 et 14 compléments sur 20 : le total K venait presque seulement des fourrages). 🧩
+  - Unités vérifiées dans la base : cohérentes (g/kg MS pour les macro-minéraux, mg/kg MS pour les oligo-éléments, UI/kg MS pour les vitamines ; pas de valeur hors échelle).
+  - **Fait (V268)** : dans le calcul des propositions, une valeur absente prend la valeur type (médiane des aliments du même type de la base) ; dans le bilan (fiche cheval et calculateur), la ligne est marquée incomplète, son total s’affiche « ≥ » et « Points à surveiller » nomme les aliments concernés ; sous le minimum du repère, la ligne passe en ℹ️ (on ne peut pas conclure).
+  - CMV et huiles : un élément non déclaré sur l’étiquette compte pour zéro, sans signalement (dose de quelques dizaines de grammes : apport négligeable).
 
 - [ ] **n°300** : prix de référence pour chaque aliment de la base : recherche approfondie sur Internet pour les 78 aliments sans prix (date et source notées), jusqu’à ce que chaque aliment ait un prix de référence. 🗄️
 - [ ] **n°67** : encart IA « Améliorer ma ration » dans le bilan IFCE (synthèse, conseils, proposer une nouvelle ration). 🤖🧩
