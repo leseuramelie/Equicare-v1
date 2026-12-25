@@ -25380,7 +25380,7 @@ html body:not(#of0):not(#of1):not(#of2):not(#of3):not(#of4):not(#of5):not(#of6):
 .pg-vb.pg-td-wrap .pg-td{margin:0}
 </style>
 <script id="pg-v272-td">
-/* V272 (n°89) : « Aujourd'hui tu dois… » dans Pony Assist : thèmes cliquables (soins, rendez-vous, bobos, pesées, stock, courses, pharmacie, rations hors tolérance), détail au clic, chaque ligne ouvre la bonne page. Calcul local, sans IA. */
+/* V272 (n°89) : « Aujourd'hui tu dois… » dans Pony Assist : thèmes cliquables (soins, rendez-vous, bobos, pesées, stock, courses, pharmacie), détail au clic, chaque ligne ouvre la bonne page. Calcul local, sans IA. */
 (function(){
   const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const iso=d=>{ const x=new Date(d); x.setMinutes(x.getMinutes()-x.getTimezoneOffset()); return x.toISOString().slice(0,10); };
@@ -25405,7 +25405,7 @@ html body:not(#of0):not(#of1):not(#of2):not(#of3):not(#of4):not(#of5):not(#of6):
         if(/carnet-(vaccines|deworm)/.test(a.sub||"")) push("soins",{t:n+" : "+t,go,u:/retard/.test(t)});
         else if(/^Rendez-vous à prendre/.test(t)) push("rdv",{t:t,go:()=>goHorse(h.id,"carnet")});
         else if(/carnet-weight/.test(a.sub||"")||/pesée/i.test(t)) push("pesees",{t:n+" : "+t,go:()=>goHorse(h.id,"alim","alim-weight")});
-        else if(/hors tolérance/i.test(t)) push("fiche",{t:n+" : "+t,go:()=>goHorse(h.id,"alim","alim-bilan")}); /* les autres alertes (fiche incomplète) ne sont pas des tâches du jour */ });
+        /* les autres alertes (fiche incomplète, ration hors tolérance IFCE) ne sont pas des tâches du jour */ });
       Object.entries(((state.healthVisits||{})[h.id])||{}).forEach(([k,p])=>{ if(!p||!p.appointmentDate) return; const n2=dd(today,p.appointmentDate); if(n2<0||n2>vis) return;
         push("rdv",{t:(p.label||k)+" pour "+n+" "+when(p.appointmentDate)+(p.appointmentTime?" à "+p.appointmentTime.replace(":","h"):""),go:()=>goHorse(h.id,"carnet"),u:n2<=1,d:p.appointmentDate}); });
       ((((state.bobos||{})[h.id])||[]).filter(b=>b&&!b.healed)).forEach(b=>push("bobos",{t:n+" : "+(b.what||"bobo")+(b.zone?" ("+b.zone+")":"")+(b.date?" depuis le "+FR(b.date):""),go:()=>goHorse(h.id,"notes")})); });
@@ -25417,7 +25417,7 @@ html body:not(#of0):not(#of1):not(#of2):not(#of3):not(#of4):not(#of5):not(#of6):
     const pd=Number(cfg().pharmaAlertDays??30);
     (state.pharmacy||[]).forEach(x=>{ if(!x||!x.expiryDate) return; const n2=dd(today,x.expiryDate); if(n2>pd) return;
       push("pharma",{t:(x.name||"Produit")+" : "+(n2<0?"périmé depuis le "+FR(x.expiryDate):"périme "+when(x.expiryDate)),go:()=>goTab("tab-foods"),u:n2<0}); });
-    return [["soins","💉","Soins à faire"],["rdv","📅","Rendez-vous"],["bobos","🩹","Bobos en cours"],["stock","📦","Stock bas"],["courses","🛒","Liste de courses"],["pesees","⚖️","Pesées"],["pharma","💊","Pharmacie"],["fiche","🥕","Rations à revoir"]]
+    return [["soins","💉","Soins à faire"],["rdv","📅","Rendez-vous"],["bobos","🩹","Bobos en cours"],["stock","📦","Stock bas"],["courses","🛒","Liste de courses"],["pesees","⚖️","Pesées"],["pharma","💊","Pharmacie"]]
       .map(([k,i,l])=>({k,i,l,items:th[k]})).filter(x=>x.items.length); }
   let CUR=[];
   function html(){ CUR=themes();
