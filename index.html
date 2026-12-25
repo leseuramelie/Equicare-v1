@@ -25758,5 +25758,110 @@ html body:not(#of0):not(#of1):not(#of2):not(#of3):not(#of4):not(#of5):not(#of6):
   window.PG_aiRationCtx=ctxOf;
 })();
 </script>
+<style id="pg-v277-label-css">
+.pg-v277e .pg-shb .bt.col{flex-direction:column}
+.pg-v277e .pg-shb .bt button.lk{background:none;border:0;color:#6B5D45;font-weight:600;text-decoration:underline;padding:6px}
+.pg-v277e .pg-shb small.w{color:#b45309}
+.pg-v277l{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px}
+.pg-v277l span{background:#f2ede2;border:1px solid #e2d8c3;border-radius:999px;padding:3px 9px;font-size:12.5px}
+.pg-v277t{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:13.5px}
+.pg-v277t td{padding:4px 2px;border-bottom:1px solid #ece3d0}
+.pg-v277t td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.pg-v277e .pg-shb{max-height:88vh;overflow:auto}
+.pg-v277m{display:inline-block;margin-left:6px;background:#fff4d6;border:1px solid #e9cf8a;color:#8a5a00;border-radius:999px;padding:0 7px;font-size:11px;font-weight:600;line-height:18px}
+</style>
+<script id="pg-v277-label">
+/* V277 (n°101 + n°99) : fiche aliment, un seul bouton « ✨ Remplir avec l'IA », avec confirmation :
+   - photo / document de l'étiquette présent : l'IA lit l'étiquette (rien d'inventé), aperçu des valeurs, puis enregistrement ;
+   - sinon (ou au choix) : valeurs moyennes (même produit dans la base Ponygest, sinon médiane des aliments du même type) ;
+   - étiquette incomplète : « compléter les valeurs manquantes avec des valeurs moyennes ? ».
+   Les valeurs déjà saisies ne sont jamais écrasées par des moyennes. f.nutEst = clés remplies par des moyennes. */
+(function(){
+  const E=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const has=v=>v!==null&&v!==undefined&&v!==""&&isFinite(Number(v));
+  const fr=v=>{ const n=Number(v); const d=Math.abs(n)>=100?0:Math.abs(n)>=10?1:2; return String(Math.round(n*Math.pow(10,d))/Math.pow(10,d)).replace(".",","); };
+  const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+  const NUT=()=>window.PG_NUT||[];
+  const PCT=new Set(["sugar","fat","cb","ash"]);
+  const LAB=k=>k==="msPercent"?"Matière sèche":k==="ufcPerKgMS"?"UFC":((NUT().find(n=>n[0]===k)||[])[1]||k);
+  const kindOf=f=>{ try{ return pgFoodKind(f); }catch(e){ return f.kind||"concentre"; } };
+  /* valeurs importantes à vérifier selon le type */
+  function important(kind){ const base=["msPercent","ufcPerKgMS","madc","starch","sugar","fat","cb","ca","p","k","mg","na"], oligo=["zn","cu","mn","se","fe","i"], vit=["vitA","vitD3","vitE"];
+    if(kind==="huile") return ["msPercent","ufcPerKgMS","fat","vitE"]; if(kind==="cmv") return ["msPercent","ca","p","mg","na"].concat(oligo,vit); if(kind==="complement") return base.concat(oligo,vit);
+    if(kind==="concentre") return base.concat(["zn","cu","mn","se"],vit); return base; }
+  const missingOf=f=>{ const n=f.nutrition||{}; return important(kindOf(f)).filter(k=>!has(n[k])); };
+  /* valeurs moyennes : même produit dans la base, sinon médiane du même type */
+  function avgFor(f){ const C=(window.PG_catalog?PG_catalog():[])||[]; const kind=kindOf(f); const nm=norm(f.name);
+    const disp=x=>(/^g[ée]n[ée]rique/i.test(x.brand||"")||!x.brand)?x.name:(x.brand+" "+x.name);
+    const same=C.find(x=>norm(disp(x))===nm||norm(x.name)===nm);
+    const ck=x=>{ const r=String(x.role||"").toLowerCase(); return ["fourrage","fibre","concentre","complement","cmv","huile","autre"].includes(r)?r:kindOf({name:x.name,unit:/huile/i.test(x.category||x.name||"")?"L":""}); };
+    const pool=C.filter(x=>x&&x.nutrition_ms&&ck(x)===kind);
+    const out={}, src={};
+    if(same&&same.nutrition_ms) Object.entries(same.nutrition_ms).forEach(([k,v])=>{ if(has(v)){ out[k]=Number(v); src[k]="produit"; } });
+    const keys=new Set(["msPercent","ufcPerKgMS",...NUT().map(n=>n[0])]);
+    keys.forEach(k=>{ if(has(out[k])) return; const v=pool.map(x=>x.nutrition_ms[k]).filter(has).map(Number).sort((a,b)=>a-b); if(v.length>=3){ out[k]=v[Math.floor(v.length/2)]; src[k]="type"; } });
+    return {v:out,src,same:same?disp(same):"",n:pool.length,kind}; }
+  function fill(f,vals,mark){ const n=f.nutrition=Object.assign({},f.nutrition||{}); const done=[]; f.nutEst=Array.isArray(f.nutEst)?f.nutEst:[];
+    Object.entries(vals).forEach(([k,v])=>{ if(!has(v)) return; if(mark&&has(n[k])) return; n[k]=Number(v); done.push(k);
+      if(mark){ if(!f.nutEst.includes(k)) f.nutEst.push(k); } else f.nutEst=f.nutEst.filter(x=>x!==k); });
+    return done; }
+  function refresh(f){ try{ saveState(); }catch(e){} try{ renderFoods(); }catch(e){} try{ if(window.renderHorseProfile) renderHorseProfile(); }catch(e){}
+    /* renderFoods garde la fiche ouverte : rien d'autre à faire */ }
+  /* --- fenêtre --- */
+  let ov=null; const close=()=>{ if(ov){ ov.remove(); ov=null; } };
+  function sheet(html,on){ close(); ov=document.createElement("div"); ov.className="pg-shb-ov pg-v277e"; ov.innerHTML='<div class="pg-shb" role="dialog">'+html+'</div>'; document.body.appendChild(ov);
+    ov.addEventListener("click",e=>{ if(e.target===ov){ close(); return; } const a=e.target.closest("[data-a]"); if(a){ e.preventDefault(); on(a.dataset.a); } }); }
+  const docsOf=f=>{ const L=[]; (f.productDocs||[]).forEach(d=>{ if(d&&d.data&&/^data:(image\/|application\/pdf)/.test(d.data)) L.push(d.data); }); if(f.productPhoto&&/^data:image\//.test(f.productPhoto)&&!L.includes(f.productPhoto)) L.unshift(f.productPhoto); return L.slice(0,3); };
+  function start(f,card){ const docs=docsOf(f);
+    if(docs.length) sheet('<h3>✨ Remplir l’apport nutritionnel</h3><p><b>'+E(f.name)+'</b></p><small>L’IA lit la photo de l’étiquette'+(docs.length>1?" et les documents joints":"")+'. Elle n’invente rien : une valeur absente de l’étiquette reste vide, et tu pourras la compléter avec des valeurs moyennes.</small>'
+        +'<div class="bt col"><button type="button" class="y" data-a="lab">📄 Lire l’étiquette</button><button type="button" data-a="avg">📊 Valeurs moyennes</button><button type="button" class="lk" data-a="no">Annuler</button></div>',
+        a=>{ if(a==="lab") readLabel(f,docs); else if(a==="avg") avgAsk(f,null); else close(); });
+    else sheet('<h3>✨ Remplir l’apport nutritionnel</h3><p><b>'+E(f.name)+'</b></p><small>Aucune photo d’étiquette dans la fiche. Ajoute une photo pour que l’IA la lise, ou remplis avec des valeurs moyennes (même produit dans la base Ponygest, sinon valeurs types des aliments du même type).</small>'
+        +'<div class="bt col"><button type="button" class="y" data-a="ph">📎 Ajouter une photo de l’étiquette</button><button type="button" data-a="avg">📊 Valeurs moyennes</button><button type="button" class="lk" data-a="no">Annuler</button></div>',
+        a=>{ if(a==="ph"){ close(); const b=card&&card.querySelector(".doc-thumb.pg-docicon, .docs-actions label input[type=file]"); if(b){ b.click(); } } else if(a==="avg") avgAsk(f,null); else close(); }); }
+  function avgAsk(f,intro){ const A=avgFor(f), miss=Object.keys(A.v).filter(k=>!has((f.nutrition||{})[k])&&(k==="msPercent"||k==="ufcPerKgMS"||NUT().some(n=>n[0]===k)));
+    if(!miss.length){ sheet('<h3>📊 Valeurs moyennes</h3><small>'+(intro?E(intro)+" ":"")+'Aucune valeur moyenne disponible pour les champs vides de cet aliment.</small><div class="bt"><button type="button" class="y" data-a="ok">OK</button></div>',close); return; }
+    const src=A.same?'Valeurs de « '+E(A.same)+' » dans la base Ponygest, complétées par les valeurs types des '+A.n+' aliments du même type.':'Valeurs types (médiane) des '+A.n+' aliments du même type dans la base Ponygest.';
+    sheet('<h3>📊 Compléter avec des valeurs moyennes ?</h3>'+(intro?'<p>'+E(intro)+'</p>':'')+'<small>'+src+' Seuls les champs vides sont remplis ('+miss.length+') ; ils sont marqués « moyenne » dans la fiche.</small><div class="pg-v277l">'+miss.map(k=>'<span>'+E(LAB(k))+'</span>').join("")+'</div>'
+      +'<div class="bt"><button type="button" data-a="no">Non</button><button type="button" class="y" data-a="ok">Oui, compléter ('+miss.length+')</button></div>',
+      a=>{ close(); if(a!=="ok") return; const v={}; miss.forEach(k=>v[k]=A.v[k]); const d=fill(f,v,true); refresh(f); try{ equicareToast(d.length+" valeur"+(d.length>1?"s":"")+" moyenne"+(d.length>1?"s":"")+" ajoutée"+(d.length>1?"s":"")+"."); }catch(e){} }); }
+  async function readLabel(f,docs){ let cl=null; try{ cl=supabaseClient; }catch(e){}
+    if(!cl){ sheet('<h3>✨ Lire l’étiquette</h3><small>Connecte-toi à ton compte pour utiliser l’IA.</small><div class="bt"><button type="button" class="y" data-a="ok">OK</button></div>',close); return; }
+    sheet('<h3>✨ Lecture de l’étiquette…</h3><small>L’IA lit '+(docs.length>1?docs.length+" documents":"la photo")+'. Cela prend quelques secondes.</small>',()=>{});
+    let r=null; try{ r=await cl.functions.invoke("ponygest-ia",{body:{task:"documents",mode:"etiquette",kind:"aliment",images:docs,context:{nom:f.name,type:kindOf(f)}}}); }catch(e){ r={error:e}; }
+    const d=r&&r.data, res=d&&d.ok&&d.result;
+    if(!res||!res.valeurs||typeof res.valeurs!=="object"){ let why=d&&(d.reason||d.error); try{ if(!why&&r&&r.error&&r.error.context&&r.error.context.json){ const j=await r.error.context.json(); why=j.reason||j.error; } }catch(_){}
+      sheet('<h3>✨ Lire l’étiquette</h3><small>'+E(why==="quota"?"Quota IA atteint pour ce mois.":why==="plan"?"Ton abonnement n’inclut pas l’IA.":"L’IA n’a pas pu lire l’étiquette"+(typeof why==="string"&&why.length>8?" : "+why:"")+".")+'</small><div class="bt"><button type="button" data-a="avg">📊 Valeurs moyennes</button><button type="button" class="y" data-a="ok">OK</button></div>',a=>{ if(a==="avg") avgAsk(f,null); else close(); }); return; }
+    /* conversion : valeurs par kg brut → par kg de MS (unités de l'application) */
+    const V=res.valeurs, ms=has(V.ms)&&Number(V.ms)>0&&Number(V.ms)<=100?Number(V.ms):null, k0=(ms||has((f.nutrition||{}).msPercent)?(ms||Number(f.nutrition.msPercent)):88)/100;
+    const out={}; if(ms) out.msPercent=ms; if(has(V.ufc)) out.ufcPerKgMS=+(Number(V.ufc)/k0).toFixed(3); if(has(V.densite)) out.densityKgL=Number(V.densite);
+    NUT().forEach(n=>{ const k=n[0]; if(has(V[k])) out[k]=+(Number(V[k])/k0).toFixed(PCT.has(k)?2:3); });
+    const keys=Object.keys(out).filter(k=>k!=="densityKgL");
+    if(!keys.length){ sheet('<h3>✨ Lire l’étiquette</h3><small>Aucune valeur nutritionnelle n’a été trouvée sur l’étiquette'+(res.reply?" ("+E(res.reply)+")":"")+'.</small><div class="bt"><button type="button" data-a="avg">📊 Valeurs moyennes</button><button type="button" class="y" data-a="ok">OK</button></div>',a=>{ if(a==="avg") avgAsk(f,null); else close(); }); return; }
+    const unit=k=>k==="msPercent"?"%":k==="ufcPerKgMS"?"UFC/kg brut":PCT.has(k)?"% brut":((NUT().find(n=>n[0]===k)||[])[2]||"").replace("kg MS","kg brut").replace("% de la MS","% brut");
+    const shown=k=>k==="msPercent"?ms:k==="ufcPerKgMS"?V.ufc:V[k];
+    sheet('<h3>📄 Valeurs lues sur l’étiquette</h3>'+(res.reply?'<small>'+E(res.reply)+'</small>':'')+(!ms?'<small class="w">Matière sèche absente de l’étiquette : '+fr(k0*100)+' % utilisée pour la conversion.</small>':'')
+      +'<table class="pg-v277t">'+keys.map(k=>'<tr><td>'+E(LAB(k))+'</td><td>'+fr(shown(k))+' '+E(unit(k))+'</td></tr>').join("")+'</table>'
+      +((res.non_lisible||[]).length?'<small class="w">Illisible : '+E(res.non_lisible.join(", "))+'</small>':'')
+      +'<div class="bt"><button type="button" data-a="no">Annuler</button><button type="button" class="y" data-a="ok">Enregistrer ('+keys.length+')</button></div>',
+      a=>{ if(a!=="ok"){ close(); return; } if(res.type&&!f.kind&&["fourrage","fibre","concentre","complement","cmv","huile","autre"].includes(res.type)) f.kind=res.type;
+        fill(f,out,false); try{ saveState(); }catch(e){}
+        const miss=missingOf(f); if(miss.length) avgAsk(f,"Étiquette incomplète : "+miss.length+" valeur"+(miss.length>1?"s importantes manquent":" importante manque")+" ("+miss.map(LAB).join(", ")+").");
+        else { close(); refresh(f); try{ equicareToast("Valeurs de l’étiquette enregistrées."); }catch(e){} } });
+  }
+  /* le bouton « ✨ Remplir avec l'IA » (et l'ancien ✨ des documents) passent par cette fenêtre */
+  window.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('details.wx3-nut > summary .pg-fsai, [id^="food-card-"] .docs-actions .pg-ai'); if(!b) return;
+    const card=b.closest('[id^="food-card-"]'); const f=card&&(state.foods||[]).find(x=>"food-card-"+x.id===card.id); if(!f) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); start(f,card); },true);
+  /* champs remplis par une moyenne : pastille « moyenne » ; elle disparaît quand on saisit la valeur */
+  function marks(){ document.querySelectorAll('[id^="food-card-"]').forEach(card=>{ const f=(state.foods||[]).find(x=>"food-card-"+x.id===card.id); if(!f) return; const est=new Set(f.nutEst||[]);
+    card.querySelectorAll('input[id^="food-nut-"],input[id^="food-ms-"],input[id^="food-ufc-"]').forEach(i=>{ const m=/^food-(?:nut-)?([a-zA-Z0-9]+)-/.exec(i.id); if(!m) return; const k=m[1]==="ms"?"msPercent":m[1]==="ufc"?"ufcPerKgMS":m[1];
+      const lab=i.closest("label"); if(!lab) return; let t=lab.querySelector(".pg-v277m"); if(est.has(k)){ if(!t){ t=document.createElement("span"); t.className="pg-v277m"; t.textContent="moyenne"; t.title="Valeur moyenne (pas lue sur l’étiquette)"; lab.appendChild(t); } } else if(t) t.remove(); }); }); }
+  document.addEventListener("input",e=>{ const i=e.target; if(!i||!i.id||!/^food-(nut-|ms-|ufc-)/.test(i.id)) return; const card=i.closest('[id^="food-card-"]'); const f=card&&(state.foods||[]).find(x=>"food-card-"+x.id===card.id); if(!f||!f.nutEst) return;
+    const m=/^food-(?:nut-)?([a-zA-Z0-9]+)-/.exec(i.id); const k=m[1]==="ms"?"msPercent":m[1]==="ufc"?"ufcPerKgMS":m[1]; f.nutEst=f.nutEst.filter(x=>x!==k); const t=i.closest("label")&&i.closest("label").querySelector(".pg-v277m"); if(t) t.remove(); },true);
+  let k=0; new MutationObserver(()=>{ if(!k) k=setTimeout(()=>{ k=0; marks(); },200); }).observe(document.body,{childList:true,subtree:true});
+  window.PG_foodAvg=avgFor; window.PG_foodMissing=missingOf;
+})();
+</script>
 </body>
 </html>

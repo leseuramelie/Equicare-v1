@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 65, 25/12/2026 (V276 : bobo depuis le récap de visite ; n°41 rangée avec les comptes). 322 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 65, 25/12/2026 (V276 : bobo depuis le récap de visite ; n°41 rangée avec les comptes) ; n°323 revendeurs à venir. 323 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -499,6 +499,8 @@ Version 65, 25/12/2026 (V276 : bobo depuis le récap de visite ; n°41 rangée a
 
 - [ ] **n°67** : encart IA « Améliorer ma ration » dans le bilan IFCE (synthèse, conseils, proposer une nouvelle ration). 🤖🧩
 - [ ] **n°101 + n°99** : un seul bouton IA avec confirmation (lire la photo, sinon valeurs moyennes), plus avertissement « étiquette incomplète, compléter avec des valeurs moyennes ? ». 🤖🧩
+
+- [ ] **n°323** : calculateur de ration : sous les 4 propositions de ration, une option pour afficher les liens vers les revendeurs de chaque aliment, en mettant en avant ceux qui proposent le meilleur prix. Suppose d’entretenir régulièrement la base d’aliments : idéalement au moins 3 revendeurs par aliment, avec leur prix et le lien vers leur site (date du relevé). 🧩🗄️🔁
 
 ### Application mobile
 - [ ] **n°241** : transformer le site web en application mobile. 🧩 (choix du 20/12 : application installable depuis le navigateur, « Ajouter à l’écran d’accueil » : icône Ponygest, plein écran sans barre d’adresse, hors ligne ; à développer plus tard. Publication sur Google Play / App Store possible ensuite sans rien refaire)

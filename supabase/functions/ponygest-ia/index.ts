@@ -69,6 +69,9 @@ Réponds UNIQUEMENT avec un objet JSON, sans texte autour, qui commence par {"re
   Zones sans chevauchement autant que possible, 30 au maximum ; n'invente pas de zone absente de l'image.
 - Mode "pharmacie" : l'image est un ticket, une facture ou une ordonnance de pharmacie (ou une boîte de médicament). Liste chaque produit acheté, sans rien inventer :
   {"reply":"une phrase qui résume","date":"AAAA-MM-JJ ou null","produits":[{"nom":"nom du produit","quantite":"quantité ou conditionnement","prix":nombre en euros TTC pour la ligne ou null,"peremption":"AAAA-MM-JJ ou null","notes":"usage ou posologie si écrits, sinon \"\""}]}
+- Mode "etiquette" : l'image (ou le PDF) est l'étiquette ou la fiche technique d'un aliment pour chevaux. Lis la composition analytique et les additifs, SANS RIEN INVENTER : une valeur absente de l'étiquette est omise (pas de valeur moyenne, pas d'estimation).
+  Donne les valeurs PAR KG D'ALIMENT TEL QUEL (brut), converties dans ces unités : "ms" = matière sèche en % (100 − humidité si seule l'humidité est donnée) ; "ufc" = UFC/kg brut ; "madc","pb","starch","lys","met","thr","om3","om6","ca","p","k","mg","na" en g/kg brut (12 % = 120 g/kg ; 1,2 % = 12 g/kg) ; "sugar","fat","cb","ash" en % brut ; "zn","fe","cu","mn","se","i","co","biot","vitC" en mg/kg brut ; "vitA","vitD3","vitE" en UI/kg brut (vitamine E en mg = UI pour l'acétate d'alpha-tocophérol). "densite" = kg/L pour une huile si écrite.
+  {"reply":"une phrase qui résume ce qui a été lu","nom":"nom du produit si lisible","type":"fourrage|fibre|concentre|complement|cmv|huile|autre","valeurs":{"ms":88,"ufc":0.9,"pb":120},"non_lisible":["valeurs visibles mais illisibles"]}
 - Mode "analyse" : {"reply":"analyse claire en français, 6 à 15 lignes, avec des tirets : ce que disent les documents, points importants, ce qu'il faut surveiller, questions à poser au vétérinaire"}
 N'invente jamais de posologie absente des documents. Tu n'es pas vétérinaire ni nutritionniste : reste prudent et invite à demander l'avis d'un professionnel en cas de doute.`;
 
@@ -255,7 +258,7 @@ Deno.serve(async (req) => {
       ...imgs.map((im) => im.media_type === "application/pdf"
         ? ({ type: "document", source: { type: "base64", media_type: im.media_type, data: im.data } })
         : ({ type: "image", source: { type: "base64", media_type: im.media_type, data: im.data } })),
-      { type: "text", text: "Mode : " + (["extract", "plan", "pharmacie"].includes(body.mode) ? body.mode : "analyse") + ". Type : " + String(body.kind || "sante").slice(0, 20)
+      { type: "text", text: "Mode : " + (["extract", "plan", "pharmacie", "etiquette"].includes(body.mode) ? body.mode : "analyse") + ". Type : " + String(body.kind || "sante").slice(0, 20)
         + ". Contexte (JSON) : " + JSON.stringify(body.context || {}).slice(0, 4000) },
     ] }],
   } : task === "nec_photo" ? {
