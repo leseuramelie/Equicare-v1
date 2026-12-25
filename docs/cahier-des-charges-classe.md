@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 57, 25/12/2026 (V269 : apport par aliment dans le bilan complet). 315 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 58, 25/12/2026 (V270 : fenêtre d’export, potassium sans maximum). 316 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -393,7 +393,8 @@ Version 57, 25/12/2026 (V269 : apport par aliment dans le bilan complet). 315 de
 - [x] 🟤 **n°82** : pastille « à configurer » à la place de « 0 J », liste des aliments sans cloche ni i. 🖼️🎨 (maquette B validée le 19/12, roue remplacée par « ? », sans texte sous le nom : pastille grise « ? » pour un aliment sans aucun achat ; fait en V240)
 
 ### Exports et documents
-- [ ] **n°38 + n°39 + n°40** : export selon l'endroit (fiche, carnet, bobologie…), choix de la période, option « tout » et option « avec les documents ». 🧩
+- [x] **n°38 + n°39 + n°40** : export selon l'endroit (fiche, carnet, bobologie…), choix de la période, option « tout » et option « avec les documents ». 🧩
+  - **Fait (V270)** : une seule fenêtre « Exporter », ouverte depuis le menu « ⋯ » de chaque page de la fiche cheval (et depuis le menu du cheval) ; les sections de la page d’origine sont déjà cochées (ex. Carnet de santé : vaccins et vermifuges, visites, bobologie, protocoles ; Pesées : pesées) ; bouton « Tout » ; période : tout, 12 derniers mois, cette année ou dates au choix (s’applique aux pesées, visites, bobos et activité) ; « avec les documents » ajoute les photos des bobos, des visites et des pesées et le livret SIRE (les PDF joints sont cités par leur nom, sans être intégrés) ; résultat : un PDF à imprimer ou enregistrer, titré selon le contenu (« Carnet de santé », « Pesées »…).
 - [ ] **n°41** : partage de chaque document (privé ou partagé, avec qui, inclus dans l'export), réglable depuis le document. 🧩🗄️ (le vrai partage dépend des comptes, voir « Plus tard »)
 
 ### Pony Assist (IA)
@@ -474,6 +475,8 @@ Version 57, 25/12/2026 (V269 : apport par aliment dans le bilan complet). 315 de
 
 - [x] **n°315** : calculateur de ration, bilan complet : un clic sur chaque élément ouvre une fenêtre (même modèle que la fiche aliment) qui détaille l’apport de chaque aliment, classé du plus grand au plus petit. 🧩
   - **Fait (V269)** : apport par jour dans l’unité de l’élément, part en % avec une barre, total ; aliment sans valeur : « valeur absente de la fiche » (CMV, huile : « non déclaré, compté 0 ») ; Ca/P : deux tableaux (calcium, phosphore) ; sodium : la pierre à sel apparaît comme une ligne ; cellulose, sucres, matières grasses : quantité en g/j (le repère reste en % de la MS).
+
+- [x] **n°316** : potassium : plus de maximum dans le bilan et le calculateur (repère ≥ 1,4 g/kg MS). L’excès est éliminé dans les urines (Kentucky Equine Research) ; aucun seuil propre au cheval sain dans les sources consultées (NRC 2005 : 2 % de la MS toutes espèces ; Merck : 1 % de la MS seulement pour les chevaux HYPP). Le foin seul contient souvent 1,5 à 3 % de la MS en potassium. 🧩 (fait, V270)
 
 - [ ] **n°300** : prix de référence pour chaque aliment de la base : recherche approfondie sur Internet pour les 78 aliments sans prix (date et source notées), jusqu’à ce que chaque aliment ait un prix de référence. 🗄️
 - [ ] **n°67** : encart IA « Améliorer ma ration » dans le bilan IFCE (synthèse, conseils, proposer une nouvelle ration). 🤖🧩
