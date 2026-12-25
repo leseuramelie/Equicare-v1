@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 63, 25/12/2026 (V275 : liste de courses, livraison au calendrier ou achat au stock). 321 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 64, 25/12/2026 (V275 : liste de courses, livraison au calendrier ou achat au stock ; Pony Assist complet à venir). 322 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -407,6 +407,8 @@ Version 63, 25/12/2026 (V275 : liste de courses, livraison au calendrier ou acha
 - [ ] **n°317** : créer une page récap. Amélie montrera ce qu’elle veut (contenu et mise en page à préciser). 🖼️🧩
 
 - [ ] **n°318** : récap de la visite d’un intervenant : pouvoir ajouter un bobo pendant la saisie (il rejoint la bobologie du cheval, avec la date de la visite). 🧩
+
+- [ ] **n°322** : Pony Assist doit pouvoir faire toutes les modifications et consultations qu’un utilisateur peut faire à la main : répondre à toutes les questions sur les données du site, et accéder à la saisie de tous les champs (chevaux, carnet de santé, bobos, pesées, alimentation, stock, achats, pharmacie, calendrier, intervenants, budget, réglages…). Chaque modification reste soumise à validation ✔. 🤖🧩🧩
 
 ### Alimentation intelligente
 - [x] **n°91** : Calculateur de ration sans IA (repartir de zéro ou de la ration actuelle, seuils IFCE, coût), avec import de la base vérifiée de 106 aliments et ajout des colonnes prix, doses et rôle. 🧩🗄️
