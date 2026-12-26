@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 70, 26/12/2026 (V281 : rations enregistrées pour plus tard, caddie « Où acheter » à côté de chaque aliment, propositions « Ration actuelle » / « Nouvelle ration »). 323 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 71, 26/12/2026 (V282 : « Supprimer » un cheval parti, n°88 ; V281 : rations enregistrées pour plus tard, caddie « Où acheter » à côté de chaque aliment, propositions « Ration actuelle » / « Nouvelle ration »). 323 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -540,7 +540,7 @@ Version 70, 26/12/2026 (V281 : rations enregistrées pour plus tard, caddie « O
 - [ ] **n°20** : nouveaux statuts Propriétaire gérant, Demi-pension et Intervenant, avec des droits propres à chacun.
 - [ ] **n°19** : flux financiers propriétaire ↔ écurie (pension, frais), visibles des deux côtés.
 - [ ] **n°60** : compte Écurie, groupes de chevaux.
-- [ ] **n°88** : « Supprimer » un cheval parti, en rouge à côté de « Réintégrer ». Il est masqué pour ce compte et ses données restent pour le propriétaire. (Le bouton et le masquage local peuvent se faire avant les comptes.)
+- [x] **n°88** : « Supprimer » un cheval parti, en rouge à côté de « Réintégrer ». Il est masqué pour ce compte et ses données restent pour le propriétaire. (Le bouton et le masquage local peuvent se faire avant les comptes.) ✅ V282 : dans les chevaux archivés, « Supprimer » masque le cheval (données conservées) ; « Chevaux supprimés (n) » permet de les afficher, de les « Restaurer » ou de les « Effacer » définitivement.
 - [ ] **n°41** : partage de chaque document (privé ou partagé, avec qui, inclus dans l'export), réglable depuis le document. 🧩🗄️ (le vrai partage dépend des comptes, voir « Plus tard ») (rangée ici le 25/12/2026 à la demande d’Amélie : à traiter avec les comptes)
 - [ ] **n°90** : méthode, tu me guides question par question.
 
