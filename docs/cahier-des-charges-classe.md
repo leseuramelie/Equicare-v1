@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 67, 25/12/2026 (V278 : retours à la page précédente, n°309). 323 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 68, 26/12/2026 (V278 : retours à la page précédente, n°309 ; revendeurs au meilleur prix, n°323, en cours). 323 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -500,7 +500,7 @@ Version 67, 25/12/2026 (V278 : retours à la page précédente, n°309). 323 dem
 - [x] **n°67** : encart IA « Améliorer ma ration » dans le bilan IFCE (synthèse, conseils, proposer une nouvelle ration). 🤖🧩 ✅ V277 (carte « Améliorer ma ration » dans le bilan IFCE : synthèse, conseils, ration proposée à appliquer ou annuler)
 - [x] **n°101 + n°99** : un seul bouton IA avec confirmation (lire la photo, sinon valeurs moyennes), plus avertissement « étiquette incomplète, compléter avec des valeurs moyennes ? ». 🤖🧩 ✅ V277 (fiche aliment : « ✨ Remplir avec l’IA » → lire l’étiquette ou valeurs moyennes ; champs complétés marqués « moyenne »)
 
-- [ ] **n°323** : calculateur de ration : sous les 4 propositions de ration, une option pour afficher les liens vers les revendeurs de chaque aliment, en mettant en avant ceux qui proposent le meilleur prix. Suppose d’entretenir régulièrement la base d’aliments : idéalement au moins 3 revendeurs par aliment, avec leur prix et le lien vers leur site (date du relevé). 🧩🗄️🔁
+- [ ] **n°323** : calculateur de ration : sous les 4 propositions de ration, une option pour afficher les liens vers les revendeurs de chaque aliment, en mettant en avant ceux qui proposent le meilleur prix. Suppose d’entretenir régulièrement la base d’aliments : idéalement au moins 3 revendeurs par aliment, avec leur prix et le lien vers leur site (date du relevé). 🧩🗄️🔁 ⏳ V278 : affichage fait (bouton « 🛒 Où acheter au meilleur prix » sous les 4 propositions, revendeurs classés au prix du kilo, « meilleur prix », date du relevé, lien « Chercher d’autres revendeurs ») ; base : colonne `offers` ajoutée à la base d’aliments, 25 aliments renseignés le 26/12/2026 (Cavalor, Dynavena, Pavo, Destrier) ; reste à compléter les ~195 autres et à viser 3 revendeurs avec prix par aliment, puis à rafraîchir régulièrement.
 
 ### Application mobile
 - [x] **n°241** : transformer le site web en application mobile. 🧩 (choix du 20/12 : application installable depuis le navigateur, « Ajouter à l’écran d’accueil » : icône Ponygest, plein écran sans barre d’adresse, hors ligne ; à développer plus tard. Publication sur Google Play / App Store possible ensuite sans rien refaire) ✅ V277 (manifeste, icônes Ponygest, plein écran, hors ligne, proposition d’installation et ligne dans Mon compte)

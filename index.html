@@ -24502,6 +24502,22 @@ html.pg-calc-on, html.pg-calc-on body{overflow:hidden!important}
 #pg-calc .pc-btn[disabled]{opacity:.45;cursor:not-allowed}
 #pg-calc .pc-main{display:flex;width:100%;min-height:46px;font-size:15px;margin:14px 0 4px}
 #pg-calc .pc-wait{text-align:center;color:#6B5D45;font-weight:600;padding:20px}
+#pg-calc .pc-shop{margin:14px 0 6px;border:1px solid #e2d8c3;border-radius:14px;background:#fffdf8;overflow:hidden}
+#pg-calc .pc-shbtn{width:100%;display:flex;align-items:center;gap:8px;border:0;background:none;padding:13px 14px;font:inherit;font-weight:700;color:#3b2f1a;cursor:pointer;text-align:left}
+#pg-calc .pc-shbtn .pc-chev{margin-left:auto;transition:transform .2s}
+#pg-calc .pc-shbtn[aria-expanded="true"] .pc-chev{transform:rotate(90deg)}
+#pg-calc .pc-shbody{padding:0 14px 12px}
+#pg-calc .pc-shf{border-top:1px solid #ece3d0;padding:10px 0}
+#pg-calc .pc-shn{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:4px}
+#pg-calc .pc-offl{list-style:none;margin:0;padding:0}
+#pg-calc .pc-offl li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:6px 8px;border-radius:10px}
+#pg-calc .pc-offl li.best{background:#eef6f0}
+#pg-calc .pc-offl a{font-weight:700;color:#1f5e3a;text-decoration:underline;min-width:0;overflow-wrap:anywhere}
+#pg-calc .pc-op{font-size:13.5px}
+#pg-calc .pc-opk{margin-left:auto;font-weight:700;font-size:13.5px;white-space:nowrap}
+#pg-calc .pc-od{display:block;width:100%;color:#8a7d66;font-size:12px;margin:2px 0}
+#pg-calc .pc-osrch{display:inline-block;margin-top:4px;font-size:12.5px;color:#6B5D45}
+#pg-calc .pc-b.ok{background:#1f7a45;color:#fff;border-color:#1f7a45}
 #pg-calc .pc-miss{background:#fff6ec;border:1px solid #f1d6b0;border-radius:12px;padding:9px 12px;font-size:13.5px;margin:8px 0}
 #pg-calc .pc-miss b{color:#b45309}
 /* propositions */
@@ -24904,6 +24920,33 @@ html.pg-calc-on, html.pg-calc-on body{overflow:hidden!important}
     "cur-cheap":"Aliments de la ration actuelle gardés, chacun modifié de 30 % au plus, 2 aliments ajoutés au plus. Objectif : le coût le plus bas, quitte à s’éloigner un peu des repères IFCE, sans jamais dépasser un maximum.",
     "zero-bal":"Nouvelle ration : fourrage en base (au moins 1,5 % du poids en matière sèche), doses des fabricants, 6 aliments au plus. Objectif : chaque repère IFCE au plus près du milieu de sa fourchette ; le coût ne compte pas.",
     "zero-cheap":"Nouvelle ration : fourrage en base, doses des fabricants, 6 aliments au plus. Objectif : le coût le plus bas, quitte à s’éloigner un peu des repères IFCE, sans jamais dépasser un maximum."};
+  /* V278 (n°323) : sous les 4 propositions, « Où acheter au meilleur prix » : revendeurs de chaque aliment proposé,
+     classés du moins cher au plus cher (prix au kg ou au litre, pour comparer des sacs de tailles différentes). */
+  function shopBlock(R){ const seen=new Map();
+    ["cur-bal","cur-cheap","zero-bal","zero-cheap"].forEach(k=>{ const r=R[k]; if(r&&r.items) r.items.forEach(it=>{ if(it.q>0&&!seen.has(it.c.id)&&!(it.c.food&&fixed(it.c.food))) seen.set(it.c.id,it.c); }); });
+    if(!seen.size) return "";
+    const C=(window.PG_catalog?PG_catalog():[])||[]; const nk=x=>norm(x||"");
+    const catOf=c=>c.cat||C.find(x=>nk((x.brand&&!isGen(x)?x.brand+" ":"")+x.name)===nk(c.name)||nk(x.name)===nk(c.name))||null;
+    const host=u=>{ try{ return new URL(u).hostname.replace(/^www\./,""); }catch(e){ return ""; } };
+    const fd=d=>{ const m=/^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(d||""); return m?(m[3]?m[3]+"/":"")+m[2]+"/"+m[1]:""; };
+    const rows=[...seen.values()].map(c=>{ const x=catOf(c); const unit=c.oil?"L":"kg";
+      let offers=(x&&Array.isArray(x.offers)?x.offers:[]).filter(o=>o&&o.u).map(o=>({s:o.s||host(o.u),u:o.u,p:num(o.p)>0?num(o.p):null,kg:num(o.kg)>0?num(o.kg):null,d:o.d||""}));
+      /* prix de référence de la base (revendeur sans lien direct) : ajouté s'il n'est pas déjà dans la liste */
+      if(x&&num(x.price_ref_eur)>0&&x.price_source){ const m=/^([a-z0-9-]+(?:\.[a-z0-9-]+)+)/i.exec(x.price_source); if(m&&!offers.some(o=>host(o.u)===m[1].replace(/^www\./,""))){ const dm=/(\d{2})\/(\d{4})/.exec(x.price_source); offers.push({s:m[1],u:"https://"+m[1],p:num(x.price_ref_eur),kg:num(x.pack_kg)>0?num(x.pack_kg):null,d:dm?dm[2]+"-"+dm[1]:"",home:1}); } }
+      offers.forEach(o=>{ o.ppk=o.kg&&o.p?o.p/o.kg:null; });
+      offers.sort((a,b)=>(a.ppk==null)-(b.ppk==null)||(a.ppk||0)-(b.ppk||0)||(a.p==null)-(b.p==null)||(a.p||0)-(b.p||0));
+      const q=encodeURIComponent(((x&&x.brand&&!isGen(x))?x.brand+" ":"")+(x?x.name:c.name)+" cheval prix");
+      const best=offers.find(o=>o.ppk!=null);
+      const li=offers.map(o=>'<li'+(o===best&&offers.length>1?' class="best"':'')+'><a href="'+E(o.u)+'" target="_blank" rel="noopener nofollow">'+E(o.s)+'</a>'
+        +'<span class="pc-op">'+(o.p!=null?fr(o.p,2)+' €':'<small>prix sur le site</small>')+(o.kg?'<small> · '+(c.oil?"bidon":"sac")+' de '+fr(o.kg,o.kg<10?1:0)+' '+unit+'</small>':'')+'</span>'
+        +'<span class="pc-opk">'+(o.ppk!=null?fr(o.ppk,2)+' €/'+unit:'')+'</span>'
+        +(o===best&&offers.length>1?'<span class="pc-b ok">meilleur prix</span>':'')
+        +(o.home?'<small class="pc-od">prix de référence'+(o.d?' relevé en '+fd(o.d):'')+' · lien vers le site (page produit à venir)</small>':(o.d?'<small class="pc-od">relevé le '+fd(o.d)+'</small>':''))+'</li>').join("");
+      return '<div class="pc-shf"><div class="pc-shn"><b>'+E(c.name)+'</b>'+(c.inStock?'<span class="pc-b kd">dans ton Stock</span>':'')+'</div>'
+        +(li?'<ul class="pc-offl">'+li+'</ul>':'<p class="pc-od">Aucun revendeur enregistré pour l’instant.</p>')
+        +'<a class="pc-osrch" href="https://www.google.com/search?q='+q+'" target="_blank" rel="noopener">Chercher d’autres revendeurs ↗</a></div>'; });
+    return '<div class="pc-shop"><button type="button" class="pc-shbtn" aria-expanded="false">🛒 Où acheter au meilleur prix<span class="pc-chev">›</span></button>'
+      +'<div class="pc-shbody" hidden><p class="pc-od">Revendeurs des aliments des 4 propositions, du moins cher au plus cher au kilo. Les prix sont relevés régulièrement mais peuvent avoir changé : vérifie sur le site avant d’acheter (frais de port non compris).</p>'+rows.join("")+'</div></div>'; }
   function card(title,obj,res,ctx,key,open){
     const RQ=q(RULE[key],title);
     const head=(sub,bell)=>'<button type="button" class="pc-ah" data-tog="'+key+'" aria-expanded="'+(open?"true":"false")+'"><span class="pc-at"><b>'+title+' · '+obj+'</b><small>'+sub+'</small></span>'+(bell?'<span class="pc-bell" title="'+bell+' point'+(bell>1?"s":"")+' à surveiller">'+SVG_BELL+'<i>'+bell+'</i></span>':"")+'<span class="pc-chev">›</span></button>';
@@ -24959,7 +25002,8 @@ html.pg-calc-on, html.pg-calc-on body{overflow:hidden!important}
         +card("Ma ration","la plus équilibrée",R["cur-bal"],ctx,"cur-bal",first==="cur-bal")
         +card("Ma ration","la moins chère",R["cur-cheap"],ctx,"cur-cheap",false)
         +card("De zéro","la plus équilibrée",R["zero-bal"],ctx,"zero-bal",first==="zero-bal")
-        +card("De zéro","la moins chère",R["zero-cheap"],ctx,"zero-cheap",false);
+        +card("De zéro","la moins chère",R["zero-cheap"],ctx,"zero-cheap",false)
+        +shopBlock(R);
       S.lastHtml=res.innerHTML; S.lastSig=sig();
       res.scrollIntoView({behavior:"smooth",block:"start"});
     }catch(e){ console.error("[calc]",e); res.innerHTML='<div class="pc-miss">Le calcul a échoué : '+E(e.message||e)+'</div>'; } },30); }
@@ -26002,6 +26046,11 @@ html body:not(#of0):not(#of1):not(#of2):not(#of3):not(#of4):not(#of5):not(#of6):
   let t=0; new MutationObserver(()=>{ if(!t) t=setTimeout(()=>{ t=0; sweep(); },120); }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden"]});
   window.PG_ovStack=()=>stack.slice();
 })();
+</script>
+<script id="pg-v278-shop">
+/* n°323 : ouvrir / fermer « Où acheter au meilleur prix » dans le calculateur */
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#pg-calc .pc-shbtn"); if(!b) return; e.preventDefault();
+  const body=b.nextElementSibling, on=b.getAttribute("aria-expanded")!=="true"; b.setAttribute("aria-expanded",on?"true":"false"); if(body) body.hidden=!on; });
 </script>
 </body>
 </html>
