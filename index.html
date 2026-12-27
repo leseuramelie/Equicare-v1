@@ -24705,6 +24705,20 @@ html.pg-calc-on, html.pg-calc-on body{overflow:hidden!important}
 #pg-calc .pc-bel-bar{display:inline-block;vertical-align:middle;width:42px;height:6px;border-radius:3px;background:#efe9dd;margin-right:6px;overflow:hidden}
 #pg-calc .pc-bel-bar i{display:block;height:100%;background:#6B5D45;border-radius:3px}
 </style>
+<script id="pg-v290-family">
+/* V290 : matière première reconnue par son nom → fiche « Générique (INRAE) » de la base commune (tables INRA).
+   Sert à compléter les valeurs qu'une étiquette ne déclare pas (une valeur non déclarée n'est pas une valeur nulle). */
+(function(){
+  const norm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const FAM=[[/pulpe.*betterave|betterave.*pulpe/,/pulpe de betterave/,n=>!/melass/.test(n)||/(non|sans) melass/.test(n)],
+    [/\bson de ble\b/,/^son de ble/],[/^orge\b|\borge (aplatie|floconnee|entiere)/,/^orge/],[/^avoine\b|\bavoine (aplatie|entiere|noire)/,/^avoine/],
+    [/graines? de lin|lin extrud/,/graines de lin/],[/^huile de lin/,/^huile de lin/],[/luzerne deshydrat/,/^luzerne deshydrat/],
+    [/\bfoin\b/,/^foin de prairie/,n=>!/cobs|bouchon|granul|pellet|cube|flocon|chips|compact/.test(n)]];
+  window.PG_familyRef=function(name){ const n=norm(name); const C=(window.PG_catalog&&PG_catalog())||[];
+    for(const [re,gre,ok] of FAM){ if(!re.test(n)||(ok&&!ok(n))) continue; const g=C.find(x=>/^g[ée]n[ée]rique/i.test(x.brand||"")&&x.nutrition_ms&&gre.test(norm(x.name))&&(!x.status||x.status==="approved")); if(g) return g; }
+    return null; };
+})();
+</script>
 <script id="pg-v259-calc">
 (function(){
   /* Ponygest V259 n°91 : calculateur de ration (Fiche cheval › Alimentation, bouton « Calculer une ration »).
@@ -24769,8 +24783,9 @@ html.pg-calc-on, html.pg-calc-on body{overflow:hidden!important}
        Pas pour les CMV ni les huiles (leur étiquette déclare ce qu'ils contiennent). L'affichage reste celui du bilan, marqué « incomplet ». */
     const IMP=["madc","pb","cb","sugar","ca","p","mg","k","na","zn","fe","cu","mn","se","i","vitA","vitD3","vitE"];
     const medN={}; Object.keys(KIND_LAB).forEach(kd=>{ medN[kd]={}; IMP.forEach(k=>{ const v=out.filter(c=>c.kind===kd&&has(c.nut[k])).map(c=>num(c.nut[k])).sort((a,b)=>a-b); medN[kd][k]=v.length>=3?v[Math.floor(v.length/2)]:null; }); });
+    out.forEach(c=>{ const fam=window.PG_familyRef?PG_familyRef(c.name):null; if(!fam||fam===c.cat) return; const n=c.nut; c.tab=[]; IMP.concat(["msPercent","ufcPerKgMS"]).forEach(k=>{ if(has(n[k])||!has(fam.nutrition_ms[k])) return; if(k==="msPercent"||k==="ufcPerKgMS") return; c.vec[IX[k]]=c.vec[IX.ms]*num(fam.nutrition_ms[k]); c.tab.push(k); }); c.tabName=fam.name; }); /* V290 */
     out.forEach(c=>{ if(c.oil||c.kind==="cmv"||c.kind==="autre") return; const n=c.nut; if(!Object.keys(n).some(k=>k!=="densityKgL"&&has(n[k]))) return; c.est=[];
-      IMP.forEach(k=>{ if(has(n[k])) return; const m=medN[c.kind]&&medN[c.kind][k]; if(m==null) return; c.vec[IX[k]]=c.vec[IX.ms]*m; c.est.push(k); }); });
+      IMP.forEach(k=>{ if(has(n[k])||(c.tab&&c.tab.includes(k))) return; const m=medN[c.kind]&&medN[c.kind][k]; if(m==null) return; c.vec[IX[k]]=c.vec[IX.ms]*m; c.est.push(k); }); });
     /* prix estimé (médiane du type) pour les aliments sans prix, utilisé seulement dans le calcul */
     const med={}; Object.keys(KIND_LAB).forEach(k=>{ const ps=out.filter(c=>c.kind===k&&c.price!=null).map(c=>c.price/(c.oil?1:1)).sort((a,b)=>a-b); med[k]=ps.length?ps[Math.floor(ps.length/2)]:({fourrage:.15,fibre:1.2,concentre:1,complement:2.5,cmv:15,huile:5}[k]||1); });
     out.forEach(c=>{ c.priceEst=c.price!=null?c.price:1.15*(c.kind==="fourrage"&&/foin|paille|hay/i.test(c.name)?.15:med[c.kind]); /* sans prix : estimation un peu majorée (incertitude) */ c.vec[IX.cost]=c.priceEst; });
@@ -24884,10 +24899,7 @@ html.pg-calc-on, html.pg-calc-on body{overflow:hidden!important}
       if(!cur.length) return {empty:true};
       let items=cur.map(x=>{ const lo=x.q*.7, hi=x.q*1.3; return item(x.c,lo,hi,x.q,{cur:true,q0:x.q,forced:opt.keep.has(x.c.id)}); });
       let r=greedy(ctx,items,pool.filter(c=>!cur.some(x=>x.c.id===c.id)),cheap,items.length+2,2);
-      /* un aliment actuel qui fait dépasser un maximum peut être retiré */
-      const inf={}; score(ctx,totals(ctx,r.items),cheap,inf);
-      if(inf.over>1){ for(const it of r.items.filter(i=>i.cur&&!i.forced)){ const trial=r.items.filter(i=>i!==it).map(i=>Object.assign({},i)); const o=optimize(ctx,trial,cheap,60); const i2={}; score(ctx,totals(ctx,trial),cheap,i2);
-        if(i2.over<inf.over*.5){ r={items:trial,obj:o}; warn.push("« "+it.c.name+" » est retiré : il faisait dépasser un maximum."); r.removed=(r.removed||[]).concat([it.c]); break; } } }
+      /* V290 : aucun aliment de la ration actuelle n’est retiré (demande du 27/12), même s’il fait dépasser un seuil */
       r.warn=warn; return r; }
     /* repartir de zéro : fourrage en base, doses du fabricant, 6 aliments au plus */
     const forced=[...opt.keep].map(id=>cands.find(c=>c.id===id)).filter(Boolean).map(c=>{ const x=cur.find(y=>y.c.id===c.id); return item(c,c.lo,c.hi,x?x.q:startQ(c),{forced:true}); });
@@ -25022,8 +25034,8 @@ html.pg-calc-on, html.pg-calc-on body{overflow:hidden!important}
   function bar(r){ if(!r||r.ap===null||r.ap===undefined) return ""; const lo=r.lo!=null?r.lo:0, hi=r.hi!=null?r.hi:null; const mx=Math.max(hi!=null?hi*1.4:lo*1.6,r.ap*1.1,1e-6);
     const pos=v=>Math.max(0,Math.min(100,v/mx*100)); const cls=r.status==="alert"?((hi!=null&&r.ap>hi)?"x":"w"):"";
     return '<div class="pc-bar"><span>'+E(r.label.replace(/ \(.*\)$/,"").replace("Rapport ",""))+'</span><div class="pc-trk"><i style="left:'+pos(lo)+'%;right:'+(hi!=null?100-pos(hi):0)+'%"></i><u class="'+cls+'" style="left:'+pos(r.ap)+'%"></u></div><span class="pc-bv">'+fr(r.ap)+(r.ratio?"":" "+E((r.unit||"").split(" ")[0]))+'</span></div>'; }
-  const RULE={"cur-bal":"Aliments de la ration actuelle gardés (sauf s’ils font dépasser un maximum), chacun modifié de 30 % au plus, 2 aliments ajoutés au plus. Objectif : chaque repère IFCE au plus près du milieu de sa fourchette, énergie et protéines d’abord ; le coût ne compte pas.",
-    "cur-cheap":"Aliments de la ration actuelle gardés, chacun modifié de 30 % au plus, 2 aliments ajoutés au plus. Objectif : le coût le plus bas, quitte à s’éloigner un peu des repères IFCE, sans jamais dépasser un maximum.",
+  const RULE={"cur-bal":"Tous les aliments de la ration actuelle gardés, même s’ils font dépasser un seuil, chacun modifié de 30 % au plus, 2 aliments ajoutés au plus. Objectif : chaque repère IFCE au plus près du milieu de sa fourchette, énergie et protéines d’abord ; le coût ne compte pas.",
+    "cur-cheap":"Tous les aliments de la ration actuelle gardés, même s’ils font dépasser un seuil, chacun modifié de 30 % au plus, 2 aliments ajoutés au plus. Objectif : le coût le plus bas, quitte à s’éloigner un peu des repères IFCE, sans jamais dépasser un maximum.",
     "zero-bal":"Nouvelle ration : fourrage en base (au moins 1,5 % du poids en matière sèche), doses des fabricants, 6 aliments au plus. Objectif : chaque repère IFCE au plus près du milieu de sa fourchette ; le coût ne compte pas.",
     "zero-cheap":"Nouvelle ration : fourrage en base, doses des fabricants, 6 aliments au plus. Objectif : le coût le plus bas, quitte à s’éloigner un peu des repères IFCE, sans jamais dépasser un maximum.",
     "zero-four":"Nouvelle ration calculée comme l’IFCE : d’abord le fourrage (foin, et paille jusqu’à 30 % des fourrages), au plus près du maximum de matière sèche de la catégorie ; puis le minimum de concentré pour compléter l’énergie et les protéines ; puis un CMV pour les minéraux et vitamines."};
@@ -25094,8 +25106,15 @@ html.pg-calc-on, html.pg-calc-on body{overflow:hidden!important}
     if(empty.length) notes.push("<li><b>Fiche à compléter :</b> "+empty.map(n=>"« "+E(n)+" »").join(", ")+" sans valeurs nutritionnelles (comptées à zéro). À compléter dans Stock › fiche aliment.</li>");
     misses.forEach(m=>notes.push("<li>"+m+"</li>"));
     const naR=rows.find(r=>r.key==="na"); const naTip=naR&&naR.lo!=null&&naR.ap!=null&&naR.ap<naR.lo&&!(ctx.salt&&ctx.salt.na>0);
-    { const by={}; rows.filter(r=>r.partial&&r.key!=="starchMeal").forEach(r=>{ const fs=(r.missing||[]).filter(x=>typeof x==="string"); const kk=fs.join(", ")||"?"; (by[kk]=by[kk]||[]).push(r.label.replace(/\s*\(.*\)$/,"")); });
-      Object.keys(by).forEach(kk=>notes.push("<li><b>Valeur absente de la fiche :</b> "+E(by[kk].join(", "))+" pour "+E(kk)+". Le total affiché (≥) ne compte pas cet aliment ; le calcul utilise une valeur type.</li>")); }
+    { /* V290 : une ligne par aliment ; « non déclarée » ne veut pas dire « nulle » */
+      const byF={}; rows.filter(r=>r.partial&&r.key!=="starchMeal").forEach(r=>{ (r.missing||[]).filter(x=>typeof x==="string").forEach(fn=>{ (byF[fn]=byF[fn]||[]).push({k:r.key,l:r.label.replace(/\s*\(.*\)$/,"")}); }); });
+      Object.keys(byF).forEach(fn=>{ const it=items.find(x=>x.c.name===fn||(x.c.food&&x.c.food.name===fn)); const c=it&&it.c; const L=byF[fn];
+        const T=L.filter(x=>c&&c.tab&&c.tab.includes(x.k)), M=L.filter(x=>c&&c.est&&c.est.includes(x.k)), Z=L.filter(x=>!T.includes(x)&&!M.includes(x));
+        const j=a=>E([...new Set(a.map(x=>x.l))].join(", "));
+        const parts=[]; if(T.length) parts.push("valeurs des tables INRAE (« "+E(c.tabName)+" ») pour "+j(T)); if(M.length) parts.push("valeur type (médiane des aliments du même type) pour "+j(M)); if(Z.length) parts.push("aucune valeur de référence pour "+j(Z)+" (compté à zéro)");
+        const why=/^herbe/i.test(fn)?" (estimation de la pâture : énergie et protéines seulement)":(c&&c.straw&&!c.food?" (paille générique : l’IFCE ne donne que la MS, l’énergie, la MADC, le calcium et le phosphore)":"");
+        const btn=c&&c.food&&c.inStock?' <button type="button" class="pc-fill" data-fillfood="'+E(c.food.id)+'">Compléter la fiche</button>':"";
+        notes.push("<li><b>« "+E(fn)+" » : non déclaré sur la fiche</b>"+why+" : "+j(L)+". Le total affiché (≥) ne compte pas cet aliment pour ces valeurs. Dans le calcul : "+parts.join(" ; ")+"."+btn+"</li>"); }); }
     let doseN=0; items.forEach(it=>{ const x=it.c.cat; if(!x) return; const u=SIM_UNIT(it.c), f=v=>u==="g"?fr(v*1000,0)+" g":fr(v,2)+" "+u;
       if(has(x.dose_max_kg_500)&&it.q>it.c.hi*1.02){ doseN++; notes.push("<li><b>"+E(it.c.name)+"</b> au-dessus de la dose du fabricant ("+f(it.q)+" pour "+f(it.c.hi)+" max)</li>"); }
       else if(has(x.dose_min_kg_500)&&it.q<it.c.lo*.98){ doseN++; notes.push("<li><b>"+E(it.c.name)+"</b> en dessous de la dose du fabricant ("+f(it.q)+" pour "+f(it.c.lo)+" min)</li>"); } });
@@ -26008,9 +26027,11 @@ html body#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pg
     const pool=C.filter(x=>x&&x.nutrition_ms&&ck(x)===kind);
     const out={}, src={};
     if(same&&same.nutrition_ms) Object.entries(same.nutrition_ms).forEach(([k,v])=>{ if(has(v)){ out[k]=Number(v); src[k]="produit"; } });
+    const fam=window.PG_familyRef?PG_familyRef(f.name):null; /* V290 : tables INRAE de la même matière première */
+    if(fam&&fam!==same) Object.entries(fam.nutrition_ms).forEach(([k,v])=>{ if(has(v)&&!has(out[k])){ out[k]=Number(v); src[k]="table"; } });
     const keys=new Set(["msPercent","ufcPerKgMS",...NUT().map(n=>n[0])]);
     keys.forEach(k=>{ if(has(out[k])) return; const v=pool.map(x=>x.nutrition_ms[k]).filter(has).map(Number).sort((a,b)=>a-b); if(v.length>=3){ out[k]=v[Math.floor(v.length/2)]; src[k]="type"; } });
-    return {v:out,src,same:same?disp(same):"",n:pool.length,kind}; }
+    return {v:out,src,same:same?disp(same):"",fam:fam&&fam!==same?fam.name:"",n:pool.length,kind}; }
   function fill(f,vals,mark){ const n=f.nutrition=Object.assign({},f.nutrition||{}); const done=[]; f.nutEst=Array.isArray(f.nutEst)?f.nutEst:[];
     Object.entries(vals).forEach(([k,v])=>{ if(!has(v)) return; if(mark&&has(n[k])) return; n[k]=Number(v); done.push(k);
       if(mark){ if(!f.nutEst.includes(k)) f.nutEst.push(k); } else f.nutEst=f.nutEst.filter(x=>x!==k); });
@@ -26031,7 +26052,7 @@ html body#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pg
         a=>{ if(a==="ph"){ close(); const b=card&&card.querySelector(".doc-thumb.pg-docicon, .docs-actions label input[type=file]"); if(b){ b.click(); } } else if(a==="avg") avgAsk(f,null); else close(); }); }
   function avgAsk(f,intro){ const A=avgFor(f), miss=Object.keys(A.v).filter(k=>!has((f.nutrition||{})[k])&&(k==="msPercent"||k==="ufcPerKgMS"||NUT().some(n=>n[0]===k)));
     if(!miss.length){ sheet('<h3>📊 Valeurs moyennes</h3><small>'+(intro?E(intro)+" ":"")+'Aucune valeur moyenne disponible pour les champs vides de cet aliment.</small><div class="bt"><button type="button" class="y" data-a="ok">OK</button></div>',close); return; }
-    const src=A.same?'Valeurs de « '+E(A.same)+' » dans la base Ponygest, complétées par les valeurs types des '+A.n+' aliments du même type.':'Valeurs types (médiane) des '+A.n+' aliments du même type dans la base Ponygest.';
+    const src=(A.same?'Valeurs de « '+E(A.same)+' » dans la base Ponygest, ':'')+(A.fam?(A.same?'puis ':'')+'valeurs des tables INRAE pour « '+E(A.fam)+' », ':'')+(A.same||A.fam?'complétées par les valeurs types des '+A.n+' aliments du même type.':'Valeurs types (médiane) des '+A.n+' aliments du même type dans la base Ponygest.');
     sheet('<h3>📊 Compléter avec des valeurs moyennes ?</h3>'+(intro?'<p>'+E(intro)+'</p>':'')+'<small>'+src+' Seuls les champs vides sont remplis ('+miss.length+') ; ils sont marqués « moyenne » dans la fiche.</small><div class="pg-v277l">'+miss.map(k=>'<span>'+E(LAB(k))+'</span>').join("")+'</div>'
       +'<div class="bt"><button type="button" data-a="no">Non</button><button type="button" class="y" data-a="ok">Oui, compléter ('+miss.length+')</button></div>',
       a=>{ close(); if(a!=="ok") return; const v={}; miss.forEach(k=>v[k]=A.v[k]); const d=fill(f,v,true); refresh(f); try{ equicareToast(d.length+" valeur"+(d.length>1?"s":"")+" moyenne"+(d.length>1?"s":"")+" ajoutée"+(d.length>1?"s":"")+"."); }catch(e){} }); }
@@ -26070,7 +26091,7 @@ html body#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pg
   document.addEventListener("input",e=>{ const i=e.target; if(!i||!i.id||!/^food-(nut-|ms-|ufc-)/.test(i.id)) return; const card=i.closest('[id^="food-card-"]'); const f=card&&(state.foods||[]).find(x=>"food-card-"+x.id===card.id); if(!f||!f.nutEst) return;
     const m=/^food-(?:nut-)?([a-zA-Z0-9]+)-/.exec(i.id); const k=m[1]==="ms"?"msPercent":m[1]==="ufc"?"ufcPerKgMS":m[1]; f.nutEst=f.nutEst.filter(x=>x!==k); const t=i.closest("label")&&i.closest("label").querySelector(".pg-v277m"); if(t) t.remove(); },true);
   let k=0; new MutationObserver(()=>{ if(!k) k=setTimeout(()=>{ k=0; marks(); },200); }).observe(document.body,{childList:true,subtree:true});
-  window.PG_foodAvg=avgFor; window.PG_foodMissing=missingOf;
+  window.PG_foodAvg=avgFor; window.PG_foodMissing=missingOf; window.PG_foodAvgAsk=f=>avgAsk(f,null);
 })();
 </script>
 <style id="pg-v277-pksearch-css">
@@ -26437,5 +26458,11 @@ html body #tab-info .card[data-v237open="info-sources"] > #info-sources{display:
 .pg-nec-alert{margin:8px 0;padding:10px 12px;border-radius:10px;background:#fff4e5;border:1px solid #f0c78a;color:#5c3d0e;font-size:.92em;line-height:1.45}
 .pg-nec-alert b{color:#8a4b00}
 </style>
+<script id="pg-v290-fill">
+(function(){ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-fillfood]"); if(!b) return; e.preventDefault(); e.stopPropagation();
+  const f=(state.foods||[]).find(x=>x.id===b.dataset.fillfood); if(!f) return;
+  if(window.PG_foodAvgAsk) PG_foodAvgAsk(f); else if(window.PG_openFood) PG_openFood(f.id); },true); })();
+</script>
+<style id="pg-v290-fill-css">#pg-calc .pc-fill{margin-left:6px;padding:2px 10px;border-radius:999px;border:1px solid #6B5D45;background:#fff;color:#6B5D45;font:inherit;font-size:.85em;font-weight:700;cursor:pointer}</style>
 </body>
 </html>

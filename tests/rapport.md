@@ -1,6 +1,6 @@
 # Rapport des tests Ponygest
 
-Version testée : V289 — 2026-12-27 17:45 UTC
+Version testée : V290 — 2026-12-27 20:52 UTC
 
 Légende : ✅ fonctionne · ❌ ne fonctionne pas · ⏭️ sauté (situation non applicable)
 
