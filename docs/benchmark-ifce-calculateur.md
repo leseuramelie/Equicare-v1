@@ -203,5 +203,14 @@ Les valeurs « début de lactation » de certaines classes n'ont pas pu être re
   - niveau 2 : nos repères en plus (oligo-éléments, vitamines, amidon par repas, sucres, pathologies).
 - **5 propositions.**
 
-## 4. Points à trancher avant de développer
-Voir le message du 27/12. En résumé : la source des besoins (tables de l'IFCE ou notre formule), le travail intense, l'effet de la NEC, et la composition des 5 propositions.
+## 4. Choix complémentaires validés le 27/12
+1. **Besoins :** tables de l'IFCE, avec interpolation linéaire entre deux classes de poids selon le poids réel du cheval. Au-delà des classes extrêmes, proportionnel au poids^0,75.
+2. **Travail intense :** prolongement de la progression entre travail léger et travail modéré, signalé comme estimation.
+3. **NEC :** la correction actuelle est gardée (+10 % d'UFC sous 2,5, −12,5 % au-dessus de 3,5) et affichée clairement, avec l'alerte de l'IFCE dès une NEC de 4.
+4. **5 propositions :**
+   - ration actuelle · la plus équilibrée ;
+   - ration actuelle · la moins chère ;
+   - nouvelle ration · la plus équilibrée ;
+   - nouvelle ration · la moins chère ;
+   - nouvelle ration · le plus de fourrage (foin, éventuellement paille, minimum de concentré et de CMV).
+5. **Paille :** possible parmi les fourrages, limitée à 30 % des fourrages (en MS).
