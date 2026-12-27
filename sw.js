@@ -3,7 +3,7 @@
    - fichiers du site (icônes, avatars, données) : copie en cache, mise à jour en arrière-plan ;
    - bibliothèque Supabase et police : cache d'abord (adresses versionnées) ;
    - le reste (compte, IA, météo…) passe directement par le réseau, rien n'est mis en cache. */
-const VERSION="pg-v285";
+const VERSION="pg-v286";
 const CORE = ["./", "./index.html", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 const LIBS = ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0"];
 const LIB_HOSTS = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
