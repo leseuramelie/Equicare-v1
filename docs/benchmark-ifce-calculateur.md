@@ -112,11 +112,11 @@ Il est suivi de jauges colorées (vert, orange, rouge, au-dessus ou en dessous) 
 | Cheval de sang | Poulinière Fin de lactation |  | 500 à 549kg | 8,5 à 11,0 (1,7%–2,2% du PV) | 6,50 | 516 | 34,0 | 28,0 |
 | Cheval de sang | Poulinière gestante (1er stade) |  | 550 à 599kg | 7,5 à 10,0 (1,4%–1,8% du PV) | 5,30 | 412 | 32,0 | 24,0 |
 | Cheval de sang | Poulinière gestante (fin de gestation) |  | 550 à 599kg | 8,0 à 12,0 (1,5%–2,2% du PV) | 6,00 | 576 | 46,0 | 35,0 |
-| Cheval de sang | Poulinière Début de lactation |  | 550 à 599kg | (non relevé) | | | | |
+| Cheval de sang | Poulinière Début de lactation |  | 550 à 599kg | 12,5 à 16,5 (2,3%–3,0% du PV) | 9,30 | 1044 | 61,0 | 54,0 |
 | Cheval de sang | Poulinière Fin de lactation |  | 550 à 599kg | 9,5 à 12,0 (1,7%–2,2% du PV) | 7,10 | 560 | 38,0 | 31,0 |
 | Cheval de sang | Poulinière gestante (1er stade) |  | > ou = 600kg | 8,5 à 10,5 (1,4%–1,8% du PV) | 5,70 | 441 | 35,0 | 26,0 |
 | Cheval de sang | Poulinière gestante (fin de gestation) |  | > ou = 600kg | 9,5 à 12,5 (1,6%–2,1% du PV) | 6,50 | 620 | 50,0 | 38,0 |
-| Cheval de sang | Poulinière Début de lactation |  | > ou = 600kg | (non relevé) | | | | |
+| Cheval de sang | Poulinière Début de lactation |  | > ou = 600kg | 13,5 à 18,0 (2,3%–3,0% du PV) | 10,10 | 1131 | 67,0 | 58,0 |
 | Cheval de sang | Poulinière Fin de lactation |  | > ou = 600kg | 10,5 à 13,0 (1,8%–2,2% du PV) | 7,60 | 603 | 41,0 | 34,0 |
 | Poney | Adulte | Entretien | 200 à 299kg | 3,0 à 3,8 (1,5%–1,9% du PV) | 1,70 | 122 | 8,0 | 6,0 |
 | Poney | Adulte | Travail modéré | 200 à 299kg | 4,4 à 5,7 (2,2%–2,9% du PV) | 3,00 | 219 | 14,0 | 9,0 |
@@ -156,11 +156,11 @@ Il est suivi de jauges colorées (vert, orange, rouge, au-dessus ou en dessous) 
 | Cheval de trait | Cheval en croissance 30-36 mois |  | > ou = 800kg | 12,5 à 13,5 (1,6%–1,7% du PV) | 6,80 | 410 | 55,0 | 38,0 |
 | Cheval de trait | Poulinière gestante (1er stade) |  | 700 à 799kg | 9,5 à 11,5 (1,4%–1,6% du PV) | 6,20 | 500 | 41,0 | 30,0 |
 | Cheval de trait | Poulinière gestante (fin de gestation) |  | 700 à 799kg | 10,5 à 13,5 (1,5%–1,9% du PV) | 7,10 | 709 | 58,0 | 45,0 |
-| Cheval de trait | Poulinière Début de lactation |  | 700 à 799kg | (non relevé) | | | | |
+| Cheval de trait | Poulinière Début de lactation |  | 700 à 799kg | 16,0 à 21,0 (2,3%–3,0% du PV) | 13,60 | 1305 | 78,0 | 68,0 |
 | Cheval de trait | Poulinière Fin de lactation |  | 700 à 799kg | 11,5 à 15,0 (1,6%–2,1% du PV) | 10,00 | 689 | 48,0 | 40,0 |
 | Cheval de trait | Poulinière gestante (1er stade) |  | > ou = 800kg | 10,0 à 12,0 (1,3%–1,5% du PV) | 6,80 | 557 | 47,0 | 34,0 |
 | Cheval de trait | Poulinière gestante (fin de gestation) |  | > ou = 800kg | 11,0 à 14,0 (1,4%–1,8% du PV) | 7,80 | 780 | 66,0 | 51,0 |
-| Cheval de trait | Poulinière Début de lactation |  | > ou = 800kg | (non relevé) | | | | |
+| Cheval de trait | Poulinière Début de lactation |  | > ou = 800kg | 17,0 à 24,0 (2,1%–3,0% du PV) | 13,90 | 1477 | 90,0 | 78,0 |
 | Cheval de trait | Poulinière Fin de lactation |  | > ou = 800kg | 12,5 à 17,0 (1,6%–2,1% du PV) | 10,20 | 773 | 54,0 | 45,0 |
 | Cheval de trait | Adulte | Entretien | 700 à 799kg | 9,5 à 10,5 (1,4%–1,5% du PV) | 5,10 | 357 | 28,0 | 20,0 |
 | Cheval de trait | Adulte | Travail modéré | 700 à 799kg | 13,0 à 15,5 (1,9%–2,2% du PV) | 8,60 | 602 | 49,0 | 29,0 |
@@ -168,7 +168,7 @@ Il est suivi de jauges colorées (vert, orange, rouge, au-dessus ou en dessous) 
 | Cheval de trait | Adulte | Entretien | > ou = 800kg | 10,5 à 11,5 (1,3%–1,4% du PV) | 5,60 | 392 | 32,0 | 22,0 |
 | Cheval de trait | Adulte | Travail modéré | > ou = 800kg | 14,0 à 16,5 (1,8%–2,1% du PV) | 8,80 | 616 | 56,0 | 34,0 |
 | Cheval de trait | Adulte | Travail léger | > ou = 800kg | 13,0 à 14,5 (1,6%–1,8% du PV) | 7,80 | 546 | 48,0 | 30,0 |
-Les valeurs « début de lactation » de certaines classes n'ont pas pu être relevées automatiquement ; elles seront complétées.
+(Valeurs complétées le 27/12.)
 
 ## 2. Ce que fait Ponygest aujourd'hui, et les écarts
 
