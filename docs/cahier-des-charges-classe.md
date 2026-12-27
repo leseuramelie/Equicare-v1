@@ -506,6 +506,8 @@ Version 76, 27/12/2026 (V287 : fiche aliment Stock ouvert, stock plein / entamé
   - L’IFCE demande la qualité nutritive du foin : prévoir où saisir cette information dans Ponygest.
   - Garder ce que l’IFCE n’a pas : nos marques d’aliments et de CMV de la base, proposés dans les rations.
   - Proposer les choix (mode de calcul, modifications du calculateur actuel) et les valider ensemble avant de développer.
+  - Comparatif fait le 27/12 : `docs/benchmark-ifce-calculateur.md` (fonctionnement du simulateur, foins types, seuils, besoins des 90 catégories, écarts avec Ponygest).
+  - Choix validés le 27/12 : qualité du foin en 3 choix (foin type IFCE, analyse, « je ne sais pas » = foin moyen) ; ordre de calcul IFCE (fourrage d’abord, puis concentré, puis CMV de notre base) ; 2 niveaux de repères (seuils IFCE, puis nos repères en plus) ; 5 propositions au lieu de 4.
 - [x] **n°325** : fiche aliment : Stock déplié à l’ouverture, Infos produit et Historique repliés ; stock restant détaillé : total en tête (plein + entamé), puis sacs/rounds pleins (avec leur quantité) et sac/round entamé (quantité estimée). Le poids d’un contenant plein est celui du dernier achat (un round de 180 kg ne compte plus pour la contenance par défaut). (demande du 27/12, fait, V287)
 
 ### Application mobile
