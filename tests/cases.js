@@ -77,13 +77,13 @@ module.exports=[
   ok(typeof r==="object","bilan non calculé : "+r); return r.n?r.n+" repères":"aucun repère (données à compléter : "+r.needs+")"; }},
 
 /* ---------- Calculateur de ration ---------- */
-{id:"calc", area:"Calculateur", title:"Calculer 4 propositions", run:async T=>{
+{id:"calc", area:"Calculateur", title:"Calculer 5 propositions", run:async T=>{
   const h=(await T.hid())[0]; await T.ev(x=>PG_calcOpen(x),h); await T.wait(900);
   ok(await T.vis("#pg-calc"),"le calculateur ne s’ouvre pas");
   const dis=await T.ev(()=>{ const b=document.querySelector('#pg-calc [data-a="calc"]'); return b?b.disabled:null; });
   if(dis){ const m=await T.text("#pg-calc .pc-miss"); return "calcul bloqué (normal si données manquantes) : "+m.slice(0,80); }
   await T.click('#pg-calc [data-a="calc"]',3000); const n=await T.ev(()=>document.querySelectorAll('#pg-calc .pc-acc[data-acc^="cur-"],#pg-calc .pc-acc[data-acc^="zero-"]').length);
-  ok(n===4,"propositions affichées : "+n+" au lieu de 4");
+  ok(n===5,"propositions affichées : "+n+" au lieu de 5");
   const g=await T.ev(()=>[...document.querySelectorAll("#pg-calc .pc-ah")].filter(b=>b.classList.contains("pg-addbtn")||b.classList.contains("pg-3dbtn")).map(b=>b.innerText.split("\n")[0]));
   ok(!g.length,"en-tête de proposition affiché comme un bouton vert : "+g.join(", ")); }},
 {id:"calc-save", area:"Calculateur", title:"Enregistrer une proposition pour plus tard, puis la rouvrir et la supprimer", run:async T=>{
