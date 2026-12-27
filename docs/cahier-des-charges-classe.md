@@ -1,6 +1,6 @@
 # Cahier des charges Ponygest, classé par difficulté
 
-Version 71, 26/12/2026 (V282 : « Supprimer » un cheval parti, n°88 ; V281 : rations enregistrées pour plus tard, caddie « Où acheter » à côté de chaque aliment, propositions « Ration actuelle » / « Nouvelle ration »). 323 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
+Version 72, 27/12/2026 (V283 : page des sources, n°42 ; V282 : « Supprimer » un cheval parti, n°88 ; V281 : rations enregistrées pour plus tard, caddie « Où acheter » à côté de chaque aliment, propositions « Ration actuelle » / « Nouvelle ration »). 323 demandes, classées à partir de `cahier-des-charges.md`, qui garde le texte exact de chaque demande.
 
 **Livraison V236 (17/12/2026)** : tout le Niveau 1 est fait (31 demandes cochées ☑). Choix faits sur les questions ❓ : n°14 = disquette retirée, la fiche s'enregistre toute seule à chaque champ modifié, l'export reste ; n°87 = le titre devient « 1 cheval parti » / « 3 chevaux partis » et le nombre de droite est retiré ; n°110 = seul le titre de l'encart « Pré » devient « Pâture » (Box/Pré de la Localisation inchangés). Même règle que la n°14 pour la n°9 : les Seuils d'alerte s'enregistrent tout seuls.
 
@@ -531,7 +531,7 @@ Version 71, 26/12/2026 (V282 : « Supprimer » un cheval parti, n°88 ; V281 : r
 - [ ] **n°25** : audit design UI/UX.
 - [ ] **n°26** : tests de toutes les fonctions, avec chaque statut de compte, et liste des dysfonctionnements.
 - [ ] **n°27** : mentions légales obligatoires pour une mise en production, avec propositions de rédaction.
-- [ ] **n°42** : page des sources (IFCE, INRAE, NRC…) dans les infos du site.
+- [x] **n°42** : page des sources (IFCE, INRAE, NRC…) dans les infos du site. ✅ V283 : tuile « 📚 Sources » dans la roue crantée (à côté d’Écurie et Seuils d’alerte), aussi trouvable par la recherche : IFCE/INRAE, NRC 2007, tables INRA 2011, Feedipedia, étiquettes des fabricants, prix des revendeurs, formule de poids IFCE, Open-Meteo, Météo-France, IA.
 
 ---
 
