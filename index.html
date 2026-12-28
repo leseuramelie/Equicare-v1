@@ -25173,8 +25173,8 @@ html.pg-calc-on, html.pg-calc-on body{overflow:hidden!important}
         const why=/^herbe/i.test(fn)?" (estimation de la pâture : énergie et protéines seulement)":(c&&c.straw&&!c.food?" (paille générique : l’IFCE ne donne que la MS, l’énergie, la MADC, le calcium et le phosphore)":"");
         const btn=c&&c.food&&c.inStock?' <button type="button" class="pc-fill" data-fillfood="'+E(c.food.id)+'">Compléter la fiche</button>':"";
         /* V298 : seul le texte en gras reste visible ; le détail s'ouvre au toucher du « ? » */
-        const QQ=q((why?why.replace(/^ \(|\)$/g,"").replace(/^./,m=>m.toUpperCase())+".<br>":"")+"Valeurs non déclarées : "+j(L)+". Le total affiché (≥) ne compte pas cet aliment pour ces valeurs. Dans le calcul : "+parts.join(" ; ")+".","« "+fn+" »");
-        notes.push("<li><span class=\"pc-nh\"><b>« "+E(fn)+" » : non déclaré sur la fiche</b>"+QQ[0]+"</span>"+QQ[1]+btn+"</li>"); }); }
+        const QQ=q((why?why.replace(/^ \(|\)$/g,"").replace(/^./,m=>m.toUpperCase())+".<br>":"")+"Valeurs non communiquées par le fournisseur : "+j(L)+". Le total affiché (≥) ne compte pas cet aliment pour ces valeurs. Dans le calcul : "+parts.join(" ; ")+".","« "+fn+" »");
+        notes.push("<li><span class=\"pc-nh\"><b>« "+E(fn)+" » : Non communiqué par le fournisseur</b>"+QQ[0]+"</span>"+QQ[1]+btn+"</li>"); }); }
     let doseN=0; items.forEach(it=>{ const x=it.c.cat; if(!x) return; const u=SIM_UNIT(it.c), f=v=>u==="g"?fr(v*1000,0)+" g":fr(v,2)+" "+u;
       if(has(x.dose_max_kg_500)&&it.q>it.c.hi*1.02){ doseN++; notes.push("<li><b>"+E(it.c.name)+"</b> au-dessus de la dose du fabricant ("+f(it.q)+" pour "+f(it.c.hi)+" max)</li>"); }
       else if(has(x.dose_min_kg_500)&&it.q<it.c.lo*.98){ doseN++; notes.push("<li><b>"+E(it.c.name)+"</b> en dessous de la dose du fabricant ("+f(it.q)+" pour "+f(it.c.lo)+" min)</li>"); } });
