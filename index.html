@@ -26301,6 +26301,10 @@ body#pgB#pgB#pgB #pg-cart-modal{z-index:10090!important}
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".pg-bwgo"); if(!b) return; e.preventDefault(); e.stopPropagation();
   try{ if(window.PG_closeBilanPage) PG_closeBilanPage(); }catch(_){}
   try{ openHealthSub("sub-weight",b.dataset.h,"weight-add-section"); }catch(err){ console.warn("V319 poids",err); } },true);
+/* V320 : une pesée ajoutée, modifiée ou supprimée → « Ma ration : Bilan » est recalculé (avant : il gardait « Poids requis » au retour) */
+(function(){ let last=null; const sig=()=>{ try{ return JSON.stringify(state.weightRecords||{}); }catch(_){ return ""; } };
+  const chk=()=>{ const s2=sig(); if(last===null){ last=s2; return; } if(s2===last) return; last=s2; try{ if(typeof renderHorseRationSummary==="function") renderHorseRationSummary(); }catch(err){ console.warn("V320 bilan",err); } };
+  document.addEventListener("click",()=>{ setTimeout(chk,500); setTimeout(chk,1500); },true); setTimeout(chk,1000); window.addEventListener("popstate",()=>setTimeout(chk,100)); })();
 </script>
 <style id="pg-v320-mch">
 /* V320 : Mes chevaux : photo ou avatar toujours dans le même carré 96 × 96 ; affections sous l'âge et la race, 2 lignes au plus (+N) */
