@@ -108,6 +108,17 @@ Respecte les maximums (amidon par repas, concentrés), le minimum de fourrage (�
 Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour :
 {"synthese": "…", "conseils": ["…"], "ration": [{"food_id": "…", "aliment": "…", "quantite": 0, "unite": "kg", "pourquoi": "…"}], "reply": "même synthèse en une phrase", "actions": []}`;
 
+// V323 : aperçu IA d'un produit (calculateur de ration › Où acheter), avec recherche internet
+const PRODUCT_SYSTEM = `Tu aides des propriétaires de chevaux en France à connaître un aliment ou un complément pour chevaux et à savoir où l'acheter.
+On te donne la marque et le nom du produit, et parfois le cheval concerné (affections chroniques, poids).
+Fais 2 à 5 recherches sur internet (site du fabricant, revendeurs français en ligne : selleries, coopératives, jardineries, sites spécialisés) pour trouver :
+1) une présentation courte du produit (type d'aliment, composition principale, à quel cheval il s'adresse), sans rien inventer ;
+2) 3 à 5 revendeurs en France qui le vendent, avec le prix constaté TTC et le format (poids du sac ou volume), et le lien vers la page du produit ;
+3) les points d'attention utiles pour CE cheval (par exemple amidon ou sucres élevés et syndrome métabolique, fourbure, ulcères), seulement s'ils sont fondés.
+N'invente jamais de prix, de revendeur ni de lien : ne cite que ce que tu as trouvé. Tu n'es ni vétérinaire ni nutritionniste : reste prudent.
+Termine ta réponse par UN SEUL objet JSON valide (aucun texte après), de la forme :
+{"resume": "2 à 4 phrases", "revendeurs": [{"nom": "…", "prix": "32,90 €", "format": "sac de 20 kg", "url": "https://…"}], "attention": ["…"], "sources": [{"titre": "…", "url": "https://…"}]}`;
+
 const TRUSTED_DOMAINS = ["ifce.fr", "inrae.fr", "vetagro-sup.fr", "vet-alfort.fr", "oniris-nantes.fr", "envt.fr",
   "avef.fr", "aaep.org", "msdvetmanual.com", "merckvetmanual.com", "vetmed.ucdavis.edu", "thehorse.com"];
 
@@ -206,7 +217,8 @@ Deno.serve(async (req) => {
   let body: any;
   try { body = await req.json(); } catch { return json({ ok: false, error: "Requête illisible." }, 400); }
   const task = body?.task;
-  if (task !== "nec_photo" && task !== "weight_target" && task !== "assistant" && task !== "documents") return json({ ok: false, error: "Tâche inconnue." }, 400);
+  if (task === "product_overview" && !(typeof body.product?.nom === "string" && body.product.nom.trim() && body.product.nom.length < 200)) return json({ ok: false, error: "Produit manquant." }, 400);
+  if (task !== "nec_photo" && task !== "weight_target" && task !== "assistant" && task !== "documents" && task !== "product_overview") return json({ ok: false, error: "Tâche inconnue." }, 400);
   if (task === "assistant") {
     // Fonction premium : abonnements Propriétaire IA+ (owner_ai_plus), Pro Écurie (stable_pro) ou administrateur
     const acc = await sbUser.rpc("get_my_account");
@@ -247,7 +259,14 @@ Deno.serve(async (req) => {
   const full = [ctx, ctx2].filter(Boolean).join(" ; ");
   const general = task === "assistant" && body.context?.mode === "ia_generale";
   const rationMode = task === "assistant" && body.context?.mode === "ration";
-  const reqBody: any = task === "assistant" ? {
+  const pr = body.product || {}, ph = body.horse || {};
+  const reqBody: any = task === "product_overview" ? {
+    model: MODEL, max_tokens: 2500, system: PRODUCT_SYSTEM,
+    tools: [{ type: "web_search_20260318", name: "web_search", max_uses: 5 }],
+    messages: [{ role: "user", content: "Date du jour : " + String(body.today || "").slice(0, 10) + ". Produit : " + [String(pr.marque || "").slice(0, 80), String(pr.nom || "").slice(0, 150)].filter(Boolean).join(" ")
+      + (Array.isArray(ph.affections) && ph.affections.length ? ". Cheval concerné : affections chroniques " + ph.affections.slice(0, 12).map(String).join(", ") : "")
+      + (ph.poids_kg ? ", environ " + Math.round(Number(ph.poids_kg)) + " kg" : "") + "." }],
+  } : task === "assistant" ? {
     model: MODEL, max_tokens: rationMode ? 2500 : 2000, system: rationMode ? RATION_SYSTEM : general ? GENERAL_SYSTEM : ASSIST_SYSTEM,
     messages: [{ role: "user", content: "Date du jour : " + String(body.today || "").slice(0, 10)
       + "\nDonnées de l'écurie (JSON) : " + JSON.stringify(body.context || {})
@@ -291,7 +310,7 @@ Deno.serve(async (req) => {
       text = (out.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n");
       for (const c of out.content || []) for (const ci of (c.citations || [])) if (ci.url && !cites.some((x) => x.url === ci.url)) cites.push({ titre: ci.title, url: ci.url });
     }
-    const result = extractJson(text.slice(text.lastIndexOf("{\"") >= 0 ? Math.max(0, text.search(/\{\s*"(nec|objectif_kg|reply|synthese)"/)) : 0));
+    const result = extractJson(text.slice(text.lastIndexOf("{\"") >= 0 ? Math.max(0, text.search(/\{\s*"(nec|objectif_kg|reply|synthese|resume)"/)) : 0));
     let res2 = result;
     // V271 : assistant : une réponse sans JSON valide (coupée ou en texte libre) devient une réponse simple, sans saisie, au lieu de « Réponse illisible »
     if (!res2 && task === "assistant") {
@@ -302,7 +321,7 @@ Deno.serve(async (req) => {
     if (res2 && task === "assistant" && !Array.isArray(res2.actions)) res2.actions = [];
     if (!res2) { await refund(); return json({ ok: false, error: "Réponse de l'IA illisible." }, 502); }
     const result2 = res2;
-    if (task === "weight_target") {
+    if (task === "weight_target" || task === "product_overview") {
       const all = [...(Array.isArray(result2.sources) ? result2.sources : []), ...cites.map((c) => ({ titre: c.titre, url: c.url }))];
       result2.sources = all.filter((x, i) => x && x.url && all.findIndex((y) => y.url === x.url) === i).slice(0, 6);
     }
