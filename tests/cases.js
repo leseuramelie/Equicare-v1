@@ -97,7 +97,7 @@ module.exports=[
   if(!(await T.vis("#pg-calc .pc-cart"))) return "sauté (pas d’aliment proposé)";
   const n0=await T.ev(()=>(state.shoppingList||[]).length); await T.click("#pg-calc .pc-cart",500);
   ok(await T.vis("#pg-cartsh"),"la fenêtre « Où acheter » ne s’ouvre pas");
-  if(await T.vis("#pg-cartsh .pc-cartadd")){ await T.click("#pg-cartsh .pc-cartadd",400); ok(await T.ev(()=>(state.shoppingList||[]).length)===n0+1,"l’aliment n’est pas ajouté à la liste de courses"); }
+  if(await T.vis("#pg-cartsh .pc-cartgo")){ await T.click("#pg-cartsh .pc-cartgo",300); ok(await T.vis("#pg-cartsh .pc-cartask .pc-cartsup select"),"la fenêtre revendeur + quantité ne s’ouvre pas"); await T.click("#pg-cartsh .pc-cartask .pc-cartadd",400); ok(await T.ev(()=>(state.shoppingList||[]).length)===n0+1,"l’aliment n’est pas ajouté à la liste de courses"); }
   await T.click("#pg-cartsh .pc-cartx",300); }},
 {id:"calc-sim", area:"Calculateur", title:"Simuler moi-même : ajouter un aliment et changer une quantité", run:async T=>{
   await calcReady(T); await T.ev(()=>{ const b=document.querySelector('#pg-calc [data-mode="sim"]'); if(b) b.click(); }); await T.wait(900);
