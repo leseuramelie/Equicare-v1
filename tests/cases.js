@@ -84,6 +84,9 @@ module.exports=[
   if(dis){ const m=await T.text("#pg-calc .pc-miss"); return "calcul bloqué (normal si données manquantes) : "+m.slice(0,80); }
   await T.click('#pg-calc [data-a="calc"]',3000); const n=await T.ev(()=>document.querySelectorAll('#pg-calc .pc-acc[data-acc^="cur-"],#pg-calc .pc-acc[data-acc^="zero-"]').length);
   ok(n===6,"propositions affichées : "+n+" au lieu de 6");
+  /* V338 : moyennes de l'herbe comptées dans le bilan, sans modifier la fiche */
+  const AV=await T.ev(()=>{ const f={id:"pg-herbe-temp",name:"Herbe – test",kind:"fourrage",unit:"kg",nutrition:{msPercent:20,madc:100}}, a=PG_genAvg(f), m=PG_nutAvg(f), br=PG_genAvg({id:"x",name:"Marque inconnue",nutrition:{}}); return {ok:a&&a.v.mg===1.7&&!("na" in a.v)&&m.madc===100&&m.pb===193&&f.nutrition.pb===undefined&&br===null}; });
+  if(!AV.ok) throw new Error("moyennes de l'herbe (PG_genAvg) incorrectes");
   const D=await T.ev(()=>[...document.querySelectorAll('#pg-calc .pc-acc[data-acc^="zero-"]')].map(e=>{ const s=e.querySelector(".pc-ah small").textContent, m=s.match(/(≥ )?([\d\s,]+) €\/j/); return {k:e.dataset.acc,o:e.querySelector(".pc-obj").textContent,s,miss:!m||!!m[1]||/sans prix/.test(s),p:m?+m[2].replace(/\s/g,"").replace(",","."):null,rule:e.querySelector(".pc-rule").textContent}; }));
   const mi=D.find(x=>x.k==="zero-min"); ok(mi&&/^La moins chère$/.test(mi.o),"« La moins chère » absente"); ok(D.some(x=>x.k==="zero-cheap"&&/rapport qualité-prix/.test(x.o)),"« Le meilleur rapport qualité-prix » absent");
   const R=await T.ev(()=>PG_calcCheck()); if(!mi.miss&&R["zero-min"]) D.filter(x=>x!==mi&&!x.miss&&R[x.k]).forEach(x=>ok(mi.p<=x.p+.011,"« La moins chère » ("+mi.p+") plus chère que "+x.o+" ("+x.p+")"));
