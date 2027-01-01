@@ -122,6 +122,63 @@ Termine ta réponse par UN SEUL objet JSON valide (aucun texte après), de la fo
 const TRUSTED_DOMAINS = ["ifce.fr", "inrae.fr", "vetagro-sup.fr", "vet-alfort.fr", "oniris-nantes.fr", "envt.fr",
   "avef.fr", "aaep.org", "msdvetmanual.com", "merckvetmanual.com", "vetmed.ucdavis.edu", "thehorse.com"];
 
+// V354 : lecture d'un lien produit (liste de courses) : titre, site, prix, description, sans IA ni quota
+const decodeHtml = (t: string) => t.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+  .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16))).replace(/\s+/g, " ").trim();
+function badHost(h: string) {
+  h = h.toLowerCase().replace(/^\[|\]$/g, "");
+  if (!h || h === "localhost" || /\.(local|internal|localhost|lan|home|corp)$/.test(h) || !h.includes(".")) return true;
+  if (/^[\d.]+$/.test(h) || h.includes(":")) return true; // adresses IP : refusées
+  return /(^|\.)(supabase\.co|supabase\.in)$/.test(h);
+}
+async function linkPreview(raw: string) {
+  let u: URL; try { u = new URL(String(raw || "").trim()); } catch { return { ok: false, error: "Lien invalide." }; }
+  let html = "", finalUrl = "";
+  for (let hop = 0; hop < 4; hop++) {
+    if (!/^https?:$/.test(u.protocol) || badHost(u.hostname) || (u.port && !["80", "443"].includes(u.port))) return { ok: false, error: "Lien non pris en charge." };
+    const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 8000);
+    let r: Response;
+    try {
+      r = await fetch(u.href, { redirect: "manual", signal: ac.signal, headers: { "user-agent": "Mozilla/5.0 (compatible; PonygestLinkPreview/1.0)", "accept": "text/html,application/xhtml+xml", "accept-language": "fr-FR,fr;q=0.9" } });
+    } catch { clearTimeout(tm); return { ok: false, error: "Page injoignable." }; }
+    if (r.status >= 300 && r.status < 400 && r.headers.get("location")) { clearTimeout(tm); try { u = new URL(r.headers.get("location")!, u); } catch { return { ok: false, error: "Redirection invalide." }; } continue; }
+    if (!r.ok) { clearTimeout(tm); return { ok: false, error: "La page a refusé la lecture (" + r.status + ").", status: r.status, host: u.hostname }; }
+    if (!/html/i.test(r.headers.get("content-type") || "")) { clearTimeout(tm); return { ok: false, error: "Ce lien n'est pas une page web." }; }
+    const rd = r.body!.getReader(); const chunks: Uint8Array[] = []; let n = 0;
+    try { while (n < 1_500_000) { const { done, value } = await rd.read(); if (done) break; chunks.push(value); n += value.length; } } catch (_) { /* coupé */ }
+    try { await rd.cancel(); } catch (_) { /* rien */ }
+    clearTimeout(tm);
+    const all = new Uint8Array(n); let o = 0; for (const c of chunks) { all.set(c.subarray(0, Math.min(c.length, n - o)), o); o += c.length; if (o >= n) break; }
+    html = new TextDecoder("utf-8", { fatal: false }).decode(all); finalUrl = u.href; break;
+  }
+  if (!html) return { ok: false, error: "Trop de redirections." };
+  const meta = (k: string) => { const re = new RegExp('<meta[^>]+(?:property|name|itemprop)=["\']' + k.replace(/[.:]/g, "\\$&") + '["\'][^>]*>', "i"); const m = re.exec(html); if (!m) return ""; const c = /content=["\']([^"\']*)["\']/i.exec(m[0]); return c ? decodeHtml(c[1]) : ""; };
+  let name = "", desc = "", price: number | null = null, cur = "", brand = "", seller = "", image = "";
+  for (const m of html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    let j: any; try { j = JSON.parse(m[1].trim()); } catch { continue; }
+    const list: any[] = []; const walk = (x: any) => { if (!x || typeof x !== "object") return; if (Array.isArray(x)) { x.forEach(walk); return; } list.push(x); if (x["@graph"]) walk(x["@graph"]); };
+    walk(j);
+    const p = list.find((x) => [].concat(x["@type"] || []).some((t: any) => /^(Product|ProductGroup)$/i.test(String(t))));
+    if (!p) continue;
+    name = name || decodeHtml(String(p.name || "")); desc = desc || decodeHtml(String(p.description || "").replace(/<[^>]+>/g, " "));
+    brand = brand || decodeHtml(String(typeof p.brand === "object" ? (p.brand?.name || "") : (p.brand || "")));
+    image = image || String(Array.isArray(p.image) ? (typeof p.image[0] === "object" ? p.image[0]?.url : p.image[0]) : (typeof p.image === "object" ? p.image?.url : p.image) || "");
+    const offs = [].concat(p.offers || (p.hasVariant ? [].concat(p.hasVariant).map((v: any) => v.offers).filter(Boolean) : []));
+    for (const of of offs.flatMap((x: any) => [].concat(x?.offers || x))) {
+      const v = Number(String(of?.price ?? of?.lowPrice ?? of?.priceSpecification?.price ?? "").replace(",", "."));
+      if (isFinite(v) && v > 0) { price = price == null ? v : Math.min(price, v); cur = cur || String(of?.priceCurrency || of?.priceSpecification?.priceCurrency || ""); }
+      seller = seller || decodeHtml(String(of?.seller?.name || ""));
+    }
+  }
+  name = name || meta("og:title") || meta("twitter:title") || decodeHtml((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html) || [])[1] || "");
+  desc = desc || meta("og:description") || meta("description") || meta("twitter:description");
+  if (price == null) { const v = Number((meta("product:price:amount") || meta("og:price:amount") || meta("price")).replace(",", ".")); if (isFinite(v) && v > 0) { price = v; cur = meta("product:price:currency") || meta("og:price:currency") || meta("priceCurrency"); } }
+  if (price == null) { const m = /itemprop=["']price["'][^>]*content=["']([\d.,]+)["']/i.exec(html); if (m) { const v = Number(m[1].replace(",", ".")); if (isFinite(v) && v > 0) price = v; } }
+  const site = meta("og:site_name") || meta("application-name") || seller || "";
+  const host = new URL(finalUrl).hostname.replace(/^www\./, "");
+  return { ok: true, result: { url: finalUrl, nom: name.slice(0, 200), description: desc.slice(0, 600), prix: price, devise: cur || (price != null ? "EUR" : ""), marque: brand.slice(0, 80), fournisseur: (site || host).slice(0, 80), site: host, image: /^https?:\/\//.test(image) ? image.slice(0, 500) : "" } };
+}
+
 function parseDataUrl(u: string, pdf = false) {
   const m = (pdf ? /^data:(image\/(?:jpeg|png|webp|gif)|application\/pdf);base64,(.+)$/s : /^data:(image\/(?:jpeg|png|webp|gif));base64,(.+)$/s).exec(u || "");
   if (!m) return null;
@@ -217,6 +274,7 @@ Deno.serve(async (req) => {
   let body: any;
   try { body = await req.json(); } catch { return json({ ok: false, error: "Requête illisible." }, 400); }
   const task = body?.task;
+  if (task === "link_preview") { /* V354 : sans IA : pas de quota */ return json(await linkPreview(String(body.url || "").slice(0, 2000))); }
   if (task === "product_overview" && !(typeof body.product?.nom === "string" && body.product.nom.trim() && body.product.nom.length < 200)) return json({ ok: false, error: "Produit manquant." }, 400);
   if (task !== "nec_photo" && task !== "weight_target" && task !== "assistant" && task !== "documents" && task !== "product_overview") return json({ ok: false, error: "Tâche inconnue." }, 400);
   if (task === "assistant") {
