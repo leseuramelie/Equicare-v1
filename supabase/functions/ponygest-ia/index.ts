@@ -131,11 +131,29 @@ function badHost(h: string) {
   if (/^[\d.]+$/.test(h) || h.includes(":")) return true; // adresses IP : refusées
   return /(^|\.)(supabase\.co|supabase\.in)$/.test(h);
 }
+// n°24 : adresse réelle du site : refus des réseaux privés ou internes (un nom de domaine peut pointer vers une adresse interne)
+function privateIp(ip: string) {
+  ip = ip.toLowerCase();
+  if (ip.includes(":")) { // IPv6
+    if (ip === "::1" || ip === "::" || /^f[cd]/.test(ip) || /^fe[89ab]/.test(ip)) return true;
+    const m = /::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(ip); return m ? privateIp(m[1]) : false;
+  }
+  const b = ip.split(".").map(Number); if (b.length !== 4 || b.some((x) => !(x >= 0 && x <= 255))) return true;
+  return b[0] === 0 || b[0] === 10 || b[0] === 127 || (b[0] === 100 && b[1] >= 64 && b[1] <= 127) || (b[0] === 169 && b[1] === 254)
+    || (b[0] === 172 && b[1] >= 16 && b[1] <= 31) || (b[0] === 192 && b[1] === 168) || (b[0] === 192 && b[1] === 0 && b[2] === 0)
+    || (b[0] === 198 && (b[1] === 18 || b[1] === 19)) || b[0] >= 224;
+}
+async function hostIsPrivate(h: string) {
+  const ips: string[] = [];
+  for (const t of ["A", "AAAA"] as const) { try { ips.push(...(await (Deno as any).resolveDns(h, t)) as string[]); } catch (_) { /* pas de réponse pour ce type */ } }
+  return ips.some(privateIp);
+}
 async function linkPreview(raw: string) {
   let u: URL; try { u = new URL(String(raw || "").trim()); } catch { return { ok: false, error: "Lien invalide." }; }
   let html = "", finalUrl = "";
   for (let hop = 0; hop < 4; hop++) {
     if (!/^https?:$/.test(u.protocol) || badHost(u.hostname) || (u.port && !["80", "443"].includes(u.port))) return { ok: false, error: "Lien non pris en charge." };
+    if (await hostIsPrivate(u.hostname)) return { ok: false, error: "Lien non pris en charge." };
     const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 8000);
     let r: Response;
     try {
@@ -274,7 +292,11 @@ Deno.serve(async (req) => {
   let body: any;
   try { body = await req.json(); } catch { return json({ ok: false, error: "Requête illisible." }, 400); }
   const task = body?.task;
-  if (task === "link_preview") { /* V354 : sans IA : pas de quota */ return json(await linkPreview(String(body.url || "").slice(0, 2000))); }
+  if (task === "link_preview") { /* V354 : sans IA, hors quota d'IA ; n°24 : 60 lectures par compte et par jour */
+    const lq = await sbUser.rpc("check_link_preview_quota");
+    if (lq.error) return json({ ok: false, error: "Lecture des liens indisponible pour le moment." }, 500);
+    if (lq.data !== true) return json({ ok: false, reason: "quota", error: "Limite de 60 liens lus aujourd'hui atteinte (réessaie demain)." }, 429);
+    return json(await linkPreview(String(body.url || "").slice(0, 2000))); }
   if (task === "product_overview" && !(typeof body.product?.nom === "string" && body.product.nom.trim() && body.product.nom.length < 200)) return json({ ok: false, error: "Produit manquant." }, 400);
   if (task !== "nec_photo" && task !== "weight_target" && task !== "assistant" && task !== "documents" && task !== "product_overview") return json({ ok: false, error: "Tâche inconnue." }, 400);
   if (task === "assistant") {
