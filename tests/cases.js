@@ -28,7 +28,7 @@ module.exports=[
   const secs=await T.ev(()=>[...document.querySelectorAll("#horse-profile-content details[data-sec]")].map(d=>d.dataset.sec));
   const empty=[];
   for(const s of [...new Set(secs)]){ await T.ev(([x,s])=>{ const d=document.querySelector('#horse-profile-content details[data-sec="'+s+'"]'); if(!d) return; const par=d.parentElement&&d.parentElement.closest("details[data-sec]"); try{ if(par) pgGoSection(x,par.dataset.sec,s); else pgGoSection(x,s); }catch(e){ d.open=true; } },[h,s]); await T.wait(350);
-    const len=await T.ev(s=>{ const d=document.querySelector('#horse-profile-content details[data-sec="'+s+'"]'); if(!d) return -1; const b=[...d.children].filter(c=>c.tagName!=="SUMMARY"); return b.reduce((a,c)=>a+c.innerText.trim().length+c.querySelectorAll("input,select,textarea,button,img,svg").length,0); },s);
+    const len=await T.ev(s=>{ const d=document.querySelector('#horse-profile-content details[data-sec="'+s+'"]'); if(!d) return -1; const b=[...d.children].filter(c=>c.tagName!=="SUMMARY"); const nx=d.nextElementSibling; if(nx&&nx.classList.contains("pg-profinl")) b.push(nx); /* Profil et Pesée se déplient sous leur titre */ return b.reduce((a,c)=>a+c.innerText.trim().length+c.querySelectorAll("input,select,textarea,button,img,svg").length,0); },s);
     if(len===0) empty.push(s); }
   ok(!empty.length,"section(s) vide(s) une fois ouverte(s) : "+empty.join(", ")); return secs.length+" sections ouvertes"; }},
 {id:"horse-add", area:"Chevaux", title:"Ajouter un cheval (limite du plan respectée)", run:async (T,S,ST)=>{
