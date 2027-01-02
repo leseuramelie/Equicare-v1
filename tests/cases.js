@@ -203,6 +203,14 @@ module.exports=[
   await T.tab("tab-budget"); const t=await T.ev(()=>document.getElementById("tab-budget").innerText.length); ok(t>50,"budget vide");
   for(const s of ["#budget-year","#budget-month","#budget-horse"]){ await T.ev(s=>{ const e=document.querySelector(s); if(e&&e.options&&e.options.length>1){ e.selectedIndex=1; e.dispatchEvent(new Event("change",{bubbles:true})); } },s); await T.wait(300); } }},
 
+{id:"alertes", area:"Alertes", title:"Onglet Alertes : Aujourd’hui, réglages, raccourcis, résumés", run:async T=>{
+  await T.tab("tab-pgal"); await T.wait(900);
+  ok(await T.vis("#pg-al .pg-al-kc"),"les résumés de l’onglet Alertes ne s’affichent pas");
+  await T.ev(()=>PG_alTdSheet()); await T.wait(400); ok(await T.vis(".pg-als input[data-k=\"coldT1\"]"),"les réglages d’« Aujourd’hui » ne s’ouvrent pas");
+  await T.ev(()=>{ const i=document.querySelector('.pg-als input[data-k="weighMaxDays"]'); i.value="45"; i.dispatchEvent(new Event("change",{bubbles:true})); document.querySelector(".pg-als-h button").click(); }); await T.wait(400);
+  ok(await T.ev(()=>Number(state.config.weighMaxDays)===45),"le seuil réglé depuis Alertes n’est pas enregistré");
+  await T.ev(()=>PG_alScSheet()); await T.wait(300); const n=await T.ev(()=>document.querySelectorAll(".pg-als .sr").length); await T.ev(()=>document.querySelector(".pg-als-h button").click());
+  ok(n>=10,"la liste des raccourcis est incomplète"); return n+" raccourcis"; }},
 /* ---------- Réglages ---------- */
 {id:"settings", area:"Réglages", title:"Roue crantée : Écurie, Seuils d’alerte, Sources", run:async T=>{
   await T.click("#btn-settings",900);
