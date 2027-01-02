@@ -211,6 +211,22 @@ module.exports=[
   ok(await T.ev(()=>Number(state.config.weighMaxDays)===45),"le seuil réglé depuis Alertes n’est pas enregistré");
   await T.ev(()=>PG_alScSheet()); await T.wait(300); const n=await T.ev(()=>document.querySelectorAll(".pg-als .sr").length); await T.ev(()=>document.querySelector(".pg-als-h button").click());
   ok(n>=10,"la liste des raccourcis est incomplète"); return n+" raccourcis"; }},
+{id:"paturages", area:"Pâtures", title:"Pâtures tournantes : parcelle, recopie, groupe, déplacement, entretien au budget, glossaire", run:async T=>{
+  await T.ev(()=>{ const S=PG_pasture(); S.parcels.push({id:"tp1",name:"T1 Pré",ha:1,type:"perm",created:"2026-10-01"}); const h=(state.horses||[]).filter(x=>!((state.horseProfiles||{})[x.id]||{}).archived)[0]; S.groups.push({id:"tg1",name:"Test",horses:[h.id]}); saveState(); });
+  await T.ev(()=>PG_patOpen()); await T.wait(900); ok(await T.vis("#pg-pat .pgg .tl"),"la page Pâtures ne s’affiche pas");
+  await T.ev(()=>document.querySelector('#pg-pat [data-p="tp1"]').click()); await T.wait(400);
+  await T.ev(()=>document.querySelector('#pg-pat [data-a="copy"]').click()); await T.wait(300);
+  ok(await T.ev(()=>document.querySelector('.pg-psh [data-f="name"]').value==="T1 Pré (copie)"),"la recopie de parcelle ne reprend pas les paramètres");
+  await T.ev(()=>document.querySelector(".pg-psh .sv").click()); await T.wait(300);
+  ok(await T.ev(()=>PG_pasture().parcels.filter(p=>p.ha===1&&p.type==="perm").length===2),"la parcelle recopiée n’est pas enregistrée");
+  await T.ev(()=>document.querySelector('#pg-pat [data-a="mv"]').click()); await T.wait(300);
+  await T.ev(()=>{ const s=document.querySelector('.pg-psh [data-f="p"]'); s.value="tp1"; s.dispatchEvent(new Event("change",{bubbles:true})); document.querySelector(".pg-psh .sv").click(); }); await T.wait(300);
+  ok(await T.ev(()=>PG_patWhere("tg1").p==="tp1"),"le déplacement du groupe n’est pas noté");
+  await T.ev(()=>{ PG_pasture().log.push({id:"tm1",o:1,date:new Date().toISOString().slice(0,10),t:"maint",p:"tp1",m:"Hersage",st:"done",cost:30,bud:true}); });
+  ok(await T.ev(()=>PG_budgetEntries().some(e=>e.kind==="pasture"&&e.price===30)),"le coût d’entretien n’arrive pas dans le budget");
+  await T.ev(()=>PG_patRender()); await T.wait(500); ok(await T.ev(()=>document.querySelectorAll("#pg-pat .pg-gl").length>0),"aucun terme agricole souligné");
+  await T.ev(()=>PG_patWizard()); await T.wait(300); ok(await T.vis(".pg-pwz .q"),"l’assistant écurie active ne s’ouvre pas");
+  return "ok"; }},
 /* ---------- Réglages ---------- */
 {id:"settings", area:"Réglages", title:"Roue crantée : Écurie, Seuils d’alerte, Sources", run:async T=>{
   await T.click("#btn-settings",900);
