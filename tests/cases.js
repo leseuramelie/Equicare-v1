@@ -224,7 +224,7 @@ module.exports=[
   ok(await T.ev(()=>PG_patWhere("tg1").p==="tp1"),"le déplacement du groupe n’est pas noté");
   await T.ev(()=>{ PG_pasture().log.push({id:"tm1",o:1,date:new Date().toISOString().slice(0,10),t:"maint",p:"tp1",m:"Hersage",st:"done",cost:30,bud:true}); });
   ok(await T.ev(()=>PG_budgetEntries().some(e=>e.kind==="pasture"&&e.price===30)),"le coût d’entretien n’arrive pas dans le budget");
-  await T.ev(()=>PG_patRender()); await T.wait(500); ok(await T.ev(()=>document.querySelectorAll("#pg-pat .pg-gl").length>0),"aucun terme agricole souligné");
+  await T.ev(()=>PG_patRender()); await T.wait(500); await T.ev(()=>window.PG_glPass&&PG_glPass()); await T.wait(200); ok(await T.ev(()=>document.querySelectorAll("#pg-pat .pg-gl").length>0),"aucun terme agricole souligné");
   await T.ev(()=>PG_patWizard()); await T.wait(300); ok(await T.vis(".pg-pwz .q"),"l’assistant écurie active ne s’ouvre pas");
   return "ok"; }},
 /* ---------- Réglages ---------- */
