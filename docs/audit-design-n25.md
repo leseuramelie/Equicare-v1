@@ -193,4 +193,4 @@ Les deux sont réussis, mais ensemble ils donnent une impression d'assemblage.
 2. **Lisibilité** (fait en V362) : points 1.4 et 2.1 (cibles de 44 px, textes de 12 px au minimum), écran par écran, avec comparaison des captures avant / après.
 3. **États vides** (2.2) et **cartes des chevaux** (2.4) : fait en V363 (la hauteur des cartes est gardée, elle suit celle de la photo).
 4. **Accueil « Aujourd'hui »** (2.3) et **Budget** (2.5) : fait en V364 (le bandeau est placé au-dessus des boutons).
-5. **Version ordinateur** (3.1) et **icônes** (3.2).
+5. **Version ordinateur** (3.1) : fait en V365 (pages centrées sur 880 px à partir de 1 000 px de large). **Icônes** (3.2) : à décider.
