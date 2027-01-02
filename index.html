@@ -25755,10 +25755,10 @@ html body#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pg
     try{ const w=(typeof weatherData!=="undefined")?weatherData:null, hh=w&&w.hourly; if(hh&&hh.time){ const now=new Date(), z=x=>String(x).padStart(2,"0"), k0=now.getFullYear()+"-"+z(now.getMonth()+1)+"-"+z(now.getDate())+"T"+z(now.getHours()); const ix=[]; hh.time.forEach((t,i)=>{ if(t.slice(0,13)>=k0&&ix.length<24) ix.push(i); });
       if(ix.length){ const C=cfg(), fm=v=>String(Math.round(v*10)/10).replace(".",","), tmin=Math.min(...ix.map(i=>+hh.temperature_2m[i])), tmax=Math.max(...ix.map(i=>+hh.temperature_2m[i])), g=hh.wind_gusts_10m?Math.max(...ix.map(i=>+hh.wind_gusts_10m[i]||0)):0, r=hh.precipitation?ix.reduce((a,i)=>a+(+hh.precipitation[i]||0),0):0, sn=hh.snowfall?ix.reduce((a,i)=>a+(+hh.snowfall[i]||0),0):0, go=()=>{ try{ goToWeatherAlert(); }catch(_){} };
         if(tmin<=Number(C.coldT2??0)) push("meteo",{t:"Gel ("+Math.round(tmin)+" °C) : vérifier les abreuvoirs et les couvertures",go,u:true});
-        if(tmax>=Number(C.heatT??30)) push("meteo",{t:"Chaleur ("+Math.round(tmax)+" °C) : ombre, eau fraîche, travail aux heures fraîches",go,u:tmax>=35});
-        if(g>=Number(C.windG1??40)) push("meteo",{t:"Rafales jusqu’à "+Math.round(g)+" km/h : sécuriser clôtures et objets",go,u:g>=70});
+        if(tmax>=Number(C.heatT2??30)) push("meteo",{t:"Chaleur ("+Math.round(tmax)+" °C) : ombre, eau fraîche, travail aux heures fraîches",go,u:tmax>=Number(C.heatT3??35)});
+        if(g>=Number(C.windG1??40)) push("meteo",{t:"Rafales jusqu’à "+Math.round(g)+" km/h : sécuriser clôtures et objets",go,u:g>=Number(C.windG3??80)});
         if(r>=10) push("meteo",{t:"Fortes pluies ("+fm(r)+" mm) : surveiller les pieds et les zones boueuses",go});
-        if(sn>=0.5) push("meteo",{t:"Neige ("+fm(sn)+" cm) : accès aux abris et au fourrage",go}); } } }catch(_){}
+        if(sn>=Number(C.snowS1??1)) push("meteo",{t:"Neige ("+fm(sn)+" cm) : accès aux abris et au fourrage",go}); } } }catch(_){}
     th.rdv.sort((a,b)=>String(a.d||"9").localeCompare(String(b.d||"9")));
     const sd=Number(cfg().stockAlertDays??5);
     (state.foods||[]).forEach(f=>{ /* n°437 : l'eau et l'herbe ne sont pas stockées : pas d'alerte « stock bas » */ if(!f||f.id==="pg-water"||f.pgWater||/^pg-herbe-/.test(String(f.id||""))||/^(eau|herbe)\b/i.test(String(f.name||"").trim())) return;
@@ -27733,5 +27733,30 @@ html body#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pg
 html body#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB main #my-horses-list>details.pg-oldh:not([open])>summary{flex:none!important;min-height:56px!important}
 html body#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB main #my-horses-list>details.pg-oldh>summary{min-height:56px!important}
 </style>
+
+<style id="pg-v367-avgb">
+/* n°440 : fiche aliment : bouton « Compléter avec des valeurs moyennes » sous le bandeau de l'apport nutritionnel */
+html body#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB .pg-avgfill{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 4px;padding:10px 14px;border:1px solid #e3c27a;background:#fff7e6;border-radius:12px;color:#6B5D45;font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
+html body#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB .pg-avgfill span{flex:1}
+html body#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB .pg-avgfill small{display:block;font-weight:500;font-size:12px;color:#8a6d2b;margin-top:2px}
+html body#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB#pgB .pg-avgfill b{min-width:24px;height:24px;border-radius:12px;background:#c98a12;color:#fff;font-size:12px;display:grid;place-items:center}
+</style>
+<script id="pg-v367-avgb-js">
+(function(){ const has=v=>v!==null&&v!==undefined&&v!==""&&isFinite(Number(v));
+  function miss(f){ if(!window.PG_foodAvg) return []; let A=null; try{ A=PG_foodAvg(f); }catch(e){ return []; } if(!A||!A.v) return [];
+    const N=new Set((window.PG_NUT||[]).map(n=>n[0])); const n=f.nutrition||{};
+    return Object.keys(A.v).filter(k=>!has(n[k])&&(k==="msPercent"||k==="ufcPerKgMS"||N.has(k))); }
+  function pass(){ document.querySelectorAll('[id^="food-card-"] details.wx3-nut').forEach(d=>{ const card=d.closest('[id^="food-card-"]'); const f=card&&(state.foods||[]).find(x=>"food-card-"+x.id===card.id);
+      let b=d.querySelector(".pg-avgfill"); if(!f||f.id==="pg-water"||/^pg-herbe-/.test(f.id)){ if(b) b.remove(); return; }
+      const m=miss(f); if(!m.length){ if(b) b.remove(); return; }
+      const bn=d.querySelector(".pg-v238bn"); if(!bn) return;
+      if(!b){ b=document.createElement("button"); b.type="button"; b.className="pg-avgfill"; bn.after(b); }
+      const h='📊<span>Compléter avec des valeurs moyennes<small>Remplit seulement les champs vides ; tu peux les corriger ensuite.</small></span><b>'+m.length+'</b>';
+      if(b.dataset.h!==h){ b.innerHTML=h; b.dataset.h=h; b.dataset.fid=f.id; } }); }
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".pg-avgfill"); if(!b) return; e.preventDefault(); e.stopPropagation();
+    const f=(state.foods||[]).find(x=>x.id===b.dataset.fid); if(f&&window.PG_foodAvgAsk) PG_foodAvgAsk(f); },true);
+  let t=0; new MutationObserver(()=>{ if(!t) t=setTimeout(()=>{ t=0; try{ pass(); }catch(e){} },250); }).observe(document.body,{childList:true,subtree:true});
+  setTimeout(pass,800); })();
+</script>
 </body>
 </html>
