@@ -191,6 +191,6 @@ Les deux sont réussis, mais ensemble ils donnent une impression d'assemblage.
 
 1. **Lot rapide** (une version, fait en V360, sauf le nom « Ponygest » en en-tête, gardé tel quel) : points 1.1, 1.2, 1.3, 2.3 (« 0 cheval archivé », bouton Urgence) et 3.3.
 2. **Lisibilité** (fait en V362) : points 1.4 et 2.1 (cibles de 44 px, textes de 12 px au minimum), écran par écran, avec comparaison des captures avant / après.
-3. **États vides** (2.2) et **cartes des chevaux** (2.4).
+3. **États vides** (2.2) et **cartes des chevaux** (2.4) : fait en V363 (la hauteur des cartes est gardée, elle suit celle de la photo).
 4. **Accueil « Aujourd'hui »** (2.3) et **Budget** (2.5).
 5. **Version ordinateur** (3.1) et **icônes** (3.2).
